@@ -1,0 +1,151 @@
+{
+  "class": "org.mage.test.cards.single.mh3.SorinOfHouseMarkovTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/SorinOfHouseMarkovTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Gain2Life_NoTrigger",
+      "lines": [33, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "sorin"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Courier Griffin", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Courier Griffin"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Courier Griffin", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sorin"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Courier Griffin"
+    },
+    {
+      "name": "test_Gain3Life_Trigger_ThenMinus1",
+      "lines": [52, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "sorin"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Courier Griffin", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Courier Griffin"},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "sorin did not transform yet",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sorin"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "-1", "options": [{"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Courier Griffin", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sorinPW"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sorinPW"}, {"expression": "CounterType.LOYALTY"}, {"expression": "3 - 1"}]}
+      ],
+      "skip": "Missing card definition: Courier Griffin"
+    },
+    {
+      "name": "test_Plus2_Plus2_Minus1",
+      "lines": [79, 103],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "sorinPW"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+2"},
+        {"turn": 5, "at": "upkeep", "player": "Alice", "activate": "{2}, {T}, Sacrifice"},
+        {"turn": 5, "at": "upkeep", "player": "Alice", "activate": "{2}, {T}, Sacrifice"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "-1"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 6"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sorinPW"}, "equals": 1},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sorinPW"},
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "3 + 2 + 2 - 1"}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding sorinPW"
+    },
+    {
+      "name": "test_Minus6_NoOtherWhite",
+      "lines": [105, 126],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "sorinPW"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "sorinPW"}, {"expression": "CounterType.LOYALTY"}, 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-6"},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"assert": "assertSubtype", "arguments": ["Elite Vanguard", {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": ["Elite Vanguard", {"expression": "SubType.VAMPIRE"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Elite Vanguard", {"expression": "CounterType.LIFELINK"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sorinPW"}, {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding sorinPW"
+    },
+    {
+      "name": "test_Minus6_OtherWhite",
+      "lines": [128, 149],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "sorinPW"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Baneslayer Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "sorinPW"}, {"expression": "CounterType.LOYALTY"}, 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-6"},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"assert": "assertSubtype", "arguments": ["Elite Vanguard", {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": ["Elite Vanguard", {"expression": "SubType.VAMPIRE"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Elite Vanguard", {"expression": "CounterType.LIFELINK"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sorinPW"}, {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: Baneslayer Angel"
+    }
+  ],
+  "base": "public class SorinOfHouseMarkovTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [30, 30],
+      "name": "sorin",
+      "type": "String",
+      "value": "Sorin of House Markov",
+      "declaration": "private static final String sorin = \"Sorin of House Markov\";"
+    },
+    {
+      "lines": [31, 31],
+      "name": "sorinPW",
+      "type": "String",
+      "value": "Sorin, Ravenous Neonate",
+      "declaration": "private static final String sorinPW = \"Sorin, Ravenous Neonate\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

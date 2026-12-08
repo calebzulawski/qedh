@@ -1,0 +1,235 @@
+{
+  "class": "org.mage.test.cards.requirement.BlockRequirementTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/requirement/BlockRequirementTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPrizedUnicorn",
+      "lines": [16, 31],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Prized Unicorn", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Prized Unicorn"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Prized Unicorn", "equals": 1}
+      ]
+    },
+    {
+      "name": "testPrizedUnicornAndOppressiveRays",
+      "lines": [33, 53],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Oppressive Rays", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Prized Unicorn", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Oppressive Rays", "target": "Silvercoat Lion"},
+        {"turn": 2, "player": "Bob", "attackWith": "Prized Unicorn"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Oppressive Rays", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Prized Unicorn", "equals": 1}
+      ],
+      "skip": "Missing card definition: Oppressive Rays"
+    },
+    {
+      "name": "testJoragaInvocationTest",
+      "lines": [61, 88],
+      "steps": [
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Joraga Invocation", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {"give": "Bog Wraith", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Joraga Invocation"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Bob", "attackWith": "Pillarfield Ox"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Pillarfield Ox", "with": "Bog Wraith"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Joraga Invocation", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 5, "toughness": 5},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 5, "toughness": 7},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Bog Wraith", "equals": 1}
+      ]
+    },
+    {
+      "name": "testElementalUprising",
+      "lines": [101, 132],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Elemental Uprising", "to": "Alice", "in": "hand"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elemental Uprising", "target": "Mountain"},
+        {"turn": 1, "player": "Alice", "attackWith": "Mountain"},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Silvercoat Lion", "with": "Pillarfield Ox"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elemental Uprising", "equals": 1},
+        {"expectStats": "Mountain", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Elemental Uprising"
+    },
+    {
+      "name": "testOkkBlocking",
+      "lines": [138, 160],
+      "steps": [
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Okk", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Hill Giant"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Hill Giant", "with": "Okk"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Okk"
+    },
+    {
+      "name": "testBreakerOfArmiesWithMenace",
+      "lines": [169, 197],
+      "steps": [
+        {"give": "Breaker of Armies", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Untamed Hunger", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Untamed Hunger", "target": "Breaker of Armies"},
+        {"turn": 1, "player": "Alice", "attackWith": "Breaker of Armies"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch (UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Breaker of Armies is blocked by 1 creature(s). It has to be blocked by 2 or more.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Breaker of Armies"
+    },
+    {
+      "name": "testSlayersCleaver",
+      "lines": [202, 225],
+      "steps": [
+        {"give": "Slayer's Cleaver", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Dimensional Infiltrator", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Memnite"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Memnite", "with": "Llanowar Elves"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Slayer's Cleaver", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Dimensional Infiltrator", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Slayer's Cleaver"
+    },
+    {
+      "name": "testChallengerTrollTryBlockWithMany",
+      "lines": [230, 260],
+      "steps": [
+        {"let": "cTroll", "type": "String", "value": "Challenger Troll"},
+        {"let": "bSable", "type": "String", "value": "Bronze Sable"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"give": {"ref": "cTroll"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bSable"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hGiant"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "cTroll"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "cTroll"}, "with": {"ref": "bSable"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "cTroll"}, "with": {"ref": "hGiant"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch (UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Challenger Troll is blocked by 2 creature(s). It can only be blocked by 1 or less.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding cTroll"
+    },
+    {
+      "name": "testChallengerTrollAndOtherFourPowerCreaturesBlocks",
+      "lines": [265, 298],
+      "steps": [
+        {"let": "cTroll", "type": "String", "value": "Challenger Troll"},
+        {"let": "bHulk", "type": "String", "value": "Bloom Hulk"},
+        {"let": "bSable", "type": "String", "value": "Bronze Sable"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"give": {"ref": "cTroll"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bHulk"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bSable"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hGiant"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "cTroll"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bHulk"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bHulk"}, "with": {"ref": "bSable"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bHulk"}, "with": {"ref": "hGiant"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch (UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Bloom Hulk is blocked by 2 creature(s). It can only be blocked by 1 or less.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding cTroll"
+    }
+  ],
+  "base": "public class BlockRequirementTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,880 @@
+{
+  "class": "org.mage.test.combat.AttackBlockRestrictionsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/AttackBlockRestrictionsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFlyingVsNonFlying",
+      "lines": [23, 39],
+      "steps": [
+        {"give": "Captain of the Mists", "to": "Alice", "in": "battlefield"},
+        {"give": "Mist Raven", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Mist Raven"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Mist Raven", "with": "Captain of the Mists"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"let": "mistRaven", "type": "Permanent", "value": {"permanent": "Mist Raven", "controlledBy": "Bob"}},
+        {"expectTapped": {"ref": "mistRaven"}, "equals": true, "message": "Should be tapped because of attacking"}
+      ],
+      "skip": "Missing card definition: Captain of the Mists"
+    },
+    {
+      "name": "testWallofFrost",
+      "lines": [45, 62],
+      "steps": [
+        {"give": "Wall of Frost", "to": "Alice", "in": "battlefield"},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Craw Wurm"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Craw Wurm", "with": "Wall of Frost"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"let": "crawWurm", "type": "Permanent", "value": {"permanent": "Craw Wurm", "controlledBy": "Bob"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Should be tapped because of being blocked by Wall of Frost",
+            true,
+            {"read": "isTapped", "on": {"ref": "crawWurm"}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Wall of Frost"
+    },
+    {
+      "name": "testFilteredBlocking",
+      "lines": [68, 81],
+      "steps": [
+        {"give": "Hunted Ghoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Hunted Ghoul"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20}
+      ]
+    },
+    {
+      "name": "testFilteredBlocking2",
+      "lines": [87, 102],
+      "steps": [
+        {"give": "Hunted Ghoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Craw Wurm"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Craw Wurm", "with": "Hunted Ghoul"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hunted Ghoul", "equals": 0}
+      ]
+    },
+    {
+      "name": "testBowerPassage",
+      "lines": [107, 140],
+      "steps": [
+        {"give": "Bower Passage", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield"},
+        {"give": "Assault Griffin", "to": "Bob", "in": "battlefield"},
+        {"give": "Sky Ruin Drake", "to": "Bob", "in": "battlefield"},
+        {"give": "Angelic Wall", "to": "Alice", "in": "battlefield"},
+        {"give": "Air Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Sentinel Spider", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Angelic Wall"},
+        {"turn": 2, "player": "Bob", "attackWith": "Arbor Elf"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Arbor Elf", "with": "Llanowar Elves"},
+        {"turn": 2, "player": "Bob", "attackWith": "Assault Griffin"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Assault Griffin", "with": "Air Elemental"},
+        {"turn": 2, "player": "Bob", "attackWith": "Sky Ruin Drake"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Sky Ruin Drake", "with": "Sentinel Spider"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Bower Passage"
+    },
+    {
+      "name": "testBowerPassageDestroyed",
+      "lines": [145, 180],
+      "steps": [
+        {"give": "Bower Passage", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield"},
+        {"give": "Assault Griffin", "to": "Bob", "in": "battlefield"},
+        {"give": "Angelic Wall", "to": "Alice", "in": "battlefield"},
+        {"give": "Air Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Naturalize", "to": "Alice", "in": "hand"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Angelic Wall"},
+        {"turn": 2, "player": "Bob", "attackWith": "Arbor Elf"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Arbor Elf", "with": "Llanowar Elves"},
+        {"turn": 2, "player": "Bob", "attackWith": "Assault Griffin"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Assault Griffin", "with": "Air Elemental"},
+        {"turn": 2, "at": "declare attackers", "player": "Alice", "cast": "Naturalize", "target": "Bower Passage"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Bower Passage", "equals": 0},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Bower Passage"
+    },
+    {
+      "name": "testChampionOfLambholt",
+      "lines": [186, 229],
+      "steps": [
+        {"give": "Champion of Lambholt", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield"},
+        {"give": "Assault Griffin", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Baneslayer Angel", "to": "Bob", "in": "hand"},
+        {"give": "Angelic Wall", "to": "Alice", "in": "battlefield"},
+        {"give": "Air Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Baneslayer Angel"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Angelic Wall"},
+        {"turn": 2, "player": "Bob", "attackWith": "Arbor Elf"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Arbor Elf", "with": "Llanowar Elves"},
+        {"turn": 2, "player": "Bob", "attackWith": "Assault Griffin"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Assault Griffin", "with": "Air Elemental"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Champion of Lambholt", "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Champion of Lambholt"
+    },
+    {
+      "name": "testCantBeBlocked",
+      "lines": [234, 251],
+      "steps": [
+        {"give": "Blighted Agent", "to": "Alice", "in": "battlefield"},
+        {"give": "Blighted Agent", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Birds of Paradise", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Blighted Agent:0"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Blighted Agent:0", "with": "Blighted Agent:0"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Blighted Agent:0", "with": "Llanowar Elves:0"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Blighted Agent:0", "with": "Birds of Paradise:0"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 1]}
+      ],
+      "skip": "Missing card definition: Blighted Agent"
+    },
+    {
+      "name": "testCantBeBlockedTormentedSoul",
+      "lines": [253, 269],
+      "steps": [
+        {"give": "Tormented Soul", "to": "Bob", "in": "battlefield"},
+        {"give": "Flinthoof Boar", "to": "Alice", "in": "battlefield"},
+        {"turn": 4, "player": "Bob", "attackWith": "Tormented Soul"},
+        {"turn": 4, "player": "Alice", "attemptToBlock": "Tormented Soul", "with": "Flinthoof Boar"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Flinthoof Boar", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Tormented Soul", "equals": 1},
+        {"expectLife": "Alice", "equals": 19}
+      ],
+      "skip": "Missing card definition: Tormented Soul"
+    },
+    {
+      "name": "testFlyingVsNonFlying2",
+      "lines": [274, 305],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"give": "Azure Drake", "to": "Alice", "in": "battlefield"},
+        {"give": "Aven Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Turn to Frog", "to": "Alice", "in": "hand"},
+        {"give": "Walking Corpse", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Turn to Frog", "target": "Aven Squire"},
+        {"turn": 3, "player": "Alice", "attackWith": "Llanowar Elves"},
+        {"turn": 3, "player": "Alice", "attackWith": "Azure Drake"},
+        {"turn": 3, "player": "Alice", "attackWith": "Aven Squire"},
+        {"turn": 3, "player": "Alice", "attackWith": "Savannah Lions"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Azure Drake", "with": "Llanowar Elves"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Aven Squire", "with": "Walking Corpse"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Aven Squire", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Walking Corpse", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Azure Drake"
+    },
+    {
+      "name": "testTurntimberBasilisk",
+      "lines": [310, 338],
+      "steps": [
+        {"give": "Turntimber Basilisk", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "hand"},
+        {"give": "Storm Crow", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"player": "Alice", "chooseTarget": "Storm Crow"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Storm Crow"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Turntimber Basilisk", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Storm Crow", "equals": 0}
+      ],
+      "skip": "Missing card definition: Turntimber Basilisk"
+    },
+    {
+      "name": "testMustAttackButCannotAttackAlone",
+      "lines": [344, 367],
+      "steps": [
+        {"let": "flunkies", "type": "String", "value": "Mogg Flunkies"},
+        {"let": "gAssault", "type": "String", "value": "Goblin Assault"},
+        {"give": {"ref": "flunkies"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gAssault"}, "to": "Bob", "in": "battlefield"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": {"ref": "flunkies"}, "equals": false},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding flunkies"
+    },
+    {
+      "name": "tromokratisBlockedByAll",
+      "lines": [372, 399],
+      "steps": [
+        {"let": "tromokratis", "type": "String", "value": "Tromokratis"},
+        {"let": "gBears", "type": "String", "value": "Grizzly Bears"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "tromokratis"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gBears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tromokratis"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tromokratis"}, "with": {"ref": "gBears"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tromokratis"}, "with": {"ref": "memnite"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "gBears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectTapped": {"ref": "tromokratis"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding tromokratis"
+    },
+    {
+      "name": "tromokratisNotBlockedByAll",
+      "lines": [404, 435],
+      "steps": [
+        {"let": "tromokratis", "type": "String", "value": "Tromokratis"},
+        {"let": "gBears", "type": "String", "value": "Grizzly Bears"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"give": {"ref": "tromokratis"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gBears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hGiant"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "hGiant"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "tromokratis"}},
+        {"turn": 3, "player": "Bob", "attemptToBlock": {"ref": "tromokratis"}, "with": {"ref": "gBears"}},
+        {"turn": 3, "player": "Bob", "attemptToBlock": {"ref": "tromokratis"}, "with": {"ref": "memnite"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 12},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gBears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectTapped": {"ref": "tromokratis"}, "equals": true},
+        {"expectTapped": {"ref": "hGiant"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding tromokratis"
+    },
+    {
+      "name": "underworldCerberusBlockedByOneTest",
+      "lines": [437, 458],
+      "steps": [
+        {"give": "Underworld Cerberus", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Underworld Cerberus"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": "Memnite"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch (UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Underworld Cerberus is blocked by 1 creature(s). It has to be blocked by 3 or more.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Underworld Cerberus"
+    },
+    {
+      "name": "underworldCerberusBlockedByTwoTest",
+      "lines": [460, 482],
+      "steps": [
+        {"give": "Underworld Cerberus", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Underworld Cerberus"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": "Memnite:0"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": "Memnite:1"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch (UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Underworld Cerberus is blocked by 2 creature(s). It has to be blocked by 3 or more.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Underworld Cerberus"
+    },
+    {
+      "name": "underworldCerberusBlockedByThreeTest",
+      "lines": [484, 512],
+      "steps": [
+        {"give": "Underworld Cerberus", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 3, "player": "Alice", "attackWith": "Underworld Cerberus"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": "Memnite:0"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": "Memnite:1"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": "Memnite:2"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Underworld Cerberus", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 3},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Underworld Cerberus"
+    },
+    {
+      "name": "underworldCerberusBlockedByTenTest",
+      "lines": [514, 545],
+      "steps": [
+        {"give": "Underworld Cerberus", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 3, "player": "Alice", "attackWith": "Underworld Cerberus"},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 10; i++)",
+            {"do": [{"turn": 3, "player": "Bob", "attemptToBlock": "Underworld Cerberus", "with": {"expression": "\"Memnite:\" + i"}}]}
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Underworld Cerberus", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 4},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Underworld Cerberus", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Underworld Cerberus", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Memnite", "equals": 6},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Underworld Cerberus"
+    },
+    {
+      "name": "irresistiblePreyMustBeBlockedTest",
+      "lines": [547, 572],
+      "steps": [
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Alpha Myr", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Irresistible Prey", "to": "Alice", "in": "hand"},
+        {"give": "Bronze Sable", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Irresistible Prey", "target": "Llanowar Elves"},
+        {"turn": 1, "player": "Alice", "attackWith": "Llanowar Elves"},
+        {"turn": 1, "player": "Alice", "attackWith": "Alpha Myr"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Alpha Myr", "with": "Bronze Sable"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Irresistible Prey", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Bronze Sable", "equals": 1},
+        {"expectTapped": "Alpha Myr", "equals": true},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Irresistible Prey"
+    },
+    {
+      "name": "test_MustBeBlocked_nothing_human",
+      "lines": [574, 588],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["no blocker", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBeBlocked_nothing_AI",
+      "lines": [590, 605],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["no blocker", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBeBlocked_1_blocker_human",
+      "lines": [607, 625],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"give": "Alpha Myr", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["forced x1 blocker", 1, {"player": "Bob"}, "Alpha Myr"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fear of Being Hunted", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBeBlocked_1_blocker_AI",
+      "lines": [627, 646],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"give": "Alpha Myr", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["forced x1 blocker", 1, {"player": "Bob"}, "Alpha Myr"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fear of Being Hunted", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBeBlocked_many_blockers_good_AI",
+      "lines": [648, 667],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Spectral Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fear of Being Hunted", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBeBlocked_many_blockers_bad_AI",
+      "lines": [669, 689],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fear of Being Hunted", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBeBlocked_many_blockers_optimal_AI",
+      "lines": [691, 714],
+      "steps": [
+        {"give": "Fear of Being Hunted", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Fear of Being Hunted"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Fear of Being Hunted"]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Deadbridge Goliath"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fear of Being Hunted", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Fear of Being Hunted"
+    },
+    {
+      "name": "test_MustBlocking_zero_blockers",
+      "lines": [716, 739],
+      "steps": [
+        {"give": "Bloodscent", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sonorous Howlbonder", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodscent", "target": "Sonorous Howlbonder"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sonorous Howlbonder"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Sonorous Howlbonder"]},
+        {"check": "checkBlockers", "arguments": ["no blocker", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sonorous Howlbonder", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodscent"
+    },
+    {
+      "name": "test_MustBlocking_full_blockers_human",
+      "lines": [741, 767],
+      "steps": [
+        {"give": "Bloodscent", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sonorous Howlbonder", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodscent", "target": "Sonorous Howlbonder"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sonorous Howlbonder"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Sonorous Howlbonder"]},
+        {"check": "checkBlockers", "arguments": ["x3 blockers", 1, {"player": "Bob"}, "Memnite", "Memnite", "Memnite"]},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sonorous Howlbonder", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodscent"
+    },
+    {
+      "name": "test_MustBlocking_full_blockers_AI",
+      "lines": [769, 797],
+      "steps": [
+        {"give": "Bloodscent", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sonorous Howlbonder", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodscent", "target": "Sonorous Howlbonder"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sonorous Howlbonder"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 1, 0]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Sonorous Howlbonder"]},
+        {"check": "checkBlockers", "arguments": ["x3 blockers", 1, {"player": "Bob"}, "Memnite", "Memnite", "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sonorous Howlbonder", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodscent"
+    },
+    {
+      "name": "test_MustBlocking_many_blockers_human",
+      "lines": [799, 827],
+      "steps": [
+        {"give": "Bloodscent", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sonorous Howlbonder", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodscent", "target": "Sonorous Howlbonder"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sonorous Howlbonder"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Sonorous Howlbonder"]},
+        {"check": "checkBlockers", "arguments": ["all blockers", 1, {"player": "Bob"}, "Memnite", "Memnite", "Memnite", "Memnite", "Memnite"]},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sonorous Howlbonder", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodscent"
+    },
+    {
+      "name": "test_MustBlocking_many_blockers_AI",
+      "lines": [829, 859],
+      "steps": [
+        {"give": "Bloodscent", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sonorous Howlbonder", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodscent", "target": "Sonorous Howlbonder"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sonorous Howlbonder"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 1, 0, 0, 0]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Sonorous Howlbonder"]},
+        {"check": "checkBlockers", "arguments": ["all blockers", 1, {"player": "Bob"}, "Memnite", "Memnite", "Memnite", "Memnite", "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sonorous Howlbonder", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodscent"
+    },
+    {
+      "name": "test_MustBlocking_low_blockers",
+      "lines": [861, 892],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Bloodscent", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sonorous Howlbonder", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodscent", "target": "Sonorous Howlbonder"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sonorous Howlbonder"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Sonorous Howlbonder"]},
+        {"check": "checkBlockers", "arguments": ["one possible blocker", 1, {"player": "Bob"}, "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sonorous Howlbonder", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_0_blockers",
+      "lines": [894, 916],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["no blocker", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Neyith of the Dire Hunt"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_all_blockers",
+      "lines": [918, 947],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["x2 blockers", 1, {"player": "Bob"}, "Memnite", "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_many_low_blockers_human",
+      "lines": [949, 978],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 10},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["x2 blockers", 1, {"player": "Bob"}, "Memnite", "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_many_low_blockers_AI",
+      "lines": [980, 1013],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 10},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 1]},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["x2 blockers", 1, {"player": "Bob"}, "Memnite", "Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 2}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_low_blockers_auto",
+      "lines": [1015, 1048],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Neyith of the Dire Hunt"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_low_blockers_manual",
+      "lines": [1050, 1088],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Alley Strangler", "with": "Memnite"},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_low_small_blockers_AI",
+      "lines": [1090, 1125],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Neyith of the Dire Hunt"
+    },
+    {
+      "name": "test_MustBeBlockedWithMenace_low_big_blockers_AI",
+      "lines": [1127, 1164],
+      "steps": [
+        {"give": "Neyith of the Dire Hunt", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alley Strangler", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Alley Strangler"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Alley Strangler"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkAttackers", "arguments": ["x1 attacker", 1, {"player": "Alice"}, "Alley Strangler"]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alley Strangler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Neyith of the Dire Hunt"
+    }
+  ],
+  "base": "public class AttackBlockRestrictionsTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

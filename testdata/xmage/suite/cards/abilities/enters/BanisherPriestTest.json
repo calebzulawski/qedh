@@ -1,0 +1,82 @@
+{
+  "class": "org.mage.test.cards.abilities.enters.BanisherPriestTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/enters/BanisherPriestTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDoNotExileIfBanisherPriestLeavesBattlefieldBeforeResolve",
+      "lines": [22, 59],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Banisher Priest", "to": "Alice", "in": "hand"},
+        {"give": "Incinerate", "to": "Bob", "in": "hand"},
+        {"give": "Rockslide Elemental", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banisher Priest"},
+        {"player": "Alice", "chooseTarget": "Rockslide Elemental"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Incinerate", "target": "Banisher Priest"},
+        {"player": "Bob", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Rockslide Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Banisher Priest", "equals": 0},
+        {"expectStats": "Rockslide Elemental", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Banisher Priest"
+    },
+    {
+      "name": "testReturningTargetDoesNotTriggerDieEventOfBanisherPriest",
+      "lines": [67, 107],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Banisher Priest", "to": "Alice", "in": "hand"},
+        {"give": "Incinerate", "to": "Bob", "in": "hand"},
+        {"give": "Rockslide Elemental", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banisher Priest"},
+        {"player": "Alice", "chooseTarget": "Rockslide Elemental"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Incinerate", "target": "Banisher Priest"},
+        {"turn": 1, "at": "second main", "check": "checkStackSize", "label": "before die", "arguments": [{"player": "Bob"}, 1]},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Bob"}, true]},
+        {"turn": 1, "at": "second main", "check": "checkStackSize", "label": "before die", "arguments": [{"player": "Bob"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Rockslide Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Banisher Priest", "equals": 0},
+        {"expectStats": "Rockslide Elemental", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Banisher Priest"
+    },
+    {
+      "name": "testBanisherPriestToken",
+      "lines": [114, 144],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Banisher Priest", "to": "Bob", "in": "graveyard"},
+        {"give": "Seance", "to": "Bob", "in": "battlefield"},
+        {"player": "Bob", "choose": "Yes"},
+        {"player": "Bob", "chooseTarget": "Banisher Priest"},
+        {"player": "Bob", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Banisher Priest", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Banisher Priest", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Banisher Priest"
+    }
+  ],
+  "base": "public class BanisherPriestTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.commander.CommanderTypeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/CommanderTypeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCommanderTypeTransform",
+      "lines": [39, 75],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "sephirothFabledSOLDIER"}, "to": "Alice", "in": "command zone"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "grizzlyBears"}, "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sephirothFabledSOLDIER"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "grizzlyBears"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}, "times": 6},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 4; i++)",
+            {
+              "do": [
+                {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": [{"ref": "grizzlyBears"}]},
+                {"turn": 1, "at": "first main", "waitForStack": true}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": [{"ref": "sephirothOneWingedAngel"}]},
+        {"player": "Alice", "choose": "Yes"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sephirothFabledSOLDIER"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 6"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sephirothFabledSOLDIER"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "grizzlyBears"}, "equals": 5},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding sephirothFabledSOLDIER"
+    }
+  ],
+  "base": "public class CommanderTypeTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "sephirothFabledSOLDIER",
+      "type": "String",
+      "value": "Sephiroth, Fabled SOLDIER",
+      "declaration": "private static final String sephirothFabledSOLDIER = \"Sephiroth, Fabled SOLDIER\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "sephirothOneWingedAngel",
+      "type": "String",
+      "value": "Sephiroth, One-Winged Angel",
+      "declaration": "private static final String sephirothOneWingedAngel = \"Sephiroth, One-Winged Angel\";"
+    },
+    {
+      "lines": [37, 37],
+      "name": "grizzlyBears",
+      "type": "String",
+      "value": "Grizzly Bears",
+      "declaration": "private static final String grizzlyBears = \"Grizzly Bears\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

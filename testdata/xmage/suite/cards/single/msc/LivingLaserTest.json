@@ -1,0 +1,87 @@
+{
+  "class": "org.mage.test.cards.single.msc.LivingLaserTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/LivingLaserTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TokenForEachDiscardedCard",
+      "lines": [13, 42],
+      "steps": [
+        {"give": "Living Laser", "to": "Alice", "in": "battlefield"},
+        {"give": "Tormenting Voice", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tormenting Voice"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tormenting Voice"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Living Laser"},
+        {
+          "turn": 1,
+          "at": "combat damage",
+          "check": "checkPermanentTapped",
+          "label": "tokens enter tapped",
+          "arguments": [
+            {"player": "Alice"},
+            "Living Laser",
+            true,
+            {"expression": "1 + 2"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 4 * 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Living Laser", "equals": 1}
+      ],
+      "skip": "Missing card definition: Living Laser"
+    },
+    {
+      "name": "test_DiscardedOnOtherTurn",
+      "lines": [44, 68],
+      "steps": [
+        {"give": "Living Laser", "to": "Alice", "in": "battlefield"},
+        {"give": "Tormenting Voice", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tormenting Voice"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 3, "player": "Alice", "attackWith": "Living Laser"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Living Laser", "equals": 1}
+      ],
+      "skip": "Missing card definition: Living Laser"
+    },
+    {
+      "name": "test_DiscardedByOpponent",
+      "lines": [70, 94],
+      "steps": [
+        {"give": "Living Laser", "to": "Alice", "in": "battlefield"},
+        {"give": "Mind Rot", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind Rot", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Living Laser"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 2},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Living Laser", "equals": 1}
+      ],
+      "skip": "Missing card definition: Living Laser"
+    }
+  ],
+  "base": "public class LivingLaserTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

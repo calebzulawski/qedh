@@ -1,0 +1,175 @@
+{
+  "class": "org.mage.test.cards.single.msc.LokiTheDeceiverTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/LokiTheDeceiverTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TokenCopyAttackingNotLegendaryIllusion",
+      "lines": [40, 73],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ghost"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "loki"}},
+        {"player": "Alice", "chooseTarget": {"ref": "ghost"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ghost"}, "equals": 2},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, {"ref": "ghost"}, 1]},
+        {"let": "token", "type": "Permanent", "value": {"read": "getCreature", "args": [{"ref": "ghost"}, true]}},
+        {"assert": "Then non-null", "arguments": [{"ref": "token"}]},
+        {"expect": {"read": "isLegendary", "on": {"ref": "token"}, "args": [{"ref": "currentGame"}]}, "equals": false, "message": "token must not be legendary"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "token"}, "args": [{"expression": "SubType.ILLUSION"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "token must be an Illusion"
+        },
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "token"}, "args": [{"expression": "SubType.VILLAIN"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "token keeps the copied types"
+        },
+        {"expectTapped": {"ref": "token"}, "equals": true},
+        {"let": "original", "type": "Permanent", "value": {"read": "getCreature", "args": [{"ref": "ghost"}, false]}},
+        {"assert": "Then non-null", "arguments": [{"ref": "original"}]},
+        {"expect": {"read": "isLegendary", "on": {"ref": "original"}, "args": [{"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "original"}, "args": [{"expression": "SubType.ILLUSION"}, {"ref": "currentGame"}]}, "equals": false},
+        {"expectTapped": {"ref": "original"}, "equals": false, "message": "original didn't attack"},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "bears"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_TokenSacrificedAtEndStep",
+      "lines": [75, 93],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ghost"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "loki"}},
+        {"player": "Alice", "chooseTarget": {"ref": "ghost"}},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "token before end step", "arguments": [{"player": "Alice"}, {"ref": "ghost"}, 2]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ghost"}, "equals": 1},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, {"ref": "ghost"}, 0]},
+        {"assert": "Then non-null", "arguments": [{"read": "getCreature", "args": [{"ref": "ghost"}, false]}]}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_CantTargetItself",
+      "lines": [95, 113],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "loki"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "loki"}, "equals": 1},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, {"ref": "loki"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, {"ref": "bears"}, 0]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_DrawOnceForSeveralVillains",
+      "lines": [115, 137],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ghost"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "grapplers"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library", "count": 3},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "loki"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ghost"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "grapplers"}},
+        {"player": "Alice", "chooseTarget": {"ref": "grapplers"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 2 - 3 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_NonVillainDamageDoesNotDraw",
+      "lines": [139, 156],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bears"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    }
+  ],
+  "base": "public class LokiTheDeceiverTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [25, 25],
+      "name": "loki",
+      "type": "String",
+      "value": "Loki, the Deceiver",
+      "declaration": "private static final String loki = \"Loki, the Deceiver\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "ghost",
+      "type": "String",
+      "value": "Ghost, Spectral Saboteur",
+      "declaration": "private static final String ghost = \"Ghost, Spectral Saboteur\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "grapplers",
+      "type": "String",
+      "value": "Glamorous Grapplers",
+      "declaration": "private static final String grapplers = \"Glamorous Grapplers\";"
+    },
+    {"lines": [29, 29], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {
+      "helper": "private Permanent getCreature(String name, boolean isToken)",
+      "lines": [31, 38],
+      "steps": [
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getActivePermanents(playerA.getId(), currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (name.equals(permanent.getName()) && (permanent instanceof PermanentToken) == isToken)",
+                    {"do": [{"upstream": "return_statement", "source": "return permanent;"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"upstream": "return_statement", "source": "return null;"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

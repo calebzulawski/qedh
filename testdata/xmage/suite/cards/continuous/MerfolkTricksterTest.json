@@ -1,0 +1,111 @@
+{
+  "class": "org.mage.test.cards.continuous.MerfolkTricksterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/MerfolkTricksterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TricksterAndFlyer_FlyingRemoved",
+      "lines": [27, 52],
+      "steps": [
+        {"give": "Flying Men", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "mTrickster"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Flying Men"},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": {"ref": "mTrickster"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectTapped": "Flying Men", "equals": true},
+        {"let": "noAbilities", "type": "Abilities<Ability>", "value": {"expression": "new AbilitiesImpl<>()"}},
+        {"assert": "assertAbilities", "arguments": [{"player": "Alice"}, "Flying Men", {"ref": "noAbilities"}]},
+        {"let": "flashAbility", "type": "Abilities<Ability>", "value": {"expression": "new AbilitiesImpl<>()"}},
+        {"call": "add", "on": {"ref": "flashAbility"}, "arguments": [{"read": "getInstance", "on": {"ref": "FlashAbility"}, "args": []}]},
+        {"assert": "assertAbilities", "arguments": [{"player": "Bob"}, {"ref": "mTrickster"}, {"ref": "flashAbility"}]}
+      ],
+      "skip": "Missing card definition: Flying Men"
+    },
+    {
+      "name": "test_TricksterAndFlyerBlocked_FlyingRemovedAndBlocked",
+      "lines": [54, 74],
+      "steps": [
+        {"give": "Flying Men", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "mTrickster"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Flying Men"},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "mTrickster"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Flying Men", "with": {"ref": "mTrickster"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flying Men", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "mTrickster"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "mTrickster"}, 1]}
+      ],
+      "skip": "Missing card definition: Flying Men"
+    },
+    {
+      "name": "test_TricksterBlocksFootlightFiend_Survives",
+      "lines": [76, 97],
+      "steps": [
+        {"give": "Footlight Fiend", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "mTrickster"}, "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Footlight Fiend"},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "mTrickster"}},
+        {"player": "Bob", "chooseTarget": "Footlight Fiend"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Footlight Fiend", "with": {"ref": "mTrickster"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "mTrickster"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "mTrickster"}, 1]}
+      ],
+      "skip": "Missing card definition: Footlight Fiend"
+    },
+    {
+      "name": "test_TricksterBlocksTibaltToken_Survives",
+      "lines": [99, 129],
+      "steps": [
+        {"give": "Tibalt, Rakish Instigator", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "mTrickster"}, "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2:"},
+        {"turn": 3, "player": "Alice", "attackWith": "Devil Token"},
+        {"turn": 3, "at": "declare attackers", "player": "Bob", "cast": {"ref": "mTrickster"}},
+        {"player": "Bob", "chooseTarget": "Devil Token"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Devil Token", "with": {"ref": "mTrickster"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": ["Tibalt, Rakish Instigator", {"expression": "CounterType.LOYALTY"}, 3]},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "mTrickster"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "mTrickster"}, 1]}
+      ],
+      "skip": "Missing card definition: Tibalt, Rakish Instigator"
+    }
+  ],
+  "base": "public class MerfolkTricksterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [25, 25],
+      "name": "mTrickster",
+      "type": "String",
+      "value": "Merfolk Trickster",
+      "declaration": "public final String mTrickster = \"Merfolk Trickster\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,58 @@
+{
+  "class": "org.mage.test.cards.single.fra.IdentityEchoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fra/IdentityEchoTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileAndRevealFirstCreature",
+      "lines": [23, 45],
+      "steps": [
+        {"give": {"ref": "echo"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Serra Angel", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}{R}: Exile", "options": ["Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Serra Angel", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Hill Giant",
+            {
+              "read": "getName",
+              "on": {"read": "getFromTop", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Lightning Bolt",
+            {
+              "read": "getName",
+              "on": {"read": "getFromBottom", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Serra Angel"
+    }
+  ],
+  "base": "public class IdentityEchoTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "echo", "type": "String", "value": "Identity Echo", "declaration": "private static final String echo = \"Identity Echo\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

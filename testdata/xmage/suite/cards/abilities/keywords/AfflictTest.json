@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.AfflictTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/AfflictTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBecomesBlocked",
+      "lines": [15, 29],
+      "steps": [
+        {"give": {"ref": "khenra"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "elves"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "khenra"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "khenra"}, "with": {"ref": "elves"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 19}
+      ]
+    },
+    {
+      "name": "testBecomesDoubleBlocked",
+      "lines": [31, 48],
+      "steps": [
+        {"give": {"ref": "khenra"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "elves"}, "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "khenra"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "khenra"}, "with": {"expression": "elves + \":0\""}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "khenra"}, "with": {"expression": "elves + \":1\""}},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Requires the scripted card binding khenra"
+    },
+    {
+      "name": "testNotBlocked",
+      "lines": [50, 62],
+      "steps": [
+        {"give": {"ref": "khenra"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "elves"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "khenra"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18}
+      ]
+    },
+    {
+      "name": "testRemoveAfflictCreatureAfterAfflictIsOnTheStack",
+      "lines": [65, 95],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Frontline Devastator", "to": "Alice", "in": "battlefield"},
+        {"give": "Endless Sands", "to": "Alice", "in": "battlefield"},
+        {"give": "Ruin Rat", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Frontline Devastator"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Frontline Devastator", "with": "Ruin Rat"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{2},", "options": ["Frontline Devastator"]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Frontline Devastator", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ruin Rat", "equals": 1},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Frontline Devastator"
+    }
+  ],
+  "base": "public class AfflictTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [12, 12], "name": "khenra", "type": "String", "value": "Khenra Eternal", "declaration": "private final String khenra = \"Khenra Eternal\";"},
+    {"lines": [13, 13], "name": "elves", "type": "String", "value": "Llanowar Elves", "declaration": "private final String elves = \"Llanowar Elves\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

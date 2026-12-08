@@ -1,0 +1,218 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.CrewTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/CrewTest.java"
+  },
+  "tests": [
+    {
+      "name": "crewBasicTest",
+      "lines": [35, 52],
+      "steps": [
+        {"give": {"ref": "caravan"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 3"},
+        {"player": "Alice", "choose": {"expression": "lion + \"^\" + lion"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "lion"}, true, 2]},
+        {"expectStats": {"ref": "caravan"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {"assert": "assertType", "arguments": [{"ref": "caravan"}, {"expression": "CardType.CREATURE"}, {"expression": "SubType.VEHICLE"}]}
+      ],
+      "skip": "Requires the scripted card binding caravan"
+    },
+    {
+      "name": "crewTriggerPilotTest",
+      "lines": [54, 73],
+      "steps": [
+        {"give": {"ref": "copter"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "fanatic"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": {"ref": "fanatic"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "fanatic"}, true, 1]},
+        {"expectStats": {"ref": "copter"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "copter"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertType", "arguments": [{"ref": "copter"}, {"expression": "CardType.CREATURE"}, {"expression": "SubType.VEHICLE"}]}
+      ],
+      "skip": "Requires the scripted card binding copter"
+    },
+    {
+      "name": "testThatBouncingACrewedVehicleWillUncrewIt",
+      "lines": [75, 96],
+      "steps": [
+        {"give": {"ref": "copter"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "fanatic"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "evacuation"}, "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": {"ref": "fanatic"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": {"ref": "evacuation"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "copter"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertNotType", "arguments": [{"ref": "copter"}, {"expression": "CardType.CREATURE"}]}
+      ],
+      "skip": "Requires the scripted card binding copter"
+    },
+    {
+      "name": "testGiantOx",
+      "lines": [98, 111],
+      "steps": [
+        {"give": {"ref": "ox"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "plow"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew"},
+        {"player": "Alice", "choose": {"ref": "ox"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": {"ref": "ox"}, "equals": true},
+        {"assert": "assertType", "arguments": [{"ref": "plow"}, {"expression": "CardType.CREATURE"}, true]}
+      ],
+      "skip": "Requires the scripted card binding ox"
+    },
+    {
+      "name": "testGrantedAbility",
+      "lines": [113, 132],
+      "steps": [
+        {"give": {"ref": "kotori"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "crusher"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 2"},
+        {"player": "Alice", "choose": {"ref": "kotori"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crusher"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "kotori"}, "equals": true},
+        {"assert": "assertType", "arguments": [{"ref": "crusher"}, {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": [{"ref": "crusher"}, {"expression": "CardType.CREATURE"}, {"expression": "SubType.VEHICLE"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "crusher"},
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "crusher"},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding kotori"
+    },
+    {
+      "name": "testHotshotMechanic",
+      "lines": [134, 148],
+      "steps": [
+        {"give": {"ref": "mechanic"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "express"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 4"},
+        {"player": "Alice", "choose": {"ref": "mechanic"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "mechanic"}, "equals": true},
+        {"assert": "assertType", "arguments": [{"ref": "express"}, {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": [{"ref": "express"}, {"expression": "CardType.CREATURE"}, {"expression": "SubType.VEHICLE"}]}
+      ],
+      "skip": "Requires the scripted card binding mechanic"
+    },
+    {
+      "name": "testHeartOfKiran",
+      "lines": [150, 165],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "heart"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 3"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "jace"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, 2]},
+        {"assert": "assertType", "arguments": [{"ref": "heart"}, {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": [{"ref": "heart"}, {"expression": "CardType.CREATURE"}, {"expression": "SubType.VEHICLE"}]}
+      ],
+      "skip": "Requires the scripted card binding jace"
+    }
+  ],
+  "base": "public class CrewTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {
+      "lines": [22, 22],
+      "name": "caravan",
+      "type": "String",
+      "value": "Cultivator's Caravan",
+      "declaration": "private static final String caravan = \"Cultivator's Caravan\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "fanatic",
+      "type": "String",
+      "value": "Speedway Fanatic",
+      "declaration": "private static final String fanatic = \"Speedway Fanatic\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "copter",
+      "type": "String",
+      "value": "Smuggler's Copter",
+      "declaration": "private static final String copter = \"Smuggler's Copter\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "evacuation",
+      "type": "String",
+      "value": "Evacuation",
+      "declaration": "private static final String evacuation = \"Evacuation\";"
+    },
+    {"lines": [26, 26], "name": "ox", "type": "String", "value": "Giant Ox", "declaration": "private static final String ox = \"Giant Ox\";"},
+    {"lines": [27, 27], "name": "plow", "type": "String", "value": "Colossal Plow", "declaration": "private static final String plow = \"Colossal Plow\";"},
+    {
+      "lines": [28, 28],
+      "name": "kotori",
+      "type": "String",
+      "value": "Kotori, Pilot Prodigy",
+      "declaration": "private static final String kotori = \"Kotori, Pilot Prodigy\";"
+    },
+    {
+      "lines": [29, 29],
+      "name": "crusher",
+      "type": "String",
+      "value": "Irontread Crusher",
+      "declaration": "private static final String crusher = \"Irontread Crusher\";"
+    },
+    {
+      "lines": [30, 30],
+      "name": "mechanic",
+      "type": "String",
+      "value": "Hotshot Mechanic",
+      "declaration": "private static final String mechanic = \"Hotshot Mechanic\";"
+    },
+    {
+      "lines": [31, 31],
+      "name": "express",
+      "type": "String",
+      "value": "Aradara Express",
+      "declaration": "private static final String express = \"Aradara Express\";"
+    },
+    {"lines": [32, 32], "name": "heart", "type": "String", "value": "Heart of Kiran", "declaration": "private static final String heart = \"Heart of Kiran\";"},
+    {"lines": [33, 33], "name": "jace", "type": "String", "value": "Jace Beleren", "declaration": "private static final String jace = \"Jace Beleren\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

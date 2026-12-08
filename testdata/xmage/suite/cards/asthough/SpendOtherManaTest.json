@@ -1,0 +1,182 @@
+{
+  "class": "org.mage.test.cards.asthough.SpendOtherManaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/asthough/SpendOtherManaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testColorlessCanBeUsed",
+      "lines": [20, 44],
+      "steps": [
+        {"give": "Mycosynth Lattice", "to": "Alice", "in": "battlefield"},
+        {"give": "Sydri, Galvanic Genius", "to": "Alice", "in": "battlefield"},
+        {"give": "Unknown Shores", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{U}: Target noncreature artifact becomes an artifact creature with power and toughness",
+          "options": ["Mountain"]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": "Unknown Shores", "equals": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mountain", "equals": 0}
+      ],
+      "skip": "Missing card definition: Mycosynth Lattice"
+    },
+    {
+      "name": "testOathOfNissa",
+      "lines": [53, 72],
+      "steps": [
+        {"give": "Oath of Nissa", "to": "Alice", "in": "battlefield"},
+        {"give": "Urza's Mine", "to": "Alice", "in": "battlefield"},
+        {"give": "Urza's Tower", "to": "Alice", "in": "battlefield"},
+        {"give": "Urza's Power Plant", "to": "Alice", "in": "battlefield"},
+        {"give": "Chandra, Flamecaller", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chandra, Flamecaller"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chandra, Flamecaller", "equals": 1}
+      ],
+      "skip": "Missing card definition: Oath of Nissa"
+    },
+    {
+      "name": "testOathOfNissaWithDarkPetition",
+      "lines": [82, 112],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Oath of Nissa", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Dark Petition", "to": "Alice", "in": "hand"},
+        {"give": "Nissa, Voice of Zendikar", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dark Petition", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Nissa, Voice of Zendikar"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nissa, Voice of Zendikar"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dark Petition", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Nissa, Voice of Zendikar", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nissa, Voice of Zendikar", "equals": 1}
+      ],
+      "skip": "Missing card definition: Oath of Nissa"
+    },
+    {
+      "name": "testUseSpendManaAsThoughWithManaFromPool",
+      "lines": [114, 146],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Hostage Taker", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}."},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}."},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}."},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}."},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hostage Taker"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {R}."},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {R}."},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hostage Taker", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 4]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hostage Taker"
+    },
+    {
+      "name": "test_QuicksilverElemental_Normal",
+      "lines": [148, 172],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Quicksilver Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Anaba Shaman", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must not have", "arguments": [{"player": "Alice"}, "{R}, {T}:", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}:", "options": ["Anaba Shaman"]},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "must have new ability", "arguments": [{"player": "Alice"}, "{R}, {T}:", true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{R}, {T}:", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Quicksilver Elemental"
+    },
+    {
+      "name": "test_QuicksilverElemental_Flicker",
+      "lines": [174, 208],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Quicksilver Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Anaba Shaman", "to": "Bob", "in": "battlefield"},
+        {"give": "Flicker", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must not have", "arguments": [{"player": "Alice"}, "{R}, {T}:", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}:", "options": ["Anaba Shaman"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must have new ability", "arguments": [{"player": "Alice"}, "{R}, {T}:", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flicker", "target": "Anaba Shaman"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "must save ability", "arguments": [{"player": "Alice"}, "{R}, {T}:", true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{R}, {T}:", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flicker", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Quicksilver Elemental"
+    },
+    {
+      "name": "testFoodChainWithChromaticOrrery",
+      "lines": [217, 244],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Adriana, Captain of the Guard", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Food Chain", "to": "Alice", "in": "battlefield"},
+        {"give": "Chromatic Orrery", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile a creature you control"},
+        {"player": "Alice", "choose": "Pillarfield Ox"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Adriana, Captain of the Guard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "expect": {"read": "isEmpty", "on": {"read": "getConditionalMana", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": []}, "args": []},
+          "equals": true,
+          "message": "Mana pool of conditional mana has to be empty"
+        },
+        {"expectCount": "exile", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Adriana, Captain of the Guard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Adriana, Captain of the Guard"
+    },
+    {
+      "name": "testChromaticOrrery",
+      "lines": [246, 262],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Adriana, Captain of the Guard", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Chromatic Orrery", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Adriana, Captain of the Guard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Adriana, Captain of the Guard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Adriana, Captain of the Guard"
+    }
+  ],
+  "base": "public class SpendOtherManaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

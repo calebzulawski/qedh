@@ -1,0 +1,328 @@
+{
+  "class": "org.mage.test.cards.single.mh3.PrimalPrayersTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/PrimalPrayersTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DoesntGiveFlash_RegularCast",
+      "lines": [29, 44],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "prayers"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: regular cast at sorcery",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "2: not able to use regular cast at wrong timing",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding prayers"
+    },
+    {
+      "name": "test_GiveFlash_EnergyAlternativeCost",
+      "lines": [46, 68],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "prayers"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "prayers"}, "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: alternative cast at sorcery",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "2: able to use alternative cast at instant timing",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Grizzly Bears", "waitForResolution": true},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay {E}"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 1",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 1]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding prayers"
+    },
+    {
+      "name": "test_UseEnergy",
+      "lines": [70, 96],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 3},
+        {"give": {"ref": "prayers"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "prayers"}, "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: energy counter is 2",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears", "waitForResolution": true},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay {E}"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: energy counter is 1",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 1]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears", "waitForResolution": true},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay {E}"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "no more energy to cast third Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "3: energy counter is 0",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 0]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding prayers"
+    },
+    {
+      "name": "test_PayManaStill",
+      "lines": [98, 118],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "prayers"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "prayers"}, "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: energy counter is 2",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears", "waitForResolution": true},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: energy counter is still 2",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 6]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding prayers"
+    },
+    {
+      "name": "test_CanNotCastWithoutEnergyAsFlash",
+      "lines": [120, 143],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "prayers"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "prayers"}, "waitForResolution": true},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 2",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"upstream": "throw_statement", "source": "throw new IllegalStateException(\"Execute went without error\");"}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Choice key\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about missing the choice for the alternative cost, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding prayers"
+    },
+    {
+      "name": "test_CanNotCastWithOmniscienceAsFlash",
+      "lines": [145, 169],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Omniscience", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "prayers"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "prayers"}, "waitForResolution": true},
+        {"player": "Alice", "choose": "Cast without paying its mana cost (source: Omniscience"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 2",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Grizzly Bears", "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"upstream": "throw_statement", "source": "throw new IllegalStateException(\"Execute went without error\");"}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Choose an alternative cost\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about missing the choice for the alternative cost, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Omniscience"
+    }
+  ],
+  "base": "public class PrimalPrayersTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "prayers",
+      "type": "String",
+      "value": "Primal Prayers",
+      "declaration": "private static final String prayers = \"Primal Prayers\";"
+    },
+    {
+      "helper": "private static void checkEnergyCount(String message, Player player, int expected)",
+      "lines": [25, 27],
+      "steps": [
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "message"},
+            {"ref": "expected"},
+            {"read": "getCountersCount", "on": {"ref": "player"}, "args": [{"expression": "CounterType.ENERGY"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

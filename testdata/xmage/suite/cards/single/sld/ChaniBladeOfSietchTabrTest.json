@@ -1,0 +1,91 @@
+{
+  "class": "org.mage.test.cards.single.sld.ChaniBladeOfSietchTabrTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/sld/ChaniBladeOfSietchTabrTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDesertLandfallGrantsAbilities",
+      "lines": [18, 35],
+      "steps": [
+        {"give": {"ref": "CHANI"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Desert", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Desert"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Desert"
+    },
+    {
+      "name": "testNonDesertLandfallOnlyAddsCounter",
+      "lines": [37, 54],
+      "steps": [
+        {"give": {"ref": "CHANI"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            false
+          ]
+        },
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, false]}
+      ],
+      "skip": "Requires the scripted card binding CHANI"
+    }
+  ],
+  "base": "public class ChaniBladeOfSietchTabrTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "CHANI",
+      "type": "String",
+      "value": "Chani, Blade of Sietch Tabr",
+      "declaration": "private static final String CHANI = \"Chani, Blade of Sietch Tabr\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

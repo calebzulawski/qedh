@@ -1,0 +1,68 @@
+{
+  "class": "org.mage.test.cards.single.emn.NephaliaAcademyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/emn/NephaliaAcademyTest.java"
+  },
+  "tests": [
+    {
+      "name": "testReplacementEffectBySpell",
+      "lines": [19, 39],
+      "steps": [
+        {"give": "Duress", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Nephalia Academy", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Duress"},
+        {"player": "Alice", "choose": "Giant Growth"},
+        {"player": "Bob", "choose": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Duress", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Giant Growth", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Growth", "equals": 0},
+        {"expectCount": "library", "player": "Bob", "card": "Giant Growth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Duress"
+    },
+    {
+      "name": "testDeclineReplacementEffectBySpell",
+      "lines": [41, 60],
+      "steps": [
+        {"give": "Duress", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Nephalia Academy", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Duress"},
+        {"player": "Alice", "choose": "Giant Growth"},
+        {"player": "Bob", "choose": false},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Duress", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Giant Growth", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Growth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Duress"
+    },
+    {
+      "name": "testShouldNotApplyToOwnDiscardSpell",
+      "lines": [62, 84],
+      "steps": [
+        {"give": "Nephalia Academy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Sift", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sift"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sift", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nephalia Academy"
+    }
+  ],
+  "base": "public class NephaliaAcademyTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

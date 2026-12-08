@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single.hou.AbandonedSarcophagusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/hou/AbandonedSarcophagusTest.java"
+  },
+  "tests": [
+    {
+      "name": "castNonLandFromGraveyard",
+      "lines": [14, 29],
+      "steps": [
+        {"give": "Abandoned Sarcophagus", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Astral Drift", "to": "Alice", "in": "graveyard"},
+        {"give": "Ash Barrens", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Astral Drift"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before play", "arguments": [{"player": "Alice"}, "Play Ash Barrens", false]},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Astral Drift", "equals": 1}
+      ],
+      "skip": "Missing card definition: Abandoned Sarcophagus"
+    },
+    {
+      "name": "cycledCardGoesToGraveyard",
+      "lines": [52, 73],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 5},
+        {"give": "Abandoned Sarcophagus", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Astral Drift", "to": "Alice", "in": "hand"},
+        {"give": "Ash Barrens", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Basic landcycling"},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Abandoned Sarcophagus"
+    },
+    {
+      "name": "nonCycledCardGoesToExile",
+      "lines": [78, 100],
+      "steps": [
+        {"give": "Abandoned Sarcophagus", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Astral Drift", "to": "Alice", "in": "hand"},
+        {"give": "Ash Barrens", "to": "Alice", "in": "hand"},
+        {"give": "Beast Within", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Astral Drift", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Ash Barrens"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Beast Within", "target": "Astral Drift"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Beast Within", "target": "Ash Barrens"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Abandoned Sarcophagus"
+    }
+  ],
+  "base": "public class AbandonedSarcophagusTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

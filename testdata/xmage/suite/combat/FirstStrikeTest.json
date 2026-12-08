@@ -1,0 +1,497 @@
+{
+  "class": "org.mage.test.combat.FirstStrikeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/FirstStrikeTest.java"
+  },
+  "tests": [
+    {
+      "name": "firstStrikeAttacker",
+      "lines": [52, 66],
+      "steps": [
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "knight"}, "with": {"ref": "bears"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "knight"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "firstStrikeBlocker",
+      "lines": [68, 82],
+      "steps": [
+        {"give": {"ref": "knight"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bears"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bears"}, "with": {"ref": "knight"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "knight"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "firstStrikeBoth",
+      "lines": [84, 101],
+      "steps": [
+        {"give": {"ref": "bodyguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sentry"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bodyguard"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bodyguard"}, "with": {"ref": "sentry"}},
+        {
+          "turn": 1,
+          "at": "first combat damage",
+          "check": "checkDamage",
+          "label": "after first strike",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bodyguard"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "first combat damage", "check": "checkDamage", "label": "after first strike", "arguments": [{"player": "Bob"}, {"ref": "sentry"}, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bodyguard"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "sentry"}, "equals": 1}
+      ]
+    },
+    {
+      "name": "doubleStrikePump",
+      "lines": [103, 118],
+      "steps": [
+        {"give": {"ref": "blademaster"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "blademaster"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike damage", "arguments": [{"player": "Bob"}, 19]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectStats": {"ref": "blademaster"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding blademaster"
+    },
+    {
+      "name": "firstStrikeGainedAttacker",
+      "lines": [120, 139],
+      "steps": [
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "fury"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "piker"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "piker"}, "with": {"ref": "bears"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": {"ref": "fury"}, "options": [{"ref": "piker"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "piker"}, "equals": 0},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "piker"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "firstStrikeGainedBlocker",
+      "lines": [141, 160],
+      "steps": [
+        {"give": {"ref": "piker"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "fury"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bears"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bears"}, "with": {"ref": "piker"}},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": {"ref": "fury"}, "options": [{"ref": "piker"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "piker"}, "equals": 0},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "piker"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "firstStrikeGainedBothDie",
+      "lines": [162, 180],
+      "steps": [
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "fury"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "knight"}, "with": {"ref": "bears"}},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": {"ref": "fury"}, "options": [{"ref": "bears"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "knight"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "firstStrikeGainedMidCombat",
+      "lines": [182, 200],
+      "steps": [
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "ghoul"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "fury"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ghoul"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike", "arguments": [{"player": "Bob"}, 18]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "cast": {"ref": "fury"}, "options": [{"ref": "ghoul"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "firstStrikeLostMidCombat",
+      "lines": [202, 226],
+      "steps": [
+        {"give": {"ref": "centaur"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "urchin"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "runemark"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "runemark"}, "options": [{"ref": "centaur"}]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "first strike gained",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "centaur"},
+            {"expression": "FirstStrikeAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "centaur"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike", "arguments": [{"player": "Bob"}, 15]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "activate": "Sacrifice "},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 15},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "centaur"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding centaur"
+    },
+    {
+      "name": "doubleStrikeGainedMidCombat",
+      "lines": [228, 245],
+      "steps": [
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "cleave"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike", "arguments": [{"player": "Bob"}, 18]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "cast": {"ref": "cleave"}, "options": [{"ref": "knight"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 16},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "knight"},
+            {"read": "getInstance", "on": {"ref": "DoubleStrikeAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "doubleStrikeLostMidCombat",
+      "lines": [247, 269],
+      "steps": [
+        {"give": {"ref": "wolverine"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"give": "Prey Upon", "to": "Alice", "in": "graveyard"},
+        {"give": "Heap Doll", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "has double strike",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "wolverine"},
+            {"expression": "DoubleStrikeAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wolverine"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike", "arguments": [{"player": "Bob"}, 17]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "activate": "Sacrifice "},
+        {"player": "Alice", "chooseTarget": "Divination"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "wolverine"},
+            {"read": "getInstance", "on": {"ref": "DoubleStrikeAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Divination"
+    },
+    {
+      "name": "firstStrikeLostDoubleStrikeGained",
+      "lines": [271, 300],
+      "steps": [
+        {"give": {"ref": "centaur"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "urchin"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "runemark"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cleave"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "runemark"}, "options": [{"ref": "centaur"}]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "first strike gained",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "centaur"},
+            {"expression": "FirstStrikeAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "no double strike",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "centaur"},
+            {"expression": "DoubleStrikeAbility.class"},
+            false
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "centaur"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike", "arguments": [{"player": "Bob"}, 15]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "activate": "Sacrifice "},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 1, "at": "first combat damage", "waitForStack": true},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "cast": {"ref": "cleave"}, "options": [{"ref": "centaur"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 10},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "centaur"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "centaur"},
+            {"read": "getInstance", "on": {"ref": "DoubleStrikeAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding centaur"
+    },
+    {
+      "name": "damageDealtInBetween",
+      "lines": [302, 330],
+      "steps": [
+        {"let": "fall", "type": "String", "value": "Fall of the Hammer"},
+        {"let": "hatchling", "type": "String", "value": "Kraken Hatchling"},
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "ghoul"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "hatchling"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "fall"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ghoul"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "after first strike", "arguments": [{"player": "Bob"}, 18]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "cast": {"ref": "fall"}},
+        {"player": "Alice", "chooseTarget": {"ref": "ghoul"}},
+        {"player": "Alice", "chooseTarget": {"ref": "hatchling"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 15},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "hatchling"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "firstStrikeDamagePrevented",
+      "lines": [332, 355],
+      "steps": [
+        {"let": "prevention", "type": "String", "value": "Dazzling Reflection"},
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "ghoul"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "prevention"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ghoul"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": {"ref": "prevention"}, "options": [{"ref": "knight"}]},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "life gained", "arguments": [{"player": "Alice"}, 22]},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "damage prevented", "arguments": [{"player": "Bob"}, 20]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "firstStrikeZeroDamage",
+      "lines": [357, 377],
+      "steps": [
+        {"let": "rograkh", "type": "String", "value": "Rograkh, Son of Rohgahh"},
+        {"let": "battlegrowth", "type": "String", "value": "Battlegrowth"},
+        {"give": {"ref": "rograkh"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "battlegrowth"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "rograkh"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "cast": {"ref": "battlegrowth"}, "options": [{"ref": "rograkh"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectStats": {"ref": "rograkh"}, "controller": "Alice", "power": 1, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding rograkh"
+    },
+    {
+      "name": "ninjutsuTwice",
+      "lines": [379, 415],
+      "steps": [
+        {"let": "moonblade", "type": "String", "value": "Moonblade Shinobi"},
+        {"let": "ambusher", "type": "String", "value": "Mukotai Ambusher"},
+        {"give": {"ref": "moonblade"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "ambusher"}, "to": "Alice", "in": "hand"},
+        {"give": "Celebrity Fencer", "to": "Alice", "in": "battlefield"},
+        {"give": "Knighthood", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "moonblade"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "first combat damage", "check": "checkLife", "label": "first strike damage dealt", "arguments": [{"player": "Bob"}, 17]},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "activate": "Ninjutsu {1}{B}"},
+        {"player": "Alice", "choose": {"ref": "moonblade"}},
+        {"turn": 1, "at": "first combat damage", "waitForStack": true},
+        {"turn": 1, "at": "first combat damage", "player": "Alice", "activate": "Ninjutsu {2}{U}"},
+        {"player": "Alice", "choose": {"ref": "ambusher"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 14},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Illusion Token", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Celebrity Fencer", {"expression": "CounterType.P1P1"}, 4]}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class FirstStrikeTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [35, 35], "name": "knight", "type": "String", "value": "White Knight", "declaration": "private static final String knight = \"White Knight\";"},
+    {"lines": [36, 36], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [37, 37], "name": "piker", "type": "String", "value": "Goblin Piker", "declaration": "private static final String piker = \"Goblin Piker\";"},
+    {"lines": [38, 38], "name": "ghoul", "type": "String", "value": "Warpath Ghoul", "declaration": "private static final String ghoul = \"Warpath Ghoul\";"},
+    {
+      "lines": [39, 39],
+      "name": "centaur",
+      "type": "String",
+      "value": "Centaur Courser",
+      "declaration": "private static final String centaur = \"Centaur Courser\";"
+    },
+    {
+      "lines": [40, 40],
+      "name": "sentry",
+      "type": "String",
+      "value": "Dragon's Eye Sentry",
+      "declaration": "private static final String sentry = \"Dragon's Eye Sentry\";"
+    },
+    {
+      "lines": [41, 41],
+      "name": "bodyguard",
+      "type": "String",
+      "value": "Anaba Bodyguard",
+      "declaration": "private static final String bodyguard = \"Anaba Bodyguard\";"
+    },
+    {
+      "lines": [42, 42],
+      "name": "blademaster",
+      "type": "String",
+      "value": "Markov Blademaster",
+      "declaration": "private static final String blademaster = \"Markov Blademaster\";"
+    },
+    {
+      "lines": [43, 43],
+      "name": "wolverine",
+      "type": "String",
+      "value": "Spelleater Wolverine",
+      "declaration": "private static final String wolverine = \"Spelleater Wolverine\";"
+    },
+    {"lines": [44, 44], "name": "fury", "type": "String", "value": "Kindled Fury", "declaration": "private static final String fury = \"Kindled Fury\";"},
+    {
+      "lines": [45, 45],
+      "name": "runemark",
+      "type": "String",
+      "value": "Mardu Runemark",
+      "declaration": "private static final String runemark = \"Mardu Runemark\";"
+    },
+    {"lines": [48, 48], "name": "urchin", "type": "String", "value": "Bile Urchin", "declaration": "private static final String urchin = \"Bile Urchin\";"},
+    {"lines": [50, 50], "name": "cleave", "type": "String", "value": "Double Cleave", "declaration": "private static final String cleave = \"Double Cleave\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

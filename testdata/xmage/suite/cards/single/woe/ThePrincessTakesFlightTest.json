@@ -1,0 +1,185 @@
+{
+  "class": "org.mage.test.cards.single.woe.ThePrincessTakesFlightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/ThePrincessTakesFlightTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SimplePlay",
+      "lines": [23, 54],
+      "steps": [
+        {"give": {"ref": "flight"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "flight"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "after I, exiled Memnite", "arguments": [{"player": "Bob"}, "Memnite", 1]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "after II, 4/4 Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "2 + 2"},
+            {"expression": "2 + 2"}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "after II, flying Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "second main", "check": "checkExileCount", "label": "after II, still exiled Memnite", "arguments": [{"player": "Bob"}, "Memnite", 1]},
+        {"turn": 4, "at": "second main", "check": "checkPT", "label": "4: back to 2/2 Bears", "arguments": [{"player": "Alice"}, "Grizzly Bears", 2, 2]},
+        {
+          "turn": 4,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "4: back to non-flying Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "FlyingAbility.class"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding flight"
+    },
+    {
+      "name": "testFlicker",
+      "lines": [55, 81],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "flight"}, "to": "Alice", "in": "hand"},
+        {"give": "Flicker of Fate", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "flight"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flicker of Fate", "options": [{"ref": "flight"}]},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [2]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Memnite exiled first", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Bear not yet exiled", "arguments": [{"player": "Alice"}, "Grizzly Bears", 0]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Bear exiled", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "flight"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Flicker of Fate"
+    },
+    {
+      "name": "test_TokenCopy",
+      "lines": [83, 117],
+      "steps": [
+        {"give": {"ref": "flight"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swords to Plowshares", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ondu Spiritdancer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "flight"}},
+        {"player": "Alice", "choose": "I - "},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "after I, exiled Memnite", "arguments": [{"player": "Bob"}, "Memnite", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "after I, exiled Grizzly Bears",
+          "arguments": [
+            {"player": "Bob"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Swords to Plowshares", "target": "Ondu Spiritdancer"},
+        {"player": "Alice", "choose": "II - "},
+        {"player": "Alice", "choose": "III - "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Swords to Plowshares"
+    },
+    {
+      "name": "test_SpellCopy",
+      "lines": [118, 150],
+      "steps": [
+        {"give": {"ref": "flight"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swords to Plowshares", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "The Sixth Doctor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "flight"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "after I, exiled Memnite", "arguments": [{"player": "Bob"}, "Memnite", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "after I, exiled Grizzly Bears",
+          "arguments": [
+            {"player": "Bob"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Swords to Plowshares", "target": "The Sixth Doctor"},
+        {"player": "Alice", "choose": "II - "},
+        {"player": "Alice", "choose": "III - "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Swords to Plowshares"
+    }
+  ],
+  "base": "public class ThePrincessTakesFlightTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "flight",
+      "type": "String",
+      "value": "The Princess Takes Flight",
+      "declaration": "private static final String flight = \"The Princess Takes Flight\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

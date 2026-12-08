@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.single.clb.WyllsReversalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/clb/WyllsReversalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCannotTargetAbilityWithoutTargets",
+      "lines": [10, 31],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Etali, Primal Conqueror", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Wyll's Reversal", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Etali, Primal Conqueror"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Bob"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "etb trigger on stack", "arguments": [{"player": "Bob"}, "When {this} enters", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "ability has no targets",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "\"Cast \" + \"Wyll's Reversal\""},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Etali, Primal Conqueror", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Wyll's Reversal", "equals": 1}
+      ],
+      "skip": "Missing card definition: Etali, Primal Conqueror"
+    },
+    {
+      "name": "testCanTargetSpellWithTargets",
+      "lines": [33, 52],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Wyll's Reversal", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "spell has targets",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Wyll's Reversal",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Bob", "card": "Wyll's Reversal", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wyll's Reversal"
+    },
+    {
+      "name": "testRoll14DoesNotCopy",
+      "lines": [54, 74],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Wyll's Reversal", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Wyll's Reversal", "target": "Lightning Bolt"},
+        {"call": "setDieRollResult", "arguments": [{"player": "Bob"}, 14]},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Wyll's Reversal"
+    },
+    {
+      "name": "testRoll15Copies",
+      "lines": [76, 97],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Wyll's Reversal", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Wyll's Reversal", "target": "Lightning Bolt"},
+        {"call": "setDieRollResult", "arguments": [{"player": "Bob"}, 15]},
+        {"player": "Bob", "choose": false},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - (2 * 3)"}}
+      ],
+      "skip": "Missing card definition: Wyll's Reversal"
+    }
+  ],
+  "base": "public class WyllsReversalTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.cards.single.neo.VesselOfTheAllConsumingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/neo/VesselOfTheAllConsumingTest.java"
+  },
+  "tests": [
+    {
+      "name": "doubleStrike",
+      "lines": [30, 60],
+      "steps": [
+        {"let": "conviction", "type": "String", "value": "True Conviction"},
+        {"give": {"ref": "hidetsugu"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "conviction"}, "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "hidetsugu"}, {"expression": "CounterType.LORE"}, 3]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "post flip", "arguments": [{"player": "Alice"}, {"ref": "vessel"}, 1]},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "vessel"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "precombat", "arguments": [{"player": "Alice"}, {"ref": "vessel"}, 5, 5]},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "vessel"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "combat damage", "check": "checkLife", "label": "post damage", "arguments": [{"player": "Bob"}, {"expression": "20 - 5 - 6"}]},
+        {
+          "turn": 3,
+          "at": "combat damage",
+          "check": "checkStackObject",
+          "label": "post damage",
+          "arguments": [
+            {"player": "Alice"},
+            "Whenever {this} deals damage to a player",
+            1
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "combat damage"}},
+        {"run": true},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]}
+      ],
+      "skip": "Requires the scripted card binding hidetsugu"
+    }
+  ],
+  "base": "public class VesselOfTheAllConsumingTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "vessel",
+      "type": "String",
+      "value": "Vessel of the All-Consuming",
+      "declaration": "private static final String vessel = \"Vessel of the All-Consuming\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "hidetsugu",
+      "type": "String",
+      "value": "Hidetsugu Consumes All",
+      "declaration": "private static final String hidetsugu = \"Hidetsugu Consumes All\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

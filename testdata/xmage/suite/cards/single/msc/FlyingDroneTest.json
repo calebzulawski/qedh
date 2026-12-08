@@ -1,0 +1,127 @@
+{
+  "class": "org.mage.test.cards.single.msc.FlyingDroneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/FlyingDroneTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_FullCost",
+      "lines": [28, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "drone"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "loot"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectTapped": {"ref": "drone"}, "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding drone"
+    },
+    {
+      "name": "test_ReducedAfterAnotherFlyingCreatureEntered",
+      "lines": [47, 68],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "drone"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ornithopter"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "no mana before", "arguments": [{"player": "Alice"}, {"ref": "loot"}, false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ornithopter"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "only tap after", "arguments": [{"player": "Alice"}, {"ref": "loot"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "loot"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "drone"}, "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding drone"
+    },
+    {
+      "name": "test_SelfEnteringDoesNotReduce",
+      "lines": [70, 93],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fervor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "drone"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "drone"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "loot"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 4]},
+        {"expectTapped": {"ref": "drone"}, "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding fervor"
+    },
+    {
+      "name": "test_SelfEnteringDoesNotReduce_NoMana",
+      "lines": [95, 111],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fervor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "drone"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "drone"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "not reduced", "arguments": [{"player": "Alice"}, {"ref": "loot"}, false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "drone"}, "equals": false}
+      ],
+      "skip": "Requires the scripted card binding fervor"
+    },
+    {
+      "name": "test_NonFlyingCreatureDoesNotReduce",
+      "lines": [113, 129],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "drone"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "memnite"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "not reduced", "arguments": [{"player": "Alice"}, {"ref": "loot"}, false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectTapped": {"ref": "drone"}, "equals": false}
+      ],
+      "skip": "Requires the scripted card binding drone"
+    }
+  ],
+  "base": "public class FlyingDroneTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "drone", "type": "String", "value": "Flying Drone", "declaration": "private static final String drone = \"Flying Drone\";"},
+    {
+      "lines": [21, 21],
+      "name": "loot",
+      "type": "String",
+      "value": "{1}{U}, {T}: Draw a card, then discard a card.",
+      "declaration": "private static final String loot = \"{1}{U}, {T}: Draw a card, then discard a card.\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "ornithopter",
+      "type": "String",
+      "value": "Ornithopter",
+      "declaration": "private static final String ornithopter = \"Ornithopter\";"
+    },
+    {"lines": [24, 24], "name": "memnite", "type": "String", "value": "Memnite", "declaration": "private static final String memnite = \"Memnite\";"},
+    {"lines": [25, 25], "name": "fervor", "type": "String", "value": "Fervor", "declaration": "private static final String fervor = \"Fervor\";"},
+    {"lines": [26, 26], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

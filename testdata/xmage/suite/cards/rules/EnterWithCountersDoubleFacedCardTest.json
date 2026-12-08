@@ -1,0 +1,240 @@
+{
+  "class": "org.mage.test.cards.rules.EnterWithCountersDoubleFacedCardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/EnterWithCountersDoubleFacedCardTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReturnFromGraveyardWithCounter_GracefulRestoration",
+      "lines": [20, 36],
+      "steps": [
+        {"give": "Graceful Restoration", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Graceful Restoration"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"ref": "kytheon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Graceful Restoration"
+    },
+    {
+      "name": "test_ExileThenReturnWithCounter_PlanarIncision",
+      "lines": [38, 53],
+      "steps": [
+        {"give": "Planar Incision", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Planar Incision", "options": [{"ref": "kytheon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Planar Incision"
+    },
+    {
+      "name": "test_DiesAndReturnWithCounter_FeignDeath",
+      "lines": [55, 75],
+      "steps": [
+        {"give": "Feign Death", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Feign Death", "options": [{"ref": "kytheon"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "kytheon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectTapped": {"ref": "kytheon"}, "equals": true}
+      ],
+      "skip": "Missing card definition: Feign Death"
+    },
+    {
+      "name": "test_CustomEffect_GhostVacuum",
+      "lines": [77, 98],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "kytheon"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": [{"ref": "kytheon"}]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.FLYING"}, 1]}
+      ],
+      "skip": "Missing card definition: Ghost Vacuum"
+    },
+    {
+      "name": "test_DiesAndReturnsTransformedWithCounters_OjerPakpatiq",
+      "lines": [100, 116],
+      "steps": [
+        {"give": "Ojer Pakpatiq, Deepest Epoch", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Ojer Pakpatiq, Deepest Epoch"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Temple of Cyclical Time", "equals": 1},
+        {"expectTapped": "Temple of Cyclical Time", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Temple of Cyclical Time", {"expression": "CounterType.TIME"}, 3]}
+      ],
+      "skip": "Missing card definition: Ojer Pakpatiq, Deepest Epoch"
+    },
+    {
+      "name": "test_FlashbackAndReturnsTransformedWithCounter_EsperOrigins",
+      "lines": [118, 140],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Esper Origins", "to": "Alice", "in": "graveyard"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Summon: Esper Maduin", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Summon: Esper Maduin", {"expression": "CounterType.FINALITY"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Summon: Esper Maduin", {"expression": "CounterType.LORE"}, 1]}
+      ],
+      "skip": "Missing card definition: Esper Origins"
+    },
+    {
+      "name": "test_ModalBackFaceDiesAndReturnsFrontFaceWithCounter_FeignDeath",
+      "lines": [142, 173],
+      "steps": [
+        {"give": "Feign Death", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plargg, Dean of Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Augusta, Dean of Order"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "Augusta on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Augusta, Dean of Order",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Feign Death", "target": "Augusta, Dean of Order"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Augusta, Dean of Order"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plargg, Dean of Chaos", "equals": 1},
+        {"expectTapped": "Plargg, Dean of Chaos", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Plargg, Dean of Chaos", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Feign Death"
+    },
+    {
+      "name": "test_ModalBackFaceDiesAndReturnsFrontFaceWithCounter_LuminousBroodmoth",
+      "lines": [175, 199],
+      "steps": [
+        {"give": "Luminous Broodmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Plargg, Dean of Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Augusta, Dean of Order"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "Augusta on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Augusta, Dean of Order",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Augusta, Dean of Order"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plargg, Dean of Chaos", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Plargg, Dean of Chaos", {"expression": "CounterType.FLYING"}, 1]}
+      ],
+      "skip": "Missing card definition: Luminous Broodmoth"
+    },
+    {
+      "name": "test_ModalBackFaceDiesAndReturnsFrontFaceWithCounter_UnholyIndenture",
+      "lines": [201, 230],
+      "steps": [
+        {"give": "Unholy Indenture", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plargg, Dean of Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Augusta, Dean of Order"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "Augusta on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Augusta, Dean of Order",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unholy Indenture", "target": "Augusta, Dean of Order"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Augusta, Dean of Order"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plargg, Dean of Chaos", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Plargg, Dean of Chaos", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Unholy Indenture"
+    },
+    {
+      "name": "test_ReturnModalCardFromGraveyardWithCounter_UnbreakableBond",
+      "lines": [232, 249],
+      "steps": [
+        {"give": "Unbreakable Bond", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plargg, Dean of Chaos", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unbreakable Bond", "target": "Plargg, Dean of Chaos"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plargg, Dean of Chaos", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Plargg, Dean of Chaos", {"expression": "CounterType.LIFELINK"}, 1]}
+      ],
+      "skip": "Missing card definition: Unbreakable Bond"
+    }
+  ],
+  "base": "public class EnterWithCountersDoubleFacedCardTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "kytheon",
+      "type": "String",
+      "value": "Kytheon, Hero of Akros",
+      "declaration": "private static final String kytheon = \"Kytheon, Hero of Akros\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

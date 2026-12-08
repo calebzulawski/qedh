@@ -1,0 +1,197 @@
+{
+  "class": "org.mage.test.cards.single.trk.KiraNerysFirebrandTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/KiraNerysFirebrandTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EnterAttacking_AmbushViper",
+      "lines": [23, 42],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (2 + 1)"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_EnterAttacking_CollectedCompany",
+      "lines": [44, 72],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Collected Company", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Collected Company"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Elite Vanguard"},
+        {"player": "Alice", "choose": "Whenever another creature you control enters"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"expectTapped": "Elite Vanguard", "equals": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (2 + 1) - (2 + 1)"}}
+      ],
+      "skip": "Missing card definition: Collected Company"
+    },
+    {
+      "name": "test_EnterAttacking_RaiseTheAlarm",
+      "lines": [74, 94],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Raise the Alarm"},
+        {"player": "Alice", "choose": "Whenever another creature you control enters"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Soldier Token", true, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (1 + 1) - (1 + 1)"}}
+      ],
+      "skip": "Missing card definition: Raise the Alarm"
+    },
+    {
+      "name": "test_EnterAttacking_CacklingCounterpart",
+      "lines": [96, 116],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Cackling Counterpart", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Grizzly Bears", true, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (2 + 1)"}}
+      ],
+      "skip": "Missing card definition: Cackling Counterpart"
+    },
+    {
+      "name": "test_EnterAttacking_DoubleMajor",
+      "lines": [118, 148],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Ambush Viper"},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [1]},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [1]},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Double Major", "options": ["Ambush Viper", "Ambush Viper"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ambush Viper", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Ambush Viper", true, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (2 + 1) - (2 + 1)"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_EnterAttacking_HanweirGarrison",
+      "lines": [150, 167],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Hanweir Garrison", "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Hanweir Garrison", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever another creature you control enters"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Human Token", true, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (1 + 1) - (1 + 1)"}}
+      ],
+      "skip": "Missing card definition: Hanweir Garrison"
+    },
+    {
+      "name": "test_NotEnterAttacking_MainPhase",
+      "lines": [169, 185],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": false},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_NotEnterAttacking_BeginningOfCombat",
+      "lines": [187, 207],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 3, "at": "beginning of combat", "player": "Alice", "cast": "Ambush Viper"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": false},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_NotEnterAttacking_OpponentCreature",
+      "lines": [209, 228],
+      "steps": [
+        {"give": {"ref": "KIRA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Bob", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": false},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    }
+  ],
+  "base": "public class KiraNerysFirebrandTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "KIRA",
+      "type": "String",
+      "value": "Kira Nerys, Firebrand",
+      "declaration": "private static final String KIRA = \"Kira Nerys, Firebrand\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

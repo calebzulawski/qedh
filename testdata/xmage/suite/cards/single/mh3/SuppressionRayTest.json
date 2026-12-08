@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.single.mh3.SuppressionRayTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/SuppressionRayTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [26, 59],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Zodiac Dog", "to": "Alice", "in": "battlefield"},
+        {"give": "Zodiac Goat", "to": "Bob", "in": "battlefield"},
+        {"give": "Zodiac Horse", "to": "Bob", "in": "battlefield"},
+        {"give": "Zodiac Rabbit", "to": "Bob", "in": "battlefield"},
+        {"give": "Zodiac Pig", "to": "Bob", "in": "battlefield"},
+        {"give": "Suppression Ray", "to": "Alice", "in": "hand"},
+        {"give": "Aethertide Whale", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 11},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aethertide Whale", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Suppression Ray", "target": {"player": "Bob"}},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 3]},
+        {"player": "Alice", "choose": "Zodiac Pig^Zodiac Rabbit"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": "Zodiac Dog", "equals": false},
+        {"expectTapped": "Zodiac Goat", "equals": true},
+        {"expectTapped": "Zodiac Horse", "equals": true},
+        {"expectTapped": "Zodiac Rabbit", "equals": true},
+        {"expectTapped": "Zodiac Pig", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Zodiac Dog", {"expression": "CounterType.STUN"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Zodiac Goat", {"expression": "CounterType.STUN"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Zodiac Horse", {"expression": "CounterType.STUN"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Zodiac Rabbit", {"expression": "CounterType.STUN"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Zodiac Pig", {"expression": "CounterType.STUN"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, {"expression": "6 - 3"}]}
+      ],
+      "skip": "Missing card definition: Zodiac Dog"
+    }
+  ],
+  "base": "public class SuppressionRayTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [24, 24], "name": "ray", "type": "String", "value": "Suppression Ray", "declaration": "private static final String ray = \"Suppression Ray\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

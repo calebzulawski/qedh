@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.single.aer.AjanisAidTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/aer/AjanisAidTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DamageOnCreature_Prevent",
+      "lines": [21, 40],
+      "steps": [
+        {"give": {"ref": "aid"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Goblin Piker", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 0]},
+        {"expectTapped": "Goblin Piker", "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "aid"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Caelorna, Coral Tyrant"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent",
+      "lines": [42, 59],
+      "steps": [
+        {"give": {"ref": "aid"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectTapped": "Goblin Piker", "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "aid"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding aid"
+    },
+    {
+      "name": "test_DamageNonCombat_NoPrevent",
+      "lines": [61, 76],
+      "steps": [
+        {"give": {"ref": "aid"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Prodigal Pyromancer", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": "Prodigal Pyromancer"},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "{T}: ", "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "aid"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding aid"
+    }
+  ],
+  "base": "public class AjanisAidTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [19, 19], "name": "aid", "type": "String", "value": "Ajani's Aid", "declaration": "private static final String aid = \"Ajani's Aid\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

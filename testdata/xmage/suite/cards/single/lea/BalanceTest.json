@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.lea.BalanceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lea/BalanceTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBalance",
+      "lines": [10, 39],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Balance", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balance"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Runeclaw Bear", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Balance", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Runeclaw Bear", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balance", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Swamp", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Runeclaw Bear", "equals": 2},
+        {"expectCount": "hand", "player": "Bob", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swamp", "equals": 2}
+      ],
+      "skip": "Missing card definition: Balance"
+    },
+    {
+      "name": "test_LandsAndCardsAreSeparateEvents",
+      "lines": [41, 74],
+      "steps": [
+        {"empty": "hand", "of": "Bob"},
+        {"give": "Balance", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Titania, Voice of Gaea", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balance"},
+        {"player": "Alice", "choose": "Forest"},
+        {"player": "Bob", "choose": "Swamp"},
+        {"player": "Alice", "choose": "Titania, Voice of Gaea"},
+        {"player": "Bob", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Whenever one or more land cards"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Plains", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2 + 2"}}
+      ],
+      "skip": "Missing card definition: Balance"
+    }
+  ],
+  "base": "public class BalanceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

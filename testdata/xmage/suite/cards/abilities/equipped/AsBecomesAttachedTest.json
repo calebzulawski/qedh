@@ -1,0 +1,64 @@
+{
+  "class": "org.mage.test.cards.abilities.equipped.AsBecomesAttachedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/equipped/AsBecomesAttachedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SanctuaryBladeAbility",
+      "lines": [26, 55],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Sanctuary Blade", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Elvish Mystic", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Llanowar Elves"]},
+        {"player": "Alice", "choose": "White"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "stack is empty", "arguments": [{"player": "Alice"}, 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "llanowar elves must have protection",
+          "arguments": [
+            {"player": "Alice"},
+            "Llanowar Elves",
+            {"expression": "ProtectionAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Equip", "options": ["Elvish Mystic"]},
+        {"player": "Alice", "choose": "Blue"},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "second main", "check": "checkStackSize", "label": "stack is empty", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Llanowar Elves",
+            {"read": "from", "on": {"ref": "ProtectionAbility"}, "args": [{"expression": "ObjectColor.WHITE"}]},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Elvish Mystic",
+            {"read": "from", "on": {"ref": "ProtectionAbility"}, "args": [{"expression": "ObjectColor.BLUE"}]},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Sanctuary Blade"
+    }
+  ],
+  "base": "public class AsBecomesAttachedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

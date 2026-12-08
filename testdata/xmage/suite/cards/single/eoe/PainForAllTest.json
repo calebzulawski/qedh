@@ -1,0 +1,53 @@
+{
+  "class": "org.mage.test.cards.single.eoe.PainForAllTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/eoe/PainForAllTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CreatureSurvivesTheDamage",
+      "lines": [38, 44],
+      "steps": [
+        {"call": "castPainThenShock", "arguments": ["Hill Giant"]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires upstream helper castPainThenShock"
+    },
+    {
+      "name": "test_CreatureDiesFromTheDamage",
+      "lines": [46, 53],
+      "steps": [
+        {"call": "castPainThenShock", "arguments": ["Grizzly Bears"]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "pain"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires upstream helper castPainThenShock"
+    }
+  ],
+  "base": "public class PainForAllTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "pain", "type": "String", "value": "Pain for All", "declaration": "private static final String pain = \"Pain for All\";"},
+    {
+      "helper": "private void castPainThenShock(String creature)",
+      "lines": [22, 36],
+      "steps": [
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "pain"}, "to": "Alice", "in": "hand"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pain"}, "options": [{"ref": "creature"}]},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "options": [{"ref": "creature"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

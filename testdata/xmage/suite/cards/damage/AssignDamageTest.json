@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.damage.AssignDamageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/damage/AssignDamageTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ThornElemental_Manual_DamageToBlock",
+      "lines": [13, 31],
+      "steps": [
+        {"give": "Thorn Elemental", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Thorn Elemental"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Thorn Elemental", "with": "Grizzly Bears"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Thorn Elemental"
+    },
+    {
+      "name": "test_ThornElemental_Manual_DamageToPlayer",
+      "lines": [33, 51],
+      "steps": [
+        {"give": "Thorn Elemental", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Thorn Elemental"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Thorn Elemental", "with": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 7"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Grizzly Bears", 0]}
+      ],
+      "skip": "Missing card definition: Thorn Elemental"
+    },
+    {
+      "name": "test_ThornElemental_AI",
+      "lines": [53, 70],
+      "steps": [
+        {"give": "Thorn Elemental", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"call": "aiPlayStep", "arguments": [1, "declare attackers", {"player": "Alice"}]},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Thorn Elemental", "with": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 7"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Grizzly Bears", 0]}
+      ],
+      "skip": "Missing card definition: Thorn Elemental"
+    }
+  ],
+  "base": "public class AssignDamageTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.watchers.AggravateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/AggravateTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDamagedCreaturesAttack",
+      "lines": [22, 37],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Bob", "in": "battlefield"},
+        {"give": "Aggravate", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Aggravate", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "declare blockers"}},
+        {"run": true},
+        {"assert": "assertAttacking", "arguments": ["Craw Wurm", true]},
+        {"assert": "assertAttacking", "arguments": ["Goblin Roughrider", true]}
+      ],
+      "skip": "Missing card definition: Goblin Roughrider"
+    },
+    {
+      "name": "testUndamagedCreaturesDontAttack",
+      "lines": [40, 59],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Bob", "in": "battlefield"},
+        {"give": "Aggravate", "to": "Alice", "in": "hand"},
+        {"give": "Raging Goblin", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Aggravate", "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Raging Goblin"},
+        {"stopAt": {"turn": 2, "step": "declare blockers"}},
+        {"run": true},
+        {"assert": "assertAttacking", "arguments": ["Craw Wurm", true]},
+        {"assert": "assertAttacking", "arguments": ["Goblin Roughrider", true]},
+        {"assert": "assertAttacking", "arguments": ["Raging Goblin", false]}
+      ],
+      "skip": "Missing card definition: Goblin Roughrider"
+    }
+  ],
+  "base": "public class AggravateTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

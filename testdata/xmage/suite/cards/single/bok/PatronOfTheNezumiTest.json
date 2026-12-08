@@ -1,0 +1,103 @@
+{
+  "class": "org.mage.test.cards.single.bok.PatronOfTheNezumiTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bok/PatronOfTheNezumiTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEffectWithTokens",
+      "lines": [23, 40],
+      "steps": [
+        {"call": "setupTest", "arguments": []},
+        {"give": {"ref": "elspeth"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": {"ref": "elspethAbility"}},
+        {"turn": 4, "at": "first main", "player": "Bob", "activate": {"ref": "elspethAbility"}},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "elesh"}},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Requires the scripted card binding elspeth"
+    },
+    {
+      "name": "testEffectWithRIP",
+      "lines": [42, 57],
+      "steps": [
+        {"call": "setupTest", "arguments": []},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "thopter"}, "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "elesh"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 5},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Rest in Peace"
+    },
+    {
+      "name": "testEffectWithCreatures",
+      "lines": [59, 73],
+      "steps": [
+        {"call": "setupTest", "arguments": []},
+        {"give": {"ref": "thopter"}, "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "elesh"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 0},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Requires the scripted card binding thopter"
+    }
+  ],
+  "base": "public class PatronOfTheNezumiTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "patron",
+      "type": "String",
+      "value": "Patron of the Nezumi",
+      "declaration": "private final String patron = \"Patron of the Nezumi\";"
+    },
+    {"lines": [17, 17], "name": "thopter", "type": "String", "value": "Ornithopter", "declaration": "private final String thopter = \"Ornithopter\";"},
+    {
+      "lines": [18, 18],
+      "name": "elspeth",
+      "type": "String",
+      "value": "Elspeth, Sun's Champion",
+      "declaration": "private final String elspeth = \"Elspeth, Sun's Champion\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "elspethAbility",
+      "type": "String",
+      "value": "+1: Create three",
+      "declaration": "private final String elspethAbility = \"+1: Create three\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "elesh",
+      "type": "String",
+      "value": "Elesh Norn, Grand Cenobite",
+      "declaration": "private final String elesh = \"Elesh Norn, Grand Cenobite\";"
+    },
+    {"lines": [21, 21], "name": "sinkhole", "type": "String", "value": "Sinkhole", "declaration": "private final String sinkhole = \"Sinkhole\";"},
+    {
+      "helper": "private void setupTest()",
+      "lines": [75, 81],
+      "steps": [
+        {"give": {"ref": "patron"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "sinkhole"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "elesh"}, "to": "Alice", "in": "hand"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

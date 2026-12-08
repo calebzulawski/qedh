@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.cost.additional.PhyrexianPurgeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/additional/PhyrexianPurgeTest.java"
+  },
+  "tests": [
+    {
+      "name": "simpleTest",
+      "lines": [17, 42],
+      "steps": [
+        {"let": "pPurge", "type": "String", "value": "Phyrexian Purge"},
+        {"give": {"ref": "pPurge"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pPurge"}},
+        {"player": "Alice", "chooseTarget": "Memnite^Hill Giant"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "pPurge"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectLife": "Alice", "equals": 14}
+      ],
+      "skip": "Requires the scripted card binding pPurge"
+    },
+    {
+      "name": "bouncedCreatureStillPaysFullCost",
+      "lines": [47, 76],
+      "steps": [
+        {"let": "pPurge", "type": "String", "value": "Phyrexian Purge"},
+        {"give": {"ref": "pPurge"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pPurge"}},
+        {"player": "Alice", "chooseTarget": "Memnite^Hill Giant"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Unsummon", "target": "Hill Giant"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "pPurge"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unsummon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectLife": "Alice", "equals": 14}
+      ],
+      "skip": "Missing card definition: Unsummon"
+    },
+    {
+      "name": "counteredSpellStillPaysFullCost",
+      "lines": [81, 110],
+      "steps": [
+        {"let": "pPurge", "type": "String", "value": "Phyrexian Purge"},
+        {"give": {"ref": "pPurge"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pPurge"}},
+        {"player": "Alice", "chooseTarget": "Memnite^Hill Giant"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "options": [{"ref": "pPurge"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "pPurge"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectLife": "Alice", "equals": 14}
+      ],
+      "skip": "Requires the scripted card binding pPurge"
+    }
+  ],
+  "base": "public class PhyrexianPurgeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

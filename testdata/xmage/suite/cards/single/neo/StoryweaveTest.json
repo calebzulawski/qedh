@@ -1,0 +1,140 @@
+{
+  "class": "org.mage.test.cards.single.neo.StoryweaveTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/neo/StoryweaveTest.java"
+  },
+  "tests": [
+    {
+      "name": "test__WorksOnlyOnce",
+      "lines": [26, 42],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "fang"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "colossus"}, "to": "Alice", "in": "hand"},
+        {"call": "addEffectToGame", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fang"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "colossus"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "fang"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "colossus"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding fang"
+    },
+    {
+      "name": "test__MultipleOnlyOnce",
+      "lines": [44, 72],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "intervention"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "fang"}, "to": "Alice", "in": "hand"},
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "library"},
+        {"call": "addEffectToGame", "arguments": []},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "intervention"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "fang"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "fang"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Centaur Token", "equals": 2},
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                "args": []
+              },
+              "args": [
+                {"parameters": "permanent", "do": [{"call": "equals", "on": "Centaur Token", "arguments": [{"read": "getName", "on": {"ref": "permanent"}, "args": []}]}]}
+              ]
+            },
+            "args": [
+              {"parameters": "permanent", "do": [{"upstream": "binary_expression", "source": "permanent.getCounters(currentGame).getCount(CounterType.P1P1) != 2"}]}
+            ]
+          },
+          "equals": true
+        }
+      ],
+      "skip": "Requires the scripted card binding intervention"
+    },
+    {
+      "name": "test__SingleOnlyOnce",
+      "lines": [74, 102],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "intervention"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "fang"}, "to": "Alice", "in": "hand"},
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "library"},
+        {"call": "addEffectToGame", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fang"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "intervention"}},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "fang"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Centaur Token", "equals": 2},
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                "args": []
+              },
+              "args": [
+                {"parameters": "permanent", "do": [{"call": "equals", "on": "Centaur Token", "arguments": [{"read": "getName", "on": {"ref": "permanent"}, "args": []}]}]}
+              ]
+            },
+            "args": [
+              {"parameters": "permanent", "do": [{"upstream": "binary_expression", "source": "permanent.getCounters(currentGame).getCount(CounterType.P1P1) != 0"}]}
+            ]
+          },
+          "equals": true
+        }
+      ],
+      "skip": "Requires the scripted card binding intervention"
+    }
+  ],
+  "base": "public class StoryweaveTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [15, 15], "name": "fang", "type": "String", "value": "Fang of Shigeki", "declaration": "private static final String fang = \"Fang of Shigeki\";"},
+    {
+      "lines": [16, 16],
+      "name": "colossus",
+      "type": "String",
+      "value": "Nyxborn Colossus",
+      "declaration": "private static final String colossus = \"Nyxborn Colossus\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "intervention",
+      "type": "String",
+      "value": "Fated Intervention",
+      "declaration": "private static final String intervention = \"Fated Intervention\";"
+    },
+    {
+      "helper": "private void addEffectToGame()",
+      "lines": [19, 24],
+      "steps": [
+        {"call": "addCustomCardWithAbility", "arguments": ["tester", {"player": "Alice"}, {"read": "makeAbility", "on": {"ref": "Storyweave"}, "args": []}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{0}"},
+        {"turn": 1, "at": "first main", "waitForStack": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

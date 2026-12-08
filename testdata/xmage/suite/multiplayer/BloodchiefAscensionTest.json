@@ -1,0 +1,228 @@
+{
+  "class": "org.mage.test.multiplayer.BloodchiefAscensionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/BloodchiefAscensionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BloodchiefAscension_AllAlive",
+      "lines": [15, 81],
+      "steps": [
+        {"give": "Bloodchief Ascension", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Dana", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Dana", "in": "hand"},
+        {"give": "Mountain", "to": "Charlie", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Charlie", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Bob", "in": "hand"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "before",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Alice"}}]}, "equals": true},
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Dana"}}]}, "equals": true},
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Charlie"}}]}, "equals": false},
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Bob"}}]}, "equals": true}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fireball", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkPermanentCounters",
+          "label": "after turn 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Bloodchief Ascension",
+            {"expression": "CounterType.QUEST"},
+            0
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Fireball", "target": {"player": "Dana"}},
+        {"player": "Dana", "choose": "X=2"},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPermanentCounters",
+          "label": "after turn 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Bloodchief Ascension",
+            {"expression": "CounterType.QUEST"},
+            {"expression": "0 + 1"}
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Charlie", "cast": "Fireball", "target": {"player": "Charlie"}},
+        {"player": "Charlie", "choose": "X=2"},
+        {
+          "turn": 4,
+          "at": "upkeep",
+          "check": "checkPermanentCounters",
+          "label": "after turn 3",
+          "arguments": [
+            {"player": "Alice"},
+            "Bloodchief Ascension",
+            {"expression": "CounterType.QUEST"},
+            {"expression": "0 + 1 + 0"}
+          ]
+        },
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Fireball", "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectLife": "Charlie", "equals": 18},
+        {"expectLife": "Dana", "equals": 18},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fireball", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Fireball", "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Fireball", "equals": 1},
+        {"expectCount": "graveyard", "player": "Dana", "card": "Fireball", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Bloodchief Ascension", {"expression": "CounterType.QUEST"}, 2]}
+      ],
+      "skip": "Missing card definition: Bloodchief Ascension"
+    },
+    {
+      "name": "test_BloodchiefAscension_DieBeforeEndTurn",
+      "lines": [95, 162],
+      "steps": [
+        {"give": "Bloodchief Ascension", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Dana", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Dana", "in": "hand"},
+        {"give": "Mountain", "to": "Charlie", "in": "battlefield", "count": 3},
+        {"give": "Fireball", "to": "Charlie", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 21},
+        {"give": "Fireball", "to": "Bob", "in": "hand"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "before",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Alice"}}]}, "equals": true},
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Dana"}}]}, "equals": true},
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Charlie"}}]}, "equals": false},
+                {"expect": {"read": "hasPlayerInRange", "on": {"player": "Alice"}, "args": [{"idOf": {"player": "Bob"}}]}, "equals": true}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fireball", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkPermanentCounters",
+          "label": "after turn 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Bloodchief Ascension",
+            {"expression": "CounterType.QUEST"},
+            0
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Fireball", "target": {"player": "Dana"}},
+        {"player": "Dana", "choose": "X=2"},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPermanentCounters",
+          "label": "after turn 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Bloodchief Ascension",
+            {"expression": "CounterType.QUEST"},
+            {"expression": "0 + 1"}
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Charlie", "cast": "Fireball", "target": {"player": "Charlie"}},
+        {"player": "Charlie", "choose": "X=2"},
+        {
+          "turn": 4,
+          "at": "upkeep",
+          "check": "checkPermanentCounters",
+          "label": "after turn 3",
+          "arguments": [
+            {"player": "Alice"},
+            "Bloodchief Ascension",
+            {"expression": "CounterType.QUEST"},
+            {"expression": "0 + 1 + 0"}
+          ]
+        },
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Fireball", "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=20"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 0},
+        {"expectLife": "Charlie", "equals": 18},
+        {"expectLife": "Dana", "equals": 18},
+        {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB has lost"},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fireball", "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Fireball", "equals": 1},
+        {"expectCount": "graveyard", "player": "Dana", "card": "Fireball", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Bloodchief Ascension", {"expression": "CounterType.QUEST"}, 2]}
+      ],
+      "skip": "Missing card definition: Bloodchief Ascension"
+    },
+    {
+      "name": "testJacesArchivist",
+      "lines": [170, 210],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Auramancer", "to": "Alice", "in": "library"},
+        {"give": "Auramancer", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Bloodchief Ascension", "to": "Dana", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [2, "upkeep", {"player": "Dana"}, "Bloodchief Ascension", {"expression": "CounterType.QUEST"}, 3]},
+        {"give": "Island", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Jace's Archivist", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Demolish", "to": "Dana", "in": "library"},
+        {"give": "Demolish", "to": "Dana", "in": "hand", "count": 1},
+        {"give": "Cobblebrute", "to": "Charlie", "in": "hand", "count": 4},
+        {"give": "Bellows Lizard", "to": "Bob", "in": "hand", "count": 5},
+        {"turn": 2, "at": "first main", "player": "Dana", "activate": "{U}, {T}: Each player discards"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Auramancer", "equals": 3},
+        {"expectCount": "graveyard", "player": "Dana", "card": "Demolish", "equals": 2},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Cobblebrute", "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "equals": 4},
+        {"expectCount": "hand", "player": "Dana", "equals": 4},
+        {"expectCount": "hand", "player": "Charlie", "equals": 4},
+        {"expectCount": "hand", "player": "Bob", "card": "Bellows Lizard", "equals": 5},
+        {"expectLife": "Alice", "equals": 14},
+        {"expectLife": "Dana", "equals": 34},
+        {"expectLife": "Charlie", "equals": 12},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Auramancer"
+    }
+  ],
+  "base": "public class BloodchiefAscensionTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

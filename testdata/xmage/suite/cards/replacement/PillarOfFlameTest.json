@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.replacement.PillarOfFlameTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/PillarOfFlameTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNotTriggeringExileItInstead",
+      "lines": [20, 58],
+      "steps": [
+        {"give": "Lightning Mauler", "to": "Alice", "in": "battlefield"},
+        {"give": "Rakdos Cackler", "to": "Alice", "in": "battlefield"},
+        {"give": "Pillar of Flame", "to": "Alice", "in": "hand"},
+        {"give": "Stonewright", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Dutiful Thrull", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Pillar of Flame", "target": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Stonewright"},
+        {"turn": 3, "player": "Alice", "attackWith": "Rakdos Cackler"},
+        {"turn": 3, "player": "Alice", "attackWith": "Lightning Mauler"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Lightning Mauler", "with": "Dutiful Thrull"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rakdos Cackler", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lightning Mauler", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stonewright", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Lightning Mauler"
+    },
+    {
+      "name": "testTriggeringExileItInstead",
+      "lines": [64, 89],
+      "steps": [
+        {"give": "Lightning Mauler", "to": "Alice", "in": "battlefield"},
+        {"give": "Pillar of Flame", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Warmind Infantry", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Pillar of Flame", "target": "Warmind Infantry"},
+        {"turn": 3, "player": "Alice", "attackWith": "Lightning Mauler"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Lightning Mauler", "with": "Warmind Infantry"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lightning Mauler", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Warmind Infantry", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Lightning Mauler"
+    }
+  ],
+  "base": "public class PillarOfFlameTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

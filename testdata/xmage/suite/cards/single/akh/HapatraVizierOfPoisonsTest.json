@@ -1,0 +1,131 @@
+{
+  "class": "org.mage.test.cards.single.akh.HapatraVizierOfPoisonsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/akh/HapatraVizierOfPoisonsTest.java"
+  },
+  "tests": [
+    {
+      "name": "hapatraCombatDamageToPlayer",
+      "lines": [24, 43],
+      "steps": [
+        {"let": "gBears", "type": "String", "value": "Grizzly Bears"},
+        {"give": {"ref": "hapatra"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gBears"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "hapatra"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "gBears"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "gBears"}, {"expression": "CounterType.M1M1"}, 1]},
+        {"expectStats": {"ref": "gBears"}, "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snake Token", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Snake Token",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding hapatra"
+    },
+    {
+      "name": "infectDamageTriggersHapatra",
+      "lines": [49, 71],
+      "steps": [
+        {"let": "bMamba", "type": "String", "value": "Blight Mamba"},
+        {"let": "wOmens", "type": "String", "value": "Wall of Omens"},
+        {"give": {"ref": "hapatra"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bMamba"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "wOmens"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "bMamba"}},
+        {"turn": 3, "player": "Bob", "attemptToBlock": {"ref": "bMamba"}, "with": {"ref": "wOmens"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectStats": {"ref": "wOmens"}, "controller": "Bob", "power": {"expression": "-1"}, "toughness": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "wOmens"}, {"expression": "CounterType.M1M1"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snake Token", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Snake Token",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding hapatra"
+    },
+    {
+      "name": "devotedDruidTriggersHapatra",
+      "lines": [77, 100],
+      "steps": [
+        {"let": "dDruid", "type": "String", "value": "Devoted Druid"},
+        {"give": {"ref": "hapatra"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dDruid"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Put"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "dDruid"}, {"expression": "CounterType.M1M1"}, 1]},
+        {"expectStats": {"ref": "dDruid"}, "controller": "Alice", "power": {"expression": "-1"}, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snake Token", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Snake Token",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding hapatra"
+    },
+    {
+      "name": "testTokensWithInfectTriggerHapatra",
+      "lines": [107, 134],
+      "steps": [
+        {"let": "concordantCrossroads", "type": "String", "value": "Concordant Crossroads"},
+        {"let": "krakenHatchling", "type": "String", "value": "Kraken Hatchling"},
+        {"let": "triumphOfTheHordes", "type": "String", "value": "Triumph of the Hordes"},
+        {"let": "sprout", "type": "String", "value": "Sprout"},
+        {"give": {"ref": "sprout"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "triumphOfTheHordes"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "hapatra"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "concordantCrossroads"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "krakenHatchling"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sprout"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "triumphOfTheHordes"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Saproling Token"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Saproling Token", "with": {"ref": "krakenHatchling"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "krakenHatchling"}, "controller": "Bob", "power": {"expression": "-2"}, "toughness": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "krakenHatchling"}, {"expression": "CounterType.M1M1"}, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snake Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding sprout"
+    }
+  ],
+  "base": "public class HapatraVizierOfPoisonsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "hapatra",
+      "type": "String",
+      "value": "Hapatra, Vizier of Poisons",
+      "declaration": "private final String hapatra = \"Hapatra, Vizier of Poisons\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

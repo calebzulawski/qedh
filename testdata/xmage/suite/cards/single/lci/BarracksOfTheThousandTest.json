@@ -1,0 +1,167 @@
+{
+  "class": "org.mage.test.cards.single.lci.BarracksOfTheThousandTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/BarracksOfTheThousandTest.java"
+  },
+  "tests": [
+    {
+      "name": "trigger_simple",
+      "lines": [42, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Arcbound Worker", "to": "Alice", "in": "hand", "count": 1},
+        {"call": "initToTransform", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcbound Worker"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gnome Soldier Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcbound Worker", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "trigger_onceTwice_doublemana",
+      "lines": [58, 80],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mana Reflection", "to": "Alice", "in": "battlefield"},
+        {"give": "Armored Warhorse", "to": "Alice", "in": "hand"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "hand", "count": 2},
+        {"call": "initToTransform", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Armored Warhorse"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "One Gnome Soldier Token",
+          "arguments": [
+            {"player": "Alice"},
+            "Gnome Soldier Token",
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Savannah Lions"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Savannah Lions"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gnome Soldier Token", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Armored Warhorse", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Savannah Lions", "equals": 2}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "noTrigger_NotPaidWithBarrack",
+      "lines": [82, 97],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Memnite", "to": "Alice", "in": "hand", "count": 1},
+        {"call": "initToTransform", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gnome Soldier Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "noTrigger_notCheck",
+      "lines": [99, 115],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Divination", "to": "Alice", "in": "hand", "count": 1},
+        {"call": "initToTransform", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Divination"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gnome Soldier Token", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Divination", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "noTrigger_afterRemand",
+      "lines": [117, 145],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Remand", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Arcbound Worker", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 1},
+        {"call": "initToTransform", "arguments": []},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Arcbound Worker"},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": "Remand", "options": ["Arcbound Worker", "Arcbound Worker"]},
+        {"turn": 3, "at": "beginning of combat", "check": "checkGraveyardCount", "label": "Remand in graveyard", "arguments": [{"player": "Bob"}, "Remand", 1]},
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkHandCardCount",
+          "label": "Worker in hand",
+          "arguments": [
+            {"player": "Alice"},
+            "Arcbound Worker",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Gnome Soldier Token on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Gnome Soldier Token",
+            1
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "playLand": "Plains"},
+        {"turn": 3, "at": "second main", "waitForStack": true},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Arcbound Worker"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gnome Soldier Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcbound Worker", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Remand", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    }
+  ],
+  "base": "public class BarracksOfTheThousandTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "smithy",
+      "type": "String",
+      "value": "Thousand Moons Smithy",
+      "declaration": "private static final String smithy = \"Thousand Moons Smithy\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "barracks",
+      "type": "String",
+      "value": "Barracks of the Thousand",
+      "declaration": "private static final String barracks = \"Barracks of the Thousand\";"
+    },
+    {
+      "helper": "private void initToTransform()",
+      "lines": [28, 40],
+      "steps": [
+        {"give": {"ref": "smithy"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Bear Cub", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears^Bear Cub^Forest Bear^Grizzly Bears^Runeclaw Bear"},
+        {"turn": 1, "at": "first main", "waitForStack": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

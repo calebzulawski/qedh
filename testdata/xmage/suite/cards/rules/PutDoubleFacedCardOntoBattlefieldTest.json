@@ -1,0 +1,317 @@
+{
+  "class": "org.mage.test.cards.rules.PutDoubleFacedCardOntoBattlefieldTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/PutDoubleFacedCardOntoBattlefieldTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Aetherplasm",
+      "lines": [26, 46],
+      "steps": [
+        {"give": "Aetherplasm", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Grizzly Bears", "with": "Aetherplasm"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "kytheon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Aetherplasm"
+    },
+    {
+      "name": "test_CallOfTheDeathDweller",
+      "lines": [48, 64],
+      "steps": [
+        {"give": "Call of the Death-Dweller", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Call of the Death-Dweller", "options": [{"ref": "kytheon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.DEATHTOUCH"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.MENACE"}, 1]}
+      ],
+      "skip": "Missing card definition: Call of the Death-Dweller"
+    },
+    {
+      "name": "test_DanceOfTheManse",
+      "lines": [66, 85],
+      "steps": [
+        {"give": "Dance of the Manse", "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": {"expression": "6 + 2"}},
+        {"give": {"ref": "compass"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dance of the Manse"},
+        {"player": "Alice", "choose": "X=6"},
+        {"player": "Alice", "chooseTarget": {"ref": "compass"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": [{"ref": "compass"}, {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": {"ref": "compass"}, "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Dance of the Manse"
+    },
+    {
+      "name": "test_GhostVacuum",
+      "lines": [87, 109],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "kytheon"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": [{"ref": "kytheon"}]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "kytheon"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertSubtype", "arguments": [{"ref": "kytheon"}, {"expression": "SubType.SPIRIT"}]}
+      ],
+      "skip": "Missing card definition: Ghost Vacuum"
+    },
+    {
+      "name": "test_LegionsInitiative",
+      "lines": [111, 126],
+      "steps": [
+        {"give": "Legion's Initiative", "to": "Alice", "in": "battlefield"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}{W}, Exile"},
+        {
+          "turn": 1,
+          "at": "declare attackers",
+          "check": "checkAbility",
+          "label": "haste",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kytheon"},
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Legion's Initiative"
+    },
+    {
+      "name": "test_Pull",
+      "lines": [128, 144],
+      "steps": [
+        {"give": "Push // Pull", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "kytheon"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pull", "options": [{"ref": "kytheon"}]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "haste",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kytheon"},
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "kytheon"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Push // Pull"
+    },
+    {
+      "name": "test_SmileAtDeath",
+      "lines": [146, 160],
+      "steps": [
+        {"give": "Smile at Death", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": {"ref": "kytheon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Smile at Death"
+    },
+    {
+      "name": "test_SuddenSalvation",
+      "lines": [162, 184],
+      "steps": [
+        {"give": "Sudden Salvation", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kytheon"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "kytheon"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sudden Salvation", "options": [{"ref": "kytheon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "kytheon"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sudden Salvation"
+    },
+    {
+      "name": "test_WakeTheDead",
+      "lines": [186, 204],
+      "steps": [
+        {"give": "Wake the Dead", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2"}},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Wake the Dead"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "chooseTarget": {"ref": "kytheon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "kytheon"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wake the Dead"
+    },
+    {
+      "name": "test_StormOfSouls",
+      "lines": [206, 223],
+      "steps": [
+        {"give": "Storm of Souls", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Storm of Souls"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "kytheon"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertSubtype", "arguments": [{"ref": "kytheon"}, {"expression": "SubType.SPIRIT"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kytheon"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Storm of Souls"
+    },
+    {
+      "name": "test_GhoulsNightOut",
+      "lines": [225, 243],
+      "steps": [
+        {"give": "Ghouls' Night Out", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ghouls' Night Out"},
+        {"player": "Alice", "chooseTarget": {"ref": "kytheon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertSubtype", "arguments": [{"ref": "kytheon"}, {"expression": "SubType.ZOMBIE"}]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "new DecayedAbility()"}, true]}
+      ],
+      "skip": "Missing card definition: Ghouls' Night Out"
+    },
+    {
+      "name": "test_GisaGloriousResurrector",
+      "lines": [245, 264],
+      "steps": [
+        {"give": "Gisa, Glorious Resurrector", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kytheon"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "kytheon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kytheon"}, "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "kytheon"}, {"expression": "new DecayedAbility()"}, true]}
+      ],
+      "skip": "Missing card definition: Gisa, Glorious Resurrector"
+    },
+    {
+      "name": "test_WakeThePast",
+      "lines": [266, 279],
+      "steps": [
+        {"give": "Wake the Past", "to": "Alice", "in": "hand"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "compass"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wake the Past"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "haste",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "compass"},
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Wake the Past"
+    },
+    {
+      "name": "test_WakeToSlaughter",
+      "lines": [281, 301],
+      "steps": [
+        {"give": "Wake to Slaughter", "to": "Alice", "in": "hand"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "kytheon"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wake to Slaughter"},
+        {"player": "Alice", "chooseTarget": {"expression": "kytheon + \"^Grizzly Bears\""}},
+        {"player": "Bob", "chooseTarget": "Grizzly Bears"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "haste",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kytheon"},
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "kytheon"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wake to Slaughter"
+    }
+  ],
+  "base": "public class PutDoubleFacedCardOntoBattlefieldTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "kytheon",
+      "type": "String",
+      "value": "Kytheon, Hero of Akros",
+      "declaration": "private static final String kytheon = \"Kytheon, Hero of Akros\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "compass",
+      "type": "String",
+      "value": "Thaumatic Compass",
+      "declaration": "private static final String compass = \"Thaumatic Compass\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

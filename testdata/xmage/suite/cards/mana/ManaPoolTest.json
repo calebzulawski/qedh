@@ -1,0 +1,343 @@
+{
+  "class": "org.mage.test.cards.mana.ManaPoolTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/ManaPoolTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OneMana_OneSpell",
+      "lines": [26, 43],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires scheduled check checkManaPool"
+    },
+    {
+      "name": "test_MultipleMana_OneSpell",
+      "lines": [45, 64],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Precision Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Precision Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Precision Bolt"
+    },
+    {
+      "name": "test_ConditionalMana_OneSpell",
+      "lines": [66, 85],
+      "steps": [
+        {"give": "Jaya Ballard", "to": "Alice", "in": "battlefield"},
+        {"give": "Precision Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Add {R}{R}{R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Precision Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Jaya Ballard"
+    },
+    {
+      "name": "test_ConditionalMana_MultipleSpells",
+      "lines": [87, 109],
+      "steps": [
+        {"give": "Jaya Ballard", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Add {R}{R}{R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3 * 2"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Jaya Ballard"
+    },
+    {
+      "name": "test_MultipleMana_OneXSpell",
+      "lines": [111, 132],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Volcanic Geyser", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Geyser", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 2"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Volcanic Geyser"
+    },
+    {
+      "name": "test_MultipleMana_MultipleXSpell",
+      "lines": [134, 162],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "4 * 2"}},
+        {"give": "Volcanic Geyser", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", {"expression": "4 * 2"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Geyser", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Geyser", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 2 * 2"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Volcanic Geyser"
+    },
+    {
+      "name": "test_ConditionalMana_OneXSpell",
+      "lines": [164, 187],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "add 10",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(Zone.ALL,\n                new AddConditionalManaEffect(Mana.RedMana(10), new InstantOrSorcerySpellManaBuilder()),\n                new ManaCostsImpl<>(\"\"))"
+            }
+          ]
+        },
+        {"give": "Volcanic Geyser", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Add {R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 10]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Geyser", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", {"expression": "10 - 3"}]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 1"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Volcanic Geyser"
+    },
+    {
+      "name": "test_ConditionalMana_MultipleXSpell",
+      "lines": [189, 218],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "add 10",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(Zone.ALL,\n                new AddConditionalManaEffect(Mana.RedMana(10), new InstantOrSorcerySpellManaBuilder()),\n                new ManaCostsImpl<>(\"\"))"
+            }
+          ]
+        },
+        {"give": "Volcanic Geyser", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Add {R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 10]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Geyser", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", {"expression": "10 - 3"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Geyser", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", {"expression": "10 - 3 * 2"}]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 1 * 2"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Volcanic Geyser"
+    },
+    {
+      "name": "test_MultipleMana_OneXAbility",
+      "lines": [220, 247],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new DamageTargetEffect(GetXValue.instance), new ManaCostsImpl<>(\"{X}\"))"}
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetAnyTarget()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["damage X", {"player": "Alice"}, {"ref": "ability"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}:", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", {"expression": "4 - 3"}]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires upstream helper addTarget"
+    },
+    {
+      "name": "test_ConditionalMana_OneXAbility",
+      "lines": [249, 275],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "add 10",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(Zone.ALL,\n                new AddConditionalManaEffect(Mana.RedMana(10), new SimpleActivatedAbilityManaBuilder()),\n                new ManaCostsImpl<>(\"\"))"
+            }
+          ]
+        },
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new DamageTargetEffect(GetXValue.instance), new ManaCostsImpl<>(\"{X}\"))"}
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetAnyTarget()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["damage X", {"player": "Alice"}, {"ref": "ability"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Add {R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 10]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}:", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", {"expression": "10 - 3"}]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_MultipleMana_OneXPart",
+      "lines": [277, 319],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 3 + 1"}},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new DamageTargetEffect(GetXValue.instance), new ManaCostsImpl<>(\"\"))"}
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetAnyTarget()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["damage X", {"player": "Alice"}, {"ref": "ability"}]},
+        {
+          "upstream": "assignment_expression",
+          "source": "ability = new SimpleActivatedAbility(Zone.ALL, new CounterUnlessPaysEffect(GetXValue.instance), new ManaCostsImpl<>(\"{X}\"))"
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetSpell()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["counter until pay X", {"player": "Bob"}, {"ref": "ability"}]},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana spell", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana prevent", "arguments": [{"player": "Alice"}, "R", 4]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{X}: Counter"},
+        {"player": "Bob", "choose": "X=3"},
+        {"player": "Bob", "chooseTarget": "Lightning Bolt"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana after", "arguments": [{"player": "Alice"}, "R", {"expression": "4 - 3"}]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires upstream helper addTarget"
+    },
+    {
+      "name": "test_ConditionalMana_OneXPart",
+      "lines": [321, 364],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "add 10",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleManaAbility(Zone.ALL,\n                new AddConditionalManaEffect(Mana.RedMana(10), new SimpleActivatedAbilityManaBuilder()),\n                new ManaCostsImpl<>(\"\"))"
+            }
+          ]
+        },
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new DamageTargetEffect(GetXValue.instance), new ManaCostsImpl<>(\"\"))"}
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetAnyTarget()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["damage X", {"player": "Alice"}, {"ref": "ability"}]},
+        {
+          "upstream": "assignment_expression",
+          "source": "ability = new SimpleActivatedAbility(Zone.ALL, new CounterUnlessPaysEffect(GetXValue.instance), new ManaCostsImpl<>(\"{X}\"))"
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetSpell()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["counter until pay X", {"player": "Bob"}, {"ref": "ability"}]},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana spell", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana prevent", "arguments": [{"player": "Alice"}, "R", 10]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{X}: Counter"},
+        {"player": "Bob", "choose": "X=3"},
+        {"player": "Bob", "chooseTarget": "Lightning Bolt"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana after", "arguments": [{"player": "Alice"}, "R", {"expression": "10 + 1 - 1 - 3"}]},
+        {"turn": 1, "at": "end step", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    }
+  ],
+  "base": "public class ManaPoolTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

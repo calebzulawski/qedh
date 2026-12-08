@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.triggers.EnterLeaveBattlefieldExileTargetTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/EnterLeaveBattlefieldExileTargetTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAngelOfSerenityExile",
+      "lines": [14, 37],
+      "steps": [
+        {"give": "Angel of Serenity", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Serenity"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Pillarfield Ox"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Angel of Serenity", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "card": "Pillarfield Ox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Serenity"
+    },
+    {
+      "name": "testAngelOfSerenityExileReturn",
+      "lines": [46, 72],
+      "steps": [
+        {"give": "Angel of Serenity", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Ultimate Price", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Serenity"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Pillarfield Ox"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Ultimate Price", "target": "Angel of Serenity"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ultimate Price", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Angel of Serenity", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Angel of Serenity"
+    },
+    {
+      "name": "testAngelOfSerenityTargets",
+      "lines": [74, 109],
+      "steps": [
+        {"give": "Angel of Serenity", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Allied Reinforcements", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Allied Reinforcements"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Serenity"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Ally Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Angel of Serenity", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Serenity"
+    }
+  ],
+  "base": "public class EnterLeaveBattlefieldExileTargetTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

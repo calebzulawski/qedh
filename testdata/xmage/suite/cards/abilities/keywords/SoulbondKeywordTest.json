@@ -1,0 +1,684 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.SoulbondKeywordTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/SoulbondKeywordTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPairOnCast",
+      "lines": [34, 51],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testPairOnEntersBattlefield",
+      "lines": [56, 72],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vanguard"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testTwoSoulbondCreaturesFirstAbility",
+      "lines": [77, 96],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "trappers"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "trappers"}},
+        {"player": "Alice", "choose": {"ref": "trappers"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "trappers"}, "controller": "Alice", "power": 4, "toughness": 6},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "forcemage"},
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "trappers"},
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testTwoSoulbondCreaturesSecondAbility",
+      "lines": [101, 121],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "trappers"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "trappers"}},
+        {"player": "Alice", "choose": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "forcemage"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "trappers"}, "controller": "Alice", "power": 4, "toughness": 6},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "forcemage"},
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "trappers"},
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testNoPairOnSingleCreature",
+      "lines": [126, 139],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testChangeControllerForSoulbondCreature",
+      "lines": [145, 173],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "treason"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "treason"}, "options": [{"ref": "forcemage"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 1},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testChangeControllerForAnotherCreature",
+      "lines": [179, 205],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "treason"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "treason"}, "options": [{"ref": "vanguard"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 0},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "vanguard"}, "equals": 1},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Bob", "power": 2, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testChangeControllerAndGettingBack",
+      "lines": [211, 233],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "treason"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "treason"}, "options": [{"ref": "forcemage"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 1},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 2, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testBothPairedCreaturesChangeControl",
+      "lines": [238, 259],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Insurrection", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Insurrection"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Bob", "power": 2, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Insurrection"
+    },
+    {
+      "name": "testSoulbondWorksOnControllerSide",
+      "lines": [265, 291],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "treason"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "vanguard"}, "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "treason"}, "options": [{"ref": "forcemage"}]},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "vanguard"}},
+        {"player": "Bob", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 0},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Bob", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Bob", "power": 3, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testReturnBack",
+      "lines": [296, 322],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "treason"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "vanguard"}, "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "treason"}, "options": [{"ref": "forcemage"}]},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "vanguard"}},
+        {"player": "Bob", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Bob", "power": 2, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testUnsummon",
+      "lines": [327, 350],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Unsummon", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "paired boost", "arguments": [{"player": "Alice"}, {"ref": "forcemage"}, 3, 3]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "paired boost", "arguments": [{"player": "Alice"}, {"ref": "vanguard"}, 3, 2]},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Unsummon", "options": [{"ref": "vanguard"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 0},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Unsummon"
+    },
+    {
+      "name": "testPairOnAnimatedLand",
+      "lines": [356, 375],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "blinkmoth"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: "},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "blinkmoth"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "blinkmoth"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testUnpairWhenNoLongerCreature",
+      "lines": [377, 398],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "blinkmoth"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: "},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "blinkmoth"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{1}: "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "blinkmoth"}, "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testPairOnPostAnimatedLand",
+      "lines": [404, 420],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "blinkmoth"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "{1}: "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "blinkmoth"}, "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testCreatureTypeLoss",
+      "lines": [425, 446],
+      "steps": [
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "blinkmoth"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: "},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "blinkmoth"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "paired boost", "arguments": [{"player": "Alice"}, {"ref": "forcemage"}, 3, 3]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "paired boost", "arguments": [{"player": "Alice"}, {"ref": "blinkmoth"}, 2, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding forcemage"
+    },
+    {
+      "name": "testRebondOnNextCreature",
+      "lines": [452, 490],
+      "steps": [
+        {"give": {"ref": "phantasmalBear"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}, "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "paired boost", "arguments": [{"player": "Alice"}, {"ref": "forcemage"}, 3, 3]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "paired boost", "arguments": [{"player": "Alice"}, {"ref": "vanguard"}, 3, 2]},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "vanguard"}]},
+        {"turn": 1, "at": "end of combat", "check": "checkPT", "label": "unpaired", "arguments": [{"player": "Alice"}, {"ref": "forcemage"}, 2, 2]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "phantasmalBear"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phantasmalBear"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "phantasmalBear"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding phantasmalBear"
+    },
+    {
+      "name": "testGrantingAbility",
+      "lines": [495, 518],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "nearheath"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nearheath"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "nearheath"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"let": "abilities", "type": "Abilities<Ability>", "value": {"expression": "new AbilitiesImpl<>()"}},
+        {"call": "add", "on": {"ref": "abilities"}, "arguments": [{"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}]},
+        {"assert": "assertAbilities", "arguments": [{"player": "Alice"}, {"ref": "nearheath"}, {"ref": "abilities"}]},
+        {"assert": "assertAbilities", "arguments": [{"player": "Alice"}, {"ref": "vanguard"}, {"ref": "abilities"}]}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testExileAndReturnBack",
+      "lines": [520, 546],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vanguard"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "options": [{"ref": "forcemage"}]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"let": "trustedForcemage", "type": "Permanent", "value": {"permanent": {"ref": "forcemage"}, "controlledBy": "Alice"}},
+        {"let": "eliteVanguard", "type": "Permanent", "value": {"permanent": {"ref": "vanguard"}, "controlledBy": "Alice"}},
+        {"assert": "Then null", "arguments": [{"read": "getPairedMOR", "on": {"ref": "trustedForcemage"}, "args": []}]},
+        {"assert": "Then null", "arguments": [{"read": "getPairedMOR", "on": {"ref": "eliteVanguard"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding vanguard"
+    },
+    {
+      "name": "testRespondToSoulbondWithRemoval",
+      "lines": [551, 581],
+      "steps": [
+        {"give": "Palinchron", "to": "Alice", "in": "battlefield"},
+        {"give": "Deadeye Navigator", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deadeye Navigator"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Deadeye Navigator"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "Can't activate", "arguments": [{"player": "Alice"}, "{1}{U}:", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "palinchron", "type": "Permanent", "value": {"permanent": "Palinchron", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then null", "arguments": [{"read": "getPairedMOR", "on": {"ref": "palinchron"}, "args": []}]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deadeye Navigator", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Palinchron", "equals": 1}
+      ],
+      "skip": "Missing card definition: Palinchron"
+    },
+    {
+      "name": "testThreeSoulbond",
+      "lines": [586, 620],
+      "steps": [
+        {"give": {"ref": "nearheath"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "trappers"}, "to": "Alice", "in": "hand"},
+        {"give": "Hidden Predators", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "trappers"}},
+        {"player": "Alice", "choose": {"ref": "trappers"}},
+        {"player": "Alice", "choose": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "nearheath"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "trappers"}, "controller": "Alice", "power": 3, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "nearheath"},
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "trappers"},
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "nearheath"},
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "trappers"},
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        },
+        {"let": "forcemage1", "type": "Permanent", "value": {"permanent": {"ref": "forcemage"}, "controllerId": {"player": "Alice"}}},
+        {"assert": "Then null", "arguments": [{"read": "getPairedMOR", "on": {"ref": "forcemage1"}, "args": []}]},
+        {"assert": "assertType", "arguments": ["Hidden Predators", {"expression": "CardType.CREATURE"}, false]}
+      ],
+      "skip": "Missing card definition: Hidden Predators"
+    },
+    {
+      "name": "testJointAssault",
+      "lines": [622, 642],
+      "steps": [
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Joint Assault", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "vanguard"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Joint Assault", "options": [{"ref": "vanguard"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 5, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Joint Assault"
+    },
+    {
+      "name": "testAngelsTombOnly",
+      "lines": [644, 663],
+      "steps": [
+        {"give": {"ref": "angelsTomb"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertType", "arguments": [{"ref": "angelsTomb"}, {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": {"ref": "angelsTomb"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "angelsTomb"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding angelsTomb"
+    },
+    {
+      "name": "testAngelsTombAndAnother",
+      "lines": [665, 687],
+      "steps": [
+        {"give": {"ref": "angelsTomb"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forcemage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "forcemage"}},
+        {"player": "Alice", "choose": "Soulbond"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "angelsTomb"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forcemage"}, "equals": 1},
+        {"expectStats": {"ref": "forcemage"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertType", "arguments": [{"ref": "angelsTomb"}, {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": {"ref": "angelsTomb"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "angelsTomb"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding angelsTomb"
+    }
+  ],
+  "base": "public class SoulbondKeywordTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "vanguard",
+      "type": "String",
+      "value": "Elite Vanguard",
+      "declaration": "private static final String vanguard = \"Elite Vanguard\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "forcemage",
+      "type": "String",
+      "value": "Trusted Forcemage",
+      "declaration": "private static final String forcemage = \"Trusted Forcemage\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "treason",
+      "type": "String",
+      "value": "Act of Treason",
+      "declaration": "private static final String treason = \"Act of Treason\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "blinkmoth",
+      "type": "String",
+      "value": "Blinkmoth Nexus",
+      "declaration": "private static final String blinkmoth = \"Blinkmoth Nexus\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "nearheath",
+      "type": "String",
+      "value": "Nearheath Pilgrim",
+      "declaration": "private static final String nearheath = \"Nearheath Pilgrim\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "phantasmalBear",
+      "type": "String",
+      "value": "Phantasmal Bear",
+      "declaration": "private static final String phantasmalBear = \"Phantasmal Bear\";"
+    },
+    {"lines": [28, 28], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [29, 29],
+      "name": "trappers",
+      "type": "String",
+      "value": "Geist Trappers",
+      "declaration": "private static final String trappers = \"Geist Trappers\";"
+    },
+    {
+      "lines": [30, 30],
+      "name": "angelsTomb",
+      "type": "String",
+      "value": "Angel's Tomb",
+      "declaration": "private static final String angelsTomb = \"Angel's Tomb\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

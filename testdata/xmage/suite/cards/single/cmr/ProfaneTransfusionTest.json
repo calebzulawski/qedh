@@ -1,0 +1,133 @@
+{
+  "class": "org.mage.test.cards.single.cmr.ProfaneTransfusionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/cmr/ProfaneTransfusionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegular",
+      "lines": [18, 39],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": {"ref": "transfusion"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Alice", "amount": 24},
+        {"startingLife": "Bob", "amount": 16},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "transfusion"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectLife": "Bob", "equals": 24},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Horror Token", "equals": 1},
+        {"expectStats": "Phyrexian Horror Token", "controller": "Alice", "power": {"expression": "24 - 16"}, "toughness": {"expression": "24 - 16"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "transfusion"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding transfusion"
+    },
+    {
+      "name": "testCantChange",
+      "lines": [41, 64],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": {"ref": "emperion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "transfusion"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Alice", "amount": 24},
+        {"startingLife": "Bob", "amount": 16},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "transfusion"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Horror Token", "equals": 1},
+        {"expectStats": "Phyrexian Horror Token", "controller": "Alice", "power": {"expression": "24 - 16"}, "toughness": {"expression": "24 - 16"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "transfusion"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding emperion"
+    },
+    {
+      "name": "testDoubleLife",
+      "lines": [66, 89],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": {"ref": "reflection"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "transfusion"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Alice", "amount": 24},
+        {"startingLife": "Bob", "amount": 16},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "transfusion"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectLife": "Bob", "equals": 32},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Horror Token", "equals": 1},
+        {"expectStats": "Phyrexian Horror Token", "controller": "Alice", "power": {"expression": "32 - 16"}, "toughness": {"expression": "32 - 16"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "transfusion"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding reflection"
+    },
+    {
+      "name": "testCantGainLife",
+      "lines": [91, 114],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 11},
+        {"give": {"ref": "skullcrack"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "transfusion"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "skullcrack"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "transfusion"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Horror Token", "equals": 1},
+        {"expectStats": "Phyrexian Horror Token", "controller": "Alice", "power": {"expression": "20 - 17"}, "toughness": {"expression": "20 - 17"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "transfusion"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Badlands"
+    }
+  ],
+  "base": "public class ProfaneTransfusionTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "transfusion",
+      "type": "String",
+      "value": "Profane Transfusion",
+      "declaration": "private static final String transfusion = \"Profane Transfusion\";"
+    },
+    {
+      "lines": [14, 14],
+      "name": "emperion",
+      "type": "String",
+      "value": "Platinum Emperion",
+      "declaration": "private static final String emperion = \"Platinum Emperion\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "reflection",
+      "type": "String",
+      "value": "Boon Reflection",
+      "declaration": "private static final String reflection = \"Boon Reflection\";"
+    },
+    {
+      "lines": [16, 16],
+      "name": "skullcrack",
+      "type": "String",
+      "value": "Skullcrack",
+      "declaration": "private static final String skullcrack = \"Skullcrack\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,217 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.DamageMultiTriggerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/DamageMultiTriggerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCreatureDamageTargetAndYou",
+      "lines": [50, 68],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "brothers"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spiritLink"}, "options": [{"ref": "brothers"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{R}{R}: "},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1 + 2"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding brothers"
+    },
+    {
+      "name": "testCreatureDamageTargetAndSelf",
+      "lines": [70, 89],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "embermage"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spiritLink"}, "options": [{"ref": "embermage"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{R}: "},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "embermage"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding embermage"
+    },
+    {
+      "name": "testSpellDamageTargetAndTarget",
+      "lines": [91, 109],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "arc"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arc"}},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"player": "Alice", "chooseTarget": {"ref": "hatchling"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "hatchling"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding arc"
+    },
+    {
+      "name": "testSpellDamageThreeTargets",
+      "lines": [111, 131],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "cone"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cone"}},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"player": "Alice", "chooseTarget": {"ref": "hatchling"}},
+        {"player": "Alice", "chooseTarget": {"ref": "tamanoa"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 6"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "hatchling"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "tamanoa"}, 3]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding cone"
+    },
+    {
+      "name": "testSpellDamageTargetAndYou",
+      "lines": [133, 149],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "chaar"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "chaar"}},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 + 6"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 4]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding chaar"
+    },
+    {
+      "name": "testSpellDamageTargetAndController",
+      "lines": [151, 167],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "outrage"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "outrage"}},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 6"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 4]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding outrage"
+    },
+    {
+      "name": "testSpellDamagePlayerAndControlled",
+      "lines": [170, 186],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "fury"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fury"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 5"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wishcoin"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pridemate"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding fury"
+    }
+  ],
+  "base": "public class DamageMultiTriggerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "hatchling",
+      "type": "String",
+      "value": "Kraken Hatchling",
+      "declaration": "private static final String hatchling = \"Kraken Hatchling\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "wishcoin",
+      "type": "String",
+      "value": "Wishcoin Crab",
+      "declaration": "private static final String wishcoin = \"Wishcoin Crab\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "brothers",
+      "type": "String",
+      "value": "Brothers of Fire",
+      "declaration": "private static final String brothers = \"Brothers of Fire\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "embermage",
+      "type": "String",
+      "value": "Reckless Embermage",
+      "declaration": "private static final String embermage = \"Reckless Embermage\";"
+    },
+    {"lines": [22, 22], "name": "arc", "type": "String", "value": "Arc Trail", "declaration": "private static final String arc = \"Arc Trail\";"},
+    {"lines": [24, 24], "name": "cone", "type": "String", "value": "Cone of Flame", "declaration": "private static final String cone = \"Cone of Flame\";"},
+    {"lines": [26, 26], "name": "chaar", "type": "String", "value": "Char", "declaration": "private static final String chaar = \"Char\";"},
+    {
+      "lines": [28, 28],
+      "name": "outrage",
+      "type": "String",
+      "value": "Chandra's Outrage",
+      "declaration": "private static final String outrage = \"Chandra's Outrage\";"
+    },
+    {"lines": [30, 30], "name": "fury", "type": "String", "value": "Chandra's Fury", "declaration": "private static final String fury = \"Chandra's Fury\";"},
+    {"lines": [34, 34], "name": "tamanoa", "type": "String", "value": "Tamanoa", "declaration": "private static final String tamanoa = \"Tamanoa\";"},
+    {
+      "lines": [36, 36],
+      "name": "spiritLink",
+      "type": "String",
+      "value": "Spirit Link",
+      "declaration": "private static final String spiritLink = \"Spirit Link\";"
+    },
+    {
+      "lines": [38, 38],
+      "name": "pridemate",
+      "type": "String",
+      "value": "Ajani's Pridemate",
+      "declaration": "private static final String pridemate = \"Ajani's Pridemate\";"
+    },
+    {
+      "helper": "private void setupBattlefield()",
+      "lines": [41, 48],
+      "steps": [
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "tamanoa"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spiritLink"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pridemate"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "hatchling"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "wishcoin"}, "to": "Bob", "in": "battlefield"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

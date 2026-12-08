@@ -1,0 +1,110 @@
+{
+  "class": "org.mage.test.cards.single.sos.MoseoVeinsNewDeanTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/sos/MoseoVeinsNewDeanTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoTrigger",
+      "lines": [25, 35],
+      "steps": [
+        {"give": {"ref": "moseo"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard", "count": 1},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding moseo"
+    },
+    {
+      "name": "test_Gain5_NoValidTarget",
+      "lines": [37, 55],
+      "steps": [
+        {"give": {"ref": "moseo"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Chaplain's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chaplain's Blessing"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 25},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Craw Wurm", "equals": 0}
+      ],
+      "skip": "Missing card definition: Chaplain's Blessing"
+    },
+    {
+      "name": "test_Gain5_NoValidTarget_Attempt",
+      "lines": [57, 81],
+      "steps": [
+        {"give": {"ref": "moseo"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Chaplain's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chaplain's Blessing"},
+        {"player": "Alice", "chooseTarget": "Craw Wurm"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Targets list was setup by addTarget with [Craw Wurm], but not used\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must have thrown error about unused target, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Craw Wurm", "equals": 0}
+      ],
+      "skip": "Missing card definition: Chaplain's Blessing"
+    },
+    {
+      "name": "test_Gain5_ValidTarget",
+      "lines": [83, 102],
+      "steps": [
+        {"give": {"ref": "moseo"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Centaur Courser", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Armored Cancrix", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Chaplain's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chaplain's Blessing"},
+        {"player": "Alice", "chooseTarget": "Armored Cancrix"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Craw Wurm", "equals": 0}
+      ],
+      "skip": "Missing card definition: Armored Cancrix"
+    }
+  ],
+  "base": "public class MoseoVeinsNewDeanTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "moseo",
+      "type": "String",
+      "value": "Moseo, Vein's New Dean",
+      "declaration": "private static final String moseo = \"Moseo, Vein's New Dean\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

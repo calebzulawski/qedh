@@ -1,0 +1,219 @@
+{
+  "class": "org.mage.test.multiplayer.OpponentsLeftGameTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/OpponentsLeftGameTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpponentsCount_ExcludeLeftPlayer",
+      "lines": [41, 69],
+      "steps": [
+        {"give": "Blazing Sunsteel", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "3 opponents",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "2 + 3"},
+            2
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB has lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB has lost"}
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "2 opponents",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "2 + 2"},
+            2
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Blazing Sunsteel"
+    },
+    {
+      "name": "test_ActionsThisTurn_IncludeLeftPlayer",
+      "lines": [71, 94],
+      "steps": [
+        {"give": "Notorious Throng", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB has lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB has lost"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Notorious Throng"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Faerie Rogue Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Notorious Throng"
+    },
+    {
+      "name": "test_OpponentsTurn_LeftActivePlayer",
+      "lines": [96, 117],
+      "steps": [
+        {"give": "Brineborn Cutthroat", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"call": "concede", "arguments": [4, "upkeep", {"player": "Bob"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB has lost",
+            4,
+            "draw",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB has lost"}
+              ]
+            }
+          ]
+        },
+        {"turn": 4, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Brineborn Cutthroat", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Brineborn Cutthroat"
+    },
+    {
+      "name": "test_Trigger_OpponentLeftByThatDamage",
+      "lines": [119, 137],
+      "steps": [
+        {"give": "Thieving Magpie", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Thieving Magpie", "defender": {"player": "Bob"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB has lost",
+            1,
+            "end of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB has lost"}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Thieving Magpie"
+    },
+    {
+      "name": "test_EndOfTurnEffect_FromLeftPlayer",
+      "lines": [139, 159],
+      "steps": [
+        {"give": "Silence", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Silence"},
+        {"call": "concede", "arguments": [1, "draw", {"player": "Bob"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB has lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB has lost"}
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't cast on that turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "can cast on next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Silence"
+    }
+  ],
+  "base": "public class OpponentsLeftGameTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

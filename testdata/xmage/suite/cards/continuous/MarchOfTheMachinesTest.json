@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.continuous.MarchOfTheMachinesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/MarchOfTheMachinesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNonCreatureArtifactsBecomeCreatures",
+      "lines": [33, 49],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Abzan Banner", "to": "Alice", "in": "battlefield"},
+        {"give": "Alloy Myr", "to": "Alice", "in": "battlefield"},
+        {"give": "March of the Machines", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of the Machines"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Alloy Myr", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Abzan Banner", "equals": 1},
+        {"expectStats": "Abzan Banner", "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertType", "arguments": ["Abzan Banner", {"expression": "CardType.CREATURE"}, true]}
+      ],
+      "skip": "Missing card definition: Abzan Banner"
+    },
+    {
+      "name": "testArtifactsRevertBack",
+      "lines": [51, 68],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Abzan Banner", "to": "Alice", "in": "battlefield"},
+        {"give": "March of the Machines", "to": "Alice", "in": "hand"},
+        {"give": "Disenchant", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of the Machines"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Disenchant", "target": "March of the Machines"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Abzan Banner", "equals": 1},
+        {"assert": "assertType", "arguments": ["Abzan Banner", {"expression": "CardType.CREATURE"}, false]}
+      ],
+      "skip": "Missing card definition: Abzan Banner"
+    },
+    {
+      "name": "testEquipmentDetaches",
+      "lines": [70, 88],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Avacyn's Collar", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"give": "March of the Machines", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Ornithopter"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "March of the Machines"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectStats": "Ornithopter", "controller": "Alice", "power": 0, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Avacyn's Collar", "equals": 1},
+        {"expectStats": "Avacyn's Collar", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertType", "arguments": ["Avacyn's Collar", {"expression": "CardType.CREATURE"}, true]}
+      ],
+      "skip": "Missing card definition: Avacyn's Collar"
+    },
+    {
+      "name": "testZeroCostIsDestroyed",
+      "lines": [90, 103],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Accorder's Shield", "to": "Alice", "in": "battlefield"},
+        {"give": "March of the Machines", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of the Machines"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Accorder's Shield", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Accorder's Shield", "equals": 1}
+      ],
+      "skip": "Missing card definition: March of the Machines"
+    },
+    {
+      "name": "testLiquimetalCoatingLandIsDestroyed",
+      "lines": [105, 120],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Liquimetal Coating", "to": "Alice", "in": "battlefield"},
+        {"give": "March of the Machines", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of the Machines"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}: Target permanent", "options": ["Forest"]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1}
+      ],
+      "skip": "Missing card definition: Liquimetal Coating"
+    }
+  ],
+  "base": "public class MarchOfTheMachinesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

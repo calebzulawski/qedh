@@ -1,0 +1,91 @@
+{
+  "class": "org.mage.test.cards.replacement.PanharmoniconTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/PanharmoniconTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAddsTrigger",
+      "lines": [18, 35],
+      "steps": [
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Soul Warden", "to": "Alice", "in": "hand"},
+        {"give": "Devout Monk", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Warden", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Devout Monk"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24}
+      ]
+    },
+    {
+      "name": "testDoesntAddOpponentsTriggers",
+      "lines": [40, 58],
+      "steps": [
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Soul Warden", "to": "Bob", "in": "hand"},
+        {"give": "Devout Monk", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Soul Warden"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Devout Monk"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 22}
+      ]
+    },
+    {
+      "name": "testDoesntAddLandsTriggers",
+      "lines": [63, 76],
+      "steps": [
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Radiant Fountain", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Radiant Fountain"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 22}
+      ]
+    },
+    {
+      "name": "testDoesntAddNonPermanentsTriggers",
+      "lines": [81, 101],
+      "steps": [
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Bladewing's Thrall", "to": "Alice", "in": "graveyard"},
+        {"give": "Scion of Ugin", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scion of Ugin"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Bladewing's Thrall", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bladewing's Thrall"
+    },
+    {
+      "name": "test_OneOrMoreTokensEnter_TriggersAdditionalTime",
+      "lines": [103, 126],
+      "steps": [
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Kambal, Profiteering Mayor", "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"player": "Alice", "choose": "Whenever one or more tokens you control enter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Kambal, Profiteering Mayor"
+    }
+  ],
+  "base": "public class PanharmoniconTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,113 @@
+{
+  "class": "org.mage.test.AI.basic.SimulationTriggersAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/SimulationTriggersAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DeepglowSkate_MustBeSimulated",
+      "lines": [17, 49],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Deepglow Skate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Ajani, Adversary of Tyrants", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ajani, Caller of the Pride", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bloodied Ghost", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "The Immortal Sun", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Deepglow Skate", "equals": 1},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Ajani, Adversary of Tyrants",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 * 2"}
+          ]
+        },
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Ajani, Caller of the Pride",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 * 2"}
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Bloodied Ghost", {"expression": "CounterType.M1M1"}, 1]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_DeepglowSkate_PerformanceOnTooManyChoices",
+      "lines": [51, 92],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"let": "quantity", "type": "int", "value": 1},
+        {
+          "let": "cardNames",
+          "type": "String[]",
+          "value": {
+            "expression": "{\n                \"Island\", \"Plains\", \"Swamp\", \"Mountain\",\n                \"Runeclaw Bear\", \"Absolute Law\", \"Gilded Lotus\", \"Alpha Myr\"\n        }"
+          }
+        },
+        {"give": "Deepglow Skate", "to": "Alice", "in": "hand", "count": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (String card : cardNames)",
+            {
+              "do": [
+                {"give": {"ref": "card"}, "to": "Alice", "in": "battlefield", "count": {"ref": "quantity"}},
+                {"give": {"ref": "card"}, "to": "Bob", "in": "battlefield", "count": {"ref": "quantity"}},
+                {"give": {"ref": "card"}, "to": "Charlie", "in": "battlefield", "count": {"ref": "quantity"}},
+                {"give": {"ref": "card"}, "to": "Dana", "in": "battlefield", "count": {"ref": "quantity"}}
+              ]
+            }
+          ]
+        },
+        {"give": "Ajani, Adversary of Tyrants", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ajani, Caller of the Pride", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ajani Goldmane", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Ajani, Inspiring Leader", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "The Immortal Sun", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Deepglow Skate", "equals": 1},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Ajani, Adversary of Tyrants",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 * 2"}
+          ]
+        },
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Ajani, Caller of the Pride",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 * 2"}
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 4]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Ajani, Inspiring Leader", {"expression": "CounterType.LOYALTY"}, 5]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class SimulationTriggersAITest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

@@ -1,0 +1,35 @@
+{
+  "class": "org.mage.test.cards.abilities.other.MycosynthGolemTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/MycosynthGolemTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AffinityForNormalSpells",
+      "lines": [15, 51],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mycosynth Golem", "to": "Alice", "in": "battlefield"},
+        {"give": "Alpha Myr", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alpha Myr"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Alpha Myr", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Alpha Myr", "equals": 0},
+        {"let": "mountain", "type": "Permanent", "value": {"permanent": "Mountain", "controllerId": {"player": "Alice"}}},
+        {"let": "forest", "type": "Permanent", "value": {"permanent": "Forest", "controllerId": {"player": "Alice"}}},
+        {"let": "tappedLands", "type": "int", "value": 0},
+        {"control": "if", "parts": ["if (mountain.isTapped())", {"do": [{"upstream": "update_expression", "source": "tappedLands++"}]}]},
+        {"control": "if", "parts": ["if (forest.isTapped())", {"do": [{"upstream": "update_expression", "source": "tappedLands++"}]}]},
+        {"assert": "Then equal", "arguments": ["only one land may be tapped because the cost reduction", 1, {"ref": "tappedLands"}]}
+      ],
+      "skip": "Missing card definition: Mycosynth Golem"
+    }
+  ],
+  "base": "public class MycosynthGolemTest extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

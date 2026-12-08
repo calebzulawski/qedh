@@ -1,0 +1,44 @@
+{
+  "class": "org.mage.test.cards.single.mkm.ExpeditedInheritanceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/ExpeditedInheritanceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpponentsCreature_MayPlayUntilEndOfThatPlayersNextTurn",
+      "lines": [13, 40],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Expedited Inheritance", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Hill Giant"},
+        {"player": "Bob", "choose": true},
+        {"turn": 2, "at": "end step", "check": "checkPlayableAbility", "label": "next turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after next turn",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Expedited Inheritance"
+    }
+  ],
+  "base": "public class ExpeditedInheritanceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.single.zen.ChandraAblazeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/zen/ChandraAblazeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlusOneAbility_Manual",
+      "lines": [14, 33],
+      "steps": [
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chandra Ablaze"
+    },
+    {
+      "name": "test_PlusOneAbility_AI_ChooseBetterTarget",
+      "lines": [35, 52],
+      "steps": [
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chandra Ablaze"
+    },
+    {
+      "name": "test_PlusOneAbility_AI_ChooseBetterDiscardCard",
+      "lines": [54, 73],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Glittermonger", "to": "Alice", "in": "hand", "count": 10},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_MinusTwoAbility_Manual",
+      "lines": [75, 95],
+      "steps": [
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectCount": "hand", "player": "Bob", "equals": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 5},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chandra Ablaze"
+    },
+    {
+      "name": "test_MinusTwoAbility_AI_MustNotSeeOpponentHand_KeepBetterHand",
+      "lines": [97, 122],
+      "steps": [
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 5},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chandra Ablaze"
+    },
+    {
+      "name": "test_MinusTwoAbility_AI_MustNotSeeOpponentHand_KeepWorseHand",
+      "lines": [124, 143],
+      "steps": [
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 5},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 5}
+      ],
+      "skip": "Missing card definition: Chandra Ablaze"
+    }
+  ],
+  "base": "public class ChandraAblazeTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

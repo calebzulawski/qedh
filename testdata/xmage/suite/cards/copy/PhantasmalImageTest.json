@@ -1,0 +1,769 @@
+{
+  "class": "org.mage.test.cards.copy.PhantasmalImageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/PhantasmalImageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyCreature",
+      "lines": [27, 45],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Craw Wurm", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Craw Wurm", "equals": 1}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopyEntersBattlefieldTriggeredAbility",
+      "lines": [51, 70],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Howling Banshee", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Howling Banshee"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Howling Banshee", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Howling Banshee", "equals": 1},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopyCreatureWithLevelUpAbility",
+      "lines": [75, 113],
+      "steps": [
+        {"give": "Transcendent Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 12; i++)",
+            {"do": [{"turn": 1, "at": "first main", "player": "Alice", "activate": "Level up {1}"}, {"turn": 1, "at": "first main", "waitForStack": true}]}
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Transcendent Master"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Transcendent Master", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Transcendent Master", "equals": 1},
+        {"let": "master", "type": "Permanent", "value": {"permanent": "Transcendent Master", "controlledBy": "Alice"}},
+        {"let": "masterCopied", "type": "Permanent", "value": {"permanent": "Transcendent Master", "controlledBy": "Bob"}},
+        {
+          "assert": "assertEquals",
+          "arguments": [
+            "Power different",
+            9,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "master"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "assertEquals",
+          "arguments": [
+            "Toughness different",
+            9,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "master"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            {
+              "read": "contains",
+              "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+              "args": [
+                {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            {
+              "read": "containsRule",
+              "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+              "args": [
+                {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "assertEquals",
+          "arguments": [
+            "Power different",
+            3,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "masterCopied"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "assertEquals",
+          "arguments": [
+            "Toughness different",
+            3,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "masterCopied"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "assertFalse",
+          "arguments": [
+            {
+              "read": "contains",
+              "on": {"read": "getAbilities", "on": {"ref": "masterCopied"}, "args": []},
+              "args": [
+                {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "assertFalse",
+          "arguments": [
+            {
+              "read": "containsRule",
+              "on": {"read": "getAbilities", "on": {"ref": "masterCopied"}, "args": []},
+              "args": [
+                {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Transcendent Master"
+    },
+    {
+      "name": "testCopyBecomesTargetTriggeredAbility",
+      "lines": [118, 141],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Illusionary Servant", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Illusionary Servant"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Illusionary Servant-M10"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Illusionary Servant", "equals": 3}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopyAlreadyTransformed",
+      "lines": [152, 196],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"give": "Titanic Growth", "to": "Bob", "in": "hand"},
+        {"give": "Asceticism", "to": "Alice", "in": "hand"},
+        {"give": "Huntmaster of the Fells", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Ravager of the Fells"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Asceticism"},
+        {"turn": 3, "at": "second main", "player": "Bob", "cast": "Titanic Growth", "target": "Ravager of the Fells"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectStats": "Ravager of the Fells", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Titanic Growth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Phantasmal Image", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ravager of the Fells", "equals": 0}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopyEntersTappedAndEtb",
+      "lines": [202, 226],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Geralf's Messenger", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Geralf's Messenger"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "copy", "type": "Permanent", "value": {"permanent": "Geralf's Messenger", "controlledBy": "Alice"}},
+        {"assert": "Then non-null", "arguments": [{"ref": "copy"}]},
+        {"expectTapped": {"ref": "copy"}, "equals": true, "message": "Should be tapped"},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopyAsEntersBattlefieldAbility",
+      "lines": [233, 255],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Lurebound Scarecrow", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lurebound Scarecrow"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Lurebound Scarecrow"},
+        {"player": "Alice", "choose": "Red"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lurebound Scarecrow", "equals": 1}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopyAsEntersBattlefieldAbility2",
+      "lines": [262, 282],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Lurebound Scarecrow", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lurebound Scarecrow"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Lurebound Scarecrow"},
+        {"player": "Alice", "choose": "Red"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lurebound Scarecrow", "equals": 2}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopiedFlyingWorks",
+      "lines": [284, 310],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Fervor", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Azure Drake", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Azure Drake"},
+        {"turn": 1, "player": "Alice", "attackWith": "Azure Drake"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Azure Drake", "with": "Llanowar Elves"},
+        {"turn": 2, "player": "Bob", "attackWith": "Azure Drake"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Azure Drake", "with": "Elite Vanguard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectLife": "Alice", "equals": 18}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testCopiedSteelHellkite",
+      "lines": [318, 350],
+      "steps": [
+        {"give": "Steel Hellkite", "to": "Alice", "in": "battlefield"},
+        {"give": "Chalice of the Void", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chalice of the Void"},
+        {"player": "Alice", "choose": "X=0"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Steel Hellkite"},
+        {"turn": 4, "player": "Bob", "attackWith": "Steel Hellkite"},
+        {"turn": 4, "at": "second main", "player": "Bob", "activate": "{X}:"},
+        {"player": "Bob", "choose": "X=0"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Steel Hellkite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Steel Hellkite", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chalice of the Void", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Chalice of the Void", "equals": 1}
+      ],
+      "skip": "Missing card definition: Steel Hellkite"
+    },
+    {
+      "name": "testCopiedFrostTitan",
+      "lines": [358, 413],
+      "steps": [
+        {"give": "Frost Titan", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Veil of Secrecy", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Veil of Secrecy", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Frost Titan"},
+        {"player": "Bob", "chooseTarget": "Island"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after prepare",
+          "arguments": [
+            {"player": "Bob"},
+            {"player": "Alice"},
+            "Frost Titan",
+            1
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after prepare",
+          "arguments": [
+            {"player": "Bob"},
+            {"player": "Bob"},
+            "Frost Titan",
+            1
+          ]
+        },
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Veil of Secrecy"},
+        {"player": "Bob", "chooseTarget": "Frost Titan[no copy]"},
+        {"player": "Bob", "choose": true},
+        {"turn": 2, "at": "second main", "waitForStack": true},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Veil of Secrecy"},
+        {"player": "Alice", "chooseTarget": "Frost Titan[only copy]"},
+        {"player": "Bob", "choose": "When {this} becomes the target of a spell or ability, sacrifice it."},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Frost Titan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Frost Titan", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Phantasmal Image", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, {"expression": "2 + 2 * 2 + 2 * 2"}]}
+      ],
+      "skip": "Missing card definition: Frost Titan"
+    },
+    {
+      "name": "testDiesTriggeredAbilities",
+      "lines": [419, 450],
+      "steps": [
+        {"give": "Wurmcoil Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "Public Execution", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Wurmcoil Engine"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Public Execution"},
+        {"player": "Alice", "chooseTarget": "Wurmcoil Engine[only copy]"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Public Execution", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wurmcoil Engine", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Phantasmal Image", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phyrexian Wurm Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testLeavesTheBattlefieldTriggeredAbilities",
+      "lines": [456, 490],
+      "steps": [
+        {"give": "Thalakos Seer", "to": "Alice", "in": "battlefield"},
+        {"give": "Public Execution", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Thalakos Seer"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Public Execution"},
+        {"player": "Alice", "chooseTarget": "Thalakos Seer[only copy]"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Public Execution", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thalakos Seer", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Phantasmal Image", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Thalakos Seer"
+    },
+    {
+      "name": "testPersist",
+      "lines": [522, 567],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Kitchen Finks", "to": "Alice", "in": "hand"},
+        {"give": "Public Execution", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kitchen Finks"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Kitchen Finks"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Public Execution"},
+        {"player": "Alice", "chooseTarget": "Kitchen Finks[only copy]"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Kitchen Finks"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Public Execution", "equals": 1},
+        {"expectLife": "Alice", "equals": 22},
+        {"expectLife": "Bob", "equals": 24},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kitchen Finks", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Phantasmal Image", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Phantasmal Image", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kitchen Finks", "equals": 1},
+        {"expectStats": "Kitchen Finks", "controller": "Bob", "power": 2, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testUndying",
+      "lines": [569, 613],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Butcher Ghoul", "to": "Alice", "in": "hand"},
+        {"give": "Public Execution", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Butcher Ghoul"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phantasmal Image"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Butcher Ghoul"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Public Execution"},
+        {"player": "Alice", "chooseTarget": "Butcher Ghoul[only copy]"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Butcher Ghoul"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Public Execution", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Butcher Ghoul", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Phantasmal Image", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Phantasmal Image", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Butcher Ghoul", "equals": 1},
+        {"expectStats": "Butcher Ghoul", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Butcher Ghoul"
+    },
+    {
+      "name": "testDiesTriggered2",
+      "lines": [630, 656],
+      "steps": [
+        {"give": "Wurmcoil Engine", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Wurmcoil Engine"},
+        {"turn": 2, "player": "Bob", "attackWith": "Wurmcoil Engine"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Wurmcoil Engine", "with": "Wurmcoil Engine"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 26},
+        {"expectLife": "Alice", "equals": 26},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Phantasmal Image", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Wurmcoil Engine", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Wurm Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phyrexian Wurm Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "testVoiceOfResurgence",
+      "lines": [662, 691],
+      "steps": [
+        {"give": "Voice of Resurgence", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Voice of Resurgence"},
+        {"turn": 2, "player": "Bob", "attackWith": "Voice of Resurgence"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Voice of Resurgence", "with": "Voice of Resurgence"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Phantasmal Image", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Voice of Resurgence", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elemental Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Voice of Resurgence"
+    },
+    {
+      "name": "testAnimatedArtifact",
+      "lines": [693, 722],
+      "steps": [
+        {"give": "Chimeric Staff", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{X}"},
+        {"player": "Bob", "choose": "X=1"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Chimeric Staff"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "staffA", "type": "Permanent", "value": {"permanent": "Chimeric Staff", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should be an artifact",
+            {"read": "isArtifact", "on": {"ref": "staffA"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {"assert": "assertTrue", "arguments": ["Phantasmal Image should not be a creature", {"expression": "!staffA.isCreature(currentGame)"}]},
+        {"assert": "assertTrue", "arguments": ["Phantasmal Image should not be an Illusion", {"expression": "!staffA.hasSubtype(SubType.ILLUSION, currentGame)"}]},
+        {"assert": "assertTrue", "arguments": ["Phantasmal Image should not be a Construct", {"expression": "!staffA.hasSubtype(SubType.CONSTRUCT, currentGame)"}]},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should have the sacrifice trigger",
+            {
+              "read": "containsClass",
+              "on": {"read": "getAbilities", "on": {"ref": "staffA"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "BecomesTargetSourceTriggeredAbility.class"}
+              ]
+            }
+          ]
+        },
+        {"let": "staffB", "type": "Permanent", "value": {"permanent": "Chimeric Staff", "controllerId": {"player": "Bob"}}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Chimeric Staff should be an artifact",
+            {"read": "isArtifact", "on": {"ref": "staffB"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Chimeric Staff should be a creature",
+            {"read": "isCreature", "on": {"ref": "staffB"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Chimeric Staff should be a Construct",
+            {"read": "hasSubtype", "on": {"ref": "staffB"}, "args": [{"expression": "SubType.CONSTRUCT"}, {"ref": "currentGame"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Chimeric Staff"
+    },
+    {
+      "name": "testAnimatedKindred",
+      "lines": [724, 756],
+      "steps": [
+        {"give": "Cloak and Dagger", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Karn's Touch", "to": "Alice", "in": "hand"},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Karn's Touch", "target": "Cloak and Dagger"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cloak and Dagger"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "cloakA", "type": "Permanent", "value": {"permanent": "Cloak and Dagger", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should be an artifact",
+            {"read": "isArtifact", "on": {"ref": "cloakA"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should be kindred",
+            {"read": "isKindred", "on": {"ref": "cloakA"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {"assert": "assertTrue", "arguments": ["Phantasmal Image should not be a creature", {"expression": "!cloakA.isCreature(currentGame)"}]},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should be a Rogue",
+            {"read": "hasSubtype", "on": {"ref": "cloakA"}, "args": [{"expression": "SubType.ROGUE"}, {"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should be an Illusion",
+            {"read": "hasSubtype", "on": {"ref": "cloakA"}, "args": [{"expression": "SubType.ILLUSION"}, {"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should be an Equipment",
+            {"read": "hasSubtype", "on": {"ref": "cloakA"}, "args": [{"expression": "SubType.EQUIPMENT"}, {"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Phantasmal Image should have the sacrifice trigger",
+            {
+              "read": "containsClass",
+              "on": {"read": "getAbilities", "on": {"ref": "cloakA"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "BecomesTargetSourceTriggeredAbility.class"}
+              ]
+            }
+          ]
+        },
+        {"let": "cloakB", "type": "Permanent", "value": {"permanent": "Cloak and Dagger", "controllerId": {"player": "Bob"}}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Cloak and Dagger should be an artifact",
+            {"read": "isArtifact", "on": {"ref": "cloakB"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Cloak and Dagger should be a creature",
+            {"read": "isCreature", "on": {"ref": "cloakB"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Cloak and Dagger should be kindred",
+            {"read": "isKindred", "on": {"ref": "cloakB"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Cloak and Dagger should be a Rogue",
+            {"read": "hasSubtype", "on": {"ref": "cloakB"}, "args": [{"expression": "SubType.ROGUE"}, {"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Cloak and Dagger should be an Equipment",
+            {"read": "hasSubtype", "on": {"ref": "cloakB"}, "args": [{"expression": "SubType.EQUIPMENT"}, {"ref": "currentGame"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Cloak and Dagger"
+    },
+    {
+      "name": "test_SelfExploit_SidisiUndeadVizier_Normal",
+      "lines": [758, 785],
+      "steps": [
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Sidisi, Undead Vizier", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Sidisi, Undead Vizier"},
+        {"player": "Alice", "choose": "Sidisi, Undead Vizier[only copy]"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Sidisi, Undead Vizier[only copy]"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Mountain", "equals": 1}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    },
+    {
+      "name": "test_SelfExploit_SidisiUndeadVizier_Exile",
+      "lines": [787, 818],
+      "steps": [
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Sidisi, Undead Vizier", "to": "Alice", "in": "battlefield"},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Sidisi, Undead Vizier"},
+        {"player": "Alice", "choose": "Sidisi, Undead Vizier[only copy]"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Sidisi, Undead Vizier[only copy]"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Mountain", "equals": 1}
+      ],
+      "skip": "Missing card definition: Phantasmal Image"
+    }
+  ],
+  "base": "public class PhantasmalImageTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

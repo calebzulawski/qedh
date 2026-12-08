@@ -1,0 +1,133 @@
+{
+  "class": "org.mage.test.cards.single.lrw.BurrentonForgeTenderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lrw/BurrentonForgeTenderTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPreventDamageFromStack",
+      "lines": [15, 35],
+      "steps": [
+        {"give": "Burrenton Forge-Tender", "to": "Alice", "in": "battlefield"},
+        {"give": "Soldier of the Pantheon", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Soldier of the Pantheon"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "Sacrifice {this}: Prevent all damage a red source of your choice would deal this turn.",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "Cast Lightning Bolt"
+          ]
+        },
+        {"call": "addChoice", "on": {"player": "Alice"}, "arguments": ["Lightning Bolt"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Burrenton Forge-Tender", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier of the Pantheon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Burrenton Forge-Tender"
+    },
+    {
+      "name": "testPreventDamageFromFlametongueKavu",
+      "lines": [37, 59],
+      "steps": [
+        {"give": "Burrenton Forge-Tender", "to": "Alice", "in": "battlefield"},
+        {"give": "Soldier of the Pantheon", "to": "Alice", "in": "battlefield"},
+        {"give": "Flametongue Kavu", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Flametongue Kavu"},
+        {"player": "Bob", "chooseTarget": "Soldier of the Pantheon"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "Sacrifice {this}: Prevent all damage a red source of your choice would deal this turn.",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "When {this} enters, it deals 4 damage to target creature."
+          ]
+        },
+        {"call": "addChoice", "on": {"player": "Alice"}, "arguments": ["Flametongue Kavu"]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Flametongue Kavu", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Burrenton Forge-Tender", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier of the Pantheon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Burrenton Forge-Tender"
+    },
+    {
+      "name": "testPreventDamageFromFlametongueKavuNotAfterCloudshift",
+      "lines": [61, 90],
+      "steps": [
+        {"give": "Burrenton Forge-Tender", "to": "Alice", "in": "battlefield"},
+        {"give": "Soldier of the Pantheon", "to": "Alice", "in": "battlefield"},
+        {"give": "Flametongue Kavu", "to": "Bob", "in": "hand"},
+        {"give": "Cloudshift", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Flametongue Kavu"},
+        {"player": "Bob", "chooseTarget": "Soldier of the Pantheon"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "Sacrifice {this}: Prevent all damage a red source of your choice would deal this turn.",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "When {this} enters, it deals 4 damage to target creature."
+          ]
+        },
+        {"call": "addChoice", "on": {"player": "Alice"}, "arguments": ["Flametongue Kavu"]},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Cloudshift", "target": "Flametongue Kavu"},
+        {"player": "Bob", "chooseTarget": "Soldier of the Pantheon"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Flametongue Kavu", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cloudshift", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Burrenton Forge-Tender", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Soldier of the Pantheon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Burrenton Forge-Tender"
+    },
+    {
+      "name": "testPreventDamageFromToken",
+      "lines": [93, 132],
+      "steps": [
+        {"give": "Burrenton Forge-Tender", "to": "Alice", "in": "battlefield"},
+        {"give": "Soldier of the Pantheon", "to": "Alice", "in": "battlefield"},
+        {"give": "Mogg Fanatic", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Orzhov Charm", "to": "Alice", "in": "hand"},
+        {"give": "Rite of Replication", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Rite of Replication", "target": "Mogg Fanatic"},
+        {"player": "Bob", "choose": false},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Orzhov Charm", "target": "Mogg Fanatic"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 2, "at": "end of combat", "player": "Alice", "activate": "Sacrifice {this}: Prevent all damage a red source of your choice would deal this turn."},
+        {"call": "addChoice", "on": {"player": "Alice"}, "arguments": ["Mogg Fanatic"]},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "Sacrifice {this}: It deals 1 damage to ", "options": ["Soldier of the Pantheon"]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mogg Fanatic", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Orzhov Charm", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Mogg Fanatic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Rite of Replication", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Burrenton Forge-Tender", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier of the Pantheon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Burrenton Forge-Tender"
+    }
+  ],
+  "base": "public class BurrentonForgeTenderTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

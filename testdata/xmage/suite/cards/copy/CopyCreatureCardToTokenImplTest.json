@@ -1,0 +1,86 @@
+{
+  "class": "org.mage.test.cards.copy.CopyCreatureCardToTokenImplTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/CopyCreatureCardToTokenImplTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTokenTriggeresETBEffect",
+      "lines": [25, 56],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Unesh, Criosphinx Sovereign", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Hour of Eternity", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hour of Eternity", "target": "Unesh, Criosphinx Sovereign"},
+        {"player": "Alice", "choose": "X=1"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hour of Eternity", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Unesh, Criosphinx Sovereign", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Unesh, Criosphinx Sovereign", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Unesh, Criosphinx Sovereign", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "testFaerieArtisans",
+      "lines": [62, 90],
+      "steps": [
+        {"give": "Faerie Artisans", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alpha Myr", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Thrashing Brontodon", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 4},
+        {"strictChoices": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Thrashing Brontodon", "waitForResolution": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}, Sacrifice", "options": ["Alpha Myr"]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Thrashing Brontodon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alpha Myr", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thrashing Brontodon", "equals": 1},
+        {"assert": "assertType", "arguments": ["Thrashing Brontodon", {"expression": "CardType.ARTIFACT"}, true]}
+      ],
+      "skip": "Missing card definition: Faerie Artisans"
+    },
+    {
+      "name": "testTokenCopyTransformedHasSecondFaceWithModifications",
+      "lines": [92, 108],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "hookHauntDrifter", "type": "String", "value": "Hook-Haunt Drifter"},
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard"},
+        {"give": "Faerie Artisans", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Breeding Pool", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "token", "type": "Permanent", "value": {"permanent": {"ref": "hookHauntDrifter"}, "controllerId": {"player": "Bob"}}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            {
+              "read": "contains",
+              "on": {"read": "getCardType", "on": {"ref": "token"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CardType.ARTIFACT"}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Baithook Angler"
+    }
+  ],
+  "base": "public class CopyCreatureCardToTokenImplTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

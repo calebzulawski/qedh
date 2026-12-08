@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.commander.duel.NorinTheWaryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/NorinTheWaryTest.java"
+  },
+  "tests": [
+    {
+      "name": "castNorinTheWary",
+      "lines": [25, 34],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Norin the Wary"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Norin the Wary", "equals": 1}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "castNorinTheWaryToExile",
+      "lines": [36, 53],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Norin the Wary"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Norin the Wary", "equals": 0},
+        {"expectCount": "exile", "card": "Norin the Wary", "equals": 1},
+        {"expectLife": "Bob", "equals": 37}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "castNorinTheWaryToExileAndReturn",
+      "lines": [55, 72],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Norin the Wary"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Norin the Wary", "equals": 1},
+        {"expectCount": "exile", "card": "Norin the Wary", "equals": 0},
+        {"expectLife": "Bob", "equals": 37}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "castNorinTheWaryToCommandAndNotReturn",
+      "lines": [74, 92],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Norin the Wary"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Norin the Wary", "equals": 0},
+        {"expectCount": "exile", "card": "Norin the Wary", "equals": 0},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Norin the Wary", 1]},
+        {"expectLife": "Bob", "equals": 37}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    }
+  ],
+  "base": "public class NorinTheWaryTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

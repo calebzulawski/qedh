@@ -1,0 +1,297 @@
+{
+  "class": "org.mage.test.cards.single.c17.KessDissidentMageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c17/KessDissidentMageTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [18, 34],
+      "steps": [
+        {"give": "Kess, Dissident Mage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "must play simple",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Kess, Dissident Mage"
+    },
+    {
+      "name": "test_Split_OnePart",
+      "lines": [36, 55],
+      "steps": [
+        {"give": "Kess, Dissident Mage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alive // Well", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must play part", "arguments": [{"player": "Alice"}, "Cast Alive", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alive"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Centaur Token", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "card": "Alive // Well", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kess, Dissident Mage"
+    },
+    {
+      "name": "test_Split_Check",
+      "lines": [57, 79],
+      "steps": [
+        {"give": "Alive // Well", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [4]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "must play fused",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast fused Alive // Well",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "fused Alive // Well"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Centaur Token", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alive // Well", "equals": 1}
+      ],
+      "skip": "Missing card definition: Alive // Well"
+    },
+    {
+      "name": "test_Split_CantPlay",
+      "lines": [81, 99],
+      "steps": [
+        {"give": "Kess, Dissident Mage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alive // Well", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [4]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play fused from graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast fused Alive // Well",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Kess, Dissident Mage"
+    },
+    {
+      "name": "testKessCastAdventure",
+      "lines": [108, 128],
+      "steps": [
+        {"give": {"ref": "kess"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lifegain"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "unicorn"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "lifegain",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + lifegain"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + unicorn"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "adventure",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + rider"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rider"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "already used",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + lifegain"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "unicorn"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding kess"
+    },
+    {
+      "name": "testKessCastAdventureAfterDeath",
+      "lines": [130, 162],
+      "steps": [
+        {"give": {"ref": "kess"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lifegain"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "unicorn"}, "to": "Alice", "in": "hand"},
+        {"give": "Blood Bairn", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "unicorn"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "lifegain",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + lifegain"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + unicorn"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "adventure",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + rider"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Sacrifice another"},
+        {"player": "Alice", "choose": {"ref": "unicorn"}},
+        {"turn": 2, "at": "first main", "check": "checkGraveyardCount", "label": "sacrificed", "arguments": [{"player": "Alice"}, {"ref": "unicorn"}, 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "lifegain",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + lifegain"},
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + unicorn"},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "adventure",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + rider"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "rider"}},
+        {"player": "Alice", "choose": "Kess, Dissident Mage"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "already used",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + lifegain"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "unicorn"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Blood Bairn"
+    }
+  ],
+  "base": "public class KessDissidentMageTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [101, 101],
+      "name": "unicorn",
+      "type": "String",
+      "value": "Lonesome Unicorn",
+      "declaration": "private static final String unicorn = \"Lonesome Unicorn\";"
+    },
+    {"lines": [102, 102], "name": "rider", "type": "String", "value": "Rider in Need", "declaration": "private static final String rider = \"Rider in Need\";"},
+    {
+      "lines": [103, 103],
+      "name": "lifegain",
+      "type": "String",
+      "value": "Chaplain's Blessing",
+      "declaration": "private static final String lifegain = \"Chaplain's Blessing\";"
+    },
+    {
+      "lines": [104, 104],
+      "name": "kess",
+      "type": "String",
+      "value": "Kess, Dissident Mage",
+      "declaration": "private static final String kess = \"Kess, Dissident Mage\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

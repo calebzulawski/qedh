@@ -1,0 +1,89 @@
+{
+  "class": "org.mage.test.cards.single.mkm.AssembleThePlayersTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/AssembleThePlayersTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalAndMorph",
+      "lines": [24, 54],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "assemble"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "glacial"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "drake"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "merfolk"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, {"ref": "merfolk"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, {"ref": "drake"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, {"ref": "glacial"}, 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "from library",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + merfolk"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "merfolk"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "once per turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + drake"},
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, {"ref": "merfolk"}, 0]},
+        {"turn": 3, "at": "first main", "check": "checkHandCardCount", "label": "in hand", "arguments": [{"player": "Alice"}, {"ref": "drake"}, 1]},
+        {"turn": 3, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, {"ref": "glacial"}, 0]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"expression": "glacial + \" using Morph\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectStats": {"ref": "merfolk"}, "controller": "Alice", "power": 2, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding assemble"
+    }
+  ],
+  "base": "public class AssembleThePlayersTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "assemble",
+      "type": "String",
+      "value": "Assemble the Players",
+      "declaration": "private static final String assemble = \"Assemble the Players\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "merfolk",
+      "type": "String",
+      "value": "Coral Merfolk",
+      "declaration": "private static final String merfolk = \"Coral Merfolk\";"
+    },
+    {"lines": [21, 21], "name": "drake", "type": "String", "value": "Seacoast Drake", "declaration": "private static final String drake = \"Seacoast Drake\";"},
+    {
+      "lines": [22, 22],
+      "name": "glacial",
+      "type": "String",
+      "value": "Glacial Stalker",
+      "declaration": "private static final String glacial = \"Glacial Stalker\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

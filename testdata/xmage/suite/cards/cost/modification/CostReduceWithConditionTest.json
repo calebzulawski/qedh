@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.cost.modification.CostReduceWithConditionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modification/CostReduceWithConditionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PriceOfFame_Normal",
+      "lines": [13, 36],
+      "steps": [
+        {"give": "Price of Fame", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Price of Fame", "target": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Price of Fame"
+    },
+    {
+      "name": "test_PriceOfFame_Reduce_Manual",
+      "lines": [38, 63],
+      "steps": [
+        {"give": "Price of Fame", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "4 - 2"}},
+        {"give": "Anje Falkenrath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Price of Fame", "target": "Anje Falkenrath"},
+        {"player": "Alice", "chooseTarget": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Anje Falkenrath", "equals": 1}
+      ],
+      "skip": "Missing card definition: Price of Fame"
+    },
+    {
+      "name": "test_PriceOfFame_Reduce_AI",
+      "lines": [65, 85],
+      "steps": [
+        {"give": "Price of Fame", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "4 - 2"}},
+        {"give": "Anje Falkenrath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Anje Falkenrath", "equals": 1}
+      ],
+      "skip": "Missing card definition: Price of Fame"
+    }
+  ],
+  "base": "public class CostReduceWithConditionTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

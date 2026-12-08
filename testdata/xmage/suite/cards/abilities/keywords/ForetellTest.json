@@ -1,0 +1,401 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ForetellTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ForetellTest.java"
+  },
+  "tests": [
+    {
+      "name": "testForetellKeyword",
+      "lines": [14, 26],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Behold the Multiverse", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Fore"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Behold the Multiverse", "equals": 1}
+      ],
+      "skip": "Missing card definition: Behold the Multiverse"
+    },
+    {
+      "name": "testForetoldCastSameTurnAsForetold",
+      "lines": [28, 40],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Behold the Multiverse", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Fore"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast turn it was forefold",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {1}{U}",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Behold the Multiverse", "equals": 1}
+      ],
+      "skip": "Missing card definition: Behold the Multiverse"
+    },
+    {
+      "name": "testForetoldCastOtherTurnAsForetold",
+      "lines": [42, 65],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Behold the Multiverse", "to": "Alice", "in": "hand"},
+        {"shuffleBeforePlay": false},
+        {"give": "Altar of Dementia", "to": "Alice", "in": "library"},
+        {"give": "Millstone", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Fore"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "Foretell {1}{U}"},
+        {"player": "Alice", "chooseTarget": "Millstone"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Behold the Multiverse", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Behold the Multiverse", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Behold the Multiverse"
+    },
+    {
+      "name": "testDreamDevourerTrigger",
+      "lines": [67, 84],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sol Talisman", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Susp"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Fore"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Sol Talisman", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectStats": "Dream Devourer", "controller": "Alice", "power": 2, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "testForetellWatcherPlayerA",
+      "lines": [125, 145],
+      "steps": [
+        {"call": "setupLibrariesEtc", "arguments": []},
+        {"give": {"ref": "poisonCup"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scornEffigy"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "foretold in exile", "arguments": [{"player": "Alice"}, {"ref": "poisonCup"}, 1]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {1}{B}", "options": [{"ref": "chancemetElves"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "cardB"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "scornEffigy"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "poisonCup"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "chancemetElves"}, "equals": 1},
+        {"expectStats": {"ref": "flamespeaker"}, "controller": "Alice", "power": 4, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding poisonCup"
+    },
+    {
+      "name": "testForetellWatcherPlayerB",
+      "lines": [147, 168],
+      "steps": [
+        {"call": "setupLibrariesEtc", "arguments": []},
+        {"give": {"ref": "poisonCup"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scornEffigy"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Foretell"},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "foretold in exile", "arguments": [{"player": "Bob"}, {"ref": "poisonCup"}, 1]},
+        {"turn": 4, "at": "first main", "player": "Bob", "activate": "Foretell {1}{B}", "options": [{"ref": "flamespeaker"}]},
+        {"player": "Bob", "chooseTarget": {"ref": "cardD"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "scornEffigy"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "poisonCup"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "flamespeaker"}, "equals": 1},
+        {"expectStats": {"ref": "chancemetElves"}, "controller": "Bob", "power": 4, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding poisonCup"
+    },
+    {
+      "name": "testRanar",
+      "lines": [170, 202],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"let": "ranar", "type": "String", "value": "Ranar the Ever-Watchful"},
+        {"give": {"ref": "ranar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Sage of the Falls", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "poisonCup"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "scornEffigy"}, "to": "Alice", "in": "library"},
+        {"give": "Wastes", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Wastes"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkExileCount",
+          "label": "Poison the Cup foretold",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "poisonCup"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkHandCardCount",
+          "label": "scorn effigy drawn",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "scornEffigy"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "can't foretell another for free",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spirit Token", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wastes", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sage of the Falls"
+    },
+    {
+      "name": "testCosmosCharger",
+      "lines": [204, 219],
+      "steps": [
+        {"give": "Cosmos Charger", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "scornEffigy"}, "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "activate": "Foretell"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "scornEffigy"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Cosmos Charger"
+    },
+    {
+      "name": "testAlrund",
+      "lines": [221, 243],
+      "steps": [
+        {"let": "alrund", "type": "String", "value": "Alrund, God of the Cosmos"},
+        {"give": {"ref": "alrund"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "scornEffigy"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Cadaverous Bloom", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "Exile a card from your hand: Add {B}{B}"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "Foretell"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "scornEffigy"}, "equals": 1},
+        {"expectStats": {"ref": "alrund"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Cadaverous Bloom"
+    },
+    {
+      "name": "testEtherealValkyrie",
+      "lines": [249, 291],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"let": "saga", "type": "String", "value": "Niko Defies Destiny"},
+        {"let": "crab", "type": "String", "value": "Fortress Crab"},
+        {"let": "puma", "type": "String", "value": "Stonework Puma"},
+        {"give": {"ref": "valkyrie"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "saga"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Wastes", "to": "Alice", "in": "library"},
+        {"give": {"ref": "puma"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "valkyrie"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "saga"}},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "crab foretold", "arguments": [{"player": "Alice"}, {"ref": "crab"}, 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "can't cast foretold same turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "puma"}},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "Foretell"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 22},
+        {"expectLife": "Bob", "equals": 16},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "saga"}, {"expression": "CounterType.LORE"}, 2]},
+        {"expectStats": {"ref": "crab"}, "controller": "Alice", "power": 1, "toughness": 6},
+        {"expectStats": {"ref": "valkyrie"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectStats": {"ref": "puma"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Wastes", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Tundra", true, 5]}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "testForetoldNotForetell",
+      "lines": [293, 321],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Wastes", "to": "Alice", "in": "library"},
+        {"give": "Darksteel Citadel", "to": "Alice", "in": "library"},
+        {"give": {"ref": "valkyrie"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Papercraft Decoy", "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "valkyrie"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Papercraft Decoy"},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "Dream Devourer not boosted", "arguments": [{"player": "Alice"}, "Dream Devourer", 0, 3]},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "Can't cast this turn", "arguments": [{"player": "Alice"}, "Foretell", false]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "card drawn", "arguments": [{"player": "Alice"}, "Darksteel Citadel", 1]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectStats": "Papercraft Decoy", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectStats": "Dream Devourer", "controller": "Alice", "power": 0, "toughness": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "test_BohnBeguilingBalladeer_XSpell_ForetellReducesX",
+      "lines": [323, 346],
+      "steps": [
+        {"give": "Bohn, Beguiling Balladeer", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Blaze", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{R}", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "X=3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blaze", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Bohn, Beguiling Balladeer"
+    }
+  ],
+  "base": "public class ForetellTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [89, 89],
+      "name": "scornEffigy",
+      "type": "String",
+      "value": "Scorn Effigy",
+      "declaration": "private static final String scornEffigy = \"Scorn Effigy\";"
+    },
+    {
+      "lines": [90, 90],
+      "name": "poisonCup",
+      "type": "String",
+      "value": "Poison the Cup",
+      "declaration": "private static final String poisonCup = \"Poison the Cup\";"
+    },
+    {
+      "lines": [92, 92],
+      "name": "flamespeaker",
+      "type": "String",
+      "value": "Flamespeaker Adept",
+      "declaration": "private static final String flamespeaker = \"Flamespeaker Adept\";"
+    },
+    {
+      "lines": [94, 94],
+      "name": "chancemetElves",
+      "type": "String",
+      "value": "Chance-Met Elves",
+      "declaration": "private static final String chancemetElves = \"Chance-Met Elves\";"
+    },
+    {"lines": [97, 97], "name": "cardE", "type": "String", "value": "Elite Vanguard", "declaration": "private static final String cardE = \"Elite Vanguard\";"},
+    {"lines": [98, 98], "name": "cardD", "type": "String", "value": "Devilthorn Fox", "declaration": "private static final String cardD = \"Devilthorn Fox\";"},
+    {"lines": [99, 99], "name": "cardC", "type": "String", "value": "Canopy Gorger", "declaration": "private static final String cardC = \"Canopy Gorger\";"},
+    {
+      "lines": [100, 100],
+      "name": "cardB",
+      "type": "String",
+      "value": "Barbtooth Wurm",
+      "declaration": "private static final String cardB = \"Barbtooth Wurm\";"
+    },
+    {
+      "lines": [101, 101],
+      "name": "cardA",
+      "type": "String",
+      "value": "Alaborn Trooper",
+      "declaration": "private static final String cardA = \"Alaborn Trooper\";"
+    },
+    {
+      "helper": "private void setupLibrariesEtc()",
+      "lines": [103, 123],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "cardE"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "cardD"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "cardC"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "cardB"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "cardA"}, "to": "Alice", "in": "library"},
+        {"empty": "library", "of": "Bob"},
+        {"give": {"ref": "cardE"}, "to": "Bob", "in": "library"},
+        {"give": {"ref": "cardD"}, "to": "Bob", "in": "library"},
+        {"give": {"ref": "cardC"}, "to": "Bob", "in": "library"},
+        {"give": {"ref": "cardB"}, "to": "Bob", "in": "library"},
+        {"give": {"ref": "cardA"}, "to": "Bob", "in": "library"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": {"ref": "flamespeaker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "chancemetElves"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "scornEffigy"}, "to": "Alice", "in": "hand"}
+      ]
+    },
+    {
+      "lines": [245, 245],
+      "name": "valkyrie",
+      "type": "String",
+      "value": "Ethereal Valkyrie",
+      "declaration": "private static final String valkyrie = \"Ethereal Valkyrie\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

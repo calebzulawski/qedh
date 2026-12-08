@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.serverside.cards.abilities.ProtectionFromColorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/serverside/cards/abilities/ProtectionFromColorTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAgainstAbilityInTheStackNoProtection",
+      "lines": [26, 38],
+      "steps": [
+        {"give": "Royal Assassin", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield", "count": 1, "tapped": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Destroy target tapped creature.", "options": ["Runeclaw Bear"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Runeclaw Bear", "equals": 0}
+      ],
+      "skip": "Missing card definition: Royal Assassin"
+    },
+    {
+      "name": "testProtectionChosenColor",
+      "lines": [40, 80],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Order of the Stars", "to": "Alice", "in": "hand"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Seismic Shudder", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Order of the Stars"},
+        {"player": "Alice", "choose": "White"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Silvercoat Lion", "with": "Order of the Stars"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Seismic Shudder"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Order of the Stars"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 3, "at": "second main", "player": "Bob", "cast": "Seismic Shudder"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Seismic Shudder", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reanimate", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Order of the Stars", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Order of the Stars"
+    }
+  ],
+  "base": "public class ProtectionFromColorTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

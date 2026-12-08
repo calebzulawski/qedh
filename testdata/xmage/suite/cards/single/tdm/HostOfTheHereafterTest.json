@@ -1,0 +1,112 @@
+{
+  "class": "org.mage.test.cards.single.tdm.HostOfTheHereafterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tdm/HostOfTheHereafterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEntersWithCounters",
+      "lines": [18, 31],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HOST"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "BAYOU"}, "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "HOST"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HOST"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "HOST"}, {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding HOST"
+    },
+    {
+      "name": "testDiesMoveCounters",
+      "lines": [33, 51],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HOST"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "DOWNFALL"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "BAYOU"}, "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "CUB"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "HOST"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "DOWNFALL"}, "options": [{"ref": "HOST"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "CUB"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "CUB"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "CUB"}, {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding HOST"
+    },
+    {
+      "name": "exileNoCounters",
+      "lines": [53, 71],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HOST"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "FEED"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "BAYOU"}, "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "CUB"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "HOST"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "FEED"}, "options": [{"ref": "HOST"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "CUB"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "CUB"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding HOST"
+    },
+    {
+      "name": "testOtherCounters",
+      "lines": [73, 92],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HOST"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "DOWNFALL"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "BAYOU"}, "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "CUB"}, "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "CUB"}, {"expression": "CounterType.FLYING"}, 1]},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "CUB"}, {"expression": "CounterType.LIFELINK"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "DOWNFALL"}, "options": [{"ref": "CUB"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "HOST"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HOST"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "HOST"}, {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "HOST"}, {"expression": "CounterType.LIFELINK"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding HOST"
+    }
+  ],
+  "base": "public class HostOfTheHereafterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [12, 12],
+      "name": "HOST",
+      "type": "String",
+      "value": "Host of the Hereafter",
+      "declaration": "public static final String HOST = \"Host of the Hereafter\";"
+    },
+    {"lines": [13, 13], "name": "BAYOU", "type": "String", "value": "Bayou", "declaration": "public static final String BAYOU = \"Bayou\";"},
+    {"lines": [14, 14], "name": "CUB", "type": "String", "value": "Bear Cub", "declaration": "public static final String CUB = \"Bear Cub\";"},
+    {
+      "lines": [15, 15],
+      "name": "DOWNFALL",
+      "type": "String",
+      "value": "Hero's Downfall",
+      "declaration": "public static final String DOWNFALL = \"Hero's Downfall\";"
+    },
+    {
+      "lines": [16, 16],
+      "name": "FEED",
+      "type": "String",
+      "value": "Feed the Serpent",
+      "declaration": "public static final String FEED = \"Feed the Serpent\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

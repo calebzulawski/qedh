@@ -1,0 +1,120 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ModularTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ModularTest.java"
+  },
+  "tests": [
+    {
+      "name": "testModularEnters",
+      "lines": [36, 54],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Arcbound Bruiser", "to": "Alice", "in": "hand"},
+        {"give": "Arcbound Hybrid", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcbound Bruiser", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcbound Hybrid"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcbound Bruiser", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcbound Hybrid", "equals": 1},
+        {"expectStats": "Arcbound Bruiser", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": "Arcbound Hybrid", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Arcbound Bruiser"
+    },
+    {
+      "name": "testModularLeaves",
+      "lines": [56, 76],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Arcbound Bruiser", "to": "Alice", "in": "hand"},
+        {"give": "Arcbound Hybrid", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcbound Bruiser", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcbound Hybrid", "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Arcbound Bruiser"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"player": "Alice", "choose": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcbound Bruiser", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcbound Hybrid", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arcbound Bruiser", "equals": 1},
+        {"expectStats": "Arcbound Hybrid", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Arcbound Bruiser"
+    },
+    {
+      "name": "testInkmothNexus",
+      "lines": [82, 104],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Inkmoth Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Arcbound Ravager", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcbound Ravager"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: {this} becomes"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Arcbound Ravager"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arcbound Ravager", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Inkmoth Nexus", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Inkmoth Nexus"
+    },
+    {
+      "name": "testMinusCounters",
+      "lines": [110, 126],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Arcbound Bruiser", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Puncture Blast", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Puncture Blast", "target": "Arcbound Bruiser"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arcbound Bruiser", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Puncture Blast", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Memnite", {"expression": "CounterType.P1P1"}, 3]}
+      ],
+      "skip": "Missing card definition: Arcbound Bruiser"
+    },
+    {
+      "name": "testReturnedAndKilledAgain",
+      "lines": [133, 168],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 11},
+        {"give": "Arcbound Lancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Makeshift Mannequin", "to": "Alice", "in": "hand"},
+        {"give": "Puncture Blast", "to": "Alice", "in": "hand"},
+        {"give": "Flame Slash", "to": "Alice", "in": "hand"},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Puncture Blast", "target": "Arcbound Lancer"},
+        {"player": "Alice", "choose": true, "times": 2},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flame Slash", "target": "Arcbound Lancer"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Makeshift Mannequin", "options": ["Arcbound Lancer", "When it dies"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "options": ["Arcbound Lancer", "When it dies"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arcbound Lancer", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Puncture Blast", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flame Slash", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Murder", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Memnite", {"expression": "CounterType.P1P1"}, {"expression": "1 + 4"}]}
+      ],
+      "skip": "Missing card definition: Badlands"
+    }
+  ],
+  "base": "public class ModularTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

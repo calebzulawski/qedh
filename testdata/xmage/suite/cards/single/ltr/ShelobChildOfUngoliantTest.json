@@ -1,0 +1,180 @@
+{
+  "class": "org.mage.test.cards.single.ltr.ShelobChildOfUngoliantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/ShelobChildOfUngoliantTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Shelob_NoSpiderDamage",
+      "lines": [42, 61],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Day of Judgment", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Day of Judgment"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Day of Judgment"
+    },
+    {
+      "name": "test_Shelob_DieTogether",
+      "lines": [63, 86],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Prey Upon", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Feral Abomination", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Prey Upon", "options": [{"expression": "shelob + \"^Feral Abomination\""}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertIsFoodArtifactToken", "arguments": [{"player": "Alice"}, "Feral Abomination"]},
+        {"assert": "assertNotType", "arguments": ["Feral Abomination", {"expression": "CardType.CREATURE"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Feral Abomination", {"expression": "SubType.THRULL"}]}
+      ],
+      "skip": "Missing card definition: Prey Upon"
+    },
+    {
+      "name": "test_Shelob_TokenKeepsArtifactSubtypes",
+      "lines": [88, 110],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Prey Upon", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lizard Blades", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Prey Upon", "options": [{"expression": "shelob + \"^Lizard Blades\""}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertIsFoodArtifactToken", "arguments": [{"player": "Alice"}, "Lizard Blades"]},
+        {"assert": "assertNotType", "arguments": ["Lizard Blades", {"expression": "CardType.CREATURE"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Lizard Blades", {"expression": "SubType.LIZARD"}]},
+        {"assert": "assertSubtype", "arguments": ["Lizard Blades", {"expression": "SubType.EQUIPMENT"}]}
+      ],
+      "skip": "Missing card definition: Prey Upon"
+    },
+    {
+      "name": "test_Shelob_TokenIsCopySoHasText",
+      "lines": [112, 132],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Prey Upon", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Angel of Mercy", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Prey Upon", "options": [{"expression": "shelob + \"^Angel of Mercy\""}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertIsFoodArtifactToken", "arguments": [{"player": "Alice"}, "Angel of Mercy"]},
+        {"expectLife": "Alice", "equals": 23}
+      ],
+      "skip": "Missing card definition: Prey Upon"
+    },
+    {
+      "name": "test_Shelob_GristDoesNotDieAsCreature",
+      "lines": [134, 157],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bite Down", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grist, the Hunger Tide", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bite Down", "options": [{"expression": "shelob + \"^Grist, the Hunger Tide\""}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grist, the Hunger Tide", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grist, the Hunger Tide", "equals": 0}
+      ],
+      "skip": "Missing card definition: Bite Down"
+    },
+    {
+      "name": "test_Shelob_AnimatedPermamentIsCopied",
+      "lines": [159, 188],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bite Down", "to": "Alice", "in": "hand"},
+        {"give": "Ensoul Artifact", "to": "Alice", "in": "hand"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Aradara Express", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ensoul Artifact", "target": "Aradara Express"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bite Down", "options": [{"expression": "shelob + \"^Aradara Express\""}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertIsFoodArtifactToken", "arguments": [{"player": "Alice"}, "Aradara Express"]},
+        {"assert": "assertSubtype", "arguments": ["Aradara Express", {"expression": "SubType.VEHICLE"}]}
+      ],
+      "skip": "Missing card definition: Bite Down"
+    },
+    {
+      "name": "test_Shelob_TokenIsCopied",
+      "lines": [190, 215],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bite Down", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Errand of Duty", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Errand of Duty"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bite Down", "options": [{"ref": "shelob"}]},
+        {"player": "Alice", "chooseTarget": "Knight Token"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertIsFoodArtifactToken", "arguments": [{"player": "Alice"}, "Knight Token"]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Knight Token", {"read": "getInstance", "on": {"ref": "BandingAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Bite Down"
+    },
+    {
+      "name": "test_Shelob_EarlySpiderDamageCounts",
+      "lines": [217, 247],
+      "steps": [
+        {"give": {"ref": "shelob"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Giant Spider", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bite Down", "to": "Alice", "in": "hand"},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand"},
+        {"give": "Bayou", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Colossapede", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bite Down", "target": "Giant Spider^Colossapede"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shelob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "target": "Colossapede"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertIsFoodArtifactToken", "arguments": [{"player": "Alice"}, "Colossapede"]}
+      ],
+      "skip": "Missing card definition: Bite Down"
+    }
+  ],
+  "base": "public class ShelobChildOfUngoliantTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [29, 29],
+      "name": "shelob",
+      "type": "String",
+      "value": "Shelob, Child of Ungoliant",
+      "declaration": "private static final String shelob = \"Shelob, Child of Ungoliant\";"
+    },
+    {
+      "helper": "private void assertIsFoodArtifactToken(Player player, String cardName)",
+      "lines": [35, 40],
+      "steps": [
+        {"expectCount": "battlefield", "player": {"ref": "player"}, "card": {"ref": "cardName"}, "equals": 1},
+        {"assert": "assertTokenCount", "arguments": [{"ref": "player"}, {"ref": "cardName"}, 1]},
+        {"assert": "assertType", "arguments": [{"ref": "cardName"}, {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "cardName"}, {"expression": "SubType.FOOD"}]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

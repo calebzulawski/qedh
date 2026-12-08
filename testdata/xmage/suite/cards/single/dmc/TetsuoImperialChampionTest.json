@@ -1,0 +1,78 @@
+{
+  "class": "org.mage.test.cards.single.dmc.TetsuoImperialChampionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmc/TetsuoImperialChampionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_attack_notrigger",
+      "lines": [24, 35],
+      "steps": [
+        {"give": {"ref": "tetsuo"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tetsuo"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding tetsuo"
+    },
+    {
+      "name": "test_attack_equipped_damage_mv3",
+      "lines": [37, 57],
+      "steps": [
+        {"give": {"ref": "tetsuo"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Civic Saber", "to": "Alice", "in": "battlefield"},
+        {"give": "Barbed Battlegear", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": [{"ref": "tetsuo"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": [{"ref": "tetsuo"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tetsuo"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3 - 4 - 3"}}
+      ],
+      "skip": "Missing card definition: Civic Saber"
+    },
+    {
+      "name": "test_attack_equipped_damage_mv1",
+      "lines": [60, 82],
+      "steps": [
+        {"give": {"ref": "tetsuo"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Brokers Initiate", "to": "Alice", "in": "battlefield"},
+        {"give": "Civic Saber", "to": "Alice", "in": "battlefield"},
+        {"give": "Barbed Battlegear", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": ["Brokers Initiate"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": [{"ref": "tetsuo"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tetsuo"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Brokers Initiate", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3 - 4 - 1"}}
+      ],
+      "skip": "Missing card definition: Brokers Initiate"
+    }
+  ],
+  "base": "public class TetsuoImperialChampionTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "tetsuo",
+      "type": "String",
+      "value": "Tetsuo, Imperial Champion",
+      "declaration": "private static final String tetsuo = \"Tetsuo, Imperial Champion\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,395 @@
+{
+  "class": "org.mage.test.cards.single.dsk.UnableToScreamTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dsk/UnableToScreamTest.java"
+  },
+  "tests": [
+    {
+      "name": "preventFromTurningFaceUpTest",
+      "lines": [41, 97],
+      "steps": [
+        {"let": "akromaAngelOfFury", "type": "final String", "value": "Akroma, Angel of Fury"},
+        {"let": "breakOpen", "type": "final String", "value": "Break Open"},
+        {"strictChoices": true},
+        {"give": {"ref": "akromaAngelOfFury"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "APPETITE_FOR_THE_UNNATURAL"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "breakOpen"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"expression": "akromaAngelOfFury + \" using Morph\""}},
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "cast": {"ref": "UNABLE_TO_SCREAM"},
+          "target": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "waitForResolution": true
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "cast": {"ref": "breakOpen"},
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Face down creature is on the battlefield",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Akroma is not on the battlefield",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "akromaAngelOfFury"},
+            0
+          ]
+        },
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": {"ref": "APPETITE_FOR_THE_UNNATURAL"}, "options": [{"ref": "UNABLE_TO_SCREAM"}]},
+        {
+          "turn": 5,
+          "at": "first main",
+          "player": "Alice",
+          "cast": {"ref": "breakOpen"},
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Face down creature is not on the battlefield",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Akroma is on the battlefield",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "akromaAngelOfFury"},
+            1
+          ]
+        },
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding akromaAngelOfFury"
+    },
+    {
+      "name": "becomesEffectTest",
+      "lines": [101, 154],
+      "steps": [
+        {"let": "llanowarElves", "type": "final String", "value": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"give": {"ref": "APPETITE_FOR_THE_UNNATURAL"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "llanowarElves"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNABLE_TO_SCREAM"}, "options": [{"ref": "llanowarElves"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "The creature is an artifact creature, toy elf druid with base stats 0/2",
+            1,
+            "beginning of combat",
+            {"player": "Bob"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "elves",
+                  "type": "Card",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findAny",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"ref": "llanowarElves"}]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["The creature must be on the battlefield", {"ref": "elves"}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must have base power 0",
+                    0,
+                    {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "elves"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must have base toughness 2",
+                    2,
+                    {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "elves"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "expect": {"read": "isEmpty", "on": {"read": "getAbilities", "on": {"ref": "elves"}, "args": [{"ref": "game"}]}, "args": []},
+                  "equals": true,
+                  "message": "The creature must have lost its abilities"
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must be an artifact creature",
+                    {"expression": "new HashSet<>(Arrays.asList(CardType.ARTIFACT, CardType.CREATURE))"},
+                    {"expression": "new HashSet<>(elves.getCardType(game))"}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must be a Toy Elf Druid",
+                    {"expression": "new HashSet<>(Arrays.asList(SubType.TOY, SubType.ELF, SubType.DRUID))"},
+                    {"expression": "new HashSet<>(elves.getSubtype(game))"}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "APPETITE_FOR_THE_UNNATURAL"}, "options": [{"ref": "UNABLE_TO_SCREAM"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "The creature is creature, toy elf druid with base stats 1/1",
+            2,
+            "beginning of combat",
+            {"player": "Bob"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "elves",
+                  "type": "Card",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findAny",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"ref": "llanowarElves"}]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["The creature must be on the battlefield", {"ref": "elves"}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must have base power 1",
+                    1,
+                    {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "elves"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must have base toughness 1",
+                    1,
+                    {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "elves"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "expect": {
+                    "read": "contains",
+                    "on": {
+                      "read": "collect",
+                      "on": {
+                        "read": "map",
+                        "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "elves"}, "args": [{"ref": "game"}]}, "args": []},
+                        "args": [
+                          {"expression": "Ability::getClass"}
+                        ]
+                      },
+                      "args": [
+                        {"read": "toList", "on": {"ref": "Collectors"}, "args": []}
+                      ]
+                    },
+                    "args": [
+                      {"expression": "GreenManaAbility.class"}
+                    ]
+                  },
+                  "equals": true,
+                  "message": "The creature must have restored its abilities"
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must be just a creature",
+                    {"read": "singleton", "on": {"ref": "Collections"}, "args": [{"expression": "CardType.CREATURE"}]},
+                    {"expression": "new HashSet<>(elves.getCardType(game))"}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "The creature must be an Elf Druid",
+                    {"expression": "new HashSet<>(Arrays.asList(SubType.ELF, SubType.DRUID))"},
+                    {"expression": "new HashSet<>(elves.getSubtype(game))"}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding APPETITE_FOR_THE_UNNATURAL"
+    },
+    {
+      "name": "test_CastOnCreatureWithEerie_DoesNotTrigger",
+      "lines": [156, 175],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"],
+      "steps": [
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Gremlin Tamer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNABLE_TO_SCREAM"}, "target": "Gremlin Tamer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Gremlin Tamer", "controller": "Alice", "power": 0, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gremlin Token", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"
+    },
+    {
+      "name": "test_CopiedSpellOnCreatureWithEerie_DoesNotTrigger",
+      "lines": [177, 201],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"],
+      "steps": [
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lithoform Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Gremlin Tamer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNABLE_TO_SCREAM"}, "target": "Gremlin Tamer"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}, {T}", "options": [{"ref": "UNABLE_TO_SCREAM"}, {"ref": "UNABLE_TO_SCREAM"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "UNABLE_TO_SCREAM"}, "equals": 2},
+        {"expectStats": "Gremlin Tamer", "controller": "Alice", "power": 0, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gremlin Token", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"
+    },
+    {
+      "name": "test_AttachedToOtherCreature_TriggersSiona",
+      "lines": [203, 222],
+      "steps": [
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Siona, Captain of the Pyleas", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNABLE_TO_SCREAM"}, "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "UNABLE_TO_SCREAM"}, "Grizzly Bears", true]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Human Soldier Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Siona, Captain of the Pyleas"
+    },
+    {
+      "name": "test_AttachedToSiona_DoesNotTriggerSiona",
+      "lines": [224, 244],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"],
+      "steps": [
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Siona, Captain of the Pyleas", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNABLE_TO_SCREAM"}, "target": "Siona, Captain of the Pyleas"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "UNABLE_TO_SCREAM"}, "Siona, Captain of the Pyleas", true]},
+        {"expectStats": "Siona, Captain of the Pyleas", "controller": "Alice", "power": 0, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Human Soldier Token", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16889 and #4202\")"
+    },
+    {
+      "name": "test_AttachedWithPadeemHexproof_StaysAttached",
+      "lines": [246, 265],
+      "steps": [
+        {"give": {"ref": "UNABLE_TO_SCREAM"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Padeem, Consul of Innovation", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNABLE_TO_SCREAM"}, "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, {"ref": "UNABLE_TO_SCREAM"}, "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Bob", "power": 0, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Padeem, Consul of Innovation"
+    }
+  ],
+  "base": "public class UnableToScreamTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [29, 29],
+      "name": "UNABLE_TO_SCREAM",
+      "type": "String",
+      "value": "Unable to Scream",
+      "declaration": "public static final String UNABLE_TO_SCREAM = \"Unable to Scream\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "APPETITE_FOR_THE_UNNATURAL",
+      "type": "String",
+      "value": "Appetite for the Unnatural",
+      "declaration": "public static final String APPETITE_FOR_THE_UNNATURAL = \"Appetite for the Unnatural\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

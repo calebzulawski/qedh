@@ -1,0 +1,66 @@
+{
+  "class": "org.mage.test.cards.continuous.EnsoulArtifactTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/EnsoulArtifactTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Boost",
+      "lines": [21, 37],
+      "steps": [
+        {"give": "Darksteel Citadel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ensoul Artifact", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ensoul Artifact", "target": "Darksteel Citadel"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Darksteel Citadel",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertType", "arguments": ["Darksteel Citadel", {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": "Darksteel Citadel", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Darksteel Citadel"
+    },
+    {
+      "name": "test_BoostDisappearedOnBlink",
+      "lines": [39, 63],
+      "steps": [
+        {"give": "Darksteel Citadel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Momentary Blink", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ensoul Artifact", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ensoul Artifact", "target": "Darksteel Citadel"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Momentary Blink", "target": "Darksteel Citadel"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Momentary Blink", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Darksteel Citadel", "equals": 1},
+        {"expectStats": "Darksteel Citadel", "controller": "Alice", "power": 0, "toughness": 0},
+        {"assert": "assertType", "arguments": ["Darksteel Citadel", {"expression": "CardType.CREATURE"}, false]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Darksteel Citadel",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ensoul Artifact", "equals": 0}
+      ],
+      "skip": "Missing card definition: Darksteel Citadel"
+    }
+  ],
+  "base": "public class EnsoulArtifactTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

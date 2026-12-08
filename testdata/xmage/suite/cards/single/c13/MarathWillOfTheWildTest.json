@@ -1,0 +1,113 @@
+{
+  "class": "org.mage.test.cards.single.c13.MarathWillOfTheWildTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c13/MarathWillOfTheWildTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Play",
+      "lines": [17, 76],
+      "steps": [
+        {"give": "Marath, Will of the Wild", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Marath, Will of the Wild"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "after first cast must have 3x counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Marath, Will of the Wild",
+            {"expression": "CounterType.P1P1"},
+            3
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "test copy watcher",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "watcher",
+                  "type": "ManaPaidSourceWatcher",
+                  "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": [{"expression": "ManaPaidSourceWatcher.class"}]}
+                },
+                {
+                  "let": "perm",
+                  "type": "Permanent",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Marath, Will of the Wild"]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "perm"}]},
+                {"let": "before", "type": "int", "value": {"read": "testsReturnTotal", "on": {"ref": "watcher"}, "args": [{"ref": "perm"}]}},
+                {"assert": "Then equal", "arguments": ["original must have 3x", 3, {"ref": "before"}]},
+                {"let": "copiedWatcher", "type": "ManaPaidSourceWatcher", "value": {"read": "copy", "on": {"ref": "watcher"}, "args": []}},
+                {"let": "after", "type": "int", "value": {"read": "testsReturnTotal", "on": {"ref": "copiedWatcher"}, "args": [{"ref": "perm"}]}},
+                {"assert": "Then equal", "arguments": ["copied must have 3x", {"ref": "before"}, {"ref": "after"}]},
+                {"call": "testsIncrementManaAmount", "on": {"ref": "copiedWatcher"}, "arguments": [{"ref": "game"}, {"ref": "perm"}]},
+                {"let": "afterChangeCopied", "type": "int", "value": {"read": "testsReturnTotal", "on": {"ref": "copiedWatcher"}, "args": [{"ref": "perm"}]}},
+                {"let": "afterChangeOriginal", "type": "int", "value": {"read": "testsReturnTotal", "on": {"ref": "watcher"}, "args": [{"ref": "perm"}]}},
+                {"assert": "Then equal", "arguments": ["after change, copied", 4, {"ref": "afterChangeCopied"}]},
+                {"assert": "Then equal", "arguments": ["after change, original", 3, {"ref": "afterChangeOriginal"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Marath, Will of the Wild"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Marath, Will of the Wild"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "after second cast must have 5x counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Marath, Will of the Wild",
+            {"expression": "CounterType.P1P1"},
+            {"expression": "3 + 2"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Marath, Will of the Wild"
+    }
+  ],
+  "base": "public class MarathWillOfTheWildTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

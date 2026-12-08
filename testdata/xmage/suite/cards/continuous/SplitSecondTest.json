@@ -1,0 +1,187 @@
+{
+  "class": "org.mage.test.cards.continuous.SplitSecondTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/SplitSecondTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCounterSpell",
+      "lines": [14, 40],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sudden Shock", "to": "Alice", "in": "hand"},
+        {"give": "Counterspell", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sudden Shock", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Counterspell", "target": "Sudden Shock"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Counterspell$target=Sudden Shock\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about trying to use Counterspell, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testCopiedSpell",
+      "lines": [42, 61],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Doublecast", "to": "Alice", "in": "hand"},
+        {"give": "Sudden Shock", "to": "Alice", "in": "hand"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doublecast"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sudden Shock", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Raging Goblin"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Raging Goblin", "equals": 1}
+      ],
+      "skip": "Missing card definition: Doublecast"
+    },
+    {
+      "name": "testMoltenDisasterUnkicked",
+      "lines": [86, 105],
+      "steps": [
+        {"call": "setupMoltenDisaster", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "molten"}},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "shock"}, "options": [{"ref": "crab"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "crab"}, {"expression": "1 + 2"}]},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "gnomes"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "bear"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "drake"}, 0]}
+      ],
+      "skip": "Requires upstream helper setupMoltenDisaster"
+    },
+    {
+      "name": "testMoltenDisasterKickedNoSpell",
+      "lines": [107, 126],
+      "steps": [
+        {"call": "setupMoltenDisaster", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "molten"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "shock"}, "options": [{"ref": "crab"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"upstream": "throw_statement", "source": "throw new AssertionError(\"expected failure to cast Shock\");"}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {
+                    "read": "contains",
+                    "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []},
+                    "args": ["Can't find ability to activate command: Cast Shock$target=Fortress Crab"]
+                  },
+                  "equals": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper setupMoltenDisaster"
+    },
+    {
+      "name": "testMoltenDisasterKickedNoAbility",
+      "lines": [128, 146],
+      "steps": [
+        {"call": "setupMoltenDisaster", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "molten"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"upstream": "throw_statement", "source": "throw new AssertionError(\"expected failure to activate sacrifice ability\");"}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {"read": "contains", "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []}, "args": ["Can't find ability to activate command: Sacrifice"]},
+                  "equals": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper setupMoltenDisaster"
+    }
+  ],
+  "base": "public class SplitSecondTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [63, 63],
+      "name": "molten",
+      "type": "String",
+      "value": "Molten Disaster",
+      "declaration": "private static final String molten = \"Molten Disaster\";"
+    },
+    {"lines": [69, 69], "name": "shock", "type": "String", "value": "Shock", "declaration": "private static final String shock = \"Shock\";"},
+    {"lines": [70, 70], "name": "crab", "type": "String", "value": "Fortress Crab", "declaration": "private static final String crab = \"Fortress Crab\";"},
+    {"lines": [71, 71], "name": "gnomes", "type": "String", "value": "Bottle Gnomes", "declaration": "private static final String gnomes = \"Bottle Gnomes\";"},
+    {"lines": [72, 72], "name": "bear", "type": "String", "value": "Runeclaw Bear", "declaration": "private static final String bear = \"Runeclaw Bear\";"},
+    {"lines": [73, 73], "name": "drake", "type": "String", "value": "Seacoast Drake", "declaration": "private static final String drake = \"Seacoast Drake\";"},
+    {
+      "helper": "public void setupMoltenDisaster()",
+      "lines": [75, 84],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "molten"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "shock"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gnomes"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "drake"}, "to": "Bob", "in": "battlefield"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

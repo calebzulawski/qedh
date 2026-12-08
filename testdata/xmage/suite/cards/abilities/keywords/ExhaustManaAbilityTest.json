@@ -1,0 +1,126 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ExhaustManaAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ExhaustManaAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ManaExhaust_IsManaAbility",
+      "lines": [33, 46],
+      "steps": [
+        {"give": {"ref": "loot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Exhaust &mdash; {G}"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no stack", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "G", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding loot"
+    },
+    {
+      "name": "test_ManaExhaust_ActivateOnlyOnce",
+      "lines": [48, 65],
+      "steps": [
+        {"give": {"ref": "loot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Erhnam Djinn", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Erhnam Djinn", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Exhaust &mdash; {G}"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Erhnam Djinn", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Erhnam Djinn"
+    },
+    {
+      "name": "test_ManaExhaust_TriggersExhaustAbilityActivated",
+      "lines": [67, 82],
+      "steps": [
+        {"give": {"ref": "loot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Rangers' Refueler", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Exhaust &mdash; {G}"},
+        {"player": "Alice", "choose": "Green"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rangers' Refueler"
+    },
+    {
+      "name": "test_ElvishRefueler_ManaExhaustAgainOnNextTurn",
+      "lines": [84, 102],
+      "steps": [
+        {"give": {"ref": "loot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Erhnam Djinn", "to": "Alice", "in": "hand"},
+        {"give": "Elvish Refueler", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Exhaust &mdash; {G}"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "again", "arguments": [{"player": "Alice"}, "Cast Erhnam Djinn", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Erhnam Djinn"
+    },
+    {
+      "name": "test_ElvishRefueler_ManaExhaustActivatedThisTurn_NoOtherExhaust",
+      "lines": [104, 124],
+      "steps": [
+        {"give": {"ref": "loot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2"}},
+        {"give": "Elvish Refueler", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exhaust &mdash; {1}{G}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "used before",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust &mdash; {1}{G}",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "Exhaust &mdash; {G}"},
+        {"player": "Alice", "choose": "Green"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "mana exhaust activated",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust &mdash; {1}{G}",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Elvish Refueler"
+    }
+  ],
+  "base": "public class ExhaustManaAbilityTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [31, 31],
+      "name": "loot",
+      "type": "String",
+      "value": "Loot, the Pathfinder",
+      "declaration": "private static final String loot = \"Loot, the Pathfinder\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

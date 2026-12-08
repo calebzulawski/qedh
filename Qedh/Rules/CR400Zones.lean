@@ -1,0 +1,216 @@
+import Qedh.World
+
+namespace Qedh
+
+/-- CR 400.1. Each player has three zones of their own. Graveyards are
+public even though each belongs to one player. -/
+def Zone.holder? : Zone → Option Player
+  | .hand p | .library p | .graveyard p => some p
+  | _ => none
+
+theorem Zone.identity_iff (a b : Zone) :
+    a = b ↔ a.kind = b.kind ∧ a.holder? = b.holder? := by
+  cases a <;> cases b <;> simp [kind, holder?]
+
+theorem Zone.hidden_iff (z : Zone) :
+    z.isPublic = false ↔ z.kind = .hand ∨ z.kind = .library := by
+  cases z <;> simp [isPublic,kind]
+
+/-- CR 400.3. An instruction specifying a seat's library, hand or graveyard
+sends the card to its owner's corresponding zone. Library insertion is on top. -/
+def MoveDestination.ofZone? : Zone → Option MoveDestination
+  | .hand _ => some .ownersHand
+  | .graveyard _ => some .ownersGraveyard
+  | .library _ => some .ownersLibrary
+  | .exile => some .exile
+  | _ => none
+
+def MoveDestination.place : MoveDestination → Place
+  | .exile => .exile
+  | .ownersGraveyard => .graveyard
+  | .ownersHand => .hand
+  | .ownersLibrary => .library
+
+theorem MoveDestination.to_owners_zone (which : PrivateZone) (requested owner : Player) :
+    ((ofZone? (which.ofPlayer requested)).map (fun dest => dest.place.zone owner)) = some (which.ofPlayer owner) := by
+  cases which <;> rfl
+
+def State.edit (s : State α) (r : Ref) (f : Card α → Card α) : State α :=
+  { s with cards := s.cards.modify r.slot fun c => if !c.ceased && c.generation == r.generation then f c else c }
+
+/-- Both kinds of stack object use the same positions. Lower positions resolve first. -/
+def State.makeRoomAtTop (s : State α) (z : Zone) : State α :=
+  { s with
+    cards := s.cards.map fun c =>
+      if !c.ceased && c.place.zone c.owner == z then { c with position := c.position + 1 } else c
+    stackAbilities := if z == .stack then
+      s.stackAbilities.map (fun a => { a with position := a.position + 1 }) else s.stackAbilities }
+
+/-- The exception only follows one step to this card's own graveyard. -/
+def State.arrivedInGraveyard (s : State α) (old : Ref) : Bool :=
+  (s.cards[old.slot]?).any fun c => !c.ceased && c.generation == old.next.generation && c.place == .graveyard
+
+/-- The old board identifies all Auras on this host, even in a simultaneous
+departure. The post-event state identifies the ones already in their graveyards. -/
+def State.enchantingAtDeparture (s : State α) (before : Board α) (event : GameEvent) : List EnchantingAura :=
+  match event with
+  | .leftBattlefield host .. | .sacrificed _ host .. | .died host => before.filterMap fun o =>
+    if o.zone == .battlefield && o.values.face.isAura && o.card.attachedTo == some host then
+      some ⟨o.ref, o.card.attachmentTimestamp, s.arrivedInGraveyard o.ref⟩ else none
+  | _ => []
+
+/-- Each receipt identifies the unattached Aura that actually entered its
+graveyard under CR 704.5m, and the last attachment of that generation. -/
+def EnchantingAura.observeOrphans (receipts : List (Ref × Nat)) (a : EnchantingAura) : EnchantingAura :=
+  {a with arrivedInGraveyard := a.arrivedInGraveyard || receipts.contains (a.original, a.attachmentTime)}
+
+theorem EnchantingAura.follows_iff (a : EnchantingAura) (receipts : List (Ref × Nat)) :
+    (a.observeOrphans receipts).current = a.original.next ↔
+      a.arrivedInGraveyard = true ∨ (a.original,a.attachmentTime) ∈ receipts := by
+  have distinct : a.original ≠ a.original.next := by
+    intro h
+    have := congrArg Ref.generation h
+    simp [Ref.next] at this
+  cases h : a.arrivedInGraveyard <;> simp [observeOrphans,current,distinct,h]
+
+def AbilityInstance.enchantingRef? (a : AbilityInstance α) (original : Ref) : Option Ref :=
+  (a.enchantingAuras.find? (·.original == original)).map EnchantingAura.current
+
+/-- Capture the subject immediately before departure, including characteristics changed since the trigger fired. -/
+def AbilityInstance.rememberSubject (a : AbilityInstance α) (before : Board α) (r : Ref) : AbilityInstance α :=
+  if a.origin.subject? == some r || a.origin.blockingPartner? == some r || a.origin.publicArrival? == some r ||
+      a.costTaps.contains r || a.declaredCost.any (fun d => d.zoneChanges.any (fun move => move.identity? .after == some r)) ||
+      a.enchantingAuras.any (·.current == r) || a.delayed.any (fun d => d.alternatives.any fun e =>
+        e.subject? == some r || e.publicArrival? == some r) then
+    match before.lookup r with
+    | some o => if o.zone.isPublic then a.rememberObject o else a
+    | none => a
+  else a
+
+theorem AbilityInstance.rememberSubject_of_public (a : AbilityInstance α) (b : Board α) (r : Ref) (o : Object α)
+    (named : a.origin.subject? = some r) (found : b.lookup r = some o) (visible : o.zone.isPublic = true) :
+    (a.rememberSubject b r).lastKnown.lookup o.ref = some o := by simp [rememberSubject,named,found,visible]
+
+theorem AbilityInstance.remember_tap_payment (a : AbilityInstance α) (b : Board α) (o : Object α)
+    (paid : o.ref ∈ a.costTaps) (found : b.lookup o.ref = some o) (visible : o.zone.isPublic = true) :
+    (a.rememberSubject b o.ref).lastKnown.lookup o.ref = some o := by simp [rememberSubject,paid,found,visible]
+
+/-- Keep last known information only for objects referenced by a waiting or
+stacked ability. A later object in the same slot has a different generation. -/
+def State.rememberSources (s : State α) (before : Board α) (leaving : List Ref) : State α :=
+  let remember := fun (a : AbilityInstance α) =>
+    let a := if leaving.contains a.source then ((before.lookup a.source).map a.rememberSource).getD a else a
+    leaving.foldl (fun saved r => saved.rememberSubject before r) a
+  let delayed := s.delayedAbilities.map fun d =>
+    if leaving.contains d.source.ref then {d with source := (before.lookup d.source.ref).getD d.source} else d
+  { s with delayedAbilities := delayed, waiting := s.waiting.map remember
+           stackAbilities := s.stackAbilities.map (fun e => { e with ability := remember e.ability }) }
+
+/-- CR 400.7a, 112.4. Resolving instructions fix their recipients by reference.
+Carry that selection to the permanent as the spell enters. Keep its duration,
+timestamp and originating stack object. Static effects continue to use their selectors. -/
+def Effect.followPermanentSpell (old next : Ref) (e : Effect α) : Effect α :=
+  if e.resolvedFrom.isNone then e else
+  match e.selector with
+  | .ref r => if r == old then {e with selector := .ref next} else e
+  | .refs rs => {e with selector := .refs (rs.map fun r => if r == old then next else r)}
+  | _ => e
+
+/-- CR 122.1h. Any number of finality counters replaces the single
+battlefield-to-graveyard move, independently of the permanent's abilities. -/
+def Card.counterDestination (card : Card α) (to : Place) : Place :=
+  if card.place.zone card.owner == .battlefield && to == .graveyard && card.counters.contains .finality then .exile else to
+
+/-- CR 400.4, 111.8. Check the proposed move before changing the state.
+Simultaneous moves can all use the characteristics before their shared event. -/
+def State.moveDestination? (s : State α) (r : Ref) (to : Place) (before : Option (Board α) := none) :
+    Option (Card α × Place) := Id.run do
+  let some card := s.cards[r.slot]? | return none
+  let fromZone := card.place.zone card.owner
+  if card.ceased || card.generation != r.generation || (card.isToken && fromZone != .battlefield) then return none
+  let to := card.counterDestination to
+  let toZone := to.zone card.owner
+  if toZone == .battlefield || fromZone == .command then
+    let some o := (match before with | some b => b | none => s.board).lookup r | return none
+    let types := o.values.face.types
+    if toZone == .battlefield && (card.kind == .emblem || types.any [CardType.instant, .sorcery].contains) then return none
+    if fromZone == .command && toZone != .command &&
+        types.any [CardType.conspiracy, .phenomenon, .plane, .scheme, .vanguard].contains then return none
+  return some (card,to)
+
+/-- CR 400.7. Insert at the top of the destination while preserving the
+relative order of every other object in the zone. -/
+def State.moveToTop (s : State α) (r : Ref) (to : Place) (castingChoice : Option CastingChoice := none)
+    (before : Option (Board α) := none) : State α := Id.run do
+  let some (card,to) := s.moveDestination? r to before | return s
+  let fromZone := card.place.zone card.owner
+  let toZone := to.zone card.owner
+  if fromZone == toZone && toZone != .exile && toZone != .command then
+    match toZone with
+    | .library _ | .graveyard _ | .stack =>
+      return (s.makeRoomAtTop toZone).edit r fun c => {c with position := 0}
+    | _ => return s
+  let st := if s.waiting.isEmpty && s.stackAbilities.isEmpty && s.delayedAbilities.isEmpty then s else
+    s.rememberSources (match before with | some b => b | none => s.board) [r]
+  let st := if fromZone == .stack && toZone != .stack && s.window == .resolving then
+    match (match before with | some b => b | none => s.board).lookup r with
+    | some old => {st with resolutionDepartures := old :: st.resolutionDepartures}
+    | none => st
+    else st
+  let moved := (st.makeRoomAtTop (to.zone card.owner)).edit r (fun c => c.enter to (castingChoice := castingChoice) (firstStickerTime := s.nextEffectTimestamp+1) (objectTimestamp := s.nextEffectTimestamp))
+  if s.cards.any (fun c => c.attachedTo == some r) then
+    return {moved with cards := moved.cards.map fun c => if c.attachedTo == some r then {c with attachment := none} else c}
+  return moved
+
+/-- Every derived reference names the actual generation in its physical slot. -/
+theorem State.card_of_board_ref (s : State α) {r : Ref} (member : r ∈ s.board.map Object.ref) :
+    ∃ c, s.cards[r.slot]? = some c ∧ c.generation = r.generation := by
+  rw [s.board_refs] at member
+  obtain ⟨o, ho, rfl⟩ := List.mem_map.mp member
+  obtain ⟨⟨c,i⟩, hc, visible⟩ := List.mem_filterMap.mp ho
+  dsimp only at visible
+  split at visible
+  · contradiction
+  · cases visible
+    exact ⟨c, List.mk_mem_zipIdx_iff_getElem?.mp hc, rfl⟩
+
+/-- CR 400.7. No derived board, including a board under continuous effects, can
+contain the old object alongside the next incarnation of that card. -/
+theorem State.stale_of_successor (s : State α) (r : Ref) {o : Object α}
+    (found : s.board.lookup r.next = some o) : s.board.lookup r = none := by
+  have eqRef : o.ref = r.next := eq_of_beq (List.find?_some (p := fun obj : Object α => obj.ref == r.next) found)
+  obtain ⟨c,hc,hg⟩ := s.card_of_board_ref (eqRef ▸ List.mem_map_of_mem (f := Object.ref) (List.mem_of_find?_eq_some found))
+  apply List.find?_eq_none.mpr
+  intro other member same
+  have eqOld : other.ref = r := eq_of_beq same
+  obtain ⟨old,ho,go⟩ := s.card_of_board_ref (eqOld ▸ List.mem_map_of_mem (f := Object.ref) member)
+  change s.cards[r.slot]? = some c at hc
+  rw [hc] at ho
+  cases ho
+  change c.generation = r.generation + 1 at hg
+  omega
+
+/-- Inspect the outcome of one attempted move of a live object. Blocked moves,
+reordering within a zone, and moves into a hidden zone supply no public result. -/
+def State.publicSuccessor? (after : State α) (old : Ref) : Option Ref := do
+  let o ← after.board.lookup old.next
+  if o.zone.isPublic then some old.next else none
+
+theorem State.publicSuccessor_iff (s : State α) (old newRef : Ref) :
+    s.publicSuccessor? old = some newRef ↔
+      old.next = newRef ∧ ∃ o, s.board.lookup old.next = some o ∧ o.zone.isPublic = true := by
+  cases h : s.board.lookup old.next with
+  | none => simp [publicSuccessor?,h]
+  | some o => cases visible : o.zone.isPublic <;> simp [publicSuccessor?,h,visible]
+
+theorem State.stale_of_publicSuccessor (s : State α) (old newRef : Ref)
+    (bound : s.publicSuccessor? old = some newRef) : s.board.lookup old = none := by
+  obtain ⟨_,o,found,_⟩ := (s.publicSuccessor_iff old newRef).mp bound
+  exact s.stale_of_successor old found
+
+/-- CR 702.170c/d. A designation belongs to this generation of the card in exile.
+An exile effect may designate the card independently of any printed plot ability. -/
+def State.markPlotted (s : State α) (r : Ref) : State α :=
+  s.edit r fun c => if c.place == .exile && c.kind == .card && c.plottedOn.isNone then {c with plottedOn := some s.turn} else c
+
+end Qedh

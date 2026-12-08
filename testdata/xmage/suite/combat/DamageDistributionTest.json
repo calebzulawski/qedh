@@ -1,0 +1,167 @@
+{
+  "class": "org.mage.test.combat.DamageDistributionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/DamageDistributionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDoubleStrike",
+      "lines": [16, 37],
+      "steps": [
+        {"give": "Warren Instigator", "to": "Alice", "in": "battlefield"},
+        {"give": "Merfolk Looter", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 4},
+        {"turn": 1, "player": "Alice", "attackWith": "Warren Instigator"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Warren Instigator", "with": "Merfolk Looter"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"let": "instigator", "type": "Permanent", "value": {"permanent": "Warren Instigator", "controlledBy": "Alice"}},
+        {"assert": "Then unequal", "arguments": [{"expression": "null"}, {"ref": "instigator"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Computer didn't attacked with Warren Instigator",
+            true,
+            {"read": "isTapped", "on": {"ref": "instigator"}, "args": []}
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Merfolk Looter", "equals": 0},
+        {"expectLife": "Bob", "equals": 4}
+      ],
+      "skip": "Missing card definition: Warren Instigator"
+    },
+    {
+      "name": "testDoubleStrikeUnblocked",
+      "lines": [39, 49],
+      "steps": [
+        {"give": "Warren Instigator", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 4},
+        {"turn": 1, "player": "Alice", "attackWith": "Warren Instigator"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Warren Instigator"
+    },
+    {
+      "name": "testDoubleStrikeTrampleVersusIndestructible",
+      "lines": [69, 88],
+      "steps": [
+        {"give": "Darksteel Gargoyle", "to": "Alice", "in": "battlefield"},
+        {"give": "Drogskol Reaver", "to": "Bob", "in": "battlefield"},
+        {"give": "Primal Rage", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Drogskol Reaver"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Drogskol Reaver", "with": "Darksteel Gargoyle"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Darksteel Gargoyle", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Drogskol Reaver", "equals": 1},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 26}
+      ],
+      "skip": "Missing card definition: Darksteel Gargoyle"
+    },
+    {
+      "name": "testDoubleStrikeTrampleVersusIndestructibleGod",
+      "lines": [93, 142],
+      "steps": [
+        {"give": "Heliod, God of the Sun", "to": "Alice", "in": "battlefield"},
+        {"give": "Terra Eternal", "to": "Alice", "in": "battlefield"},
+        {"give": "Terra Eternal", "to": "Alice", "in": "battlefield"},
+        {"give": "Primeval Titan", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Leyline of Sanctity", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Battle Mastery", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Battle Mastery", "target": "Primeval Titan"},
+        {"turn": 2, "player": "Bob", "attackWith": "Primeval Titan"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Primeval Titan", "with": "Heliod, God of the Sun"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 14},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Leyline of Sanctity", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battle Mastery", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Heliod, God of the Sun", "equals": 1},
+        {"expectStats": "Heliod, God of the Sun", "controller": "Alice", "power": 5, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Primeval Titan", "equals": 1},
+        {"expectStats": "Primeval Titan", "controller": "Bob", "power": 6, "toughness": 6}
+      ],
+      "skip": "Missing card definition: Heliod, God of the Sun"
+    },
+    {
+      "name": "testCombatDamagePhyrexianUnlife",
+      "lines": [147, 181],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Phyrexian Unlife", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "targetPlayer=PlayerA"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "targetPlayer=PlayerA"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "targetPlayer=PlayerA"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "targetPlayer=PlayerA"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "targetPlayer=PlayerA"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "targetPlayer=PlayerA"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "-2"}},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Phyrexian Unlife"
+    },
+    {
+      "name": "testTrampleDeathtouch",
+      "lines": [183, 199],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Colossal Dreadmaw", "to": "Alice", "in": "battlefield"},
+        {"give": "Colossapede", "to": "Bob", "in": "battlefield"},
+        {"give": "Bladebrand", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bladebrand", "target": "Colossal Dreadmaw"},
+        {"turn": 1, "player": "Alice", "attackWith": "Colossal Dreadmaw"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Colossal Dreadmaw", "with": "Colossapede"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Colossal Dreadmaw"
+    },
+    {
+      "name": "test2x2Block",
+      "lines": [201, 230],
+      "steps": [
+        {"give": "Catacomb Slug", "to": "Alice", "in": "battlefield"},
+        {"give": "Catacomb Crocodile", "to": "Alice", "in": "battlefield"},
+        {"give": "Brave the Sands", "to": "Bob", "in": "battlefield"},
+        {"give": "Marsh Hulk", "to": "Bob", "in": "battlefield"},
+        {"give": "Fortress Crab", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Catacomb Slug"},
+        {"turn": 1, "player": "Alice", "attackWith": "Catacomb Crocodile"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Catacomb Slug", "with": "Fortress Crab"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Catacomb Crocodile", "with": "Fortress Crab"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Catacomb Slug", "with": "Marsh Hulk"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Catacomb Crocodile", "with": "Marsh Hulk"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 2]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Bob"}, 1, 0]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Bob"}, 2, 2]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Catacomb Slug", 3]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Catacomb Crocodile", 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Fortress Crab", 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Marsh Hulk", 3]}
+      ],
+      "skip": "Missing card definition: Catacomb Slug"
+    }
+  ],
+  "base": "public class DamageDistributionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,76 @@
+{
+  "class": "org.mage.test.cards.single.ogw.RealitySmasherTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ogw/RealitySmasherTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleKillSpellChooseToDiscard",
+      "lines": [15, 37],
+      "steps": [
+        {"give": "Reality Smasher", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"give": "Sigiled Starfish", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade"},
+        {"player": "Bob", "chooseTarget": "Reality Smasher"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Sigiled Starfish"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Sigiled Starfish", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Sigiled Starfish", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reality Smasher", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reality Smasher"
+    },
+    {
+      "name": "testSimpleKillSpellChooseNotToDiscard",
+      "lines": [39, 56],
+      "steps": [
+        {"give": "Reality Smasher", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade"},
+        {"player": "Bob", "chooseTarget": "Reality Smasher"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reality Smasher", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reality Smasher"
+    },
+    {
+      "name": "testTargettedByPyromancerGoggleCopy",
+      "lines": [58, 86],
+      "steps": [
+        {"give": "Reality Smasher", "to": "Bob", "in": "battlefield"},
+        {"give": "Pyromancer's Goggles", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}:"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Reality Smasher"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Swamp"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Swamp"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reality Smasher", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reality Smasher"
+    }
+  ],
+  "base": "public class RealitySmasherTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

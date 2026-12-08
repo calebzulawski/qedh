@@ -1,0 +1,302 @@
+{
+  "class": "org.mage.test.cards.replacement.entersBattlefield.PrimalClayTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/entersBattlefield/PrimalClayTest.java"
+  },
+  "tests": [
+    {
+      "name": "testClayPTSet",
+      "lines": [39, 52],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 3/3 artifact creature"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "clay"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ]
+    },
+    {
+      "name": "testClayAbilityGained",
+      "lines": [54, 68],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 2/2 artifact creature with flying"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "clay"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "clay"}, {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]}
+      ]
+    },
+    {
+      "name": "testClaySubtypeGained",
+      "lines": [70, 86],
+      "annotations": ["@Ignore(\"current workaround implementation doesn't account for this\")"],
+      "upstreamIgnore": ["@Ignore(\"current workaround implementation doesn't account for this\")"],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 1/6 Wall artifact creature with defender"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "clay"}, "controller": "Alice", "power": 1, "toughness": 6},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "clay"},
+            {"read": "getInstance", "on": {"ref": "DefenderAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertSubtype", "arguments": [{"ref": "clay"}, {"expression": "SubType.WALL"}]}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"current workaround implementation doesn't account for this\")"
+    },
+    {
+      "name": "testClayCopyPTOnBattlefield",
+      "lines": [88, 115],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cryptoplasm"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "The Battle of Bywater", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 3/3 artifact creature"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cryptoplasm"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "clay"}},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "The Battle of Bywater"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "clay"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cryptoplasm"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: The Battle of Bywater"
+    },
+    {
+      "name": "testClayCopySubtypeOnBattlefield",
+      "lines": [117, 145],
+      "annotations": ["@Ignore(\"Chosen characteristics of Primal Clay should be copiable values\")"],
+      "upstreamIgnore": ["@Ignore(\"Chosen characteristics of Primal Clay should be copiable values\")"],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cryptoplasm"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "tunnel"}, "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 1/6 Wall artifact creature with defender"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cryptoplasm"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "clay"}},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": {"ref": "tunnel"}, "options": [{"ref": "clay"}]},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": {"ref": "tunnel"}, "options": [{"ref": "clay"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "clay"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cryptoplasm"}, "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"Chosen characteristics of Primal Clay should be copiable values\")"
+    },
+    {
+      "name": "testPlasmaClone",
+      "lines": [147, 170],
+      "steps": [
+        {"give": {"ref": "plasma"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "clone"}, "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "plasma"}},
+        {"player": "Alice", "choose": "a 1/6 creature with defender"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "clone"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "plasma"}},
+        {"player": "Bob", "choose": "a 2/2 creature with flying"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "plasma"}, "controller": "Alice", "power": 1, "toughness": 6},
+        {"expectStats": {"ref": "plasma"}, "controller": "Bob", "power": 2, "toughness": 2},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, {"ref": "plasma"}, {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]}
+      ],
+      "skip": "Requires the scripted card binding plasma"
+    },
+    {
+      "name": "testMoltenSentryClone",
+      "lines": [172, 195],
+      "steps": [
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "clone"}, "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentry"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "clone"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "sentry"}},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Bob"}, false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "sentry"}, "controller": "Alice", "power": 5, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sentry"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": {"ref": "sentry"}, "controller": "Bob", "power": 2, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "sentry"},
+            {"read": "getInstance", "on": {"ref": "DefenderAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding sentry"
+    },
+    {
+      "name": "testAquamorphEntityETB",
+      "lines": [197, 210],
+      "steps": [
+        {"give": {"ref": "aquamorph"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aquamorph"}},
+        {"player": "Alice", "choose": "a 5/1 creature"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "aquamorph"}, "controller": "Alice", "power": 5, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding aquamorph"
+    },
+    {
+      "name": "testAquamorphEntityUnmorph",
+      "lines": [212, 239],
+      "steps": [
+        {"give": {"ref": "aquamorph"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Alice", "in": "hand"},
+        {"give": "Savage Swipe", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Siege Mastodon", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "aquamorph + \" using Morph\""}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Savage Swipe"},
+        {"player": "Alice", "chooseTarget": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"player": "Alice", "chooseTarget": "Siege Mastodon"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U}: Turn"},
+        {"player": "Alice", "choose": "a 1/5 creature"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "aquamorph"}, "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "5 + 2"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "aquamorph"}, 3]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Siege Mastodon", 4]}
+      ],
+      "skip": "Missing card definition: Savage Swipe"
+    },
+    {
+      "name": "testClayFlicker",
+      "lines": [241, 263],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cloudshift"}, "to": "Alice", "in": "hand"},
+        {"give": "Waterkin Shaman", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 2/2 artifact creature with flying"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cloudshift"}, "options": [{"ref": "clay"}]},
+        {"player": "Alice", "choose": "a 3/3 artifact creature"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "clay"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": "Waterkin Shaman", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "1 + 1"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "clay"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Waterkin Shaman"
+    },
+    {
+      "name": "testClayFlickerWall",
+      "lines": [265, 284],
+      "steps": [
+        {"give": {"ref": "clay"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cloudshift"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "clay"}},
+        {"player": "Alice", "choose": "a 1/6 artifact creature with defender"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cloudshift"}, "options": [{"ref": "clay"}]},
+        {"player": "Alice", "choose": "a 3/3 artifact creature"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "clay"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "clay"}, {"expression": "SubType.WALL"}]}
+      ]
+    }
+  ],
+  "base": "public class PrimalClayTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [19, 19], "name": "clay", "type": "String", "value": "Primal Clay", "declaration": "private static final String clay = \"Primal Clay\";"},
+    {"lines": [22, 22], "name": "plasma", "type": "String", "value": "Primal Plasma", "declaration": "private static final String plasma = \"Primal Plasma\";"},
+    {"lines": [25, 25], "name": "sentry", "type": "String", "value": "Molten Sentry", "declaration": "private static final String sentry = \"Molten Sentry\";"},
+    {
+      "lines": [28, 28],
+      "name": "aquamorph",
+      "type": "String",
+      "value": "Aquamorph Entity",
+      "declaration": "private static final String aquamorph = \"Aquamorph Entity\";"
+    },
+    {"lines": [30, 30], "name": "tunnel", "type": "String", "value": "Tunnel", "declaration": "private static final String tunnel = \"Tunnel\";"},
+    {"lines": [32, 32], "name": "clone", "type": "String", "value": "Clone", "declaration": "private static final String clone = \"Clone\";"},
+    {
+      "lines": [34, 34],
+      "name": "cryptoplasm",
+      "type": "String",
+      "value": "Cryptoplasm",
+      "declaration": "private static final String cryptoplasm = \"Cryptoplasm\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "cloudshift",
+      "type": "String",
+      "value": "Cloudshift",
+      "declaration": "private static final String cloudshift = \"Cloudshift\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

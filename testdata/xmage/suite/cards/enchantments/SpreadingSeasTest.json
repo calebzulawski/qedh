@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.enchantments.SpreadingSeasTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/SpreadingSeasTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCreatureTypeStays",
+      "lines": [31, 58],
+      "steps": [
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Blinkmoth Nexus", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spreading Seas", "target": "Blinkmoth Nexus"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{1}:", "options": [{"expression": "TestPlayer.NO_TARGET"}, "Spreading Seas"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Spreading Seas", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Spreading Seas", "equals": 0},
+        {"expectStats": "Blinkmoth Nexus", "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spreading Seas", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Spreading Seas"
+    },
+    {
+      "name": "testUtopiaSprawlWithSpreadingSeas",
+      "lines": [60, 77],
+      "steps": [
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Utopia Sprawl", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Utopia Sprawl", "target": "Forest"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spreading Seas", "target": "Forest"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertNotSubtype", "arguments": ["Forest", {"expression": "SubType.FOREST"}]}
+      ],
+      "skip": "Missing card definition: Spreading Seas"
+    },
+    {
+      "name": "testSpreadingSeasWithUrzaLand",
+      "lines": [79, 92],
+      "steps": [
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Urza's Tower", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spreading Seas", "target": "Urza's Tower"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertNotSubtype", "arguments": ["Urza's Tower", {"expression": "SubType.URZAS"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Urza's Tower", {"expression": "SubType.TOWER"}]}
+      ],
+      "skip": "Missing card definition: Spreading Seas"
+    },
+    {
+      "name": "testSpreadingRemovesOtherAbilities",
+      "lines": [103, 127],
+      "steps": [
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Kher Keep", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spreading Seas", "target": "Kher Keep"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "", "arguments": [{"player": "Bob"}, "{1}{R}", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spreading Seas", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kobolds of Kher Keep", "equals": 0},
+        {"expectTapped": "Kher Keep", "equals": false}
+      ],
+      "skip": "Missing card definition: Spreading Seas"
+    }
+  ],
+  "base": "public class SpreadingSeasTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

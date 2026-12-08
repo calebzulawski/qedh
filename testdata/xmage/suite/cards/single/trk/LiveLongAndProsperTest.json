@@ -1,0 +1,155 @@
+{
+  "class": "org.mage.test.cards.single.trk.LiveLongAndProsperTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/LiveLongAndProsperTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DoubleLifeTotal_IsLifeGain",
+      "lines": [26, 45],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ajani's Pridemate", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 20"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani's Pridemate", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_DoubleLifeTotal_LifeGainReplaced",
+      "lines": [47, 65],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Boon Reflection", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 20 * 2"}}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_DoubleLifeTotal_CantGainLife",
+      "lines": [67, 87],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Leyline of Punishment", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_DoubleNegativeLifeTotal_IsLifeLoss",
+      "lines": [89, 114],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Platinum Angel", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Alice", "amount": {"expression": "-5"}},
+        {"give": "Exquisite Blood", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "before", "arguments": [{"player": "Bob"}, {"expression": "20 + 5"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "-5 - 5"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 5 + 5"}}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_DrawEqualToCardsInHand",
+      "lines": [116, 133],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "3 + 3"}}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_CantBeCountered",
+      "lines": [135, 156],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Cancel", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Cancel", "options": ["Live Long and Prosper", "Live Long and Prosper"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 20"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Live Long and Prosper", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cancel", "equals": 1}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_NoMaximumHandSizeUntilYourNextTurn",
+      "lines": [158, 175],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "5 + 5"}}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    },
+    {
+      "name": "test_NoMaximumHandSizeUntilYourNextTurn_SecondCleanupStep",
+      "lines": [177, 200],
+      "steps": [
+        {"give": "Live Long and Prosper", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 5},
+        {"give": "Waylay", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Live Long and Prosper"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Waylay"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "5 + 6"}}
+      ],
+      "skip": "Missing card definition: Live Long and Prosper"
+    }
+  ],
+  "base": "public class LiveLongAndProsperTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

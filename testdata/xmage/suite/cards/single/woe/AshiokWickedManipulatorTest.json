@@ -1,0 +1,238 @@
+{
+  "class": "org.mage.test.cards.single.woe.AshiokWickedManipulatorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/AshiokWickedManipulatorTest.java"
+  },
+  "tests": [
+    {
+      "name": "finalPayment_0",
+      "lines": [118, 121],
+      "steps": [
+        {"call": "finalPaymentTest", "arguments": [0, false]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "finalPayment_4",
+      "lines": [123, 126],
+      "steps": [
+        {"call": "finalPaymentTest", "arguments": [4, false]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "finalPayment_5",
+      "lines": [128, 131],
+      "steps": [
+        {"call": "finalPaymentTest", "arguments": [5, true]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "finalPayment_10",
+      "lines": [133, 136],
+      "steps": [
+        {"call": "finalPaymentTest", "arguments": [10, true]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "ReplacementCitadel",
+      "lines": [138, 157],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "library", "count": 10},
+        {"give": {"ref": "ashiok"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "citadel"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lion"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"expectCount": "library", "player": "Alice", "equals": {"expression": "10 - 2 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "ReplacementLurkingEvil",
+      "lines": [159, 204],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"let": "libraryCount", "type": "int", "value": 18},
+        {"let": "exileCount", "type": "int", "value": 0},
+        {"let": "lifeCount", "type": "int", "value": 20},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "library", "count": {"ref": "libraryCount"}},
+        {"give": {"ref": "ashiok"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lurking"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "Pay half your life, rounded up:"},
+        {"upstream": "assignment_expression", "source": "libraryCount -= 10"},
+        {"upstream": "assignment_expression", "source": "exileCount += 10"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"ref": "lifeCount"}},
+        {"expectCount": "exile", "player": "Alice", "equals": {"ref": "exileCount"}},
+        {"expectCount": "library", "player": "Alice", "equals": {"ref": "libraryCount"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "Pay half your life, rounded up:"},
+        {"upstream": "assignment_expression", "source": "lifeCount -= 10"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"ref": "lifeCount"}},
+        {"expectCount": "exile", "player": "Alice", "equals": {"ref": "exileCount"}},
+        {"expectCount": "library", "player": "Alice", "equals": {"ref": "libraryCount"}},
+        {"turn": 1, "at": "end step", "player": "Alice", "activate": "Pay half your life, rounded up:"},
+        {"upstream": "assignment_expression", "source": "libraryCount -= 5"},
+        {"upstream": "assignment_expression", "source": "exileCount += 5"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"ref": "lifeCount"}},
+        {"expectCount": "exile", "player": "Alice", "equals": {"ref": "exileCount"}},
+        {"expectCount": "library", "player": "Alice", "equals": {"ref": "libraryCount"}}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "ReplacementPoet",
+      "lines": [206, 225],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "library", "count": 10},
+        {"give": {"ref": "ashiok"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "poet"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "poet"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "TokensTrigger",
+      "lines": [227, 273],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 10; ++i)",
+            {"do": [{"give": {"ref": "lion"}, "to": "Alice", "in": "library"}, {"give": {"ref": "poet"}, "to": "Alice", "in": "library"}]}
+          ]
+        },
+        {"give": {"ref": "ashiok"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "poet"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2:"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Nightmare Token", "controller": "Alice", "power": 1, "toughness": 1},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"ref": "poet"}},
+        {"player": "Alice", "choose": "At the beginning of combat on your turn,"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Nightmare Token", "controller": "Alice", "power": 2, "toughness": 2},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"player": "Alice", "choose": "At the beginning of combat on your turn,"},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Nightmare Token", "controller": "Alice", "power": 3, "toughness": 3},
+        {"stopAt": {"turn": 7, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Nightmare Token", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding ashiok"
+    },
+    {
+      "name": "Ultimate",
+      "lines": [275, 305],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 10; ++i)",
+            {"do": [{"give": {"ref": "lion"}, "to": "Alice", "in": "library"}, {"give": {"ref": "lurking"}, "to": "Alice", "in": "library"}]}
+          ]
+        },
+        {"give": {"ref": "ashiok"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "poet"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"ref": "lurking"}},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"ref": "lurking"}},
+        {"turn": 7, "at": "first main", "player": "Alice", "activate": "-7:", "options": [{"player": "Bob"}]},
+        {"stopAt": {"turn": 7, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": {"expression": "2 + 3 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding ashiok"
+    }
+  ],
+  "base": "public class AshiokWickedManipulatorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [29, 29],
+      "name": "ashiok",
+      "type": "String",
+      "value": "Ashiok, Wicked Manipulator",
+      "declaration": "private static final String ashiok = \"Ashiok, Wicked Manipulator\";"
+    },
+    {
+      "lines": [40, 40],
+      "name": "finalPayment",
+      "type": "String",
+      "value": "Final Payment",
+      "declaration": "private static final String finalPayment = \"Final Payment\";"
+    },
+    {"lines": [45, 45], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {
+      "lines": [58, 58],
+      "name": "citadel",
+      "type": "String",
+      "value": "Bolas's Citadel",
+      "declaration": "private static final String citadel = \"Bolas's Citadel\";"
+    },
+    {"lines": [67, 67], "name": "lurking", "type": "String", "value": "Lurking Evil", "declaration": "private static final String lurking = \"Lurking Evil\";"},
+    {"lines": [76, 76], "name": "poet", "type": "String", "value": "Arrogant Poet", "declaration": "private static final String poet = \"Arrogant Poet\";"},
+    {
+      "helper": "private void finalPaymentTest(int lionInLibrary, boolean replaced)",
+      "lines": [94, 116],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "library", "count": {"ref": "lionInLibrary"}},
+        {"give": {"ref": "ashiok"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "finalPayment"}, "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "finalPayment"}, "options": [{"ref": "lion"}]},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - (replaced ? 0 : 5)"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "lion"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": {"expression": "replaced ? 5 : 0"}},
+        {"expectCount": "library", "player": "Alice", "equals": {"expression": "lionInLibrary - (replaced ? 5 : 0)"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "finalPayment"}, "equals": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,285 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.AssistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/AssistTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayAssist_Manual",
+      "lines": [95, 118],
+      "steps": [
+        {"give": "Charging Binox", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "8 - 2"}},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Charging Binox"},
+        {"player": "Alice", "choose": "Green", "times": 6},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Charging Binox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Charging Binox"
+    },
+    {
+      "name": "test_PlayAssist_SpendRestriction_HelperPaysWithCreatureMana",
+      "lines": [132, 152],
+      "steps": [
+        {"call": "addCreatureManaOnlyAssistCard", "arguments": []},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield", "count": 2},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "creatureManaOnly"}},
+        {"player": "Alice", "choose": "Green", "times": 2},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creatureManaOnly"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Llanowar Elves", true, 4]}
+      ],
+      "skip": "Requires upstream helper addCreatureManaOnlyAssistCard"
+    },
+    {
+      "name": "test_PlayAssist_SpendRestriction_HelperCantPayWithLandMana",
+      "lines": [154, 175],
+      "steps": [
+        {"call": "addCreatureManaOnlyAssistCard", "arguments": []},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "creatureManaOnly"}},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"player": "Alice", "choose": "Green", "times": 4},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creatureManaOnly"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", false, 2]}
+      ],
+      "skip": "Requires upstream helper addCreatureManaOnlyAssistCard"
+    },
+    {
+      "name": "test_PlayAssist_ManaRestriction_HelperPaysForArtifactSpell",
+      "lines": [177, 200],
+      "steps": [
+        {"let": "artifact", "type": "String", "value": "Assisted Construct"},
+        {
+          "call": "addCustomCardWithSpell",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new SpellAbility(new ManaCostsImpl<>(\"{4}\"), artifact)"},
+            {"expression": "new AssistAbility()"},
+            {"expression": "CardType.ARTIFACT"}
+          ]
+        },
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mishra's Workshop", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "artifact"}},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=3"},
+        {"player": "Alice", "choose": "Green"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "artifact"}, "equals": 1},
+        {"expectTapped": "Mishra's Workshop", "equals": true}
+      ],
+      "skip": "Missing card definition: Mishra's Workshop"
+    },
+    {
+      "name": "test_PlayAssist_ManaRestriction_HelperCantPayForNonartifactSpell",
+      "lines": [202, 225],
+      "steps": [
+        {"give": "Charging Binox", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "The Mightstone and Weakstone", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [8]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Charging Binox"},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"player": "Alice", "choose": "Green", "times": 8},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Charging Binox", "equals": 1},
+        {"expectTapped": "The Mightstone and Weakstone", "equals": false}
+      ],
+      "skip": "Missing card definition: Charging Binox"
+    },
+    {
+      "name": "test_PlayAssist_ManaRestriction_HelperPaysTowardsSpellsXCost",
+      "lines": [227, 259],
+      "steps": [
+        {"give": "Memnite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Gang Up", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Rosheen Meanderer", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}{C}{C}"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gang Up"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"player": "Alice", "choose": "Black"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gang Up", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gang Up"
+    },
+    {
+      "name": "test_PlayAssist_HelperPaysGenericBeforeMonoHybrid",
+      "lines": [261, 282],
+      "steps": [
+        {"let": "monoHybridFirst", "type": "String", "value": "Assisted Procession"},
+        {
+          "call": "addCustomCardWithSpell",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new SpellAbility(new ManaCostsImpl<>(\"{2/W}{1}\"), monoHybridFirst)"},
+            {"expression": "new AssistAbility()"},
+            {"expression": "CardType.ARTIFACT"}
+          ]
+        },
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "monoHybridFirst"}},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=1"},
+        {"player": "Alice", "choose": "White"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "monoHybridFirst"}, "equals": 1}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithSpell"
+    },
+    {
+      "name": "test_PlayAssist_HelperManaIsSpent",
+      "lines": [284, 308],
+      "steps": [
+        {"let": "greenMatters", "type": "String", "value": "Assisted Growth"},
+        {"let": "spell", "type": "SpellAbility", "value": {"expression": "new SpellAbility(new ManaCostsImpl<>(\"{2}\"), greenMatters)"}},
+        {
+          "call": "addEffect",
+          "on": {"ref": "spell"},
+          "arguments": [
+            {"expression": "new ConditionalOneShotEffect(new GainLifeEffect(3), ManaWasSpentCondition.GREEN)"}
+          ]
+        },
+        {
+          "call": "addCustomCardWithSpell",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "spell"},
+            {"expression": "new AssistAbility()"},
+            {"expression": "CardType.SORCERY"}
+          ]
+        },
+        {"give": "Aberrant Manawurm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "greenMatters"}},
+        {"player": "Alice", "choose": "Assist"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectStats": "Aberrant Manawurm", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": 5},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]}
+      ],
+      "skip": "Missing card definition: Aberrant Manawurm"
+    },
+    {
+      "name": "test_PlayAssist_AI_MustIgnoreAssist",
+      "lines": [310, 328],
+      "steps": [
+        {"give": "Charging Binox", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "8 - 2"}},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "playable", "arguments": [{"player": "Alice"}, "Cast Charging Binox", true]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Charging Binox", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", false, 8]}
+      ],
+      "skip": "Missing card definition: Charging Binox"
+    }
+  ],
+  "base": "public class AssistTest extends CardTestPlayerBaseWithAIHelps",
+  "context": [
+    {
+      "lines": [120, 120],
+      "name": "creatureManaOnly",
+      "type": "String",
+      "value": "Assisted Superion",
+      "declaration": "private static final String creatureManaOnly = \"Assisted Superion\";"
+    },
+    {
+      "helper": "private void addCreatureManaOnlyAssistCard()",
+      "lines": [125, 130],
+      "steps": [
+        {"let": "spell", "type": "SpellAbility", "value": {"expression": "new SpellAbility(new ManaCostsImpl<>(\"{4}\"), creatureManaOnly)"}},
+        {
+          "call": "setSourceFilter",
+          "on": {"read": "getManaCosts", "on": {"ref": "spell"}, "args": []},
+          "arguments": [
+            {"expression": "StaticFilters.FILTER_PERMANENT_CREATURES"}
+          ]
+        },
+        {
+          "call": "setSourceFilter",
+          "on": {"read": "getManaCostsToPay", "on": {"ref": "spell"}, "args": []},
+          "arguments": [
+            {"expression": "StaticFilters.FILTER_PERMANENT_CREATURES"}
+          ]
+        },
+        {
+          "call": "addCustomCardWithSpell",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "spell"},
+            {"expression": "new AssistAbility()"},
+            {"expression": "CardType.ARTIFACT"}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

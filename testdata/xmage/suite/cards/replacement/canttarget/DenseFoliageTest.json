@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.replacement.canttarget.DenseFoliageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/canttarget/DenseFoliageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellCantTarget",
+      "lines": [22, 46],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Dense Foliage", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Eager Cadet", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Eager Cadet"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"setup good targets\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about bad targets, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Eager Cadet", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dense Foliage"
+    },
+    {
+      "name": "testAbilityCanTarget",
+      "lines": [51, 65],
+      "steps": [
+        {"give": "Dense Foliage", "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Sorcerer", "to": "Alice", "in": "battlefield"},
+        {"give": "Eager Cadet", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}:", "options": ["Eager Cadet"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Eager Cadet", "equals": 0}
+      ],
+      "skip": "Missing card definition: Dense Foliage"
+    }
+  ],
+  "base": "public class DenseFoliageTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

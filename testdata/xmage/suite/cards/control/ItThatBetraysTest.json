@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.control.ItThatBetraysTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/ItThatBetraysTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPermanentControlEffect",
+      "lines": [24, 42],
+      "steps": [
+        {"give": "Flooded Strand", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "It That Betrays", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Pay 1 life, Sacrifice"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}, Pay 1 life, Sacrifice"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flooded Strand", "equals": 1}
+      ],
+      "skip": "Missing card definition: Flooded Strand"
+    },
+    {
+      "name": "testExileItThatBetraysEffect",
+      "lines": [45, 63],
+      "steps": [
+        {"give": "Flooded Strand", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "It That Betrays", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Pay 1 life, Sacrifice"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Flooded Strand", "equals": 1}
+      ],
+      "skip": "Missing card definition: Flooded Strand"
+    },
+    {
+      "name": "testExileItThatBetraysEffectEnchantment",
+      "lines": [70, 104],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "It That Betrays", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spreading Seas", "target": "Mountain"},
+        {"turn": 2, "player": "Bob", "attackWith": "It That Betrays"},
+        {"player": "Alice", "choose": "Spreading Seas"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 9},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Spreading Seas", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spreading Seas", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Spreading Seas", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spreading Seas", "equals": 1}
+      ],
+      "skip": "Missing card definition: Spreading Seas"
+    },
+    {
+      "name": "testExileAttackedPlaneswalker",
+      "lines": [115, 141],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Venser, the Sojourner", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "It That Betrays", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "It That Betrays", "defender": "Venser, the Sojourner"},
+        {"player": "Alice", "choose": "Venser, the Sojourner"},
+        {"player": "Alice", "choose": "Mountain"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Venser, the Sojourner", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mountain", "equals": 1}
+      ],
+      "skip": "Missing card definition: Venser, the Sojourner"
+    }
+  ],
+  "base": "public class ItThatBetraysTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

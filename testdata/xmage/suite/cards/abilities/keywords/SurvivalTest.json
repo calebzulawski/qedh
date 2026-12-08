@@ -1,0 +1,87 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.SurvivalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/SurvivalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegularAttack",
+      "lines": [28, 41],
+      "steps": [
+        {"give": {"ref": "survivor"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "survivor"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectTapped": {"ref": "survivor"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding survivor"
+    },
+    {
+      "name": "testExtraMainPhase",
+      "lines": [45, 61],
+      "steps": [
+        {"give": {"ref": "assault"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "survivor"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "assault"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "survivor"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectTapped": {"ref": "survivor"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding assault"
+    },
+    {
+      "name": "testUntap",
+      "lines": [65, 83],
+      "steps": [
+        {"give": {"ref": "courage"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "survivor"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "survivor"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "courage"}, "options": [{"ref": "survivor"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 0"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectTapped": {"ref": "survivor"}, "equals": false},
+        {"expectStats": {"ref": "survivor"}, "controller": "Alice", "power": {"expression": "4 + 1"}, "toughness": {"expression": "4 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding courage"
+    }
+  ],
+  "base": "public class SurvivalTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "survivor",
+      "type": "String",
+      "value": "Cautious Survivor",
+      "declaration": "private static final String survivor = \"Cautious Survivor\";"
+    },
+    {
+      "lines": [43, 43],
+      "name": "assault",
+      "type": "String",
+      "value": "Relentless Assault",
+      "declaration": "private static final String assault = \"Relentless Assault\";"
+    },
+    {
+      "lines": [63, 63],
+      "name": "courage",
+      "type": "String",
+      "value": "Ornamental Courage",
+      "declaration": "private static final String courage = \"Ornamental Courage\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

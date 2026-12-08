@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.aer.GontisMachinationsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/aer/GontisMachinationsTest.java"
+  },
+  "tests": [
+    {
+      "name": "machinations_ThreeCreaturesCombatDamage_OneTrigger",
+      "lines": [26, 51],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"let": "gBears", "type": "String", "value": "Grizzly Bears"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"give": {"ref": "gMachinations"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gBears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "hGiant"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "gBears"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "hGiant"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": {"ref": "memnite"}, "equals": true},
+        {"expectTapped": {"ref": "gBears"}, "equals": true},
+        {"expectTapped": {"ref": "hGiant"}, "equals": true},
+        {"expectLife": "Bob", "equals": 14},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.ENERGY"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding gMachinations"
+    },
+    {
+      "name": "machinations_NonCombatDamageThreeTimes_OneTrigger",
+      "lines": [57, 78],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "bolt", "type": "String", "value": "Lightning Bolt"},
+        {"give": {"ref": "gMachinations"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 3},
+        {"expectLife": "Bob", "equals": 11},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.ENERGY"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding gMachinations"
+    }
+  ],
+  "base": "public class GontisMachinationsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "gMachinations",
+      "type": "String",
+      "value": "Gonti's Machinations",
+      "declaration": "private final String gMachinations = \"Gonti's Machinations\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.restriction.ReflectorMageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/restriction/ReflectorMageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testReflectorMageAllowsOwnerToCastCreatureReturnedOnSameTurn",
+      "lines": [20, 44],
+      "steps": [
+        {"give": "Reflector Mage", "to": "Alice", "in": "hand"},
+        {"give": "Bronze Sable", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Bronze Sable", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reflector Mage"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Bronze Sable"},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Bronze Sable", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Bronze Sable", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reflector Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bronze Sable", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reflector Mage"
+    },
+    {
+      "name": "testReflectorMageRestrictionEffect",
+      "lines": [49, 70],
+      "steps": [
+        {"give": "Reflector Mage", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Bronze Sable", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reflector Mage"},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "sable not available", "arguments": [{"player": "Bob"}, "Cast Bronze", false]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Bronze Sable", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Bronze Sable", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reflector Mage", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reflector Mage"
+    }
+  ],
+  "base": "public class ReflectorMageTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

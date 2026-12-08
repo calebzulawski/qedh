@@ -1,0 +1,102 @@
+{
+  "class": "org.mage.test.cards.single.m3c.PyrogoyfTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m3c/PyrogoyfTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_Simple",
+      "lines": [22, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Bitterblossom", "to": "Bob", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "pyrogoyf"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Tarmogoyf", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pyrogoyf"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tarmogoyf", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "pyrogoyf"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "pyrogoyf"}, 3]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_Trigger_FetchInResponse",
+      "lines": [48, 69],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Bitterblossom", "to": "Bob", "in": "graveyard"},
+        {"give": {"ref": "pyrogoyf"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Evolving Wilds", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pyrogoyf"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Evolving Wilds", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_Trigger_Doomblade",
+      "lines": [71, 92],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Bitterblossom", "to": "Bob", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "pyrogoyf"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pyrogoyf"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "pyrogoyf"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "pyrogoyf"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_Trigger_Cloudshift",
+      "lines": [94, 116],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Bitterblossom", "to": "Bob", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "pyrogoyf"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pyrogoyf"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": [{"ref": "pyrogoyf"}]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pyrogoyf"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 4"}}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    }
+  ],
+  "base": "public class PyrogoyfTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "pyrogoyf", "type": "String", "value": "Pyrogoyf", "declaration": "private static final String pyrogoyf = \"Pyrogoyf\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

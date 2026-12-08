@@ -1,0 +1,122 @@
+{
+  "class": "org.mage.test.cards.single.spm.LadyOctopusInspiredInventorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/spm/LadyOctopusInspiredInventorTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLadyOctopusInspiredInventor",
+      "lines": [54, 80],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "untap all creatures",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(\n                new UntapAllControllerEffect(new FilterCreaturePermanent()),\n                new ManaCostsImpl<>(\"\")\n        )"
+            }
+          ]
+        },
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "draw a card",
+            {"player": "Alice"},
+            {"expression": "new SimpleActivatedAbility(\n                new DrawCardSourceControllerEffect(1),\n                new ManaCostsImpl<>(\"\")\n        )"}
+          ]
+        },
+        {"give": {"ref": "ladyOctopusInspiredInventor"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "aetherVial"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tormodsCrypt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "howlingMine"}, "to": "Alice", "in": "hand"},
+        {"call": "activateDrawCardAndUntap", "arguments": []},
+        {"call": "activateDrawCardAndUntap", "arguments": []},
+        {"call": "activateDrawCardAndUntap", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ladyOctopusInspiredInventor"}, {"expression": "CounterType.INGENUITY"}, 2]},
+        {"expectCount": "hand", "player": "Alice", "equals": 3}
+      ],
+      "skip": "Requires the scripted card binding ladyOctopusInspiredInventor"
+    },
+    {
+      "name": "testLadyOctopusInspiredInventorChoose",
+      "lines": [95, 121],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "draw a card",
+            {"player": "Alice"},
+            {"expression": "new SimpleActivatedAbility(\n                new DrawCardSourceControllerEffect(3),\n                new ManaCostsImpl<>(\"\")\n        )"}
+          ]
+        },
+        {"give": {"ref": "ladyOctopusInspiredInventor"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "aetherVial"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tormodsCrypt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "howlingMine"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "draw "},
+        {"player": "Alice", "choose": "Whenever you draw your first"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: You may cast"},
+        {"player": "Alice", "choose": {"ref": "tormodsCrypt"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ladyOctopusInspiredInventor"}, {"expression": "CounterType.INGENUITY"}, 2]},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "3 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding ladyOctopusInspiredInventor"
+    }
+  ],
+  "base": "public class LadyOctopusInspiredInventorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [27, 27],
+      "name": "ladyOctopusInspiredInventor",
+      "type": "String",
+      "value": "Lady Octopus, Inspired Inventor",
+      "declaration": "private static final String ladyOctopusInspiredInventor = \"Lady Octopus, Inspired Inventor\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "aetherVial",
+      "type": "String",
+      "value": "Aether Vial",
+      "declaration": "private static final String aetherVial = \"Aether Vial\";"
+    },
+    {
+      "lines": [44, 44],
+      "name": "tormodsCrypt",
+      "type": "String",
+      "value": "Tormod's Crypt",
+      "declaration": "private static final String tormodsCrypt = \"Tormod's Crypt\";"
+    },
+    {
+      "lines": [52, 52],
+      "name": "howlingMine",
+      "type": "String",
+      "value": "Howling Mine",
+      "declaration": "private static final String howlingMine = \"Howling Mine\";"
+    },
+    {
+      "helper": "private void activateDrawCardAndUntap()",
+      "lines": [82, 93],
+      "steps": [
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: You may cast"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "draw a"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "untap all"},
+        {"turn": 1, "at": "first main", "waitForStack": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

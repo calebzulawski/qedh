@@ -1,0 +1,95 @@
+{
+  "class": "org.mage.test.cards.continuous.LoosingAbilitiesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/LoosingAbilitiesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testYixlidJailerRemovesAbilities",
+      "lines": [35, 54],
+      "steps": [
+        {"give": "Yixlid Jailer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Filth", "to": "Bob", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yixlid Jailer"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Silvercoat Lion", {"expression": "new SwampwalkAbility()"}, false]}
+      ],
+      "skip": "Missing card definition: Yixlid Jailer"
+    },
+    {
+      "name": "testYixlidJailerAbilitiesComeBack",
+      "lines": [57, 83],
+      "steps": [
+        {"give": "Yixlid Jailer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Gravecrawler", "to": "Bob", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Walking Corpse", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yixlid Jailer"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Yixlid Jailer"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Gravecrawler"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Yixlid Jailer", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gravecrawler", "equals": 1}
+      ],
+      "skip": "Missing card definition: Yixlid Jailer"
+    },
+    {
+      "name": "testYixlidJailerAndETBEffects",
+      "lines": [91, 126],
+      "steps": [
+        {"give": "Yixlid Jailer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Seasoned Pyromancer", "to": "Bob", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Unearth", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yixlid Jailer"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Unearth"},
+        {"player": "Bob", "chooseTarget": "Seasoned Pyromancer"},
+        {"player": "Bob", "choose": "Lightning Bolt^Lightning Bolt"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Yixlid Jailer", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Seasoned Pyromancer", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unearth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 2}
+      ],
+      "skip": "Missing card definition: Yixlid Jailer"
+    },
+    {
+      "name": "testYixlidJailerAndPutIntoHandEffect",
+      "lines": [134, 162],
+      "steps": [
+        {"give": "Yixlid Jailer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Golgari Brownscale", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Cemetery Recruitment", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yixlid Jailer"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Cemetery Recruitment"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Yixlid Jailer", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Golgari Brownscale", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cemetery Recruitment", "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Yixlid Jailer"
+    }
+  ],
+  "base": "public class LoosingAbilitiesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

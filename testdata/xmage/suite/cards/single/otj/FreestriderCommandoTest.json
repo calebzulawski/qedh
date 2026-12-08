@@ -1,0 +1,127 @@
+{
+  "class": "org.mage.test.cards.single.otj.FreestriderCommandoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/otj/FreestriderCommandoTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_RegularCast",
+      "lines": [22, 36],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "commando"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "commando"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding commando"
+    },
+    {
+      "name": "test_PlotCast",
+      "lines": [38, 53],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Plot"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"expression": "commando + \" using Plot\""}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "commando"}, "controller": "Alice", "power": {"expression": "3 + 2"}, "toughness": {"expression": "3 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding commando"
+    },
+    {
+      "name": "test_OmniscienceCast",
+      "lines": [55, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Omniscience", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "hand"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "commando"}},
+        {"player": "Alice", "choose": "Cast without paying its mana cost (source: Omniscience"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "commando"}, "controller": "Alice", "power": {"expression": "3 + 2"}, "toughness": {"expression": "3 + 2"}}
+      ],
+      "skip": "Missing card definition: Omniscience"
+    },
+    {
+      "name": "test_PlotCast_WithTax",
+      "lines": [72, 88],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "hand"},
+        {"give": "Sphere of Resistance", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Plot"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"expression": "commando + \" using Plot\""}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "commando"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Sphere of Resistance"
+    },
+    {
+      "name": "test_Blink",
+      "lines": [90, 107],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "hand"},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "commando"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemerate", "target": "Freestrider Commando"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "commando"}, "controller": "Alice", "power": {"expression": "3 + 2"}, "toughness": {"expression": "3 + 2"}}
+      ],
+      "skip": "Missing card definition: Savannah"
+    },
+    {
+      "name": "test_DoubleMajor",
+      "lines": [109, 126],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "commando"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "target": "Freestrider Commando"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [2]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "double major copy enters as a 5/5",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "commando"},
+            {"expression": "3 + 2"},
+            {"expression": "3 + 2"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "commando"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    }
+  ],
+  "base": "public class FreestriderCommandoTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "commando",
+      "type": "String",
+      "value": "Freestrider Commando",
+      "declaration": "private static final String commando = \"Freestrider Commando\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

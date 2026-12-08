@@ -1,0 +1,46 @@
+{
+  "class": "org.mage.test.cards.single.woc.BlightwingBanditTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woc/BlightwingBanditTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [22, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bandit"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Fire // Ice", "to": "Bob", "in": "library", "count": 1},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 2, "at": "upkeep", "waitForStack": true},
+        {"turn": 2, "at": "upkeep", "check": "checkPlayableAbility", "label": "can cast fire", "arguments": [{"player": "Alice"}, "Cast Fire", true]},
+        {"turn": 2, "at": "upkeep", "check": "checkPlayableAbility", "label": "can cast ice", "arguments": [{"player": "Alice"}, "Cast Ice", true]},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Ice", "options": [{"ref": "bandit"}]},
+        {"stopAt": {"turn": 2, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Fire // Ice", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectTapped": {"ref": "bandit"}, "equals": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Fire // Ice"
+    }
+  ],
+  "base": "public class BlightwingBanditTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "bandit",
+      "type": "String",
+      "value": "Blightwing Bandit",
+      "declaration": "private static final String bandit = \"Blightwing Bandit\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

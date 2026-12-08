@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.single.mdd.HelaMistressOfDarknessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mdd/HelaMistressOfDarknessTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OnlyOnceEachTurn",
+      "lines": [13, 36],
+      "steps": [
+        {"give": "Hela, Mistress of Darkness", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Hela, Mistress of Darkness"
+    },
+    {
+      "name": "test_DeclinedTrigger_CanCreateLaterThisTurn",
+      "lines": [38, 65],
+      "steps": [
+        {"give": "Hela, Mistress of Darkness", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 2},
+        {"expectTapped": "Zombie Token", "equals": true}
+      ],
+      "skip": "Missing card definition: Hela, Mistress of Darkness"
+    },
+    {
+      "name": "test_OnceEachTurn_NextTurnAgain",
+      "lines": [67, 90],
+      "steps": [
+        {"give": "Hela, Mistress of Darkness", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": {"expression": "3 + 3"}}
+      ],
+      "skip": "Missing card definition: Hela, Mistress of Darkness"
+    },
+    {
+      "name": "test_DarkTutor_LifeLossTriggersOtherHela",
+      "lines": [92, 121],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Hela, Mistress of Darkness", "to": "Alice", "in": "battlefield"},
+        {"give": "Hela, Mistress of Darkness", "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dark Tutor"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Hela, Mistress of Darkness", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hela, Mistress of Darkness", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Hela, Mistress of Darkness"
+    }
+  ],
+  "base": "public class HelaMistressOfDarknessTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

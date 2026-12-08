@@ -1,0 +1,228 @@
+{
+  "class": "org.mage.test.cards.single.mmq.StoryCircleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mmq/StoryCircleTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DamageOnCreature_NoPrevent",
+      "lines": [21, 44],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Goblin Piker", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 2]},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Caelorna, Coral Tyrant"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent",
+      "lines": [46, 66],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding circle"
+    },
+    {
+      "name": "test_DoubleStrike_Prevent_ThenConsumedAndNoPrevent",
+      "lines": [68, 88],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Blade Historian", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}"},
+        {"player": "Alice", "choose": "Blade Historian"},
+        {"turn": 2, "player": "Bob", "attackWith": "Blade Historian", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Blade Historian"
+    },
+    {
+      "name": "test_NoSourceOfChosenColor_NoPrevent",
+      "lines": [90, 110],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding circle"
+    },
+    {
+      "name": "test_SpellDamageOnYou_Prevent",
+      "lines": [112, 133],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}", "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding circle"
+    },
+    {
+      "name": "test_SpellNotChosenColorDamageOnYou_NoPrevent",
+      "lines": [135, 156],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}", "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding circle"
+    },
+    {
+      "name": "test_TriggerDamageOnYou_Prevent",
+      "lines": [158, 180],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Blisterstick Shaman", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Blisterstick Shaman"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}", "options": [{"expression": "null"}, "stack ability (When"]},
+        {"player": "Alice", "choose": "Blisterstick Shaman"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blisterstick Shaman", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Blisterstick Shaman"
+    },
+    {
+      "name": "test_TriggerNotChosenColorDamageOnYou_NoPrevent",
+      "lines": [182, 204],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Blisterstick Shaman", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Blisterstick Shaman"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}", "options": [{"expression": "null"}, "stack ability (When"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blisterstick Shaman", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Blisterstick Shaman"
+    },
+    {
+      "name": "test_ActivationDamageOnYou_Prevent",
+      "lines": [206, 227],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Anaba Shaman", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{R},", "options": [{"player": "Alice"}]},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}", "options": [{"expression": "null"}, "stack ability ({R}"]},
+        {"player": "Alice", "choose": "Anaba Shaman"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Anaba Shaman", true, 1]},
+        {"expectLife": "Alice", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Anaba Shaman"
+    },
+    {
+      "name": "test_ActivationNotChosenColorDamageOnYou_NoPrevent",
+      "lines": [229, 250],
+      "steps": [
+        {"give": {"ref": "circle"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Anaba Shaman", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "circle"}},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{R},", "options": [{"player": "Alice"}]},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}", "options": [{"expression": "null"}, "stack ability ({R}"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Anaba Shaman", true, 1]},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Anaba Shaman"
+    }
+  ],
+  "base": "public class StoryCircleTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [19, 19], "name": "circle", "type": "String", "value": "Story Circle", "declaration": "private static final String circle = \"Story Circle\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

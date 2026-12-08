@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.mana.InfiniteManaUsagesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/InfiniteManaUsagesTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EnergyRefractor_Single_AddToPool",
+      "lines": [13, 27],
+      "steps": [
+        {"give": "Energy Refractor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: "},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Energy Refractor"
+    },
+    {
+      "name": "test_EnergyRefractor_Multiple_AddToPool",
+      "lines": [29, 45],
+      "steps": [
+        {"let": "cardsAmount", "type": "int", "value": 20},
+        {"give": "Energy Refractor", "to": "Alice", "in": "battlefield", "count": {"ref": "cardsAmount"}},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 * cardsAmount"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: "},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Energy Refractor"
+    },
+    {
+      "name": "test_EnergyRefractor_CastBears_Manual",
+      "lines": [47, 64],
+      "steps": [
+        {"give": "Energy Refractor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Green"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Energy Refractor"
+    },
+    {
+      "name": "test_EnergyRefractor_CastBears_AI",
+      "lines": [66, 84],
+      "steps": [
+        {"give": "Energy Refractor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Energy Refractor"
+    }
+  ],
+  "base": "public class InfiniteManaUsagesTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

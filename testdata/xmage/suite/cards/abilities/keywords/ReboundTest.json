@@ -1,0 +1,88 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ReboundTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ReboundTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastFromHandMovedToExile",
+      "lines": [27, 45],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Distortion Strike", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Distortion Strike", "target": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Distortion Strike", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Distortion Strike"
+    },
+    {
+      "name": "testRecastFromExile",
+      "lines": [52, 75],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Distortion Strike", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Distortion Strike", "target": "Memnite"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectCount": "exile", "card": "Distortion Strike", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Distortion Strike", "equals": 1}
+      ],
+      "skip": "Missing card definition: Distortion Strike"
+    },
+    {
+      "name": "testDontRecastAfterCounter",
+      "lines": [82, 106],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Distortion Strike", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Distortion Strike", "target": "Memnite"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "target": "Distortion Strike"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Distortion Strike", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectCount": "exile", "card": "Distortion Strike", "equals": 0}
+      ],
+      "skip": "Missing card definition: Distortion Strike"
+    },
+    {
+      "name": "testDontRecastAfterFizzling",
+      "lines": [120, 144],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Distortion Strike", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Distortion Strike", "target": "Memnite"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "options": ["Memnite", "Distortion Strike"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Distortion Strike", "equals": 1}
+      ],
+      "skip": "Missing card definition: Distortion Strike"
+    }
+  ],
+  "base": "public class ReboundTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

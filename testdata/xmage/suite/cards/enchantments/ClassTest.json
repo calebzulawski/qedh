@@ -1,0 +1,129 @@
+{
+  "class": "org.mage.test.cards.enchantments.ClassTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/ClassTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_WizardClass__SecondLevel",
+      "lines": [44, 56],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "wizard"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U}"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertClassLevel", "arguments": [{"ref": "wizard"}, 2]},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding wizard"
+    },
+    {
+      "name": "test_WizardClass__ThirdLevel",
+      "lines": [58, 74],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "wizard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "merfolk"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertClassLevel", "arguments": [{"ref": "wizard"}, 3]},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "merfolk"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding wizard"
+    },
+    {
+      "name": "test_DruidClass__SecondLevel",
+      "lines": [85, 104],
+      "steps": [
+        {"give": {"ref": "forest"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "druid"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forest"}, "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{G}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "forest"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "forest"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertClassLevel", "arguments": [{"ref": "druid"}, 2]},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forest"}, "equals": 5},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding forest"
+    },
+    {
+      "name": "test_DruidClass__ThirdLevel",
+      "lines": [106, 132],
+      "steps": [
+        {"give": {"ref": "forest"}, "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "druid"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "forest"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "wastes"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{G}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "forest"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "wastes"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{G}"},
+        {"player": "Alice", "chooseTarget": {"ref": "wastes"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertClassLevel", "arguments": [{"ref": "druid"}, 3]},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forest"}, "equals": 7},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1 + 1"}},
+        {"assert": "assertType", "arguments": [{"ref": "wastes"}, {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": {"ref": "wastes"}, "controller": "Alice", "power": 8, "toughness": 8},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "wastes"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding forest"
+    }
+  ],
+  "base": "public class ClassTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [18, 18], "name": "wizard", "type": "String", "value": "Wizard Class", "declaration": "private static final String wizard = \"Wizard Class\";"},
+    {
+      "lines": [19, 19],
+      "name": "merfolk",
+      "type": "String",
+      "value": "Merfolk of the Pearl Trident",
+      "declaration": "private static final String merfolk = \"Merfolk of the Pearl Trident\";"
+    },
+    {"lines": [20, 20], "name": "druid", "type": "String", "value": "Druid Class", "declaration": "private static final String druid = \"Druid Class\";"},
+    {"lines": [21, 21], "name": "forest", "type": "String", "value": "Forest", "declaration": "private static final String forest = \"Forest\";"},
+    {"lines": [22, 22], "name": "wastes", "type": "String", "value": "Wastes", "declaration": "private static final String wastes = \"Wastes\";"},
+    {
+      "helper": "private void assertClassLevel(String cardName, int level)",
+      "lines": [24, 31],
+      "steps": [
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "cardName"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "cardName + \" should be level \" + level +\n                        \" but was level \" + permanent.getClassLevel()"},
+            {"ref": "level"},
+            {"read": "getClassLevel", "on": {"ref": "permanent"}, "args": []}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

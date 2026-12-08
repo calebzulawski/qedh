@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.cost.splitcards.SplitCardCmcTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/splitcards/SplitCardCmcTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSplitCardCmcInHand",
+      "lines": [27, 41],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Transgress the Mind", "to": "Alice", "in": "hand"},
+        {"give": "Failure // Comply", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Transgress the Mind", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Failure // Comply", "equals": 1}
+      ],
+      "skip": "Missing card definition: Transgress the Mind"
+    },
+    {
+      "name": "testSplitCardCmcOnStack",
+      "lines": [43, 74],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Typhoid Rats", "to": "Alice", "in": "hand"},
+        {"give": "Counterbalance", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Wear // Tear", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Typhoid Rats"},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Typhoid Rats", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Typhoid Rats", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Counterbalance"
+    }
+  ],
+  "base": "public class SplitCardCmcTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

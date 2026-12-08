@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.HixusPrisonWardenTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/HixusPrisonWardenTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCreatureIsExiled",
+      "lines": [17, 37],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Hixus, Prison Warden", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": "Hixus, Prison Warden"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hixus, Prison Warden", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hixus, Prison Warden"
+    },
+    {
+      "name": "testCreatureIsExiledAndDoesReturn",
+      "lines": [39, 66],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Hixus, Prison Warden", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Boomerang", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": "Hixus, Prison Warden"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Boomerang", "target": "Hixus, Prison Warden"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boomerang", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hixus, Prison Warden", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"let": "lion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Bob"}}},
+        {"assert": "Then equal", "arguments": ["The lion did come into play this turn", true, {"read": "hasSummoningSickness", "on": {"ref": "lion"}, "args": []}]}
+      ],
+      "skip": "Missing card definition: Hixus, Prison Warden"
+    }
+  ],
+  "base": "public class HixusPrisonWardenTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

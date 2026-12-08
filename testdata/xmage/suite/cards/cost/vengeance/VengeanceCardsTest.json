@@ -1,0 +1,174 @@
+{
+  "class": "org.mage.test.cards.cost.vengeance.VengeanceCardsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/vengeance/VengeanceCardsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastFromGraveyardTutorsAndExiles",
+      "lines": [35, 54],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TUTOR"}},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "HELA"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HELA"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Mountain", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding HELA"
+    },
+    {
+      "name": "testTutorToGraveyard",
+      "lines": [56, 73],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TUTOR"}},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mountain", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "HELA"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding HELA"
+    },
+    {
+      "name": "testCounteredGoesToGraveyard",
+      "lines": [125, 142],
+      "steps": [
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TUTOR"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "options": [{"ref": "TUTOR"}, {"ref": "TUTOR"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HELA"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "HELA"}, "equals": 0},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding HELA"
+    },
+    {
+      "name": "testMainCardCastFromHandWorks",
+      "lines": [144, 156],
+      "steps": [
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "HELA"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HELA"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding HELA"
+    },
+    {
+      "name": "testHelaCreatesZombiesOnlyOnYourTurn",
+      "lines": [158, 177],
+      "steps": [
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 3},
+        {"expectTapped": "Zombie Token", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding HELA"
+    },
+    {
+      "name": "test_CastMainCardFromGraveyard_WithPermission",
+      "lines": [199, 219],
+      "steps": [
+        {"give": "Muldrotha, the Gravetide", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "vengeance",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + TUTOR"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "main card",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + HELA"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "HELA"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HELA"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HELA"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Muldrotha, the Gravetide"
+    },
+    {
+      "name": "test_CastWithoutPayingManaCost_CantCastVengeanceFromExile",
+      "lines": [244, 268],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Maelstrom Wanderer", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 3},
+        {"give": {"ref": "HELA"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Maelstrom Wanderer"},
+        {"player": "Alice", "choose": "cascade"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HELA"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "HELA"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Maelstrom Wanderer"
+    }
+  ],
+  "base": "public class VengeanceCardsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [26, 26],
+      "name": "HELA",
+      "type": "String",
+      "value": "Hela, Mistress of Darkness",
+      "declaration": "private static final String HELA = \"Hela, Mistress of Darkness\";"
+    },
+    {"lines": [33, 33], "name": "TUTOR", "type": "String", "value": "Dark Tutor", "declaration": "private static final String TUTOR = \"Dark Tutor\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

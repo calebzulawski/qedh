@@ -1,0 +1,195 @@
+{
+  "class": "org.mage.test.cards.single.trc.DeliverFromChaosTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/DeliverFromChaosTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CreatureTarget_ExileAndCreateBorg",
+      "lines": [16, 39],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Gray Ogre", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deliver from Chaos", "target": "Gray Ogre"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gray Ogre", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 3},
+        {"expectStats": "Borg Token", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertType", "arguments": ["Borg Token", {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.BORG"}]},
+        {"assert": "assertType", "arguments": ["Borg Token", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Borg Token", "WUBRG", false]}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_ZeroManaValueArtifact_ExileWithoutBorg",
+      "lines": [41, 60],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lotus Petal", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deliver from Chaos", "target": "Lotus Petal"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Lotus Petal", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Lotus Petal", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_NoncopyToken_ExileWithoutBorg",
+      "lines": [62, 86],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Dragon Fodder", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dragon Fodder"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deliver from Chaos", "target": "Goblin Token"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_OwnArtifact_ExileAndCreateBorg",
+      "lines": [88, 107],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Prophetic Prism", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deliver from Chaos", "target": "Prophetic Prism"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Prophetic Prism", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Borg Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_ExiledCopy_UseLastKnownManaValue",
+      "lines": [109, 141],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Clone@clone", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Gray Ogre", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clone"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Gray Ogre"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Deliver from Chaos", "target": "@clone"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Clone", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gray Ogre", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_TokenCopy_ExileAndCreateBorg",
+      "lines": [143, 174],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Cackling Counterpart", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Gray Ogre@original", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Cackling Counterpart", "target": "Gray Ogre"},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Unsummon", "target": "@original"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Deliver from Chaos", "target": "Gray Ogre"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gray Ogre", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_FaceDownCreature_ExileWithoutBorg",
+      "lines": [176, 199],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Exalted Angel", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Exalted Angel using Morph"},
+        {
+          "turn": 2,
+          "at": "second main",
+          "player": "Alice",
+          "cast": "Deliver from Chaos",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Exalted Angel", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    },
+    {
+      "name": "test_TargetBlinks_SpellDoesNotResolve",
+      "lines": [201, 232],
+      "steps": [
+        {"give": "Deliver from Chaos", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Gray Ogre", "to": "Bob", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deliver from Chaos", "target": "Gray Ogre"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Cloudshift", "options": ["Gray Ogre", "Deliver from Chaos"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deliver from Chaos", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Gray Ogre", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Deliver from Chaos"
+    }
+  ],
+  "base": "public class DeliverFromChaosTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

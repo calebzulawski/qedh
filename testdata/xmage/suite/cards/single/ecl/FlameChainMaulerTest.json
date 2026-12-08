@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.single.ecl.FlameChainMaulerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ecl/FlameChainMaulerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PumpAndMenaceEndAtEndOfTurn",
+      "lines": [18, 37],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "mauler"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{R}: {this} gets +1/+0"},
+        {"turn": 1, "at": "end step", "check": "checkPT", "label": "pumped", "arguments": [{"player": "Alice"}, {"ref": "mauler"}, 3, 2]},
+        {
+          "turn": 1,
+          "at": "end step",
+          "check": "checkAbility",
+          "label": "has menace while pumped",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "mauler"},
+            {"expression": "MenaceAbility.class"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectStats": {"ref": "mauler"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "mauler"}, {"expression": "new MenaceAbility()"}, false]}
+      ],
+      "skip": "Requires the scripted card binding mauler"
+    }
+  ],
+  "base": "public class FlameChainMaulerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "mauler",
+      "type": "String",
+      "value": "Flame-Chain Mauler",
+      "declaration": "private static final String mauler = \"Flame-Chain Mauler\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

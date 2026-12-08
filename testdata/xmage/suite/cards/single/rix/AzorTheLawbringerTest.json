@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.single.rix.AzorTheLawbringerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/rix/AzorTheLawbringerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EntersOnYourTurn_CantCastDuringOpponentsNextTurn",
+      "lines": [13, 31],
+      "steps": [
+        {"give": "Azor, the Lawbringer", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Azor, the Lawbringer"},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "next turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", false]},
+        {"turn": 4, "at": "first main", "check": "checkPlayableAbility", "label": "later turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Azor, the Lawbringer"
+    },
+    {
+      "name": "test_EntersOnOpponentsTurn_CantCastDuringItsNextTurn",
+      "lines": [33, 56],
+      "steps": [
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"give": "Azor, the Lawbringer", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "activate": "target blink", "options": ["Azor, the Lawbringer"]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "this turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"turn": 4, "at": "first main", "check": "checkPlayableAbility", "label": "next turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", false]},
+        {"turn": 6, "at": "first main", "check": "checkPlayableAbility", "label": "later turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 6, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Azor, the Lawbringer"
+    }
+  ],
+  "base": "public class AzorTheLawbringerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

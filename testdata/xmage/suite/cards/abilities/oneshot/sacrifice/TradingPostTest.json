@@ -1,0 +1,44 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.sacrifice.TradingPostTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/sacrifice/TradingPostTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSacrifice",
+      "lines": [20, 50],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Trading Post", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Helm of Possession", "to": "Alice", "in": "graveyard"},
+        {"give": "Savannah Lions", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Savannah Lions"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{1}, {T}, Sacrifice a creature",
+          "options": [
+            "Helm of Possession",
+            "Act of Treason",
+            {"expression": "StackClause.WHILE_NOT_ON_STACK"}
+          ]
+        },
+        {"player": "Alice", "choose": "Savannah Lions"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Act of Treason", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Savannah Lions", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Savannah Lions", "equals": 1},
+        {"expectTapped": "Trading Post", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Trading Post"
+    }
+  ],
+  "base": "public class TradingPostTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

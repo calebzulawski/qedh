@@ -1,0 +1,256 @@
+{
+  "class": "org.mage.test.cards.abilities.other.GainAbilitiesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/GainAbilitiesTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttachmentSingleton",
+      "lines": [18, 42],
+      "steps": [
+        {"give": "Abzan Runemark@attach", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Balduvian Bears@bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "@attach.1", "target": "@bear"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "@attach.2", "target": "@bear"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "@bear",
+            {"expression": "VigilanceAbility.class"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": "Balduvian Bears"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must have only 1 singleton ability instance from two attachments",
+            1,
+            {
+              "read": "count",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                "args": [
+                  {"expression": "VigilanceAbility.class::isInstance"}
+                ]
+              },
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Abzan Runemark@attach"
+    },
+    {
+      "name": "test_AttachmentUnique",
+      "lines": [44, 67],
+      "steps": [
+        {"give": "Epiphany Storm@attach", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears@bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "@attach.1", "target": "@bear"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "@attach.2", "target": "@bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": "Balduvian Bears"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must have 2 dynamic ability instances from two attachments",
+            2,
+            {
+              "read": "count",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                "args": [
+                  {
+                    "parameters": "a",
+                    "do": [
+                      {
+                        "call": "anyMatch",
+                        "on": {"read": "stream", "on": {"read": "getEffects", "on": {"ref": "a"}, "args": []}, "args": []},
+                        "arguments": [
+                          {"expression": "DrawCardSourceControllerEffect.class::isInstance"}
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Epiphany Storm@attach"
+    },
+    {
+      "name": "testGainAbilityControlledSpells",
+      "lines": [69, 105],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Hoarding Broodlord", "to": "Alice", "in": "graveyard"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Firesong and Sunspeaker", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Covetous Urge", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Pestilent Spirit", "to": "Bob", "in": "hand"},
+        {"give": "Sol Ring", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Hoarding Broodlord"},
+        {"player": "Alice", "chooseTarget": "Shock"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Covetous Urge", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Pestilent Spirit"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}{C}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pestilent Spirit"},
+        {"player": "Alice", "chooseTarget": "Hoarding Broodlord"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Firesong and Sunspeaker"},
+        {"player": "Alice", "chooseTarget": "Firesong and Sunspeaker"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 8 + 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Firesong and Sunspeaker", "equals": 1},
+        {"expectTapped": "Hoarding Broodlord", "equals": true}
+      ],
+      "skip": "Missing card definition: Hoarding Broodlord"
+    },
+    {
+      "name": "testGainAbilityControlledSpellsOnly",
+      "lines": [107, 133],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Firesong and Sunspeaker", "to": "Bob", "in": "battlefield"},
+        {"give": "Walking Corpse", "to": "Alice", "in": "battlefield"},
+        {"give": "Covetous Urge", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Searing Blood", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Covetous Urge", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Searing Blood"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Searing Blood", "target": "Walking Corpse"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Walking Corpse", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "nextSpellCastHasConvoke",
+      "lines": [135, 154],
+      "steps": [
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Elvish Mystic", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elvish Mystic"},
+        {"player": "Alice", "chooseTarget": "Runeclaw Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": "Runeclaw Bear", "equals": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Mystic", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wand of the Worldsoul"
+    },
+    {
+      "name": "onlyNextSpellCastHasConvoke",
+      "lines": [156, 179],
+      "steps": [
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Piker", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Elvish Mystic", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Goblin Piker"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "no convoke", "arguments": [{"player": "Alice"}, "Cast Elvish Mystic", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectTapped": "Goblin Piker", "equals": true}
+      ],
+      "skip": "Missing card definition: Wand of the Worldsoul"
+    },
+    {
+      "name": "gainAbilitiesDontRemoveEachOther",
+      "lines": [186, 223],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"let": "frondlandFelidar", "type": "String", "value": "Frondland Felidar"},
+        {"let": "jubilantSkybonder", "type": "String", "value": "Jubilant Skybonder"},
+        {"let": "proudWildbonder", "type": "String", "value": "Proud Wildbonder"},
+        {"give": {"ref": "frondlandFelidar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "jubilantSkybonder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "proudWildbonder"}, "to": "Alice", "in": "hand"},
+        {"give": "Alloy Myr", "to": "Alice", "in": "battlefield", "count": 11},
+        {"call": "showAvailableAbilities", "arguments": ["", 1, "first main", {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "frondlandFelidar"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "jubilantSkybonder"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "proudWildbonder"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "frondlandFelidarPerm", "type": "Permanent", "value": {"permanent": {"ref": "frondlandFelidar"}}},
+        {"let": "jubilantSkybonderPerm", "type": "Permanent", "value": {"permanent": {"ref": "jubilantSkybonder"}}},
+        {"let": "proudWildbonderPerm", "type": "Permanent", "value": {"permanent": {"ref": "proudWildbonder"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            4,
+            {"read": "size", "on": {"read": "getAbilities", "on": {"ref": "frondlandFelidarPerm"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            4,
+            {"read": "size", "on": {"read": "getAbilities", "on": {"ref": "jubilantSkybonderPerm"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            4,
+            {"read": "size", "on": {"read": "getAbilities", "on": {"ref": "proudWildbonderPerm"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class GainAbilitiesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

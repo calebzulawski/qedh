@@ -1,0 +1,108 @@
+{
+  "class": "org.mage.test.cards.single.rix.ReleaseToTheWindTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/rix/ReleaseToTheWindTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Exile_PermanentCard",
+      "lines": [13, 37],
+      "steps": [
+        {"give": "Release to the Wind", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Release to the Wind", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after exile - non owner can't play 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after exile - non owner can't play 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after exile - owner can play",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Release to the Wind"
+    },
+    {
+      "name": "test_Exile_ModalDoubleFacedCard",
+      "lines": [39, 73],
+      "steps": [
+        {"give": "Release to the Wind", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Release to the Wind", "target": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after exile - can play mdf creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after exile - can't play mdf land",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akoum Warrior", "equals": 1}
+      ],
+      "skip": "Missing card definition: Release to the Wind"
+    }
+  ],
+  "base": "public class ReleaseToTheWindTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

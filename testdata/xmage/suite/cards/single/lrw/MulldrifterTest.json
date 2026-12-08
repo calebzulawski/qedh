@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.lrw.MulldrifterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lrw/MulldrifterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testMulldrifterNotEvoked",
+      "lines": [22, 38],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mulldrifter", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mulldrifter"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mulldrifter", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mulldrifter"
+    },
+    {
+      "name": "testMulldrifterEvoked",
+      "lines": [43, 61],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mulldrifter", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mulldrifter"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {2}{U} (source: Mulldrifter"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"player": "Alice", "choose": "When this permanent enters, if its evoke cost was paid, its controller sacrifices it"},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mulldrifter", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mulldrifter", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mulldrifter"
+    },
+    {
+      "name": "testMulldrifterFlickered",
+      "lines": [66, 88],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mulldrifter", "to": "Alice", "in": "battlefield"},
+        {"give": "Merfolk Looter", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Ghostly Flicker", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ghostly Flicker"},
+        {"player": "Alice", "chooseTarget": "Mulldrifter^Merfolk Looter"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mulldrifter", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Merfolk Looter", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ghostly Flicker", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mulldrifter"
+    }
+  ],
+  "base": "public class MulldrifterTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,203 @@
+{
+  "class": "org.mage.test.combat.EnterAttackingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/EnterAttackingTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EnterAttacking_ControllerChoosesDefender",
+      "lines": [51, 73],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(null))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Ambush Viper"},
+        {"player": "Alice", "chooseTarget": "Jace Beleren"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, {"expression": "3 - 2"}]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_EnterAttacking_EffectSetsPlaneswalker",
+      "lines": [75, 96],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(\"Jace Beleren\"))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, {"expression": "3 - 2"}]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_EnterAttacking_EffectSetsPlayer",
+      "lines": [98, 119],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(\"PlayerB\"))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, 3]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_EnterAttacking_EffectSetsPlaneswalker_Tokens",
+      "lines": [121, 143],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(\"Jace Beleren\"))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Raise the Alarm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Soldier Token", true, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, {"expression": "3 - 1 - 1"}]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Raise the Alarm"
+    },
+    {
+      "name": "test_EnterAttackingButNoncreature",
+      "lines": [145, 169],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(null))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Big Score", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "hand"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Big Score"},
+        {"player": "Alice", "choose": "Island"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Treasure Token", true, 2]},
+        {"assert": "assertAttacking", "arguments": ["Treasure Token", false]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Big Score"
+    },
+    {
+      "name": "test_EnterAttackingButNotAttackingPlayer",
+      "lines": [171, 192],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(null))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Bob", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": true},
+        {"assert": "assertAttacking", "arguments": ["Ambush Viper", false]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_EnterAttackingButNotPlaneswalkerOrBattle",
+      "lines": [194, 215],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "enter attacking",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new EnterAttackingTestEffect(\"Silvercoat Lion\"))"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ambush Viper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Ambush Viper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Ambush Viper", "equals": true},
+        {"assert": "assertAttacking", "arguments": ["Ambush Viper", false]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    }
+  ],
+  "base": "public class EnterAttackingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

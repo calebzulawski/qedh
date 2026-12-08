@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.single.lci.IntrepidPaleontologistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/IntrepidPaleontologistTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_basic",
+      "lines": [28, 49],
+      "steps": [
+        {"give": {"ref": "paleo"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2+2+3"}},
+        {"give": {"ref": "dino"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "dino2"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: ", "options": [{"ref": "dino"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: ", "options": [{"ref": "dino2"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast enemy-owned dino",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \"+dino2"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast own dino",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \"+dino"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dino"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "dino"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "dino"}, {"expression": "CounterType.FINALITY"}, 1]},
+        {"expectCount": "exile", "cardOrOwner": {"ref": "dino2"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding paleo"
+    },
+    {
+      "name": "test_recast",
+      "lines": [51, 71],
+      "steps": [
+        {"give": {"ref": "paleo"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2+3+1+3"}},
+        {"give": "Unsummon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "dino"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: ", "options": [{"ref": "dino"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dino"}, "waitForResolution": true},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Unsummon", "target": {"ref": "dino"}, "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "dino"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "dino"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "dino"}, {"expression": "CounterType.FINALITY"}, 0]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "test_double",
+      "lines": [74, 96],
+      "steps": [
+        {"give": {"ref": "paleo"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "(2+3)*2"}},
+        {"give": {"ref": "dino"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "dino2"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: ", "options": [{"ref": "dino"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: ", "options": [{"ref": "dino2"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dino"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dino2"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "dino"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "dino2"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "dino"}, {"expression": "CounterType.FINALITY"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "dino2"}, {"expression": "CounterType.FINALITY"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding paleo"
+    }
+  ],
+  "base": "public class IntrepidPaleontologistTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "paleo",
+      "type": "String",
+      "value": "Intrepid Paleontologist",
+      "declaration": "private static final String paleo = \"Intrepid Paleontologist\";"
+    },
+    {"lines": [24, 24], "name": "dino", "type": "String", "value": "Frenzied Raptor", "declaration": "private static final String dino = \"Frenzied Raptor\";"},
+    {
+      "lines": [25, 25],
+      "name": "dino2",
+      "type": "String",
+      "value": "Scytheclaw Raptor",
+      "declaration": "private static final String dino2 = \"Scytheclaw Raptor\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

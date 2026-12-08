@@ -1,0 +1,84 @@
+{
+  "class": "org.mage.test.commander.duel.CommanderColorChangeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/CommanderColorChangeTest.java"
+  },
+  "tests": [
+    {
+      "name": "castCommanderWithAddedBlueColor",
+      "lines": [27, 63],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Painter's Servant", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Kraken's Eye", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Painter's Servant", "waitForResolution": true},
+        {"player": "Alice", "choose": "Blue"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Norin the Wary", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Norin the Wary", "equals": 1},
+        {"let": "norin", "type": "Permanent", "value": {"permanent": "Norin the Wary", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "isBlue", "on": {"read": "getColor", "on": {"ref": "norin"}, "args": [{"ref": "currentGame"}]}, "args": []}, "equals": true},
+        {"expect": {"read": "isRed", "on": {"read": "getColor", "on": {"ref": "norin"}, "args": [{"ref": "currentGame"}]}, "args": []}, "equals": true},
+        {"let": "kraken", "type": "Permanent", "value": {"permanent": "Kraken's Eye", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "isBlue", "on": {"read": "getColor", "on": {"ref": "kraken"}, "args": [{"ref": "currentGame"}]}, "args": []}, "equals": true},
+        {"expectLife": "Alice", "equals": 41},
+        {"expectLife": "Bob", "equals": 40}
+      ],
+      "skip": "Missing card definition: Painter's Servant"
+    },
+    {
+      "name": "castCommanderWithoutAddedBlueColor",
+      "lines": [76, 119],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Painter's Servant", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Kraken's Eye", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Altar's Light", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Painter's Servant", "waitForResolution": true},
+        {"player": "Alice", "choose": "Blue"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Norin the Wary", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Altar's Light", "options": ["Painter's Servant", "Norin the Wary"]},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Norin the Wary", "equals": 1},
+        {"let": "norin", "type": "Permanent", "value": {"permanent": "Norin the Wary", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            false,
+            {"read": "isBlue", "on": {"read": "getColor", "on": {"ref": "norin"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            true,
+            {"read": "isRed", "on": {"read": "getColor", "on": {"ref": "norin"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {"let": "kraken", "type": "Permanent", "value": {"permanent": "Kraken's Eye", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            false,
+            {"read": "isBlue", "on": {"read": "getColor", "on": {"ref": "kraken"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {"expectLife": "Alice", "equals": 42},
+        {"expectLife": "Bob", "equals": 40}
+      ],
+      "skip": "Missing card definition: Painter's Servant"
+    }
+  ],
+  "base": "public class CommanderColorChangeTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

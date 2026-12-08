@@ -1,0 +1,78 @@
+{
+  "class": "org.mage.test.cards.single.fin.CloudMidgarMercenaryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fin/CloudMidgarMercenaryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EquipmentDiesTrigger_TriggersAdditionalTime",
+      "lines": [15, 34],
+      "steps": [
+        {"give": {"ref": "cloud"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Skullclamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "cloud"}]},
+        {"player": "Alice", "choose": "Whenever equipped creature dies"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cloud"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 4}
+      ],
+      "skip": "Missing card definition: Skullclamp"
+    },
+    {
+      "name": "test_EquipmentDiesTrigger_OtherCreature_TriggersOnce",
+      "lines": [36, 62],
+      "steps": [
+        {"give": {"ref": "cloud"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Loxodon Warhammer", "to": "Alice", "in": "battlefield"},
+        {"give": "Skullclamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": [{"ref": "cloud"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": ["Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "cloud"}, "controller": "Alice", "power": 5, "toughness": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Loxodon Warhammer"
+    },
+    {
+      "name": "test_EquipmentCombatDamageTrigger_TriggersAdditionalTime",
+      "lines": [64, 84],
+      "steps": [
+        {"give": {"ref": "cloud"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Umezawa's Jitte", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "cloud"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "cloud"}},
+        {"player": "Alice", "choose": "Whenever equipped creature deals combat damage"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Umezawa's Jitte", {"expression": "CounterType.CHARGE"}, 4]}
+      ],
+      "skip": "Missing card definition: Umezawa's Jitte"
+    }
+  ],
+  "base": "public class CloudMidgarMercenaryTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "cloud",
+      "type": "String",
+      "value": "Cloud, Midgar Mercenary",
+      "declaration": "private static final String cloud = \"Cloud, Midgar Mercenary\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

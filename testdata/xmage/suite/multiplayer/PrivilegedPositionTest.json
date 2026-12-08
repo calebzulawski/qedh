@@ -1,0 +1,46 @@
+{
+  "class": "org.mage.test.multiplayer.PrivilegedPositionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/PrivilegedPositionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAttackPlaneswalkerWithHexproofPrivilegedPosition",
+      "lines": [38, 70],
+      "steps": [
+        {"let": "pPosition", "type": "String", "value": "Privileged Position"},
+        {"let": "sorin", "type": "String", "value": "Sorin, Solemn Visitor"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "pPosition"}, "to": "Dana", "in": "battlefield"},
+        {"give": {"ref": "sorin"}, "to": "Dana", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}, "defender": {"ref": "sorin"}},
+        {"turn": 3, "player": "Charlie", "attackWith": {"ref": "memnite"}, "defender": {"ref": "sorin"}},
+        {"turn": 4, "player": "Bob", "attackWith": {"ref": "memnite"}, "defender": {"ref": "sorin"}},
+        {"stopAt": {"turn": 4, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": {"ref": "pPosition"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": {"ref": "sorin"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "memnite"}, true, 3]},
+        {"expectLife": "Dana", "equals": 40},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "sorin"}, {"expression": "CounterType.LOYALTY"}, 1]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "sorin"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding pPosition"
+    }
+  ],
+  "base": "public class PrivilegedPositionTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

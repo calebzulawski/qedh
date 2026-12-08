@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.single.tsp.ChromaticStarTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tsp/ChromaticStarTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Star_UseManaInPool",
+      "lines": [22, 41],
+      "steps": [
+        {"strictChoices": true},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "star"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{1}, {T}"},
+        {"player": "Alice", "choose": "White"},
+        {"player": "Alice", "choose": "Red"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 1]},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding star"
+    },
+    {
+      "name": "test_Star_ChainMana",
+      "lines": [43, 63],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"strictChoices": true},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "star"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{1}, {T}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"player": "Alice", "choose": "White"},
+        {"player": "Alice", "choose": "Red"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 1]},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_Star_ChainMana_Auto",
+      "lines": [65, 81],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "star"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{1}, {T}"},
+        {"player": "Alice", "choose": "Red"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 1]},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding star"
+    }
+  ],
+  "base": "public class ChromaticStarTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "star", "type": "String", "value": "Chromatic Star", "declaration": "private static final String star = \"Chromatic Star\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

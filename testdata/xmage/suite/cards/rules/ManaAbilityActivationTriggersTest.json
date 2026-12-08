@@ -1,0 +1,500 @@
+{
+  "class": "org.mage.test.cards.rules.ManaAbilityActivationTriggersTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/ManaAbilityActivationTriggersTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AvalancheOfSector7_OpponentArtifactManaAbility_Damage",
+      "lines": [25, 40],
+      "steps": [
+        {"give": "Avalanche of Sector 7", "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Avalanche of Sector 7"
+    },
+    {
+      "name": "test_TezzeretBetrayerOfFlesh_ManaAbilityIsFirst_NoDiscountForNext",
+      "lines": [42, 65],
+      "steps": [
+        {"give": "Tezzeret, Betrayer of Flesh", "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "battlefield"},
+        {"give": "Mind Stone", "to": "Alice", "in": "battlefield"},
+        {"give": "Millstone", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, {T}, Sacrifice"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "draw", "arguments": [{"player": "Alice"}, "Millstone", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "only {C} left", "arguments": [{"player": "Alice"}, "Cast Millstone", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Tezzeret, Betrayer of Flesh"
+    },
+    {
+      "name": "test_TezzeretBetrayerOfFlesh_SacrificedArtifactIsFirst_NoDiscountForNext",
+      "lines": [67, 84],
+      "steps": [
+        {"give": "Tezzeret, Betrayer of Flesh", "to": "Alice", "in": "battlefield"},
+        {"give": "Mind Stone", "to": "Alice", "in": "battlefield"},
+        {"give": "Millstone", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, {T}, Sacrifice"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no discount, no mana",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}, {T}: Target player mills",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tezzeret, Betrayer of Flesh"
+    },
+    {
+      "name": "test_TezzeretBetrayerOfFlesh_ManaAbilityWhilePaying_DiscountKept",
+      "lines": [86, 106],
+      "steps": [
+        {"give": "Tezzeret, Betrayer of Flesh", "to": "Alice", "in": "battlefield"},
+        {"give": "Executioner's Capsule", "to": "Alice", "in": "battlefield"},
+        {"give": "Charcoal Diamond", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{B}, {T}, Sacrifice", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tezzeret, Betrayer of Flesh"
+    },
+    {
+      "name": "test_ElrondMoonReader_CreatureManaAbilityWithoutTap_Draw",
+      "lines": [108, 124],
+      "steps": [
+        {"give": "Elrond, Moon-Reader", "to": "Alice", "in": "battlefield"},
+        {"give": "Blood Pet", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Elrond, Moon-Reader"
+    },
+    {
+      "name": "test_CeaselessSearblades_ElementalManaAbilities_BoostForEach",
+      "lines": [126, 144],
+      "steps": [
+        {"give": "Ceaseless Searblades", "to": "Alice", "in": "battlefield"},
+        {"give": "Catalyst Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Smokebraider", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Sacrifice"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add two mana"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 0, 0, 2, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Ceaseless Searblades", "controller": "Alice", "power": {"expression": "2 + 1 + 1"}, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Ceaseless Searblades"
+    },
+    {
+      "name": "test_HauntingWind_ArtifactManaAbilities_DamageForEach",
+      "lines": [146, 166],
+      "steps": [
+        {"give": "Haunting Wind", "to": "Alice", "in": "battlefield"},
+        {"give": "Lion's Eye Diamond", "to": "Bob", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "Discard your hand"},
+        {"player": "Bob", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1"}}
+      ],
+      "skip": "Missing card definition: Haunting Wind"
+    },
+    {
+      "name": "test_Powerleech_OpponentArtifactManaAbilities_LifeForEach",
+      "lines": [168, 188],
+      "steps": [
+        {"give": "Powerleech", "to": "Alice", "in": "battlefield"},
+        {"give": "Lion's Eye Diamond", "to": "Bob", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "Discard your hand"},
+        {"player": "Bob", "choose": "Red"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1 + 1"}}
+      ],
+      "skip": "Missing card definition: Powerleech"
+    },
+    {
+      "name": "test_ArtifactPossession_AbilityWithoutTap_Damage",
+      "lines": [190, 208],
+      "steps": [
+        {"give": "Artifact Possession", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Bottle Gnomes", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Artifact Possession", "target": "Bottle Gnomes"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 3 - 2"}}
+      ],
+      "skip": "Missing card definition: Artifact Possession"
+    },
+    {
+      "name": "test_ArtifactPossession_ManaAbilityWithoutTap_Damage",
+      "lines": [210, 229],
+      "steps": [
+        {"give": "Artifact Possession", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lion's Eye Diamond", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Artifact Possession", "target": "Lion's Eye Diamond"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "Discard your hand"},
+        {"player": "Bob", "choose": "Red"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Artifact Possession"
+    },
+    {
+      "name": "test_ArtifactPossession_ManaAbilityWithTap_DamageOnce",
+      "lines": [231, 250],
+      "steps": [
+        {"give": "Artifact Possession", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Artifact Possession", "target": "Sol Ring"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Artifact Possession"
+    },
+    {
+      "name": "test_VaziKeenNegotiator_TreasureManaSpentOnManaAbility_Trigger",
+      "lines": [252, 277],
+      "steps": [
+        {"give": "Vazi, Keen Negotiator", "to": "Alice", "in": "battlefield"},
+        {"give": "Strike It Rich", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Dimir Signet", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Strike It Rich"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}, Sacrifice"},
+        {"player": "Bob", "choose": "Black"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{1}, {T}: Add {U}{B}"},
+        {"player": "Alice", "chooseTarget": "Vazi, Keen Negotiator"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Vazi, Keen Negotiator", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vazi, Keen Negotiator"
+    },
+    {
+      "name": "test_NotManaAbilityTriggers_OpponentManaAbilities_NoTriggers",
+      "lines": [279, 322],
+      "steps": [
+        {"give": "Imprison", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Burning-Tree Shaman", "to": "Alice", "in": "battlefield"},
+        {"give": "Harsh Mentor", "to": "Alice", "in": "battlefield"},
+        {"give": "Immolation Shaman", "to": "Alice", "in": "battlefield"},
+        {"give": "Flamescroll Celebrant", "to": "Alice", "in": "battlefield"},
+        {"give": "Runic Armasaur", "to": "Alice", "in": "battlefield"},
+        {"give": "Wizened Mentor", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield"},
+        {"give": "Mana Confluence", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Imprison", "target": "Llanowar Elves"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}, Pay 1 life"},
+        {"player": "Bob", "choose": "Red"},
+        {"turn": 2, "at": "first main", "check": "checkStackSize", "label": "no triggers", "arguments": [{"player": "Bob"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 0},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, "Imprison", "Llanowar Elves", true]},
+        {"expectTapped": "Llanowar Elves", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Imprison"
+    },
+    {
+      "name": "test_NotManaAbilityTriggers_OwnManaAbilities_NoTriggers",
+      "lines": [324, 364],
+      "steps": [
+        {"give": "Crackdown Construct", "to": "Alice", "in": "battlefield"},
+        {"give": "Ashnod the Uncaring", "to": "Alice", "in": "battlefield"},
+        {"give": "Verrak, Warped Sengir", "to": "Alice", "in": "battlefield"},
+        {"give": "Satoru Umezawa", "to": "Alice", "in": "battlefield"},
+        {"give": "Vizier of the Anointed", "to": "Alice", "in": "battlefield"},
+        {"give": "Grip of Chaos", "to": "Alice", "in": "battlefield"},
+        {"give": "Rings of Brighthearth", "to": "Alice", "in": "battlefield"},
+        {"give": "Kurkesh, Onakke Ancient", "to": "Alice", "in": "battlefield"},
+        {"give": "Blood Pet", "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "battlefield"},
+        {"give": "Mana Confluence", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "Sacrifice"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Pay 1 life"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no triggers", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Crackdown Construct", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Crackdown Construct"
+    },
+    {
+      "name": "test_RingsOfBrighthearth_NonManaAbility_Copy",
+      "lines": [366, 381],
+      "steps": [
+        {"give": "Rings of Brighthearth", "to": "Alice", "in": "battlefield"},
+        {"give": "Bottle Gnomes", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3 + 3"}}
+      ],
+      "skip": "Missing card definition: Rings of Brighthearth"
+    },
+    {
+      "name": "test_KurkeshOnakkeAncient_ArtifactAbility_Copy",
+      "lines": [383, 399],
+      "steps": [
+        {"give": "Kurkesh, Onakke Ancient", "to": "Alice", "in": "battlefield"},
+        {"give": "Bottle Gnomes", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3 + 3"}}
+      ],
+      "skip": "Missing card definition: Kurkesh, Onakke Ancient"
+    },
+    {
+      "name": "test_KurkeshOnakkeAncient_NonArtifactAbility_NoTrigger",
+      "lines": [401, 418],
+      "steps": [
+        {"give": "Kurkesh, Onakke Ancient", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Kurkesh, Onakke Ancient"
+    },
+    {
+      "name": "test_BattlemagesBracers_EquippedCreatureAbility_Copy",
+      "lines": [420, 440],
+      "steps": [
+        {"give": "Battlemage's Bracers", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1"}},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": ["Prodigal Pyromancer"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1"}}
+      ],
+      "skip": "Missing card definition: Battlemage's Bracers"
+    },
+    {
+      "name": "test_IllusionistsBracers_EquippedCreatureAbility_Copy",
+      "lines": [442, 460],
+      "steps": [
+        {"give": "Illusionist's Bracers", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Prodigal Pyromancer"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1"}}
+      ],
+      "skip": "Missing card definition: Illusionist's Bracers"
+    },
+    {
+      "name": "test_IllusionistsBracers_NotEquippedCreatureAbility_NoCopy",
+      "lines": [462, 477],
+      "steps": [
+        {"give": "Illusionist's Bracers", "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Illusionist's Bracers"
+    },
+    {
+      "name": "test_IllusionistsBracers_EquippedCreatureSacrificedAsCost_NoCopy",
+      "lines": [479, 500],
+      "steps": [
+        {"give": "Illusionist's Bracers", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Bottle Gnomes", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Bottle Gnomes"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}}
+      ],
+      "skip": "Missing card definition: Illusionist's Bracers"
+    },
+    {
+      "name": "test_IllusionistsBracers_EquippedCreatureManaAbility_NoCopy",
+      "lines": [502, 519],
+      "steps": [
+        {"give": "Illusionist's Bracers", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Llanowar Elves"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no copy trigger", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": "Llanowar Elves", "equals": true}
+      ],
+      "skip": "Missing card definition: Illusionist's Bracers"
+    },
+    {
+      "name": "test_UnboundFlourishing_ManaAbilityWithX_TriggersWithoutCopy",
+      "lines": [521, 542],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield"},
+        {"give": "Wizard's Rockets", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{X}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "Whenever you cast an instant or sorcery spell"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "trigger",
+          "arguments": [
+            {"player": "Alice"},
+            "Whenever you cast an instant or sorcery spell",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_MagusLuceaKane_ManaAbilityWithX_UsesUpDelayedTrigger",
+      "lines": [544, 571],
+      "steps": [
+        {"give": "Magus Lucea Kane", "to": "Alice", "in": "battlefield"},
+        {"give": "Wizard's Rockets", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blaze", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "<i>Psychic Stimulus</i>"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{X}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": "X=2"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 0, 0, 2, 0]},
+        {"player": "Alice", "choose": "When you next cast a spell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Magus Lucea Kane"
+    },
+    {
+      "name": "test_CyclingTriggers_ManaPaidWhileCycling_OneTriggerEach",
+      "lines": [573, 608],
+      "steps": [
+        {"give": "Drannith Stinger", "to": "Alice", "in": "battlefield"},
+        {"give": "Stoic Champion", "to": "Alice", "in": "battlefield"},
+        {"give": "Valiant Rescuer", "to": "Alice", "in": "battlefield"},
+        {"give": "Astral Drift", "to": "Alice", "in": "battlefield"},
+        {"give": "Drifting Meadow", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling"},
+        {"player": "Alice", "choose": "Whenever a player cycles a card"},
+        {"player": "Alice", "choose": "Whenever you cycle another card, {this} deals"},
+        {"player": "Alice", "choose": "Whenever you cycle another card for the first time"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exiled", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectStats": "Stoic Champion", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Human Soldier Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Drannith Stinger"
+    }
+  ],
+  "base": "public class ManaAbilityActivationTriggersTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

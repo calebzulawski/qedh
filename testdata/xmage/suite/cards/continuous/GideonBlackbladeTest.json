@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.cards.continuous.GideonBlackbladeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/GideonBlackbladeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PreventDamageToGideonOnYourTurn",
+      "lines": [18, 37],
+      "steps": [
+        {"give": "Gideon Blackblade", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "turn 1 before", "arguments": [{"player": "Alice"}, "Gideon Blackblade", 4, 4]},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Lightning Bolt", "target": "Gideon Blackblade"},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Gideon Blackblade", 4, 4]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCounters",
+          "label": "turn 1 after",
+          "arguments": [
+            {"player": "Alice"},
+            "Gideon Blackblade",
+            {"expression": "CounterType.LOYALTY"},
+            4
+          ]
+        },
+        {"turn": 2, "at": "first main", "check": "checkPT", "label": "turn 2 before", "arguments": [{"player": "Alice"}, "Gideon Blackblade", 0, 0]},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Lightning Bolt", "target": "Gideon Blackblade"},
+        {"turn": 2, "at": "second main", "check": "checkPT", "label": "turn 2 after", "arguments": [{"player": "Alice"}, "Gideon Blackblade", 0, 0]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPermanentCounters",
+          "label": "turn 2 after",
+          "arguments": [
+            {"player": "Alice"},
+            "Gideon Blackblade",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 - 3"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Gideon Blackblade"
+    }
+  ],
+  "base": "public class GideonBlackbladeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

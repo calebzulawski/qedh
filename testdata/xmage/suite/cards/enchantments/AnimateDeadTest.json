@@ -1,0 +1,195 @@
+{
+  "class": "org.mage.test.cards.enchantments.AnimateDeadTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/AnimateDeadTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAnimateOpponentsCreature",
+      "lines": [15, 33],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 1, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1}
+      ],
+      "skip": "Missing card definition: Animate Dead"
+    },
+    {
+      "name": "testAnimateEternalWitness",
+      "lines": [35, 60],
+      "steps": [
+        {"give": "Eternal Witness", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Eternal Witness"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Eternal Witness", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Eternal Witness"
+    },
+    {
+      "name": "testAnimateAndKillEternalWitness",
+      "lines": [71, 104],
+      "steps": [
+        {"give": "Eternal Witness", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Eternal Witness"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Eternal Witness"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Eternal Witness", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Animate Dead", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 0}
+      ],
+      "skip": "Missing card definition: Eternal Witness"
+    },
+    {
+      "name": "testAnimateAndSacrificeTarget",
+      "lines": [110, 136],
+      "steps": [
+        {"give": "Cruel Edict", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Cruel Edict", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cruel Edict", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Animate Dead", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cruel Edict"
+    },
+    {
+      "name": "testAnimateAndDragonlordAtarkaWithTargets",
+      "lines": [142, 169],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"give": "Dragonlord Atarka", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Dragonlord Atarka"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dragonlord Atarka", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Animate Dead"
+    },
+    {
+      "name": "testAnimateAndDragonlordAtarkaWithNoTargets",
+      "lines": [176, 206],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"give": "Dragonlord Atarka", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Dragonlord Atarka"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dragonlord Atarka", "equals": 1}
+      ],
+      "skip": "Missing card definition: Animate Dead"
+    },
+    {
+      "name": "testAnimateMDFC",
+      "lines": [208, 221],
+      "steps": [
+        {"give": "Blackbloom Rogue", "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Blackbloom Rogue"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Blackbloom Rogue", "controller": "Alice", "power": 1, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1}
+      ],
+      "skip": "Missing card definition: Blackbloom Rogue"
+    },
+    {
+      "name": "testFlickerAnimateDeadEnterTriggerFirst",
+      "lines": [227, 253],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Walking Corpse", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"give": "Flicker of Fate", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Flicker of Fate", "target": "Animate Dead"},
+        {"player": "Alice", "choose": "Walking Corpse"},
+        {"player": "Alice", "choose": "When {this} leaves"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Walking Corpse", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Walking Corpse", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flicker of Fate", "equals": 1}
+      ],
+      "skip": "Missing card definition: Walking Corpse"
+    },
+    {
+      "name": "testFlickerAnimateDeadLeaveTriggerFirst",
+      "lines": [258, 284],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Walking Corpse", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Dead", "to": "Alice", "in": "hand"},
+        {"give": "Flicker of Fate", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Dead", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Flicker of Fate", "target": "Animate Dead"},
+        {"player": "Alice", "choose": "Walking Corpse"},
+        {"player": "Alice", "choose": "When {this} enters"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Animate Dead", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Walking Corpse", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Walking Corpse", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flicker of Fate", "equals": 1}
+      ],
+      "skip": "Missing card definition: Walking Corpse"
+    }
+  ],
+  "base": "public class AnimateDeadTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

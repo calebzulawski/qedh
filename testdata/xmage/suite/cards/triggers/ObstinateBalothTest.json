@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.triggers.ObstinateBalothTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/ObstinateBalothTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestLifeGainIfForcedToDiscard",
+      "lines": [20, 39],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Raven's Crime", "to": "Alice", "in": "hand"},
+        {"give": "Obstinate Baloth", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raven's Crime", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Raven's Crime", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Obstinate Baloth", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 24}
+      ],
+      "skip": "Missing card definition: Raven's Crime"
+    },
+    {
+      "name": "TestWithSmallpox",
+      "lines": [46, 74],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Smallpox", "to": "Alice", "in": "hand"},
+        {"give": "Obstinate Baloth", "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Smallpox"},
+        {"player": "Bob", "chooseTarget": "Obstinate Baloth"},
+        {"player": "Bob", "choose": "Obstinate Baloth"},
+        {"player": "Alice", "choose": "Swamp"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Smallpox", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Obstinate Baloth", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Obstinate Baloth", "equals": 1},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 23}
+      ],
+      "skip": "Missing card definition: Smallpox"
+    }
+  ],
+  "base": "public class ObstinateBalothTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

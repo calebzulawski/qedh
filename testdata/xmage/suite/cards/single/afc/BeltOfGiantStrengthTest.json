@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.single.afc.BeltOfGiantStrengthTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/afc/BeltOfGiantStrengthTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithManaAvailable",
+      "lines": [23, 45],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": {"ref": "belt"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gigantosauras"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "gigantosauras"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "belt"}, {"ref": "gigantosauras"}, true]},
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                "args": []
+              },
+              "args": [
+                {
+                  "parameters": "permanent",
+                  "do": [
+                    {"call": "hasSubtype", "on": {"ref": "permanent"}, "arguments": [{"expression": "SubType.FOREST"}, {"ref": "currentGame"}]}
+                  ]
+                }
+              ]
+            },
+            "args": [
+              {"expression": "Permanent::isTapped"}
+            ]
+          },
+          "equals": true,
+          "message": "All Forests should be untapped"
+        }
+      ],
+      "skip": "Requires the scripted card binding belt"
+    },
+    {
+      "name": "testWithoutManaAvailable",
+      "lines": [47, 59],
+      "steps": [
+        {"give": {"ref": "belt"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gigantosauras"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "gigantosauras"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "belt"}, {"ref": "gigantosauras"}, true]}
+      ],
+      "skip": "Requires the scripted card binding belt"
+    }
+  ],
+  "base": "public class BeltOfGiantStrengthTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "belt",
+      "type": "String",
+      "value": "Belt of Giant Strength",
+      "declaration": "private static final String belt = \"Belt of Giant Strength\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "gigantosauras",
+      "type": "String",
+      "value": "Gigantosaurus",
+      "declaration": "private static final String gigantosauras = \"Gigantosaurus\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,449 @@
+{
+  "class": "org.mage.test.cards.cost.modification.CostModificationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modification/CostModificationTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCard",
+      "lines": [18, 32],
+      "steps": [
+        {"give": "Helm of Awakening", "to": "Alice", "in": "battlefield"},
+        {"give": "Thalia, Guardian of Thraben", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ]
+    },
+    {
+      "name": "testCardTrinisphere",
+      "lines": [34, 49],
+      "steps": [
+        {"give": "Trinisphere", "to": "Alice", "in": "battlefield"},
+        {"give": "Thalia, Guardian of Thraben", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ]
+    },
+    {
+      "name": "testCardTrinispherePhyrexianMana",
+      "lines": [57, 80],
+      "steps": [
+        {"give": "Trinisphere", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Gitaxian Probe", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Gitaxian Probe", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Gitaxian Probe$targetPlayer=PlayerA\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about having 0 actions, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Gitaxian Probe"
+    },
+    {
+      "name": "testCostReductionWithManaSourceRestrictionWorking",
+      "lines": [89, 106],
+      "steps": [
+        {"give": "Etherium Sculptor", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Myr Superion", "to": "Alice", "in": "hand"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Myr Superion"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Myr Superion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Etherium Sculptor"
+    },
+    {
+      "name": "testCostReductionWithManaSourceRestrictionNotWorking",
+      "lines": [108, 128],
+      "steps": [
+        {"give": "Etherium Sculptor", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Myr Superion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Myr Superion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Myr Superion\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about having 0 actions, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Etherium Sculptor"
+    },
+    {
+      "name": "testCostReductionForPyreticRitual",
+      "lines": [133, 156],
+      "steps": [
+        {"give": "Goblin Electromancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Pyretic Ritual", "to": "Alice", "in": "hand"},
+        {"give": "Fated Conflagration", "to": "Alice", "in": "hand"},
+        {"give": "Carnivorous Moss-Beast", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pyretic Ritual", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fated Conflagration", "target": "Carnivorous Moss-Beast"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pyretic Ritual", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fated Conflagration", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Carnivorous Moss-Beast", "equals": 1}
+      ],
+      "skip": "Missing card definition: Goblin Electromancer"
+    },
+    {
+      "name": "testArbiterIncreasingCostBothPlayers",
+      "lines": [161, 196],
+      "steps": [
+        {"let": "gArbiter", "type": "String", "value": "Grand Arbiter Augustin IV"},
+        {"let": "divination", "type": "String", "value": "Divination"},
+        {"let": "doomBlade", "type": "String", "value": "Doom Blade"},
+        {"give": {"ref": "gArbiter"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "divination"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "doomBlade"}, "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "divination"}},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "Can't Doom Blade", "arguments": [{"player": "Bob"}, "Cast Doom", false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "divination"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "gArbiter"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "doomBlade"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding gArbiter"
+    },
+    {
+      "name": "ReduceCostToCastZoeticCavern",
+      "lines": [202, 231],
+      "steps": [
+        {"give": "Animar, Soul of Elements", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Animar, Soul of Elements", {"expression": "CounterType.P1P1"}, 3]},
+        {"expectCount": "hand", "player": "Alice", "card": "Zoetic Cavern", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zoetic Cavern", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Plains", false, 2]}
+      ],
+      "skip": "Missing card definition: Animar, Soul of Elements"
+    },
+    {
+      "name": "AnimarSoulOfElementsTest",
+      "lines": [236, 259],
+      "steps": [
+        {"give": "Animar, Soul of Elements", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Animar, Soul of Elements", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 3]}
+      ],
+      "skip": "Missing card definition: Animar, Soul of Elements"
+    },
+    {
+      "name": "test_ThatTargetSourceEffect_AccursedWitch_CanPlayWithReduction",
+      "lines": [261, 286],
+      "steps": [
+        {"give": "Accursed Witch", "to": "Bob", "in": "battlefield"},
+        {"give": "Grapeshot", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "0 mana, can't", "arguments": [{"player": "Alice"}, "Cast Grapeshot", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "1 mana, can play", "arguments": [{"player": "Alice"}, "Cast Grapeshot", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grapeshot", "target": "Accursed Witch"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grapeshot", "equals": 1}
+      ],
+      "skip": "Missing card definition: Accursed Witch"
+    },
+    {
+      "name": "test_ThatTargetSourceEffect_AccursedWitch_CantPlayOnProtection",
+      "lines": [288, 317],
+      "steps": [
+        {"give": "Accursed Witch", "to": "Bob", "in": "battlefield"},
+        {"give": "Grapeshot", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Sword of War and Peace", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "1 mana, can play", "arguments": [{"player": "Alice"}, "Cast Grapeshot", true]},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Equip {2}", "options": ["Accursed Witch"]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't cast cause protection",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grapeshot",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Accursed Witch"
+    },
+    {
+      "name": "test_ThatTargetSourceEffect_BorealElemental",
+      "lines": [319, 357],
+      "steps": [
+        {"give": "Boreal Elemental", "to": "Bob", "in": "battlefield"},
+        {"give": "Engulfing Flames", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "one target, can't play",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Engulfing Flames",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "two targets, can play",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Engulfing Flames",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Engulfing Flames"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Engulfing Flames", "equals": 1}
+      ],
+      "skip": "Missing card definition: Boreal Elemental"
+    },
+    {
+      "name": "test_ThatTargetEnchantedPlayer_InfectiousCurse",
+      "lines": [359, 395],
+      "steps": [
+        {"give": "Accursed Witch", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grapeshot", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "no mana", "arguments": [{"player": "Alice"}, "Cast Grapeshot", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Accursed Witch"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "transformed", "arguments": [{"player": "Alice"}, "Infectious Curse", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "reduced, but no mana",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grapeshot",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "reduced, with mana", "arguments": [{"player": "Alice"}, "Cast Grapeshot", true]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Grapeshot", "target": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "a", "arguments": [{"player": "Alice"}, {"expression": "20 + 1"}]},
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "b", "arguments": [{"player": "Bob"}, {"expression": "20 - 1 - 1"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 6, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Accursed Witch"
+    },
+    {
+      "name": "test_PlaneswalkerLoyalty_CostModification_Single",
+      "lines": [397, 456],
+      "steps": [
+        {"give": "Carth the Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vivien Reid", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Huatli, Warrior Poet", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Ghitu Lavarunner", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Look at the top four"},
+        {"player": "Alice", "choose": false},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCounters",
+          "label": "Vivien Reid counter check",
+          "arguments": [
+            {"player": "Alice"},
+            "Vivien Reid",
+            {"expression": "CounterType.LOYALTY"},
+            7
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "-8: You get an emblem"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check x cost",
+            3,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "huatli",
+                  "type": "Permanent",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Huatli, Warrior Poet"]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["must have huatli on battlefield", {"ref": "huatli"}]},
+                {
+                  "let": "ability",
+                  "type": "LoyaltyAbility",
+                  "value": {"expression": "(LoyaltyAbility) huatli.getAbilities(game).stream().filter(a -> a.getRule().startsWith(\"-X: \")).findFirst().orElse(null)"}
+                },
+                {"assert": "Then non-null", "arguments": ["must have loyalty ability", {"ref": "ability"}]},
+                {"let": "cost", "type": "PayVariableLoyaltyCost", "value": {"expression": "(PayVariableLoyaltyCost) ability.getCosts().get(0)"}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "must have max possible X as 4",
+                    4,
+                    {"read": "getMaxValue", "on": {"ref": "cost"}, "args": [{"ref": "ability"}, {"ref": "game"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "-X: {this} deals X damage divided as you choose"},
+        {"player": "Alice", "choose": "X=4"},
+        {"player": "Alice", "assignTo": "Grizzly Bears", "amount": 2},
+        {"player": "Alice", "assignTo": "Ghitu Lavarunner", "amount": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Vivien Reid", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Huatli, Warrior Poet", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ghitu Lavarunner", "equals": 1}
+      ],
+      "skip": "Missing card definition: Carth the Lion"
+    },
+    {
+      "name": "test_PlaneswalkerLoyalty_CostModification_Multiple",
+      "lines": [458, 490],
+      "steps": [
+        {"give": "Carth the Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vivien Reid", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2 * 4"}},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "-8:", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Carth the Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Carth the Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "-8:", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Carth the Lion"
+    }
+  ],
+  "base": "public class CostModificationTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,102 @@
+{
+  "class": "org.mage.test.cards.single.fin.GogoMasterOfMimicryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fin/GogoMasterOfMimicryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NotPlayableWithoutEnoughManaForMinX",
+      "lines": [13, 31],
+      "steps": [
+        {"give": "Gogo, Master of Mimicry", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "not enough mana for X=1",
+          "arguments": [
+            {"player": "Alice"},
+            "{X}{X}, {T}:",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Gogo, Master of Mimicry"
+    },
+    {
+      "name": "test_CopyActivatedAbility_X2",
+      "lines": [33, 55],
+      "steps": [
+        {"give": "Gogo, Master of Mimicry", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{X}, {T}:", "options": ["stack ability ({T}:"]},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 2"}},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 4]}
+      ],
+      "skip": "Missing card definition: Gogo, Master of Mimicry"
+    },
+    {
+      "name": "test_CopyActivatedAbility_NewTargets",
+      "lines": [57, 81],
+      "steps": [
+        {"give": "Gogo, Master of Mimicry", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{X}, {T}:", "options": ["stack ability ({T}:"]},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Llanowar Elves", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]}
+      ],
+      "skip": "Missing card definition: Gogo, Master of Mimicry"
+    },
+    {
+      "name": "test_AbilityCantBeCopied",
+      "lines": [83, 109],
+      "steps": [
+        {"give": "Gogo, Master of Mimicry", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Lithoform Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{X}, {T}:", "options": ["stack ability ({T}:"]},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}:", "options": ["stack ability ({X}{X}"]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1"}},
+        {"expectTapped": "Lithoform Engine", "equals": true}
+      ],
+      "skip": "Missing card definition: Gogo, Master of Mimicry"
+    }
+  ],
+  "base": "public class GogoMasterOfMimicryTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

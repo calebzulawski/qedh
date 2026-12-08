@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.mana.conditional.CrypticTrilobiteTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/conditional/CrypticTrilobiteTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAvailableManaCalculation",
+      "lines": [20, 42],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Cryptic Trilobite", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cryptic Trilobite"},
+        {"player": "Alice", "choose": "X=5"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cryptic Trilobite", "equals": 1},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{C}{C}{C}{C}{C}{C}{C}{C}{C}{C}[{ActivatedAbilityManaCondition}]", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Cryptic Trilobite"
+    },
+    {
+      "name": "testUse",
+      "lines": [44, 76],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Cryptic Trilobite", "to": "Alice", "in": "hand"},
+        {"give": "Deathknell Kami", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cryptic Trilobite", "waitForResolution": true},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}:"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}:"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cryptic Trilobite", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Cryptic Trilobite", {"expression": "CounterType.P1P1"}, 3]},
+        {"expectStats": "Deathknell Kami", "controller": "Alice", "power": 2, "toughness": 3},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{C}{C}{C}{C}{C}{C}[{ActivatedAbilityManaCondition}]", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Cryptic Trilobite"
+    },
+    {
+      "name": "testCantUse",
+      "lines": [78, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Cryptic Trilobite", "to": "Alice", "in": "hand"},
+        {"give": "Aegis Automaton", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cryptic Trilobite"},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can't play", "arguments": [{"player": "Alice"}, "Cast Aegis Automaton", false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cryptic Trilobite", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Cryptic Trilobite", {"expression": "CounterType.P1P1"}, 5]}
+      ],
+      "skip": "Missing card definition: Cryptic Trilobite"
+    }
+  ],
+  "base": "public class CrypticTrilobiteTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.utils.ManaOptionsTestUtils.assertManaOptions;"]
+}

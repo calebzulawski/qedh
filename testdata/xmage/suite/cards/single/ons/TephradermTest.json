@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.cards.single.ons.TephradermTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ons/TephradermTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Bolt",
+      "lines": [22, 38],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tephraderm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "options": [{"ref": "tephraderm"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "tephraderm"}, 3]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding tephraderm"
+    },
+    {
+      "name": "test_Combat_Damage",
+      "lines": [40, 57],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tephraderm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tephraderm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tephraderm"}, "with": "Indomitable Ancients"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "tephraderm"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", {"expression": "4 + 2"}]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    },
+    {
+      "name": "test_NonCombat_Damage",
+      "lines": [59, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tephraderm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"give": "Bite Down", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Bite Down", "options": [{"expression": "\"Indomitable Ancients^\" + tephraderm"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "tephraderm"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", 2]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    }
+  ],
+  "base": "public class TephradermTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "tephraderm",
+      "type": "String",
+      "value": "Tephraderm",
+      "declaration": "private static final String tephraderm = \"Tephraderm\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

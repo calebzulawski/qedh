@@ -1,0 +1,153 @@
+{
+  "class": "org.mage.test.cards.rules.ActivateAbilityOnlyLimitedTimesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/ActivateAbilityOnlyLimitedTimesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAbilityCanBeActivatedTwice",
+      "lines": [25, 42],
+      "steps": [
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "hand"},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Runeclaw Bear"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Wall of Roots", "controller": "Alice", "power": 0, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Runeclaw Bear", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Wall of Roots"
+    },
+    {
+      "name": "testAbilityCantBeActivatedTwice",
+      "lines": [44, 62],
+      "steps": [
+        {"give": "Garruk's Companion", "to": "Alice", "in": "hand"},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Garruk's Companion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Wall of Roots", "controller": "Alice", "power": 0, "toughness": 4},
+        {"expectCount": "hand", "player": "Alice", "card": "Garruk's Companion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Garruk's Companion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Garruk's Companion"
+    },
+    {
+      "name": "testAbilityCanBeActivatedTwiceIfBlinked",
+      "lines": [70, 93],
+      "steps": [
+        {"give": "Wall of Wood", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Momentary Blink", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wall of Wood"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Momentary Blink", "options": ["Wall of Roots", "Cast Wall of Wood"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wall of Wood"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Wall of Roots", "controller": "Alice", "power": 0, "toughness": 4},
+        {"expectCount": "hand", "player": "Alice", "card": "Momentary Blink", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wall of Wood", "equals": 2},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Wall of Wood"
+    },
+    {
+      "name": "test_MaxActivationsIncrease",
+      "lines": [95, 126],
+      "steps": [
+        {"give": "Wonder Man, Hollywood Hero", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 7"}},
+        {"give": "Aerial Doombot", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "6 * 3"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "t1 - can activate due first usage",
+          "arguments": [
+            {"player": "Alice"},
+            "Power-up &mdash; {5}{U}",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Power-up &mdash; {5}{U}"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "t1 - can't activate due x1 usage",
+          "arguments": [
+            {"player": "Alice"},
+            "Power-up &mdash; {5}{U}",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "t3 - can't activate due x1 usage",
+          "arguments": [
+            {"player": "Alice"},
+            "Power-up &mdash; {5}{U}",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Wonder Man, Hollywood Hero"},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "t3 - can activate due limit icrease",
+          "arguments": [
+            {"player": "Alice"},
+            "Power-up &mdash; {5}{U}",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Power-up &mdash; {5}{U}"},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "t3 - can't activate due x2 usage",
+          "arguments": [
+            {"player": "Alice"},
+            "Power-up &mdash; {5}{U}",
+            false
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "t5 - can't activate due x2 usage",
+          "arguments": [
+            {"player": "Alice"},
+            "Power-up &mdash; {5}{U}",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Wonder Man, Hollywood Hero"
+    }
+  ],
+  "base": "public class ActivateAbilityOnlyLimitedTimesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

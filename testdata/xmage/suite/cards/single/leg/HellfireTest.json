@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.single.leg.HellfireTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/leg/HellfireTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoCreatureDies_StillDealsThree",
+      "lines": [21, 34],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "hellfire"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hellfire"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "hellfire"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding hellfire"
+    },
+    {
+      "name": "test_CreaturesDie_DealsXPlusThree",
+      "lines": [36, 54],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Vampire Bats", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hellfire"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hellfire"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vampire Bats", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Vampire Bats"
+    }
+  ],
+  "base": "public class HellfireTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [19, 19], "name": "hellfire", "type": "String", "value": "Hellfire", "declaration": "private static final String hellfire = \"Hellfire\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

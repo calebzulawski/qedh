@@ -1,0 +1,106 @@
+{
+  "class": "org.mage.test.combat.RemoveFromCombatTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/RemoveFromCombatTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_LeavesCombatIfNoLongerACreature",
+      "lines": [21, 52],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Blast", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Elvish Mystic", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Ambush Commander", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Stomping Ground", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Stomping Ground"},
+        {"turn": 2, "at": "declare attackers", "player": "Bob", "activate": "{1}{G}", "options": ["Stomping Ground"]},
+        {"player": "Bob", "choose": "Elvish Mystic"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": "Lightning Blast", "target": "Ambush Commander"},
+        {"stopAt": {"turn": 2, "step": "combat damage"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elvish Mystic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Blast", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ambush Commander", "equals": 1},
+        {"expectStats": "Stomping Ground", "controller": "Bob", "power": 0, "toughness": 0},
+        {"let": "stompingGround", "type": "Permanent", "value": {"permanent": "Stomping Ground", "controllerId": {"player": "Bob"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Stomping Ground has to be removed from combat",
+            false,
+            {"read": "isAttacking", "on": {"ref": "stompingGround"}, "args": []}
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Lightning Blast"
+    },
+    {
+      "name": "test_Defender_AttackPlayer",
+      "lines": [54, 78],
+      "steps": [
+        {"give": "Curse of Hospitality", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alpha Myr", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Hospitality"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Alpha Myr"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Curse of Hospitality"
+    },
+    {
+      "name": "test_Defender_AttackPlaneswalkerAndRemoveDefender",
+      "lines": [80, 108],
+      "steps": [
+        {"give": "Curse of Hospitality", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Adaptive Snapjaw", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Jace, Memory Adept", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Alpha Myr", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Hospitality"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Adaptive Snapjaw", "defender": "Jace, Memory Adept"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Jace, Memory Adept", "equals": 1}
+      ],
+      "skip": "Missing card definition: Curse of Hospitality"
+    },
+    {
+      "name": "test_RemoveAttackerWithDefendingPlayerTriggeredAbilityOnStack",
+      "lines": [114, 133],
+      "steps": [
+        {"give": "Swords to Plowshares", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Agate-Blade Assassin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Agate-Blade Assassin", "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Swords to Plowshares"},
+        {"player": "Alice", "chooseTarget": "Agate-Blade Assassin"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1 /* StP */ + 1"}}
+      ],
+      "skip": "Missing card definition: Swords to Plowshares"
+    }
+  ],
+  "base": "public class RemoveFromCombatTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

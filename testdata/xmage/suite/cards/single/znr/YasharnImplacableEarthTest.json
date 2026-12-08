@@ -1,0 +1,253 @@
+{
+  "class": "org.mage.test.cards.single.znr.YasharnImplacableEarthTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/znr/YasharnImplacableEarthTest.java"
+  },
+  "tests": [
+    {
+      "name": "cantPayLifeToActivate",
+      "lines": [63, 80],
+      "steps": [
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Flooded Strand", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: {T}\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about having 0 actions, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Flooded Strand"
+    },
+    {
+      "name": "cantSacrificeNonlandtoActive",
+      "lines": [105, 123],
+      "steps": [
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Armillary Sphere", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: {2}\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about having 0 actions, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Armillary Sphere"
+    },
+    {
+      "name": "canSacrificeLandToCast",
+      "lines": [128, 152],
+      "steps": [
+        {"give": "Crop Rotation", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crop Rotation"},
+        {"player": "Alice", "choose": "Forest"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1}
+      ],
+      "skip": "Missing card definition: Crop Rotation"
+    },
+    {
+      "name": "canSacrificeLandToActivate",
+      "lines": [157, 172],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Evolving Wilds", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Evolving Wilds", "equals": 1}
+      ],
+      "skip": "Missing card definition: Evolving Wilds"
+    },
+    {
+      "name": "cantSacToMondrakWithArtifacts",
+      "lines": [177, 213],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "mondrak", "type": "String", "value": "Mondrak, Glory Dominus"},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                Zone.ALL,\n                new CreateTokenEffect(new TreasureToken(), 2),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {"call": "addEffect", "on": {"ref": "ability"}, "arguments": [{"expression": "new CreateTokenEffect(new FoodToken(), 2)"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["Token-maker", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": {"ref": "mondrak"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Bear Cub", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't activate Mondrak with creatures",
+          "arguments": [
+            {"player": "Alice"},
+            "{1}{W/P}{W/P}, Sacrifice",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "create two"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't activate Mondrak with creatures or artifacts",
+          "arguments": [
+            {"player": "Alice"},
+            "{1}{W/P}{W/P}, Sacrifice",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bear Cub", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 4}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "canSacrificeTriggeredAbility",
+      "lines": [215, 263],
+      "steps": [
+        {"let": "contractor", "type": "String", "value": "Unscrupulous Contractor"},
+        {"let": "cub", "type": "String", "value": "Bear Cub"},
+        {"strictChoices": true},
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "contractor"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "contractor"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "cub"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cub"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "contractor"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "cub"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "contractor"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "cub"}},
+        {"player": "Bob", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cub"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": {"expression": "1 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "cub"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding yasharn"
+    },
+    {
+      "name": "canPayLifeForTriggeredAbility",
+      "lines": [265, 288],
+      "steps": [
+        {"let": "poet", "type": "String", "value": "Arrogant Poet"},
+        {"strictChoices": true},
+        {"give": {"ref": "poet"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "poet"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "poet"}, {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]}
+      ],
+      "skip": "Requires the scripted card binding poet"
+    },
+    {
+      "name": "canSacWithGrist",
+      "lines": [290, 327],
+      "steps": [
+        {"let": "grist", "type": "String", "value": "Grist, the Hunger Tide"},
+        {"let": "cub", "type": "String", "value": "Bear Cub"},
+        {"strictChoices": true},
+        {"give": {"ref": "grist"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "yasharn"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cub"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"expression": "grist + \"@gristB\""}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "cub"}},
+        {"player": "Alice", "chooseTarget": "@gristB"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "grist"}, {"expression": "CounterType.LOYALTY"}, 1]},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "grist"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cub"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding grist"
+    }
+  ],
+  "base": "public class YasharnImplacableEarthTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [27, 27],
+      "name": "yasharn",
+      "type": "String",
+      "value": "Yasharn, Implacable Earth",
+      "declaration": "private static final String yasharn = \"Yasharn, Implacable Earth\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

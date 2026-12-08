@@ -1,0 +1,109 @@
+{
+  "class": "org.mage.test.cards.single.ncc.SyrixCarrierOfTheFlameTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/SyrixCarrierOfTheFlameTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDamageTrigger",
+      "lines": [19, 45],
+      "steps": [
+        {"give": {"ref": "syrix"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "historian"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{5}, Exile "},
+        {"turn": 2, "at": "second main", "check": "checkExileCount", "label": "exiled", "arguments": [{"player": "Alice"}, {"ref": "historian"}, 1]},
+        {"turn": 2, "at": "second main", "check": "checkPT", "label": "token", "arguments": [{"player": "Alice"}, "Spirit Token", 3, 2]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "before trigger", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "before trigger", "arguments": [{"player": "Bob"}, 20]},
+        {"player": "Alice", "chooseTarget": {"ref": "phoenix"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectStats": {"ref": "syrix"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "phoenix"}, "controller": "Alice", "power": 4, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding syrix"
+    },
+    {
+      "name": "testDamageTriggerOpponentSource",
+      "lines": [47, 74],
+      "steps": [
+        {"let": "cremate", "type": "String", "value": "Cremate"},
+        {"give": {"ref": "syrix"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "historian"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "cremate"}, "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "cremate"}, "options": [{"ref": "historian"}]},
+        {"turn": 2, "at": "second main", "check": "checkExileCount", "label": "exiled", "arguments": [{"player": "Alice"}, {"ref": "historian"}, 1]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "before trigger", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "before trigger", "arguments": [{"player": "Bob"}, 20]},
+        {"player": "Alice", "chooseTarget": {"ref": "phoenix"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectStats": {"ref": "syrix"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "phoenix"}, "controller": "Alice", "power": 4, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding syrix"
+    },
+    {
+      "name": "testCast",
+      "lines": [76, 98],
+      "steps": [
+        {"give": {"ref": "syrix"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "shock"}, "to": "Alice", "in": "hand"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shock"}, "options": [{"ref": "phoenix"}]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectStats": {"ref": "syrix"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "phoenix"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "shock"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Badlands", true, 5]}
+      ],
+      "skip": "Missing card definition: Badlands"
+    }
+  ],
+  "base": "public class SyrixCarrierOfTheFlameTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [10, 10],
+      "name": "syrix",
+      "type": "String",
+      "value": "Syrix, Carrier of the Flame",
+      "declaration": "private static final String syrix = \"Syrix, Carrier of the Flame\";"
+    },
+    {
+      "lines": [14, 14],
+      "name": "phoenix",
+      "type": "String",
+      "value": "Firewing Phoenix",
+      "declaration": "private static final String phoenix = \"Firewing Phoenix\";"
+    },
+    {"lines": [15, 15], "name": "shock", "type": "String", "value": "Shock", "declaration": "private static final String shock = \"Shock\";"},
+    {
+      "lines": [16, 16],
+      "name": "historian",
+      "type": "String",
+      "value": "Illustrious Historian",
+      "declaration": "private static final String historian = \"Illustrious Historian\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,128 @@
+{
+  "class": "org.mage.test.cards.single.isd.HomicidalBruteTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/isd/HomicidalBruteTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCard",
+      "lines": [14, 30],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Civilized Scholar", "to": "Alice", "in": "battlefield"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Civilized Scholar", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Homicidal Brute", "equals": 1},
+        {"expectTapped": "Homicidal Brute", "equals": false}
+      ],
+      "skip": "Missing card definition: Civilized Scholar"
+    },
+    {
+      "name": "testCardNegative",
+      "lines": [32, 48],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Civilized Scholar", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Civilized Scholar", "equals": 1},
+        {"expectTapped": "Civilized Scholar", "equals": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Homicidal Brute", "equals": 0}
+      ],
+      "skip": "Missing card definition: Civilized Scholar"
+    },
+    {
+      "name": "testCardTransform",
+      "lines": [50, 66],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Civilized Scholar", "to": "Alice", "in": "battlefield"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Civilized Scholar", "equals": 1},
+        {"expectTapped": "Civilized Scholar", "equals": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Homicidal Brute", "equals": 0}
+      ],
+      "skip": "Missing card definition: Civilized Scholar"
+    },
+    {
+      "name": "testCardNotTransform",
+      "lines": [68, 85],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Civilized Scholar", "to": "Alice", "in": "battlefield"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"turn": 3, "player": "Alice", "attackWith": "Homicidal Brute"},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Civilized Scholar", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Homicidal Brute", "equals": 1},
+        {"expectTapped": "Homicidal Brute", "equals": true}
+      ],
+      "skip": "Missing card definition: Civilized Scholar"
+    },
+    {
+      "name": "testCardBlinkNotTransform",
+      "lines": [87, 115],
+      "steps": [
+        {"give": "Civilized Scholar", "to": "Alice", "in": "battlefield"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "hand"},
+        {"give": "Moonmist", "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"player": "Alice", "choose": "Sejiri Merfolk"},
+        {"turn": 3, "player": "Alice", "attackWith": "Homicidal Brute", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "combat damage", "player": "Alice", "cast": "Cloudshift", "target": "Homicidal Brute"},
+        {"turn": 3, "at": "end of combat", "player": "Alice", "cast": "Moonmist"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPermanentTapped",
+          "label": "after transform",
+          "arguments": [
+            {"player": "Alice"},
+            "Homicidal Brute",
+            false,
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Moonmist", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Civilized Scholar", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Homicidal Brute", "equals": 0},
+        {"expectTapped": "Civilized Scholar", "equals": true}
+      ],
+      "skip": "Missing card definition: Civilized Scholar"
+    }
+  ],
+  "base": "public class HomicidalBruteTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

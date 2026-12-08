@@ -1,0 +1,87 @@
+{
+  "class": "org.mage.test.cards.continuous.OracleEnVecNextTurnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/OracleEnVecNextTurnTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SingleOpponentMustAttack",
+      "lines": [24, 67],
+      "steps": [
+        {"give": "Oracle en-Vec", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Angelic Wall", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target opponent", "options": [{"player": "Bob"}]},
+        {"player": "Bob", "choose": "Balduvian Bears"},
+        {"player": "Bob", "choose": "Angelic Wall"},
+        {"player": "Bob", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "turn 1", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Bob"}, "Angelic Wall", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "turn 2", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 2, "at": "second main", "check": "checkPermanentCount", "label": "turn 2a", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 2, "at": "second main", "check": "checkPermanentCount", "label": "turn 2a", "arguments": [{"player": "Bob"}, "Angelic Wall", 1]},
+        {"turn": 2, "at": "second main", "check": "checkPermanentCount", "label": "turn 2a", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 3, "at": "second main", "check": "checkLife", "label": "turn 3", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "turn 3", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "turn 3", "arguments": [{"player": "Bob"}, "Angelic Wall", 0]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "turn 3", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 4, "at": "second main", "check": "checkLife", "label": "turn 4", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "turn 4", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "turn 4", "arguments": [{"player": "Bob"}, "Angelic Wall", 0]},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "turn 4", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Oracle en-Vec"
+    },
+    {
+      "name": "test_ChosenCreatureBlinked_NewObjectNotDestroyed",
+      "lines": [69, 95],
+      "steps": [
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Bob"}]},
+        {"give": "Oracle en-Vec", "to": "Alice", "in": "battlefield"},
+        {"give": "Angelic Wall", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Wall of Stone", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target opponent", "options": [{"player": "Bob"}]},
+        {"player": "Bob", "choose": "Angelic Wall"},
+        {"player": "Bob", "choose": "Wall of Stone"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "target blink", "options": ["Angelic Wall"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Angelic Wall", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Wall of Stone", "equals": 1}
+      ],
+      "skip": "Missing card definition: Oracle en-Vec"
+    },
+    {
+      "name": "test_ChosenCreaturePhasedOut_NotDestroyed",
+      "lines": [97, 126],
+      "steps": [
+        {"give": "Oracle en-Vec", "to": "Alice", "in": "battlefield"},
+        {"give": "Slip Out the Back", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Angelic Wall", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Wall of Stone", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target opponent", "options": [{"player": "Bob"}]},
+        {"player": "Bob", "choose": "Angelic Wall"},
+        {"player": "Bob", "choose": "Wall of Stone"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Slip Out the Back", "target": "Angelic Wall"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Angelic Wall", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Wall of Stone", "equals": 1}
+      ],
+      "skip": "Missing card definition: Oracle en-Vec"
+    }
+  ],
+  "base": "public class OracleEnVecNextTurnTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

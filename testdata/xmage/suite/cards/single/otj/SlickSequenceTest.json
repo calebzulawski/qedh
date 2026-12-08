@@ -1,0 +1,120 @@
+{
+  "class": "org.mage.test.cards.single.otj.SlickSequenceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/otj/SlickSequenceTest.java"
+  },
+  "tests": [
+    {
+      "name": "testOne",
+      "lines": [20, 36],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "sequence"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sequence"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testOneResolveThenAnother",
+      "lines": [38, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sequence"}, "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sequence"}, "equals": 2},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testOneThenAnotherInResponse",
+      "lines": [58, 75],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sequence"}, "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sequence"}, "equals": 2},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 * 2"}}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testOneRemandedThenRecast",
+      "lines": [77, 99],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sequence"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Remand", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Remand", "options": [{"ref": "sequence"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sequence"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Remand", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testOtherPlayerSpellsNotCounting",
+      "lines": [101, 122],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "sequence"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sequence"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sequence"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    }
+  ],
+  "base": "public class SlickSequenceTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "sequence",
+      "type": "String",
+      "value": "Slick Sequence",
+      "declaration": "private static final String sequence = \"Slick Sequence\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

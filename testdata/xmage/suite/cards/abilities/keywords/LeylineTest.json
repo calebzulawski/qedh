@@ -1,0 +1,119 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.LeylineTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/LeylineTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpeningHandTwoPlayersHaveIndependentLeylineAbilities",
+      "lines": [16, 53],
+      "steps": [
+        {"give": "Leyline of Anticipation", "to": "Alice", "in": "hand"},
+        {"give": "Leyline of Sanctity", "to": "Bob", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Bob", "choose": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "each Leyline permanent must own its own LeylineAbility with its own sourceId and controllerId",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "leylineA", "type": "Permanent", "value": {"permanent": "Leyline of Anticipation", "controllerId": {"player": "Alice"}}},
+                {"let": "leylineB", "type": "Permanent", "value": {"permanent": "Leyline of Sanctity", "controllerId": {"player": "Bob"}}},
+                {
+                  "let": "abilityA",
+                  "type": "LeylineAbility",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "map",
+                        "on": {
+                          "read": "filter",
+                          "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "leylineA"}, "args": [{"ref": "game"}]}, "args": []},
+                          "args": [
+                            {"expression": "LeylineAbility.class::isInstance"}
+                          ]
+                        },
+                        "args": [
+                          {"expression": "LeylineAbility.class::cast"}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {
+                  "let": "abilityB",
+                  "type": "LeylineAbility",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "map",
+                        "on": {
+                          "read": "filter",
+                          "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "leylineB"}, "args": [{"ref": "game"}]}, "args": []},
+                          "args": [
+                            {"expression": "LeylineAbility.class::isInstance"}
+                          ]
+                        },
+                        "args": [
+                          {"expression": "LeylineAbility.class::cast"}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "abilityA"}]},
+                {"assert": "Then non-null", "arguments": [{"ref": "abilityB"}]},
+                {"call": "assertNotSame", "on": {"ref": "Assert"}, "arguments": [{"ref": "abilityA"}, {"ref": "abilityB"}]},
+                {"assert": "Then equal", "arguments": [{"idOf": {"ref": "leylineA"}}, {"read": "getSourceId", "on": {"ref": "abilityA"}, "args": []}]},
+                {"assert": "Then equal", "arguments": [{"idOf": {"player": "Alice"}}, {"read": "getControllerId", "on": {"ref": "abilityA"}, "args": []}]},
+                {"assert": "Then equal", "arguments": [{"idOf": {"ref": "leylineB"}}, {"read": "getSourceId", "on": {"ref": "abilityB"}, "args": []}]},
+                {"assert": "Then equal", "arguments": [{"idOf": {"player": "Bob"}}, {"read": "getControllerId", "on": {"ref": "abilityB"}, "args": []}]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Leyline of Anticipation", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Leyline of Sanctity", "equals": 1}
+      ],
+      "skip": "Missing card definition: Leyline of Anticipation"
+    },
+    {
+      "name": "test_OpeningHandDeclineKeepsLeylineInHand",
+      "lines": [55, 68],
+      "steps": [
+        {"give": "Leyline of Anticipation", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Leyline of Anticipation", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Leyline of Anticipation", "equals": 1}
+      ],
+      "skip": "Missing card definition: Leyline of Anticipation"
+    }
+  ],
+  "base": "public class LeylineTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

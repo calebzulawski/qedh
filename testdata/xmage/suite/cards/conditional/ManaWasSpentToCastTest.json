@@ -1,0 +1,371 @@
+{
+  "class": "org.mage.test.cards.conditional.ManaWasSpentToCastTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/ManaWasSpentToCastTest.java"
+  },
+  "tests": [
+    {
+      "name": "testArtifactWillBeDestroyed",
+      "lines": [17, 36],
+      "steps": [
+        {"give": "Tin Street Hooligan", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Abzan Banner", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tin Street Hooligan"},
+        {"player": "Alice", "chooseTarget": "Abzan Banner"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tin Street Hooligan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Abzan Banner", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tin Street Hooligan"
+    },
+    {
+      "name": "testArtifactWontBeDestroyed",
+      "lines": [38, 55],
+      "steps": [
+        {"give": "Tin Street Hooligan", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Abzan Banner", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tin Street Hooligan"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tin Street Hooligan", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tin Street Hooligan"
+    },
+    {
+      "name": "testGruulScrapperNoRedSpentDoesNotTrigger",
+      "lines": [56, 74],
+      "steps": [
+        {"give": "Gruul Scrapper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gruul Scrapper"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no intervening-if trigger", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gruul Scrapper", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Gruul Scrapper",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Gruul Scrapper"
+    },
+    {
+      "name": "testGruulScrapperRedSpentGainsHaste",
+      "lines": [76, 96],
+      "steps": [
+        {"give": "Gruul Scrapper", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gruul Scrapper"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "intervening-if trigger on the stack", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "trigger resolved", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gruul Scrapper", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Gruul Scrapper", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Gruul Scrapper"
+    },
+    {
+      "name": "testArtifactWillBeDestroyedAfterDeath",
+      "lines": [100, 125],
+      "steps": [
+        {"give": "Tin Street Hooligan", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Abzan Banner", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tin Street Hooligan"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Tin Street Hooligan"},
+        {"player": "Alice", "chooseTarget": "Abzan Banner"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tin Street Hooligan", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Abzan Banner", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Tin Street Hooligan"
+    },
+    {
+      "name": "testSnowMana",
+      "lines": [127, 144],
+      "steps": [
+        {"give": "Snow-Covered Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Boreal Druid", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Search for Glory", "to": "Alice", "in": "hand"},
+        {"give": "Snow-Covered Plains", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Search for Glory"},
+        {"player": "Alice", "chooseTarget": "Snow-Covered Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Search for Glory", "equals": 1},
+        {"expectLife": "Alice", "equals": 22}
+      ],
+      "skip": "Missing card definition: Snow-Covered Plains"
+    },
+    {
+      "name": "testSnowMana2",
+      "lines": [146, 169],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Snow-Covered Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Vodalian Arcanist", "to": "Alice", "in": "battlefield"},
+        {"give": "Rimefeather Owl", "to": "Alice", "in": "battlefield"},
+        {"give": "Search for Glory", "to": "Alice", "in": "hand"},
+        {"give": "Snow-Covered Plains", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{S}", "options": ["Vodalian Arcanist"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Search for Glory"},
+        {"player": "Alice", "chooseTarget": "Snow-Covered Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Search for Glory", "equals": 1},
+        {"expectLife": "Alice", "equals": 21}
+      ],
+      "skip": "Missing card definition: Snow-Covered Mountain"
+    },
+    {
+      "name": "testSnowMana3",
+      "lines": [171, 186],
+      "steps": [
+        {"give": "Snow-Covered Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Berg Strider", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Berg Strider"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true}
+      ],
+      "skip": "Missing card definition: Snow-Covered Island"
+    },
+    {
+      "name": "testTreasureMana",
+      "lines": [188, 205],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Jaded Sell-Sword", "to": "Alice", "in": "hand"},
+        {"give": "Strike It Rich", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Strike It Rich", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Sacrifice"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Jaded Sell-Sword"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Jaded Sell-Sword",
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Jaded Sell-Sword",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Jaded Sell-Sword"
+    },
+    {
+      "name": "testTreasureMana2",
+      "lines": [207, 220],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Jaded Sell-Sword", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Jaded Sell-Sword"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Jaded Sell-Sword",
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Jaded Sell-Sword",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Jaded Sell-Sword"
+    },
+    {
+      "name": "testVerazol",
+      "lines": [222, 237],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Verazol, the Split Current", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Verazol, the Split Current"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Verazol, the Split Current", {"expression": "CounterType.P1P1"}, 4]},
+        {"expectStats": "Verazol, the Split Current", "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Verazol, the Split Current"
+    },
+    {
+      "name": "testProssh",
+      "lines": [239, 255],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield"},
+        {"give": "Sphere of Resistance", "to": "Alice", "in": "battlefield"},
+        {"give": "Prossh, Skyraider of Kher", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Prossh, Skyraider of Kher"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kobolds of Kher Keep", "equals": 7}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testRitualManaNormal",
+      "lines": [257, 272],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Pyretic Ritual", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pyretic Ritual", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gray Ogre"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pyretic Ritual", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1}
+      ],
+      "skip": "Missing card definition: Pyretic Ritual"
+    },
+    {
+      "name": "testRitualManaCopied",
+      "lines": [274, 298],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Pyretic Ritual", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Pyretic Ritual"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gray Ogre"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Isochron Scepter", "equals": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Pyretic Ritual", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testManaDrainNormal",
+      "lines": [300, 321],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mana Drain", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "hand"},
+        {"give": "Sliver Construct", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gray Ogre"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mana Drain", "target": "Gray Ogre"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Sliver Construct"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mana Drain", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sliver Construct", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mana Drain"
+    },
+    {
+      "name": "testManaDrainCopied",
+      "lines": [323, 352],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 11},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Mana Drain", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "hand"},
+        {"give": "Sliver Construct", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Mana Drain"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gray Ogre"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Gray Ogre"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Sliver Construct"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Isochron Scepter", "equals": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Mana Drain", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sliver Construct", "equals": 1}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    }
+  ],
+  "base": "public class ManaWasSpentToCastTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

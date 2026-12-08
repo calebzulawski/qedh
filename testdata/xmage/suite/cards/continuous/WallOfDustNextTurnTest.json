@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.continuous.WallOfDustNextTurnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/WallOfDustNextTurnTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SingleOpponentMustAttack",
+      "lines": [19, 64],
+      "steps": [
+        {"give": "Wall of Dust", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 1},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleStaticAbility(new AttacksIfAbleAllEffect(StaticFilters.FILTER_OPPONENTS_PERMANENT_CREATURE, Duration.EndOfGame))"}
+        },
+        {"call": "addWatcher", "on": {"ref": "ability"}, "arguments": [{"expression": "new AttackedThisTurnWatcher()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["all attacks", {"player": "Alice"}, {"ref": "ability"}]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "turn 1", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Balduvian Bears", "with": "Wall of Dust"},
+        {"turn": 2, "at": "second main", "check": "checkPermanentCount", "label": "turn 2", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 2, "at": "second main", "check": "checkPermanentCount", "label": "turn 2", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "turn 2", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "turn 3", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "turn 3", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 3, "at": "second main", "check": "checkLife", "label": "turn 3", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "turn 4", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "turn 4", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 4, "at": "second main", "check": "checkLife", "label": "turn 4", "arguments": [{"player": "Alice"}, {"expression": "20 - 2 * 2"}]},
+        {"turn": 5, "at": "second main", "check": "checkPermanentCount", "label": "turn 5", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 5, "at": "second main", "check": "checkPermanentCount", "label": "turn 5", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 5, "at": "second main", "check": "checkLife", "label": "turn 5", "arguments": [{"player": "Alice"}, {"expression": "20 - 2 * 2"}]},
+        {"turn": 6, "at": "second main", "check": "checkPermanentCount", "label": "turn 6", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 6, "at": "second main", "check": "checkPermanentCount", "label": "turn 6", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 1]},
+        {"turn": 6, "at": "second main", "check": "checkLife", "label": "turn 6", "arguments": [{"player": "Alice"}, {"expression": "20 - 2 * 2 - 2 * 2"}]},
+        {"stopAt": {"turn": 6, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Wall of Dust"
+    }
+  ],
+  "base": "public class WallOfDustNextTurnTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

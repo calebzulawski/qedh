@@ -1,0 +1,172 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.AllPermanentsOfKindTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/AllPermanentsOfKindTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EachPlayerKeepsOneCreature_PromiseOfLoyalty",
+      "lines": [17, 38],
+      "steps": [
+        {"give": "Promise of Loyalty", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Promise of Loyalty"},
+        {"player": "Bob", "choose": "Centaur Courser"},
+        {"check": "checkMayAttackDefender", "arguments": ["can't attack you", 2, {"player": "Bob"}, "Centaur Courser", {"player": "Alice"}, false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Centaur Courser", {"expression": "CounterType.VOW"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Promise of Loyalty"
+    },
+    {
+      "name": "test_DestroyAllOtherCreatures_WhiteSunsTwilight",
+      "lines": [40, 61],
+      "steps": [
+        {"give": "White Sun's Twilight", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "White Sun's Twilight"},
+        {"player": "Alice", "choose": "X=5"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Mite Token", "equals": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 5"}}
+      ],
+      "skip": "Missing card definition: White Sun's Twilight"
+    },
+    {
+      "name": "test_DestroyAllOfTypeTargetPlayerControls_TsabosDecree",
+      "lines": [63, 84],
+      "steps": [
+        {"give": "Tsabo's Decree", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tsabo's Decree", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tsabo's Decree"
+    },
+    {
+      "name": "test_AttackingCreaturesBecomeBlocked_FogPatch",
+      "lines": [86, 103],
+      "steps": [
+        {"give": "Fog Patch", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": "Fog Patch"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Fog Patch"
+    },
+    {
+      "name": "test_DestroyAllOfChosenType_Extinction",
+      "lines": [105, 125],
+      "steps": [
+        {"give": "Extinction", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Extinction"},
+        {"player": "Alice", "choose": "Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1}
+      ],
+      "skip": "Missing card definition: Extinction"
+    },
+    {
+      "name": "test_DamageByNonbasicLandsOfEachPlayer_SunspineLynx",
+      "lines": [127, 145],
+      "steps": [
+        {"give": "Sunspine Lynx", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Evolving Wilds", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Evolving Wilds", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sunspine Lynx"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Sunspine Lynx"
+    },
+    {
+      "name": "test_DestroyAllCreaturesTargetOpponentControls_AngrathMinotaurPirate",
+      "lines": [147, 168],
+      "steps": [
+        {"give": "Angrath, Minotaur Pirate", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {
+          "call": "addCounters",
+          "arguments": [
+            1,
+            "upkeep",
+            {"player": "Alice"},
+            "Angrath, Minotaur Pirate",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "11 - 5"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-11:", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 3"}}
+      ],
+      "skip": "Missing card definition: Angrath, Minotaur Pirate"
+    },
+    {
+      "name": "test_UntapAllOfChosenType_RiptideChronologist",
+      "lines": [170, 188],
+      "steps": [
+        {"give": "Riptide Chronologist", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield", "count": 1, "tapped": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}, Sacrifice"},
+        {"player": "Alice", "choose": "Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Grizzly Bears", "equals": false},
+        {"expectTapped": "Centaur Courser", "equals": true}
+      ],
+      "skip": "Missing card definition: Riptide Chronologist"
+    }
+  ],
+  "base": "public class AllPermanentsOfKindTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

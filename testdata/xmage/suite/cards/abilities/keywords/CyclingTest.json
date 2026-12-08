@@ -1,0 +1,101 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.CyclingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/CyclingTest.java"
+  },
+  "tests": [
+    {
+      "name": "cycleAndTriggerTest",
+      "lines": [39, 62],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Decree of Pain", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling {3}{B}{B}"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Decree of Pain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 0, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Decree of Pain"
+    },
+    {
+      "name": "cycleSharkTyphoon",
+      "lines": [67, 80],
+      "steps": [
+        {"give": "Shark Typhoon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling"},
+        {"player": "Alice", "choose": "X=6"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shark Typhoon", "equals": 1},
+        {"expectStats": "Shark Token", "controller": "Alice", "power": 6, "toughness": 6},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 8]}
+      ],
+      "skip": "Missing card definition: Shark Typhoon"
+    },
+    {
+      "name": "cycleFromHomingSliver",
+      "lines": [114, 137],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Homing Sliver", "to": "Alice", "in": "battlefield"},
+        {"give": "Winged Sliver", "to": "Alice", "in": "hand"},
+        {"give": "Horned Sliver", "to": "Alice", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library", "count": 10},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Slivercycling {3}"},
+        {"player": "Alice", "chooseTarget": "Horned Sliver"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Winged Sliver", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Horned Sliver", "equals": 1}
+      ],
+      "skip": "Missing card definition: Homing Sliver"
+    },
+    {
+      "name": "cycleWithNewPerspectives",
+      "lines": [139, 159],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "New Perspectives", "to": "Alice", "in": "hand"},
+        {"give": "Akroma's Vengeance", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "New Perspectives"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Cycling"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Akroma's Vengeance", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 7}
+      ],
+      "skip": "Missing card definition: New Perspectives"
+    },
+    {
+      "name": "cycleShadowOfTheGrave",
+      "lines": [162, 175],
+      "steps": [
+        {"give": "Darkwatch Elves", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 20},
+        {"give": "Shadow of the Grave", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shadow of the Grave"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Darkwatch Elves", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Darkwatch Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Darkwatch Elves"
+    }
+  ],
+  "base": "public class CyclingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,118 @@
+{
+  "class": "org.mage.test.cards.single.gnt.MilitantAngelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/gnt/MilitantAngelTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackedThisTurnOpponentsCount",
+      "lines": [21, 59],
+      "steps": [
+        {"give": "Militant Angel", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "mustHaveValue", "arguments": ["2x->1 = 1", 1, "first main", 0]},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Kitesail Corsair", "defender": {"player": "Bob"}},
+        {"call": "mustHaveValue", "arguments": ["2x->1 = 1", 1, "second main", 1]},
+        {"call": "mustHaveValue", "arguments": ["no attacks = 0", 2, "first main", 0]},
+        {"call": "mustHaveValue", "arguments": ["2x->2 = 2", 5, "first main", 0]},
+        {"turn": 5, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"turn": 5, "player": "Alice", "attackWith": "Kitesail Corsair", "defender": {"player": "Charlie"}},
+        {"call": "mustHaveValue", "arguments": ["2x->2 = 2", 5, "second main", 2]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "watcher must be copyable",
+            5,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "watcher",
+                  "type": "PlayersAttackedThisTurnWatcher",
+                  "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": [{"expression": "PlayersAttackedThisTurnWatcher.class"}]}
+                },
+                {"let": "newWatcher", "type": "PlayersAttackedThisTurnWatcher", "value": {"read": "copy", "on": {"ref": "watcher"}, "args": []}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "old watcher",
+                    2,
+                    {"read": "getAttackedOpponentsCount", "on": {"ref": "watcher"}, "args": [{"idOf": {"ref": "player"}}]}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "new watcher",
+                    2,
+                    {"read": "getAttackedOpponentsCount", "on": {"ref": "newWatcher"}, "args": [{"idOf": {"ref": "player"}}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"call": "mustHaveValue", "arguments": ["no attacks = 0", 6, "first main", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 6, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Militant Angel"
+    }
+  ],
+  "base": "public class MilitantAngelTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "helper": "private void mustHaveValue(String needInfo, int turnNum, PhaseStep step, int needValue)",
+      "lines": [61, 65],
+      "steps": [
+        {
+          "call": "runCode",
+          "arguments": [
+            {"ref": "needInfo"},
+            {"ref": "turnNum"},
+            {"ref": "step"},
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"assert": "assertCounterValue", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, {"ref": "needValue"}]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void assertCounterValue(String checkName, Player player, Game game, int needValue)",
+      "lines": [67, 71],
+      "steps": [
+        {"let": "fakeAbility", "type": "Ability", "value": {"expression": "new SimpleStaticAbility((Effect) null)"}},
+        {"call": "setControllerId", "on": {"ref": "fakeAbility"}, "arguments": [{"idOf": {"ref": "player"}}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "checkName"},
+            {"ref": "needValue"},
+            {
+              "read": "calculate",
+              "on": {"expression": "AttackedThisTurnOpponentsCount.instance"},
+              "args": [
+                {"ref": "game"},
+                {"ref": "fakeAbility"},
+                {"expression": "null"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.single.cmr.OppositionAgentTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/cmr/OppositionAgentTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReplacementEffect",
+      "lines": [23, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "agent"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library"},
+        {"give": "Mystical Tutor", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Mystical Tutor"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Bolt in exile", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, {"expression": "1 + 1"}]},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mystical Tutor"
+    },
+    {
+      "name": "test_DonateAgentAfter",
+      "lines": [49, 80],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "agent"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Donate", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library"},
+        {"give": "Mystical Tutor", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Mystical Tutor"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Bolt in exile", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Donate", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"ref": "agent"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "playerB controls Opposition Agent",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "agent"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can still play Bolt",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "playerB can not play Bolt",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"turn": 1, "at": "end step", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Tropical Island", true, {"expression": "3 + 1"}]},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Donate"
+    }
+  ],
+  "base": "public class OppositionAgentTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "agent",
+      "type": "String",
+      "value": "Opposition Agent",
+      "declaration": "private static final String agent = \"Opposition Agent\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

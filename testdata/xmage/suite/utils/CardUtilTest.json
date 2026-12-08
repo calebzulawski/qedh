@@ -1,0 +1,145 @@
+{
+  "class": "org.mage.test.utils.CardUtilTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/utils/CardUtilTest.java"
+  },
+  "tests": [
+    {
+      "name": "cantPlayLandSideOfMDFC",
+      "lines": [31, 48],
+      "steps": [
+        {"give": {"ref": "changeOfFortune"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "akoumWarrior"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "oskar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 10},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "changeOfFortune"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akoumWarrior"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding changeOfFortune"
+    },
+    {
+      "name": "testFrontSideOfMDFC",
+      "lines": [53, 75],
+      "steps": [
+        {"give": {"ref": "changeOfFortune"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "birgi"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "oskar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 12},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "changeOfFortune"}},
+        {"player": "Alice", "choose": "Whenever you discard"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"expression": "\"Cast \" + birgi"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"expression": "\"Cast \" + harnfel"}},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "birgi"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "harnfel"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding changeOfFortune"
+    },
+    {
+      "name": "testJadziPlayingLandAndCast",
+      "lines": [80, 99],
+      "steps": [
+        {"give": {"ref": "jadzi"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 1 + 1"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Cragcrown Pathway", "to": "Alice", "in": "library"},
+        {"give": {"ref": "akoumWarrior"}, "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akoumWarrior"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cragcrown Pathway", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cragcrown Pathway"
+    },
+    {
+      "name": "cantPlayTDFCBackSide",
+      "lines": [132, 152],
+      "steps": [
+        {"give": {"ref": "changeOfFortune"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tamiyo"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "oskar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "changeOfFortune"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "tamiyo"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding changeOfFortune"
+    }
+  ],
+  "base": "public class CardUtilTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "jadzi",
+      "type": "String",
+      "value": "Jadzi, Oracle of Arcavios",
+      "declaration": "private static final String jadzi = \"Jadzi, Oracle of Arcavios\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "oskar",
+      "type": "String",
+      "value": "Oskar, Rubbish Reclaimer",
+      "declaration": "private static final String oskar = \"Oskar, Rubbish Reclaimer\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "akoumWarrior",
+      "type": "String",
+      "value": "Akoum Warrior",
+      "declaration": "private static final String akoumWarrior = \"Akoum Warrior\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "changeOfFortune",
+      "type": "String",
+      "value": "Change of Fortune",
+      "declaration": "private static final String changeOfFortune = \"Change of Fortune\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "birgi",
+      "type": "String",
+      "value": "Birgi, God of Storytelling",
+      "declaration": "private static final String birgi = \"Birgi, God of Storytelling\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "harnfel",
+      "type": "String",
+      "value": "Harnfel, Horn of Bounty",
+      "declaration": "private static final String harnfel = \"Harnfel, Horn of Bounty\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "tamiyo",
+      "type": "String",
+      "value": "Tamiyo, Inquisitive Student",
+      "declaration": "private static final String tamiyo = \"Tamiyo, Inquisitive Student\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

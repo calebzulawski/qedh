@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.mkm.AirtightAlibiTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/AirtightAlibiTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_GivesHexproofTemporary",
+      "lines": [27, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "alibi"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "alibi"}, "target": "Memnite", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Memnite is 3/3", "arguments": [{"player": "Alice"}, "Memnite", 3, 3]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Memnite has Hexproof",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "HexproofAbility.class"},
+            true
+          ]
+        },
+        {"turn": 2, "at": "first main", "check": "checkPT", "label": "Memnite is 3/3 turn 2", "arguments": [{"player": "Alice"}, "Memnite", 3, 3]},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Memnite doesn't have Hexproof turn 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "HexproofAbility.class"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "alibi"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding alibi"
+    }
+  ],
+  "base": "public class AirtightAlibiTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [22, 22], "name": "alibi", "type": "String", "value": "Airtight Alibi", "declaration": "private static final String alibi = \"Airtight Alibi\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,124 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.FelixFiveBootsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/FelixFiveBootsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBasicFelixFunctionality",
+      "lines": [18, 31],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Felix Five-Boots", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vampire"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "vampire"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever {this} deals combat damage to a player, create a Blood token."},
+        {"turn": 1, "at": "combat damage", "check": "checkStackSize", "label": "two triggers", "arguments": [{"player": "Alice"}, 2]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Felix Five-Boots"
+    },
+    {
+      "name": "testDoubleTriggerDeadAttacker",
+      "lines": [33, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Felix Five-Boots", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vampire"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Moss Viper", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "vampire"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "vampire"}, "with": "Moss Viper"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "Whenever {this} deals combat damage to a player, create a Blood token."},
+        {"turn": 1, "at": "combat damage", "check": "checkStackSize", "label": "two triggers", "arguments": [{"player": "Alice"}, 2]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Felix Five-Boots"
+    },
+    {
+      "name": "testNoBonusTriggerForEnemy",
+      "lines": [52, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "vampire"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Felix Five-Boots", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "vampire"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "combat damage", "check": "checkStackSize", "label": "one trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Felix Five-Boots"
+    },
+    {
+      "name": "testNoTriggerOnNonCombatDamage",
+      "lines": [66, 82],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Felix Five-Boots", "to": "Alice", "in": "battlefield"},
+        {"give": "Nettle Drone", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Curiosity", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curiosity", "target": "Nettle Drone", "waitForResolution": true},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "{T}: {this} deals 1 damage to each opponent"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkStackSize", "label": "one trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Felix Five-Boots"
+    },
+    {
+      "name": "testBatchEvent",
+      "lines": [84, 100],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Felix Five-Boots", "to": "Alice", "in": "battlefield"},
+        {"give": "Olivia's Attendants", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Olivia's Attendants", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever {this} deals damage, create that many Blood tokens."},
+        {"turn": 1, "at": "combat damage", "check": "checkStackSize", "label": "two triggers", "arguments": [{"player": "Alice"}, 2]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Blood Token", "equals": {"expression": "6 + 6"}}
+      ],
+      "skip": "Missing card definition: Felix Five-Boots"
+    },
+    {
+      "name": "testSelectRightPartOfBatch",
+      "lines": [102, 126],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Felix Five-Boots", "to": "Alice", "in": "battlefield"},
+        {"give": "Umezawa's Jitte", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Blossoms", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Elite Vanguard"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Raging Goblin", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Elite Vanguard", "with": "Wall of Blossoms"},
+        {"turn": 1, "at": "combat damage", "check": "checkStackSize", "label": "only one Jitte triggers", "arguments": [{"player": "Alice"}, 1]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Umezawa's Jitte", {"expression": "CounterType.CHARGE"}, 2]}
+      ],
+      "skip": "Missing card definition: Felix Five-Boots"
+    }
+  ],
+  "base": "public class FelixFiveBootsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "vampire",
+      "type": "String",
+      "value": "Belligerent Guest",
+      "declaration": "private static final String vampire = \"Belligerent Guest\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

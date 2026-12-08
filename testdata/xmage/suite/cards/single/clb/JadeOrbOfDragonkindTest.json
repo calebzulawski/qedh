@@ -1,0 +1,172 @@
+{
+  "class": "org.mage.test.cards.single.clb.JadeOrbOfDragonkindTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/clb/JadeOrbOfDragonkindTest.java"
+  },
+  "tests": [
+    {
+      "name": "manaAbility",
+      "lines": [23, 37],
+      "steps": [
+        {"give": "Ancient Bronze Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "jadeOrb"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ancient Bronze Dragon"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 8},
+        {"expectTapped": {"ref": "jadeOrb"}, "equals": true}
+      ],
+      "skip": "Missing card definition: Ancient Bronze Dragon"
+    },
+    {
+      "name": "manaUsedEffects",
+      "lines": [39, 59],
+      "steps": [
+        {"give": {"ref": "arcades"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "jadeOrb"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Kronch Wrangler", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcades"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 6},
+        {"expectTapped": {"ref": "jadeOrb"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "arcades"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Kronch Wrangler", "controller": "Alice", "power": 3, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "arcades"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Kronch Wrangler"
+    },
+    {
+      "name": "hexproofDropOff",
+      "lines": [61, 81],
+      "steps": [
+        {"give": {"ref": "arcades"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "jadeOrb"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcades"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 5},
+        {"expectTapped": {"ref": "jadeOrb"}, "equals": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "arcades"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "arcades"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding arcades"
+    },
+    {
+      "name": "twoOrbs",
+      "lines": [83, 100],
+      "steps": [
+        {"give": {"ref": "arcades"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "jadeOrb"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcades"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 5},
+        {"expectTapped": {"ref": "jadeOrb"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "arcades"}, {"expression": "CounterType.P1P1"}, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "arcades"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding arcades"
+    },
+    {
+      "name": "comboMowuAndMaskwoodNexus",
+      "lines": [102, 118],
+      "steps": [
+        {"give": {"ref": "mowu"}, "to": "Alice", "in": "hand"},
+        {"give": "Maskwood Nexus", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "jadeOrb"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mowu"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "jadeOrb"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "mowu"}, {"expression": "CounterType.P1P1"}, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "mowu"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Maskwood Nexus"
+    }
+  ],
+  "base": "public class JadeOrbOfDragonkindTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "jadeOrb",
+      "type": "String",
+      "value": "Jade Orb of Dragonkind",
+      "declaration": "private static final String jadeOrb = \"Jade Orb of Dragonkind\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "arcades",
+      "type": "String",
+      "value": "Arcades, the Strategist",
+      "declaration": "private static final String arcades = \"Arcades, the Strategist\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "mowu",
+      "type": "String",
+      "value": "Mowu, Loyal Companion",
+      "declaration": "private static final String mowu = \"Mowu, Loyal Companion\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

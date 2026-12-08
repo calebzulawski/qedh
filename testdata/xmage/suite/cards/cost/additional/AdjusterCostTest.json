@@ -1,0 +1,737 @@
+{
+  "class": "org.mage.test.cards.cost.additional.AdjusterCostTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/additional/AdjusterCostTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_X_SpellAbility",
+      "lines": [95, 108],
+      "steps": [
+        {"call": "prepareCustomCardInHand", "arguments": ["test card", "{X}{1}", {"expression": "null"}]},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "test card"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "test card", "equals": 1}
+      ],
+      "skip": "Requires upstream helper prepareCustomCardInHand"
+    },
+    {
+      "name": "test_X_ActivatedAbility",
+      "lines": [110, 123],
+      "steps": [
+        {"call": "prepareCustomPermanent", "arguments": ["test card", "test ability", "{X}{1}", {"expression": "null"}]},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{1}:"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "test token", "equals": 1}
+      ],
+      "skip": "Requires upstream helper prepareCustomPermanent"
+    },
+    {
+      "name": "test_prepareX_SpellAbility_TestFrameworkMustCatchLimits",
+      "lines": [125, 148],
+      "steps": [
+        {
+          "call": "prepareCustomCardInHand",
+          "arguments": [
+            "test card",
+            "{X}{1}",
+            {
+              "expression": "new CostAdjuster() {\n            @Override\n            public void prepareX(Ability ability, Game game) {\n                ability.setVariableCostsMinMax(0, 1);\n            }\n        }"
+            }
+          ]
+        },
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "test card"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {"read": "contains", "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []}, "args": ["Found wrong X value = 2"]},
+                  "equals": true,
+                  "message": {"expression": "\"X must have limits: \" + e.getMessage()"}
+                },
+                {
+                  "expect": {"read": "contains", "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []}, "args": ["from 0 to 1"]},
+                  "equals": true,
+                  "message": {"expression": "\"X must have limits: \" + e.getMessage()"}
+                },
+                {"upstream": "return_statement", "source": "return;"}
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["test must fail"]}
+      ],
+      "skip": "Requires upstream helper prepareCustomCardInHand"
+    },
+    {
+      "name": "test_prepareX_SpellAbility_AI",
+      "lines": [150, 171],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {
+          "call": "prepareCustomCardInHand",
+          "arguments": [
+            "test card",
+            "{X}{1}",
+            {
+              "expression": "new CostAdjuster() {\n            @Override\n            public void prepareX(Ability ability, Game game) {\n                ability.setVariableCostsMinMax(0, 10);\n            }\n        }"
+            }
+          ]
+        },
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "test card", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_prepareX_ActivatedAbility_TestFrameworkMustCatchLimits",
+      "lines": [173, 196],
+      "steps": [
+        {
+          "call": "prepareCustomPermanent",
+          "arguments": [
+            "test card",
+            "test ability",
+            "{X}{1}",
+            {
+              "expression": "new CostAdjuster() {\n            @Override\n            public void prepareX(Ability ability, Game game) {\n                ability.setVariableCostsMinMax(0, 1);\n            }\n        }"
+            }
+          ]
+        },
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{1}:"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {"read": "contains", "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []}, "args": ["Found wrong X value = 2"]},
+                  "equals": true,
+                  "message": {"expression": "\"X must have limits: \" + e.getMessage()"}
+                },
+                {
+                  "expect": {"read": "contains", "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []}, "args": ["from 0 to 1"]},
+                  "equals": true,
+                  "message": {"expression": "\"X must have limits: \" + e.getMessage()"}
+                },
+                {"upstream": "return_statement", "source": "return;"}
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["test must fail"]}
+      ],
+      "skip": "Requires upstream helper prepareCustomPermanent"
+    },
+    {
+      "name": "test_prepareX_ActivatedAbility_AI",
+      "lines": [198, 220],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {
+          "call": "prepareCustomPermanent",
+          "arguments": [
+            "test card",
+            "test ability",
+            "{X}{1}",
+            {
+              "expression": "new CostAdjuster() {\n            @Override\n            public void prepareX(Ability ability, Game game) {\n                ability.setVariableCostsMinMax(0, 10);\n            }\n        }"
+            }
+          ]
+        },
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "test token", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_prepareX_SpellAbility_ScorchedEarth_PayZero",
+      "lines": [222, 239],
+      "steps": [
+        {"give": "Scorched Earth", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "0 + 1"}},
+        {"give": "Island", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scorched Earth"},
+        {"player": "Alice", "choose": "X=0"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Scorched Earth"
+    },
+    {
+      "name": "test_prepareX_SpellAbility_ScorchedEarth_PaySome",
+      "lines": [241, 260],
+      "steps": [
+        {"give": "Scorched Earth", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1"}},
+        {"give": "Island", "to": "Alice", "in": "hand", "count": 10},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scorched Earth"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Forest", "times": 2},
+        {"player": "Alice", "choose": "Island", "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Scorched Earth"
+    },
+    {
+      "name": "test_prepareX_SpellAbility_ScorchedEarth_PayAll",
+      "lines": [262, 281],
+      "steps": [
+        {"give": "Scorched Earth", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "10 + 1"}},
+        {"give": "Island", "to": "Alice", "in": "hand", "count": 10},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scorched Earth"},
+        {"player": "Alice", "choose": "X=10"},
+        {"player": "Alice", "chooseTarget": "Forest", "times": 10},
+        {"player": "Alice", "choose": "Island", "times": 10},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Scorched Earth"
+    },
+    {
+      "name": "test_prepareX_ActivatedAbility_BargainingTable_PayZero",
+      "lines": [283, 301],
+      "steps": [
+        {"give": "Bargaining Table", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}, {T}:"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bargaining Table"
+    },
+    {
+      "name": "test_prepareX_ActivatedAbility_BargainingTable_PaySome",
+      "lines": [303, 321],
+      "steps": [
+        {"give": "Bargaining Table", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Bob", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}, {T}:"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bargaining Table"
+    },
+    {
+      "name": "test_prepareX_ActivatedAbility_BargainingTable_UnboundFlourishingMustCopy",
+      "lines": [343, 367],
+      "steps": [
+        {"give": "Bargaining Table", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Bob", "in": "hand", "count": 3},
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}, {T}:"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Bargaining Table"
+    },
+    {
+      "name": "test_prepareX_NecropolisFiend",
+      "lines": [369, 388],
+      "steps": [
+        {"give": "Necropolis Fiend", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 3},
+        {"give": "Ancient Bronze Dragon", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}, {T}, Exile"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Ancient Bronze Dragon"},
+        {"player": "Alice", "choose": "Grizzly Bears", "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Ancient Bronze Dragon", "controller": "Bob", "power": {"expression": "7 - 2"}, "toughness": {"expression": "7 - 2"}}
+      ],
+      "skip": "Missing card definition: Necropolis Fiend"
+    },
+    {
+      "name": "test_prepareX_OpenTheWay",
+      "lines": [390, 411],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Open the Way", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Open the Way"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 2}
+      ],
+      "skip": "Missing card definition: Open the Way"
+    },
+    {
+      "name": "test_prepareX_KnollspineInvocation",
+      "lines": [413, 441],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Knollspine Invocation", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "no cards to discard", "arguments": [{"player": "Alice"}, "{X}, Discard", false]},
+        {"turn": 3, "at": "upkeep", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "no mana to activate", "arguments": [{"player": "Alice"}, "{X}, Discard", false]},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "must able to activate",
+          "arguments": [
+            {"player": "Alice"},
+            "{X}, Discard",
+            true
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{X}, Discard"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Knollspine Invocation"
+    },
+    {
+      "name": "test_prepareX_EliteArcanist",
+      "lines": [443, 469],
+      "steps": [
+        {"give": "Elite Arcanist", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 1"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elite Arcanist"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{X}, {T}: Copy"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Elite Arcanist"
+    },
+    {
+      "name": "test_prepareX_AladdinsLamp",
+      "lines": [471, 499],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Aladdin's Lamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Archivist", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}, {T}: The next time"},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Aladdin's Lamp"
+    },
+    {
+      "name": "test_modifyCost_Fireball",
+      "lines": [501, 524],
+      "steps": [
+        {"give": "Fireball", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 1"}},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fireball"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Arbor Elf^Arbor Elf"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "3 + 1"}]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arbor Elf", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arbor Elf", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fireball"
+    },
+    {
+      "name": "test_modifyCost_DeepwoodDenizen",
+      "lines": [526, 552],
+      "steps": [
+        {"give": "Deepwood Denizen", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "6 - 3"}},
+        {"give": "Ajani, Mentor of Heroes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "{5}{G}, {T}: Draw", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Distribute"},
+        {"player": "Alice", "assignTo": "Arbor Elf", "amount": 2},
+        {"player": "Alice", "assignTo": "Deepwood Denizen", "amount": 1},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "{5}{G}, {T}: Draw", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{5}{G}, {T}: Draw"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Deepwood Denizen"
+    },
+    {
+      "name": "test_modifyCost_WhtzTheBibliophile_StartingDeckSizePreserved",
+      "lines": [554, 587],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Whtz, the Bibliophile", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 200},
+        {
+          "call": "runCode",
+          "arguments": [
+            "starting deck size",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"assert": "Then equal", "arguments": [200, {"read": "getStartingDeckSize", "on": {"ref": "player"}, "args": []}]}
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "200 cards without mana",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Draw"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "tap cost still required",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            false
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "starting size after drawing",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"assert": "Then equal", "arguments": [199, {"read": "size", "on": {"read": "getLibrary", "on": {"ref": "player"}, "args": []}, "args": []}]},
+                {"assert": "Then equal", "arguments": [200, {"read": "getStartingDeckSize", "on": {"ref": "player"}, "args": []}]},
+                {"assert": "Then equal", "arguments": [200, {"read": "getStartingDeckSize", "on": {"read": "copy", "on": {"ref": "player"}, "args": []}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    200,
+                    {
+                      "read": "getStartingDeckSize",
+                      "on": {"read": "getPlayer", "on": {"read": "createSimulationForPlayableCalc", "on": {"ref": "game"}, "args": []}, "args": [{"idOf": {"ref": "player"}}]},
+                      "args": []
+                    }
+                  ]
+                },
+                {"expectCount": "hand", "player": "Alice", "equals": 1},
+                {"expectLife": "Alice", "equals": 21},
+                {"expectTapped": "Whtz, the Bibliophile", "equals": true}
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "discount survives draw and untap",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Draw"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectLife": "Alice", "equals": 22},
+        {"expectTapped": "Whtz, the Bibliophile", "equals": true}
+      ],
+      "skip": "Missing card definition: Whtz, the Bibliophile"
+    },
+    {
+      "name": "test_modifyCost_WhtzTheBibliophile_249Cards",
+      "lines": [589, 607],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Whtz, the Bibliophile", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 249},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "249 cards without spending mana",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Draw"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 0]},
+        {"expectTapped": "Whtz, the Bibliophile", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Alice", "equals": 21}
+      ],
+      "skip": "Missing card definition: Whtz, the Bibliophile"
+    },
+    {
+      "name": "test_modifyCost_WhtzTheBibliophile_199Cards",
+      "lines": [609, 629],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Whtz, the Bibliophile", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 199},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "199 cards and only two mana",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "199 cards and three mana",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Draw"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 3]},
+        {"expectTapped": "Whtz, the Bibliophile", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectLife": "Alice", "equals": 21}
+      ],
+      "skip": "Missing card definition: Whtz, the Bibliophile"
+    },
+    {
+      "name": "test_modifyCost_WhtzTheBibliophile_SummoningSickness",
+      "lines": [631, 650],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Whtz, the Bibliophile", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 200},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whtz, the Bibliophile"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "summoning sickness prevents tap cost",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}, {T}: Draw",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Whtz, the Bibliophile", "equals": false},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Whtz, the Bibliophile"
+    },
+    {
+      "name": "test_modifyCost_BaruWurmspeaker",
+      "lines": [652, 682],
+      "steps": [
+        {"give": "Baru, Wurmspeaker", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wurmcoil Engine", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "{7}{G}, {T}: Create", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wurmcoil Engine"},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "{7}{G}, {T}: Create", true]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{7}{G}, {T}: Create"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, "Wurm Token", 1]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 0]}
+      ],
+      "skip": "Missing card definition: Baru, Wurmspeaker"
+    },
+    {
+      "name": "test_Other_AbandonHope",
+      "lines": [684, 707],
+      "steps": [
+        {"give": "Abandon Hope", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Abandon Hope"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Forest^Forest"},
+        {"player": "Alice", "choose": "Grizzly Bears^Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 2}
+      ],
+      "skip": "Missing card definition: Abandon Hope"
+    }
+  ],
+  "base": "public class AdjusterCostTest extends CardTestPlayerBaseWithAIHelps",
+  "context": [
+    {
+      "helper": "private void prepareCustomCardInHand(String cardName, String spellManaCost, CostAdjuster costAdjuster)",
+      "lines": [28, 42],
+      "steps": [
+        {"let": "spellAbility", "type": "SpellAbility", "value": {"expression": "new SpellAbility(new ManaCostsImpl<>(spellManaCost), cardName)"}},
+        {
+          "control": "if",
+          "parts": [
+            "if (costAdjuster != null)",
+            {"do": [{"call": "setCostAdjuster", "on": {"ref": "spellAbility"}, "arguments": [{"ref": "costAdjuster"}]}]}
+          ]
+        },
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            {"ref": "cardName"},
+            {"player": "Alice"},
+            {"expression": "null"},
+            {"ref": "spellAbility"},
+            {"expression": "CardType.ENCHANTMENT"},
+            {"ref": "spellManaCost"},
+            "hand"
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void prepareCustomPermanent(String cardName, String abilityName, String abilityManaCost, CostAdjuster costAdjuster)",
+      "lines": [44, 53],
+      "steps": [
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                new CreateTokenEffect(new CreatureToken(1, 1).withName(\"test token\")).setText(abilityName),\n                new ManaCostsImpl<>(abilityManaCost)\n        )"
+          }
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (costAdjuster != null)",
+            {"do": [{"call": "setCostAdjuster", "on": {"ref": "ability"}, "arguments": [{"ref": "costAdjuster"}]}]}
+          ]
+        },
+        {"call": "addCustomCardWithAbility", "arguments": [{"ref": "cardName"}, {"player": "Alice"}, {"ref": "ability"}]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

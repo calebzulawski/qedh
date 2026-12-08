@@ -1,0 +1,186 @@
+{
+  "class": "org.mage.test.cards.cost.alternate.BolassCitadelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/alternate/BolassCitadelTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastEagerCadet",
+      "lines": [10, 31],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Eager Cadet", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eager Cadet"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Eager Cadet", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 19}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    },
+    {
+      "name": "testCastAdventure",
+      "lines": [33, 58],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Curious Pair", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Treats to Share"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Curious Pair", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 19}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    },
+    {
+      "name": "testArtifactCast",
+      "lines": [60, 76],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"give": "Fellwar Stone", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fellwar Stone"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fellwar Stone", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    },
+    {
+      "name": "testCardWithCycling",
+      "lines": [78, 97],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"give": "Archfiend of Ifnir", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Archfiend of Ifnir"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Archfiend of Ifnir", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    },
+    {
+      "name": "testCardWithAdventure",
+      "lines": [99, 126],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Killer", "to": "Alice", "in": "library"},
+        {"give": "Ferocious Zheng", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chop Down", "target": "Ferocious Zheng"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "must kill", "arguments": [{"player": "Alice"}, "Ferocious Zheng", 0]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "on adventure", "arguments": [{"player": "Alice"}, "Giant Killer", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Killer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Giant Killer", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ferocious Zheng", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    },
+    {
+      "name": "testOpponentCantUseMyBolas",
+      "lines": [128, 155],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "A can use bolas on 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "B cant use bolas on 1",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "A can't use bolas on 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "B can't use bolas on 2",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "A can use bolas on 3",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "B cant use bolas on 3",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    }
+  ],
+  "base": "public class BolassCitadelTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

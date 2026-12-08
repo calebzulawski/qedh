@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.single.mh3.ThiefOfExistenceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/ThiefOfExistenceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoTarget_NoAddedTrigger",
+      "lines": [23, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "thief"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Bombardment", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Sylvan Library", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "thief"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": {"ref": "thief"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "thief"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "test_Target_AddedTrigger",
+      "lines": [48, 73],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "thief"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Bombardment", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Sylvan Library", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "thief"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Sylvan Library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": {"ref": "thief"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "thief"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class ThiefOfExistenceTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "thief",
+      "type": "String",
+      "value": "Thief of Existence",
+      "declaration": "private static final String thief = \"Thief of Existence\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

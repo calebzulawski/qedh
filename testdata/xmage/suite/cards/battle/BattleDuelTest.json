@@ -1,0 +1,256 @@
+{
+  "class": "org.mage.test.cards.battle.BattleDuelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/battle/BattleDuelTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegularCastAndTrigger",
+      "lines": [13, 26],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1}
+      ]
+    },
+    {
+      "name": "testAttackBattle",
+      "lines": [28, 47],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"ref": "belenon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, {"expression": "5 - 2"}]}
+      ]
+    },
+    {
+      "name": "testAttackBattleBlock",
+      "lines": [49, 73],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"ref": "belenon"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bear"}, "with": {"ref": "bear"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bear"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, 5]}
+      ]
+    },
+    {
+      "name": "testCantAttackBattleYouProtect",
+      "lines": [75, 94],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "bear"}, "defender": {"ref": "belenon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": false},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, 5]}
+      ]
+    },
+    {
+      "name": "testChangeControl",
+      "lines": [96, 113],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": {"ref": "confiscate"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "confiscate"}, "options": [{"ref": "belenon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Bob"}, {"player": "Alice"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1}
+      ]
+    },
+    {
+      "name": "testDefeated",
+      "lines": [115, 134],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 6"}},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "impact"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "impact"}, "options": [{"ref": "belenon"}]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "belenon"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "warAnthem"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectStats": "Knight Token", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}}
+      ]
+    },
+    {
+      "name": "testDefeatedStifle",
+      "lines": [136, 157],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 6 + 1"}},
+        {"give": {"ref": "kaladesh"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "impact"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "stifle"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kaladesh"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "impact"}, "options": [{"ref": "kaladesh"}]},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "stifle"}, "target": "stack ability"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kaladesh"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "kaladesh"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thopter Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testSpellCardTypeTrigger",
+      "lines": [159, 179],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 6"}},
+        {"give": "Oketra's Monument", "to": "Alice", "in": "battlefield"},
+        {"give": "Deeproot Champion", "to": "Alice", "in": "battlefield"},
+        {"give": "Invasion of Dominaria", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "impact"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Invasion of Dominaria"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "impact"}, "target": "Invasion of Dominaria"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Serra Faithkeeper", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Warrior Token", "equals": 1},
+        {"expectStats": "Deeproot Champion", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Oketra's Monument"
+    },
+    {
+      "name": "test_AI_CastBattle",
+      "lines": [181, 194],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding belenon"
+    },
+    {
+      "name": "test_AI_AttackPriority_TargetBattleInsteadPlayer",
+      "lines": [196, 216],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"call": "aiPlayStep", "arguments": [1, "declare attackers", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, {"expression": "5 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "test_AI_AttackPriority_TargetPlaneswalkerInsteadBattle",
+      "lines": [218, 240],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "fayden"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"call": "aiPlayStep", "arguments": [1, "declare attackers", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, 5]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "fayden"}, {"expression": "CounterType.LOYALTY"}, {"expression": "3 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "test_AI_MustNotAttackMultipleTargets",
+      "lines": [242, 266],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bearWithFlyingAndVigilance"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "fayden"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"call": "aiPlayStep", "arguments": [1, "declare attackers", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Bob"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectTapped": {"ref": "bearWithFlyingAndVigilance"}, "equals": false},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, 5]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "fayden"}, {"expression": "CounterType.LOYALTY"}, {"expression": "3 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding bearWithFlyingAndVigilance"
+    }
+  ],
+  "base": "public class BattleDuelTest extends BattleBaseTest"
+}

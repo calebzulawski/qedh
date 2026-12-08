@@ -1,0 +1,278 @@
+{
+  "class": "org.mage.test.cards.single.frc.JaceMultiverseArchitectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/frc/JaceMultiverseArchitectTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Combat_NotPaid_CantAttackJace",
+      "lines": [28, 50],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Bob", "choose": false},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"ref": "jace"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {
+                      "expression": "\"Missing ATTACKER def for turn 2, step DECLARE_ATTACKERS, PlayerB\\n\"\n                    + \"select attackers must use attack command but don't\""
+                    },
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 2]}
+      ],
+      "skip": "Requires the scripted card binding jace"
+    },
+    {
+      "name": "test_Combat_Paid_CanAttackJace",
+      "lines": [52, 68],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Bob", "choose": true},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"ref": "jace"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, {"expression": "4 - 2"}]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Requires the scripted card binding jace"
+    },
+    {
+      "name": "test_Combat_NotPaid_CanAttackPlayerAndOtherPlaneswalkers",
+      "lines": [70, 89],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Chandra, Torch of Defiance", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield"},
+        {"player": "Bob", "choose": false},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Runeclaw Bear", "defender": "Chandra, Torch of Defiance"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Chandra, Torch of Defiance",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 - 2"}
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, 4]}
+      ],
+      "skip": "Missing card definition: Chandra, Torch of Defiance"
+    },
+    {
+      "name": "test_Combat_NotPaid_CantAttackOtherJaces",
+      "lines": [91, 112],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Jace Beleren", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"player": "Bob", "choose": false},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": "Jace Beleren"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {
+                      "expression": "\"Missing ATTACKER def for turn 2, step DECLARE_ATTACKERS, PlayerB\\n\"\n                    + \"select attackers must use attack command but don't\""
+                    },
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding jace"
+    },
+    {
+      "name": "test_Combat_NotPaid_RestrictionEndsThisTurn",
+      "lines": [114, 133],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Bob", "choose": false},
+        {"player": "Bob", "choose": true},
+        {"turn": 4, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"ref": "jace"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, {"expression": "4 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding jace"
+    },
+    {
+      "name": "test_PlusOne_DrawAndPutOnBottom",
+      "lines": [135, 150],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Draw two cards"},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, {"expression": "4 + 1"}]},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 2 - 1"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Island",
+            {
+              "read": "getName",
+              "on": {"read": "getFromBottom", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding jace"
+    },
+    {
+      "name": "test_MinusThree_FirstCreatureAndRestOnBottom",
+      "lines": [152, 174],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Serra Angel", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3: Exile", "options": ["Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jace"}, {"expression": "CounterType.LOYALTY"}, {"expression": "4 - 3"}]},
+        {"expectCount": "exile", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Serra Angel", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Hill Giant",
+            {
+              "read": "getName",
+              "on": {"read": "getFromTop", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Lightning Bolt",
+            {
+              "read": "getName",
+              "on": {"read": "getFromBottom", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Serra Angel"
+    },
+    {
+      "name": "test_MinusThree_PlaneswalkerForPlaneswalker",
+      "lines": [176, 195],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Chandra, Torch of Defiance", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Teferi, Hero of Dominaria", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3: Exile", "options": ["Chandra, Torch of Defiance"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Chandra, Torch of Defiance", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Teferi, Hero of Dominaria", {"expression": "CounterType.LOYALTY"}, 4]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Mountain",
+            {
+              "read": "getName",
+              "on": {"read": "getFromBottom", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Chandra, Torch of Defiance"
+    },
+    {
+      "name": "test_MinusThree_BlinkedTarget_NothingRevealed",
+      "lines": [210, 231],
+      "steps": [
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Serra Angel", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3: Exile", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemerate", "options": ["Grizzly Bears", "Exile another target planeswalker"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Serra Angel", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "card": "Serra Angel", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ephemerate"
+    }
+  ],
+  "base": "public class JaceMultiverseArchitectTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [26, 26],
+      "name": "jace",
+      "type": "String",
+      "value": "Jace, Multiverse Architect",
+      "declaration": "private static final String jace = \"Jace, Multiverse Architect\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

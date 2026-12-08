@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.mir.LightningCoilsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mir/LightningCoilsTest.java"
+  },
+  "tests": [
+    {
+      "name": "sacrificeSixCreaturesProducesSixElementals",
+      "lines": [15, 48],
+      "steps": [
+        {"let": "lCoils", "type": "String", "value": "Lightning Coils"},
+        {"let": "bGnomes", "type": "String", "value": "Bottle Gnomes"},
+        {"let": "gnomeCount", "type": "int", "value": 6},
+        {"give": {"ref": "lCoils"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bGnomes"}, "to": "Alice", "in": "battlefield", "count": {"ref": "gnomeCount"}},
+        {
+          "upstream": "for_statement",
+          "source": "for (int i = 0; i < gnomeCount; i++) // sac Gnomes 6 times\n            activateAbility(2, PhaseStep.POSTCOMBAT_MAIN, playerA, \"Sacrifice\");"
+        },
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bGnomes"}, "equals": {"ref": "gnomeCount"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lCoils"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "lCoils"}, {"expression": "CounterType.CHARGE"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Token", "equals": {"ref": "gnomeCount"}}
+      ],
+      "skip": "Requires the scripted card binding lCoils"
+    },
+    {
+      "name": "sacrificeSixCreaturesProducesSixElementalsExiledAtEnd",
+      "lines": [50, 98],
+      "steps": [
+        {"let": "lCoils", "type": "String", "value": "Lightning Coils"},
+        {"let": "bGnomes", "type": "String", "value": "Bottle Gnomes"},
+        {"let": "gMelee", "type": "String", "value": "Grand Melee"},
+        {"let": "tokenCount", "type": "int", "value": 5},
+        {"give": {"ref": "lCoils"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bGnomes"}, "to": "Alice", "in": "battlefield", "count": {"ref": "tokenCount"}},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "gMelee"}, "to": "Alice", "in": "hand"},
+        {
+          "upstream": "for_statement",
+          "source": "for (int i = 0; i < tokenCount; i++) // sac Gnomes 5 times\n            activateAbility(2, PhaseStep.POSTCOMBAT_MAIN, playerA, \"Sacrifice\");"
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "gMelee"}},
+        {"stopAt": {"turn": 3, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "gMelee"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bGnomes"}, "equals": {"ref": "tokenCount"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lCoils"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "lCoils"}, {"expression": "CounterType.CHARGE"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Token", "equals": 0},
+        {"let": "remainingLife", "type": "int", "value": {"expression": "20 - (tokenCount * 3)"}},
+        {"expectLife": "Bob", "equals": {"ref": "remainingLife"}}
+      ],
+      "skip": "Requires the scripted card binding lCoils"
+    }
+  ],
+  "base": "public class LightningCoilsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,162 @@
+{
+  "class": "org.mage.test.cards.rules.DontUntapTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/DontUntapTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTritonTactics",
+      "lines": [20, 50],
+      "steps": [
+        {"give": "Triton Tactics", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Soulmender", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 4, "at": "second main", "player": "Alice", "activate": "{T}: You gain 1 life"},
+        {"turn": 4, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 4, "at": "declare attackers", "player": "Alice", "cast": "Triton Tactics", "target": "Soulmender"},
+        {"turn": 4, "player": "Alice", "attemptToBlock": "Silvercoat Lion", "with": "Soulmender"},
+        {"stopAt": {"turn": 6, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Triton Tactics", "equals": 1},
+        {"expectStats": "Soulmender", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Triton Tactics"
+    },
+    {
+      "name": "TestAjaniVengeantFirst",
+      "lines": [55, 75],
+      "steps": [
+        {"give": "Sublime Archangel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ajani Vengeant", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Sublime Archangel"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "+1: Target permanent doesn't", "options": ["Sublime Archangel"]},
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectTapped": "Sublime Archangel", "equals": true}
+      ],
+      "skip": "Missing card definition: Sublime Archangel"
+    },
+    {
+      "name": "testExhaustionEffect",
+      "lines": [80, 100],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Reassembling Skeleton", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Exhaustion", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Exhaustion", "target": {"player": "Alice"}},
+        {"turn": 2, "at": "end step", "player": "Alice", "activate": "{1}{B}:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"expectTapped": "Reassembling Skeleton", "equals": true},
+        {"expectTapped": "Swamp", "equals": true}
+      ],
+      "skip": "Missing card definition: Reassembling Skeleton"
+    },
+    {
+      "name": "testManaVaporsEffect",
+      "lines": [102, 118],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Mana Vapors", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Mana Vapors", "target": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectTapped": "Mountain", "equals": true}
+      ],
+      "skip": "Missing card definition: Mana Vapors"
+    },
+    {
+      "name": "testMisstepEffect",
+      "lines": [120, 139],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Reassembling Skeleton", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Misstep", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Misstep", "target": {"player": "Alice"}},
+        {"turn": 2, "at": "end step", "player": "Alice", "activate": "{1}{B}:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"expectTapped": "Reassembling Skeleton", "equals": true}
+      ],
+      "skip": "Missing card definition: Reassembling Skeleton"
+    },
+    {
+      "name": "testPollenLullabyEffect",
+      "lines": [141, 173],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Reassembling Skeleton", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Pollen Lullaby", "to": "Bob", "in": "hand", "count": 1},
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 8},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "library", "count": 8},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": "Pollen Lullaby"},
+        {"player": "Bob", "choose": "PlayerA"},
+        {"player": "Bob", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"turn": 2, "at": "end step", "player": "Alice", "activate": "{1}{B}:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"expectTapped": "Reassembling Skeleton", "equals": true},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Reassembling Skeleton"
+    },
+    {
+      "name": "testIcebreakerKrakenEffect",
+      "lines": [175, 201],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Marble Chalice", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Reassembling Skeleton", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 12},
+        {"give": "Icebreaker Kraken", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}:"},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Icebreaker Kraken"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "end step", "player": "Alice", "activate": "{1}{B}:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"expectTapped": "Marble Chalice", "equals": true},
+        {"expectTapped": "Reassembling Skeleton", "equals": true}
+      ],
+      "skip": "Missing card definition: Marble Chalice"
+    }
+  ],
+  "base": "public class DontUntapTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

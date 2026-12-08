@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.cards.single.msc.StormQueenOfWakandaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/StormQueenOfWakandaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackBoostsAnotherAttacker",
+      "lines": [27, 44],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "storm"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "storm"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "bear"}, {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": {"expression": "2 + 4"}, "toughness": 2},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 6"}}
+      ],
+      "skip": "Requires the scripted card binding storm"
+    },
+    {
+      "name": "test_FlyingAttackerTakesDamage",
+      "lines": [46, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "storm"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "drake"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "drake"}, "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "bear"}, "defender": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "drake"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding storm"
+    }
+  ],
+  "base": "public class StormQueenOfWakandaTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "storm",
+      "type": "String",
+      "value": "Storm, Queen of Wakanda",
+      "declaration": "private static final String storm = \"Storm, Queen of Wakanda\";"
+    },
+    {"lines": [24, 24], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {"lines": [25, 25], "name": "drake", "type": "String", "value": "Wind Drake", "declaration": "private static final String drake = \"Wind Drake\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

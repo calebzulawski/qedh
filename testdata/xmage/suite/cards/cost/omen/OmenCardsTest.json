@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.cost.omen.OmenCardsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/omen/OmenCardsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDirgurIslandDragonShuffle",
+      "lines": [10, 26],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Dirgur Island Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Bear Cub", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Skimming Strike", "target": "Bear Cub"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Alice", "card": "Dirgur Island Dragon", "equals": 1},
+        {"expectTapped": "Bear Cub", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dirgur Island Dragon"
+    },
+    {
+      "name": "testDirgurIslandDragonShuffleAndPlay",
+      "lines": [28, 43],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Bear Cub", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"give": "Dirgur Island Dragon", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Skimming Strike", "target": "Bear Cub"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Dirgur Island Dragon"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dirgur Island Dragon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "testCounteredInGraveyard",
+      "lines": [45, 61],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Bear Cub", "to": "Bob", "in": "battlefield"},
+        {"give": "Dirgur Island Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Skimming Strike", "target": "Bear Cub"},
+        {
+          "turn": 2,
+          "at": "beginning of combat",
+          "player": "Bob",
+          "cast": "Counterspell",
+          "options": [
+            "Skimming Strike",
+            "Skimming Strike",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"turn": 2, "player": "Bob", "attackWith": "Bear Cub"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dirgur Island Dragon", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    },
+    {
+      "name": "testGraveyardCast",
+      "lines": [63, 76],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Kess, Dissident Mage", "to": "Alice", "in": "battlefield"},
+        {"give": "Dirgur Island Dragon", "to": "Alice", "in": "graveyard"},
+        {"give": "Bear Cub", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Skimming Strike", "target": "Bear Cub"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Alice", "card": "Dirgur Island Dragon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kess, Dissident Mage"
+    }
+  ],
+  "base": "public class OmenCardsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

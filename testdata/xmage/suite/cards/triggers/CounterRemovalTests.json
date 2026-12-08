@@ -1,0 +1,91 @@
+{
+  "class": "org.mage.test.cards.triggers.CounterRemovalTests",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/CounterRemovalTests.java"
+  },
+  "tests": [
+    {
+      "name": "CounterRemovalTest",
+      "lines": [19, 60],
+      "steps": [
+        {"let": "nCountersToAdd", "type": "int", "value": 3},
+        {"give": "Basri's Solidarity", "to": "Alice", "in": "hand", "count": {"ref": "nCountersToAdd"}},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Aether Snap", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"let": "ability", "type": "Ability", "value": {"expression": "new MultiCountersRemovedTriggeredAbility()"}},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "multicountertrigdcard",
+            {"player": "Alice"},
+            {"ref": "ability"},
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "ability = new SingleCounterRemovedTriggeredAbility()"},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "singlecountertrigdcard",
+            {"player": "Alice"},
+            {"ref": "ability"},
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "ability = new SimpleStaticAbility(new MultiCountersRemoveReplacementEffect())"},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "multicounterreplcard",
+            {"player": "Alice"},
+            {"ref": "ability"},
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "ability = new SimpleStaticAbility(new SingleCounterRemoveReplacementEffect())"},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "singlecounterreplcard",
+            {"player": "Alice"},
+            {"ref": "ability"},
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < nCountersToAdd; ++i)",
+            {"do": [{"turn": 1, "at": "first main", "player": "Alice", "cast": "Basri's Solidarity", "waitForResolution": true}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aether Snap", "waitForResolution": true},
+        {"player": "Alice", "choose": "When a counter", "times": {"ref": "nCountersToAdd"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "currentGame.getStartingLife() - 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, {"ref": "nCountersToAdd"}]},
+        {"assert": "assertCounterCount", "arguments": ["multicounterreplcard", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": ["singlecounterreplcard", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Aether Snap"
+    }
+  ],
+  "base": "public class CounterRemovalTests extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.single.dmc.ActivatedSleeperTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmc/ActivatedSleeperTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyIsPhyrexian",
+      "lines": [30, 63],
+      "steps": [
+        {"give": {"ref": "sleeper"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Elvish Visionary", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Elvish Visionary"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sleeper"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Elvish Visionary"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Visionary", "equals": 1},
+        {"expectStats": "Elvish Visionary", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertSubtype", "arguments": ["Elvish Visionary", {"expression": "SubType.ELF"}]},
+        {"assert": "assertSubtype", "arguments": ["Elvish Visionary", {"expression": "SubType.PHYREXIAN"}]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Elvish Visionary"
+    },
+    {
+      "name": "test_TokenCopyOfCopyIsPhyrexian",
+      "lines": [65, 105],
+      "steps": [
+        {"give": {"ref": "sleeper"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sleeper"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {
+          "let": "token",
+          "type": "Permanent",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "permanent", "do": [{"upstream": "instanceof_expression", "source": "permanent instanceof PermanentToken"}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": ["must have token copy", {"ref": "token"}]},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "token"}, "args": [{"expression": "SubType.PHYREXIAN"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "token copy must keep phyrexian"
+        }
+      ],
+      "skip": "Missing card definition: Cackling Counterpart"
+    }
+  ],
+  "base": "public class ActivatedSleeperTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [28, 28],
+      "name": "sleeper",
+      "type": "String",
+      "value": "Activated Sleeper",
+      "declaration": "private static final String sleeper = \"Activated Sleeper\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

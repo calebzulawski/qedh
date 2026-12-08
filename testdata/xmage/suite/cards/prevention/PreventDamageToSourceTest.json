@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.prevention.PreventDamageToSourceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/prevention/PreventDamageToSourceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test1DamagePrevented",
+      "lines": [19, 34],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "elder"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "shock"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "preventAbility"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "shock"}, "options": [{"ref": "elder"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "shock"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "elder"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding elder"
+    },
+    {
+      "name": "testFlickerDoesntPrevent",
+      "lines": [36, 56],
+      "steps": [
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "elder"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ds"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cloudshift"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ds"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "preventAbility"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cloudshift"}, "options": [{"ref": "elder"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "ds"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cloudshift"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "elder"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding elder"
+    }
+  ],
+  "base": "public class PreventDamageToSourceTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "elder", "type": "String", "value": "Revered Elder", "declaration": "private static final String elder = \"Revered Elder\";"},
+    {
+      "lines": [14, 14],
+      "name": "preventAbility",
+      "type": "String",
+      "value": "{1}: Prevent the next 1 damage that would be dealt to ",
+      "declaration": "private static final String preventAbility = \"{1}: Prevent the next 1 damage that would be dealt to \";"
+    },
+    {"lines": [15, 15], "name": "shock", "type": "String", "value": "Shock", "declaration": "private static final String shock = \"Shock\";"},
+    {"lines": [16, 16], "name": "ds", "type": "String", "value": "Desert Sandstorm", "declaration": "private static final String ds = \"Desert Sandstorm\";"},
+    {
+      "lines": [17, 17],
+      "name": "cloudshift",
+      "type": "String",
+      "value": "Cloudshift",
+      "declaration": "private static final String cloudshift = \"Cloudshift\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

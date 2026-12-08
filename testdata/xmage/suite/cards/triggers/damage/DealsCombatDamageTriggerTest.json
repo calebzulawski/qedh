@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.DealsCombatDamageTriggerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/DealsCombatDamageTriggerTest.java"
+  },
+  "tests": [
+    {
+      "name": "triggerSourceDealsDamage",
+      "lines": [17, 33],
+      "steps": [
+        {"give": {"ref": "drinker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "drinker"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "memnite"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "drinker"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding drinker"
+    },
+    {
+      "name": "noTriggerOtherDealsDamage",
+      "lines": [35, 49],
+      "steps": [
+        {"give": {"ref": "drinker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "drinker"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding drinker"
+    },
+    {
+      "name": "triggerTwoSourcesDealDamage",
+      "lines": [51, 68],
+      "steps": [
+        {"give": {"ref": "drinker"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "drinker"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "drinker"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "choose": {"ref": "drinker"}},
+        {"player": "Alice", "choose": {"ref": "drinker"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 10"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "drinker"}, "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding drinker"
+    }
+  ],
+  "base": "public class DealsCombatDamageTriggerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "drinker",
+      "type": "String",
+      "value": "Drinker of Sorrow",
+      "declaration": "private static final String drinker = \"Drinker of Sorrow\";"
+    },
+    {"lines": [15, 15], "name": "memnite", "type": "String", "value": "Memnite", "declaration": "private static final String memnite = \"Memnite\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

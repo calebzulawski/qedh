@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.who.WeepingAngelTests",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/WeepingAngelTests.java"
+  },
+  "tests": [
+    {
+      "name": "testCreatureTypeLoss",
+      "lines": [14, 27],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Weeping Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Memnite", "waitForResolution": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertNotType", "arguments": ["Weeping Angel", {"expression": "CardType.CREATURE"}]}
+      ],
+      "skip": "Missing card definition: Weeping Angel"
+    },
+    {
+      "name": "testCreatureTypeRegain",
+      "lines": [29, 42],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Weeping Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Memnite", "waitForResolution": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Weeping Angel", {"expression": "CardType.CREATURE"}, true]}
+      ],
+      "skip": "Missing card definition: Weeping Angel"
+    },
+    {
+      "name": "testDamageEffect",
+      "lines": [44, 60],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Weeping Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Impervious Greatwurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Weeping Angel", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Weeping Angel", "with": "Impervious Greatwurm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "card": "Impervious Greatwurm", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Impervious Greatwurm", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Weeping Angel", "equals": 1}
+      ],
+      "skip": "Missing card definition: Weeping Angel"
+    }
+  ],
+  "base": "public class WeepingAngelTests extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

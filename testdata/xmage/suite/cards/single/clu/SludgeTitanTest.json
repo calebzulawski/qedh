@@ -1,0 +1,216 @@
+{
+  "class": "org.mage.test.cards.single.clu.SludgeTitanTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/clu/SludgeTitanTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoValidChoice",
+      "lines": [35, 49],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "divination"}, "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "divination"}, "equals": 5}
+      ],
+      "skip": "Requires the scripted card binding titan"
+    },
+    {
+      "name": "testCreatureOnly_ChooseNone",
+      "lines": [51, 66],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "piker"}, "equals": 5}
+      ],
+      "skip": "Requires the scripted card binding titan"
+    },
+    {
+      "name": "testCreatureOnly_ChooseOne",
+      "lines": [68, 84],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "piker"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "piker"}, "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "piker"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding titan"
+    },
+    {
+      "name": "testCreatureOnly_ChooseTwoInvalid",
+      "lines": [86, 110],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "library", "count": 3},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"expression": "piker + \"^\" + vanguard"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().startsWith(\"Missing CHOICE def\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"Unexpected exception \" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "testBoth_ChooseTwo",
+      "lines": [112, 133],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "divination"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "savannah"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "plateau"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"expression": "piker + \"^\" + savannah"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 3},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "savannah"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "piker"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding titan"
+    },
+    {
+      "name": "testBoth_ChooseTwo_DryadArbor",
+      "lines": [135, 151],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dryad"}, "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"expression": "dryad + \"^\" + dryad"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "dryad"}, "equals": 3},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "dryad"}, "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding titan"
+    },
+    {
+      "name": "testBoth_ChooseThree_DryadArbor_Invalid",
+      "lines": [153, 176],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dryad"}, "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"expression": "dryad + \"^\" + dryad + \"^\" + dryad"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().startsWith(\"Missing CHOICE def\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"Unexpected exception \" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_Brownscale_triggers",
+      "lines": [178, 197],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "titan"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "brownscale"}, "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "titan"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "brownscale"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "brownscale"}, "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "brownscale"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding titan"
+    }
+  ],
+  "base": "public class SludgeTitanTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [23, 23], "name": "titan", "type": "String", "value": "Sludge Titan", "declaration": "private static final String titan = \"Sludge Titan\";"},
+    {"lines": [25, 25], "name": "piker", "type": "String", "value": "Goblin Piker", "declaration": "private static final String piker = \"Goblin Piker\";"},
+    {
+      "lines": [26, 26],
+      "name": "vanguard",
+      "type": "String",
+      "value": "Elite Vanguard",
+      "declaration": "private static final String vanguard = \"Elite Vanguard\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "divination",
+      "type": "String",
+      "value": "Divination",
+      "declaration": "private static final String divination = \"Divination\";"
+    },
+    {"lines": [28, 28], "name": "dryad", "type": "String", "value": "Dryad Arbor", "declaration": "private static final String dryad = \"Dryad Arbor\";"},
+    {"lines": [29, 29], "name": "plateau", "type": "String", "value": "Plateau", "declaration": "private static final String plateau = \"Plateau\";"},
+    {"lines": [30, 30], "name": "savannah", "type": "String", "value": "Savannah", "declaration": "private static final String savannah = \"Savannah\";"},
+    {
+      "lines": [33, 33],
+      "name": "brownscale",
+      "type": "String",
+      "value": "Golgari Brownscale",
+      "declaration": "private static final String brownscale = \"Golgari Brownscale\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

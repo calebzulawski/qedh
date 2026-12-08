@@ -1,0 +1,129 @@
+{
+  "class": "org.mage.test.cards.mana.LimitPerTurnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/LimitPerTurnTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_LimitOncePerTurn",
+      "lines": [20, 47],
+      "steps": [
+        {"let": "vanguard", "type": "String", "value": "Elite Vanguard"},
+        {"let": "goblin", "type": "String", "value": "Raging Goblin"},
+        {"give": {"ref": "scarecrow"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "goblin"}, "to": "Alice", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: Vanguard can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + vanguard"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: goblin can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + goblin"},
+            true
+          ]
+        },
+        {"player": "Alice", "choose": "White"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vanguard"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "2: goblin can not be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + goblin"},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "3: goblin can be cast on turn 3",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + goblin"},
+            true
+          ]
+        },
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "goblin"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 5}
+      ],
+      "skip": "Requires the scripted card binding scarecrow"
+    },
+    {
+      "name": "test_MultipleScarecrows",
+      "lines": [49, 71],
+      "steps": [
+        {"let": "deus", "type": "String", "value": "Deus of Calamity"},
+        {"let": "boggart", "type": "String", "value": "Boggart Ram-Gang"},
+        {"give": {"ref": "scarecrow"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "deus"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "boggart"}, "to": "Alice", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: boggart can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + boggart"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: deus can not be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + deus"},
+            false
+          ]
+        },
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "boggart"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "boggart"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding scarecrow"
+    }
+  ],
+  "base": "public class LimitPerTurnTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "scarecrow",
+      "type": "String",
+      "value": "Shire Scarecrow",
+      "declaration": "private static final String scarecrow = \"Shire Scarecrow\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,536 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PlotTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PlotTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestSimplePlot",
+      "lines": [22, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "djinn"}, "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "plot can't be used during upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "Plot",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Plot"},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "plot is in exile", "arguments": [{"player": "Alice"}, {"ref": "djinn"}, 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on same turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + djinn + \" using Plot\""},
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on opponent turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + djinn + \" using Plot\""},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + djinn + \" using Plot\""},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + djinn + \" using Plot\""},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"expression": "djinn + \" using Plot\""}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "djinn"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 0]}
+      ],
+      "skip": "Requires the scripted card binding djinn"
+    },
+    {
+      "name": "TestSharpshooterTrigger",
+      "lines": [57, 72],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sharpshooter"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Plot"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "sharpshooter"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding sharpshooter"
+    },
+    {
+      "name": "TestKellanJoinsUpTriggerSharpshooter",
+      "lines": [84, 105],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "sharpshooter"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": {"ref": "sharpshooter"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"expression": "sharpshooter + \" using Plot\""}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sharpshooter"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding kellanJoinsUp"
+    },
+    {
+      "name": "TestPlottingInstant",
+      "lines": [107, 130],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt using Plot",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt using Plot", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding kellanJoinsUp"
+    },
+    {
+      "name": "TestPlottingAdventure_CastRegularSide",
+      "lines": [132, 157],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": "Bramble Familiar", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": "Bramble Familiar"},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bramble Familiar using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fetch Quest using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bramble Familiar using Plot",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fetch Quest using Plot",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Bramble Familiar using Plot"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bramble Familiar", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bramble Familiar"
+    },
+    {
+      "name": "TestPlottingAdventure_CastAdventureSide",
+      "lines": [159, 187],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": "Bramble Familiar", "to": "Alice", "in": "hand"},
+        {"give": "Plateau", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": "Bramble Familiar"},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bramble Familiar using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fetch Quest using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bramble Familiar using Plot",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fetch Quest using Plot",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Fetch Quest using Plot"},
+        {"player": "Alice", "choose": "Plateau"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Bramble Familiar", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plateau", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bramble Familiar"
+    },
+    {
+      "name": "TestPlottingSplit_CastLeft",
+      "lines": [189, 219],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": "Wear // Tear", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": "Wear // Tear"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkExileCount",
+          "label": "assert the full card is in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Wear // Tear",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Wear using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tear using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Wear using Plot",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tear using Plot",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Wear using Plot", "target": "Memnite"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Glorious Anthem", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wear // Tear", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wear // Tear"
+    },
+    {
+      "name": "TestPlottingSplit_CastRight",
+      "lines": [221, 251],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": "Wear // Tear", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": "Wear // Tear"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkExileCount",
+          "label": "assert the full card is in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Wear // Tear",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Wear using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tear using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Wear using Plot",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tear using Plot",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Tear using Plot", "target": "Glorious Anthem"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Glorious Anthem", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wear // Tear", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wear // Tear"
+    },
+    {
+      "name": "TestPlottingMDFC",
+      "lines": [253, 278],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kellanJoinsUp"}, "to": "Alice", "in": "hand"},
+        {"give": "Tangled Florahedron // Tangled Vale", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kellanJoinsUp"}},
+        {"player": "Alice", "chooseTarget": "Tangled Florahedron"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkExileCount",
+          "label": "assert the card is in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Tangled Florahedron",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Can not be cast on non-main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tangled Florahedron using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can not cast lands",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tangled Vale using Plot",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can be cast on main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tangled Florahedron using Plot",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Tangled Florahedron using Plot"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tangled Florahedron", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tangled Florahedron // Tangled Vale"
+    }
+  ],
+  "base": "public class PlotTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "djinn",
+      "type": "String",
+      "value": "Djinn of Fool's Fall",
+      "declaration": "private static final String djinn = \"Djinn of Fool's Fall\";"
+    },
+    {
+      "lines": [55, 55],
+      "name": "sharpshooter",
+      "type": "String",
+      "value": "Longhorn Sharpshooter",
+      "declaration": "private static final String sharpshooter = \"Longhorn Sharpshooter\";"
+    },
+    {
+      "lines": [82, 82],
+      "name": "kellanJoinsUp",
+      "type": "String",
+      "value": "Kellan Joins Up",
+      "declaration": "private static final String kellanJoinsUp = \"Kellan Joins Up\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.single.voc.BreathkeeperSeraphTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/voc/BreathkeeperSeraphTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReturnUnderOwnerControlAtYourNextUpkeep",
+      "lines": [13, 49],
+      "steps": [
+        {"give": "Breathkeeper Seraph", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Breathkeeper Seraph"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disfigure", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "opponent turn", "arguments": [{"player": "Bob"}, "Grizzly Bears", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Breathkeeper Seraph"
+    },
+    {
+      "name": "test_Return_NewObjectInGraveyard",
+      "lines": [51, 84],
+      "steps": [
+        {"give": "Breathkeeper Seraph", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Zombify", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 4 + 1"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Breathkeeper Seraph"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disfigure", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Zombify", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disfigure", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Breathkeeper Seraph"
+    }
+  ],
+  "base": "public class BreathkeeperSeraphTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

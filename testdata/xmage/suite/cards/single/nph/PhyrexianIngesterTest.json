@@ -1,0 +1,106 @@
+{
+  "class": "org.mage.test.cards.single.nph.PhyrexianIngesterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/nph/PhyrexianIngesterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Ingest",
+      "lines": [22, 39],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ingester"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ingester"}},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectStats": {"ref": "ingester"}, "controller": "Alice", "power": {"expression": "3 + 2"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding ingester"
+    },
+    {
+      "name": "test_Panharmonicon",
+      "lines": [41, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ingester"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ingester"}},
+        {"player": "Alice", "choose": "<i>Imprint</i>"},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectStats": {"ref": "ingester"}, "controller": "Alice", "power": {"expression": "3 + 2 + 2"}, "toughness": {"expression": "3 + 1 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding ingester"
+    },
+    {
+      "name": "test_DestroyInResponse",
+      "lines": [66, 85],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ingester"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": {"expression": "7 + 2"}},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ingester"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "ingester"}]},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "ingester"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_BlinkInResponse",
+      "lines": [87, 109],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ingester"}, "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": {"expression": "7 + 1"}},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ingester"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemerate", "options": [{"ref": "ingester"}]},
+        {"player": "Alice", "chooseTarget": "Elite Vanguard"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectStats": {"ref": "ingester"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Tundra"
+    }
+  ],
+  "base": "public class PhyrexianIngesterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "ingester",
+      "type": "String",
+      "value": "Phyrexian Ingester",
+      "declaration": "private static final String ingester = \"Phyrexian Ingester\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

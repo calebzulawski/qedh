@@ -1,0 +1,267 @@
+{
+  "class": "org.mage.test.cards.single.spm.PeterParkerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/spm/PeterParkerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAmazingSpiderMan",
+      "lines": [85, 122],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tap all creatures",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(\n                new TapAllEffect(new FilterCreaturePermanent(SubType.BEAR, \"bears\")),\n                new ManaCostsImpl<>(\"\")\n        )"
+            }
+          ]
+        },
+        {"give": {"ref": "peterParker"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "chainerNightmareAdept"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "adelbertSteiner"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "absoluteVirtue"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "amazingSpiderMan"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "tap all"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "adelbertSteiner + \" with Web-slinging\""}, "waitForResolution": true},
+        {"player": "Alice", "choose": {"ref": "balduvianBears"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard a card"},
+        {"player": "Alice", "choose": {"ref": "adelbertSteiner"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Bear does not have web-slinging",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + balduvianBears + \" with Web-slinging\""},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "absoluteVirtue + \" with Web-slinging\""}},
+        {"player": "Alice", "choose": {"ref": "balduvianBears"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testTransform",
+      "lines": [124, 155],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tap all creatures",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(\n                new TapAllEffect(new FilterCreaturePermanent(SubType.BEAR, \"bears\")),\n                new ManaCostsImpl<>(\"\")\n        )"
+            }
+          ]
+        },
+        {"give": {"ref": "peterParker"}, "to": "Alice", "in": "hand"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "adelbertSteiner"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "tap all"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "peterParker"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{G}{W}{U}: Transform"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "adelbertSteiner + \" with Web-slinging\""}},
+        {"player": "Alice", "choose": {"ref": "balduvianBears"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "amazingSpiderMan"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "adelbertSteiner"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "balduvianBears"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "balduvianBears"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testTransformLosesWebSlinging",
+      "lines": [160, 199],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tap all creatures",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(\n                new TapAllEffect(new FilterCreaturePermanent(SubType.BEAR, \"bears\")),\n                new ManaCostsImpl<>(\"\")\n        )"
+            }
+          ]
+        },
+        {"call": "addCustomEffect_TargetTransform", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "peterParker"}, "to": "Alice", "in": "hand"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "adelbertSteiner"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "tap all"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "peterParker"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{G}{W}{U}: Transform"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "card in hand has web-slinging",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + adelbertSteiner + \" with Web-slinging\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": [{"ref": "amazingSpiderMan"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "card in hand does not have web-slinging",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + adelbertSteiner + \" with Web-slinging\""},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "amazingSpiderMan"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "peterParker"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "adelbertSteiner"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "balduvianBears"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testTransformCastSecondSideDoesntTriggerFront",
+      "lines": [204, 249],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tap all creatures",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(\n                new TapAllEffect(new FilterCreaturePermanent(SubType.BEAR, \"bears\")),\n                new ManaCostsImpl<>(\"\")\n        )"
+            }
+          ]
+        },
+        {"call": "addCustomEffect_TargetTransform", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "peterParker"}, "to": "Alice", "in": "hand"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "adelbertSteiner"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "unsummon"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "tap all"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "amazingSpiderMan"}, "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "card in hand has web-slinging",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + adelbertSteiner + \" with Web-slinging\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": [{"ref": "amazingSpiderMan"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "card in hand does not have web-slinging",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + adelbertSteiner + \" with Web-slinging\""},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "unsummon"}, "target": {"ref": "peterParker"}, "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "amazingSpiderMan"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "amazingSpiderMan"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "peterParker"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "adelbertSteiner"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "balduvianBears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spider Token", "equals": 0},
+        {
+          "call": "forEach",
+          "on": {"read": "getTriggers", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+          "arguments": [
+            {"parameters": "(key, value)", "do": [{"call": "info", "on": {"ref": "logger"}, "arguments": [{"expression": "key + \" - \" + value"}]}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    }
+  ],
+  "base": "public class PeterParkerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [32, 32],
+      "name": "peterParker",
+      "type": "String",
+      "value": "Peter Parker",
+      "declaration": "private static final String peterParker = \"Peter Parker\";"
+    },
+    {
+      "lines": [33, 33],
+      "name": "amazingSpiderMan",
+      "type": "String",
+      "value": "Amazing Spider-Man",
+      "declaration": "public static final String amazingSpiderMan = \"Amazing Spider-Man\";"
+    },
+    {
+      "lines": [45, 45],
+      "name": "absoluteVirtue",
+      "type": "String",
+      "value": "Absolute Virtue",
+      "declaration": "private static final String absoluteVirtue = \"Absolute Virtue\";"
+    },
+    {
+      "lines": [55, 55],
+      "name": "adelbertSteiner",
+      "type": "String",
+      "value": "Adelbert Steiner",
+      "declaration": "private static final String adelbertSteiner = \"Adelbert Steiner\";"
+    },
+    {
+      "lines": [65, 65],
+      "name": "chainerNightmareAdept",
+      "type": "String",
+      "value": "Chainer, Nightmare Adept",
+      "declaration": "private static final String chainerNightmareAdept = \"Chainer, Nightmare Adept\";"
+    },
+    {
+      "lines": [74, 74],
+      "name": "balduvianBears",
+      "type": "String",
+      "value": "Balduvian Bears",
+      "declaration": "private static final String balduvianBears = \"Balduvian Bears\";"
+    },
+    {"lines": [82, 82], "name": "unsummon", "type": "String", "value": "Unsummon", "declaration": "private static final String unsummon = \"Unsummon\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

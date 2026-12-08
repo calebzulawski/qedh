@@ -1,0 +1,68 @@
+{
+  "class": "org.mage.test.cards.abilities.equipped.SwordOfTheMeekTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/equipped/SwordOfTheMeekTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEquipAlive",
+      "lines": [27, 58],
+      "steps": [
+        {"give": "Master of Etherium", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Myrsmith", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Chromatic Star", "to": "Alice", "in": "hand"},
+        {"give": "Sword of the Meek", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chromatic Star"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chromatic Star", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Myr Token", "equals": 1},
+        {"expectStats": "Myr Token", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sword of the Meek", "equals": 0},
+        {"expectStats": "Master of Etherium", "controller": "Alice", "power": 3, "toughness": 3},
+        {"let": "myr", "type": "Permanent", "value": {"permanent": "Myr Token", "controlledBy": "Alice"}},
+        {
+          "expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "myr"}, "args": []}, "args": []},
+          "equals": true,
+          "message": "Myr may not have any attachments"
+        }
+      ],
+      "skip": "Missing card definition: Master of Etherium"
+    },
+    {
+      "name": "testThopterFoundryWithEleshNorn",
+      "lines": [60, 82],
+      "steps": [
+        {"give": "Elesh Norn, Mother of Machines", "to": "Bob", "in": "battlefield"},
+        {"give": "Thopter Foundry", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Chromatic Star", "to": "Alice", "in": "battlefield"},
+        {"give": "Sword of the Meek", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}"},
+        {"player": "Alice", "choose": "Chromatic Star"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thopter Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sword of the Meek", "equals": 1},
+        {"let": "thopter", "type": "Permanent", "value": {"permanent": "Thopter Token", "controlledBy": "Alice"}},
+        {"assert": "Then non-null", "arguments": ["Thopter token must exist", {"ref": "thopter"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Sword must be attached to the created Thopter",
+            1,
+            {"read": "size", "on": {"read": "getAttachments", "on": {"ref": "thopter"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Elesh Norn, Mother of Machines"
+    }
+  ],
+  "base": "public class SwordOfTheMeekTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

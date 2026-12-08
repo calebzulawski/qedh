@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.single.msh.BeastEruditeAerialistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msh/BeastEruditeAerialistTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CounterOnBeast_GainsFlyingThisTurnOnly",
+      "lines": [18, 35],
+      "steps": [
+        {"give": {"ref": "beast"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Battlegrowth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Battlegrowth", "options": [{"ref": "beast"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "flying after the counter",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beast"},
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "no flying next turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beast"},
+            {"expression": "FlyingAbility.class"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "beast"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Battlegrowth"
+    },
+    {
+      "name": "test_CounterOnAnotherCreature_NoFlying",
+      "lines": [37, 51],
+      "steps": [
+        {"give": {"ref": "beast"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Battlegrowth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Battlegrowth", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beast"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Battlegrowth"
+    },
+    {
+      "name": "test_CopyOfBeast_GainsFlying",
+      "lines": [53, 77],
+      "steps": [
+        {"give": {"ref": "beast"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Clone", "to": "Bob", "in": "hand"},
+        {"give": "Battlegrowth", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clone"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "beast"}},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Battlegrowth", "options": [{"expression": "beast + \"[only copy]\""}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "beast"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, {"ref": "beast"}, {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beast"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Clone"
+    }
+  ],
+  "base": "public class BeastEruditeAerialistTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "beast",
+      "type": "String",
+      "value": "Beast, Erudite Aerialist",
+      "declaration": "private static final String beast = \"Beast, Erudite Aerialist\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

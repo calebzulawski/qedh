@@ -1,0 +1,212 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.IncubateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/IncubateTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Transform_Normal",
+      "lines": [19, 44],
+      "steps": [
+        {"give": "Eyes of Gitaxias", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"check": "checkIncubate", "arguments": ["before", 0, 0, false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eyes of Gitaxias"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"check": "checkIncubate", "arguments": ["after prepare", 1, 0, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: Transform"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"check": "checkIncubate", "arguments": ["after transform", 0, 1, false]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "after", "arguments": [{"player": "Alice"}, "Phyrexian Token", 3, 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Eyes of Gitaxias"
+    },
+    {
+      "name": "test_Transform_Custom",
+      "lines": [46, 72],
+      "steps": [
+        {"call": "addCustomEffect_TargetTransform", "arguments": [{"player": "Alice"}]},
+        {"give": "Alluring Suitor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Alluring Suitor", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Alluring Suitor"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after back", "arguments": [{"player": "Alice"}, "Alluring Suitor", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after back", "arguments": [{"player": "Alice"}, "Deadly Dancer", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Deadly Dancer"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after front", "arguments": [{"player": "Alice"}, "Alluring Suitor", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after front", "arguments": [{"player": "Alice"}, "Deadly Dancer", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Alluring Suitor"
+    },
+    {
+      "name": "test_Transform_IncubatorToken",
+      "lines": [74, 111],
+      "steps": [
+        {"call": "addCustomEffect_TargetTransform", "arguments": [{"player": "Alice"}]},
+        {"give": "Eyes of Gitaxias", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eyes of Gitaxias"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after prepare", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Incubator Token"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after back", "arguments": [{"player": "Alice"}, "Phyrexian Token", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Phyrexian Token"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after front", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after front", "arguments": [{"player": "Alice"}, "Phyrexian Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Incubator Token"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after front 2", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after front 2", "arguments": [{"player": "Alice"}, "Phyrexian Token", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Eyes of Gitaxias"
+    },
+    {
+      "name": "test_Transform_CopiedByPermanent_FrontSide",
+      "lines": [113, 165],
+      "steps": [
+        {"call": "addCustomEffect_TargetTransform", "arguments": [{"player": "Alice"}]},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Eyes of Gitaxias", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Copy Artifact", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eyes of Gitaxias"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after prepare", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Copy Artifact"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Incubator Token"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after copy", "arguments": [{"player": "Alice"}, "Incubator Token", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy"},
+        {"player": "Alice", "chooseTarget": "Incubator Token[no copy]"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after kill", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"call": "showBattlefield", "arguments": ["after", 1, "first main", {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Incubator Token"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after transform", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after transform", "arguments": [{"player": "Alice"}, "Phyrexian Token", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Eyes of Gitaxias"
+    },
+    {
+      "name": "test_Transform_CopiedByPermanent_BackSide",
+      "lines": [167, 209],
+      "steps": [
+        {"call": "addCustomEffect_TargetTransform", "arguments": [{"player": "Alice"}]},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Eyes of Gitaxias", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Copy Artifact", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eyes of Gitaxias"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after prepare", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target transform", "options": ["Incubator Token"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after back", "arguments": [{"player": "Alice"}, "Phyrexian Token", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Copy Artifact"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Phyrexian Token"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after copy", "arguments": [{"player": "Alice"}, "Phyrexian Token", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Eyes of Gitaxias"
+    },
+    {
+      "name": "test_Abilities_BackFaceOfIncubatorTokenMustNotHaveTransform",
+      "lines": [211, 245],
+      "steps": [
+        {"give": "Sculpted Perfection", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Phyrexian Token", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "{2}: Transform", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sculpted Perfection"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Incubator Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Phyrexian Token", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "prepare", "arguments": [{"player": "Alice"}, "{2}: Transform", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: Transform"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Phyrexian Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "{2}: Transform", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Sculpted Perfection"
+    }
+  ],
+  "base": "public class IncubateTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void checkIncubate(String info, int needIncubateTokens, int needPhyrexianTokens, boolean needPlayableTransform)",
+      "lines": [13, 17],
+      "steps": [
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            "Incubator Token",
+            {"ref": "needIncubateTokens"}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            "Phyrexian Token",
+            {"ref": "needPhyrexianTokens"}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            "{2}: Transform",
+            {"ref": "needPlayableTransform"}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

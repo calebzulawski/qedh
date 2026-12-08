@@ -1,0 +1,111 @@
+{
+  "class": "org.mage.test.cards.single.ody.BalancingActTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ody/BalancingActTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Normal",
+      "lines": [20, 41],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "balancingAct"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "balancingAct"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 4},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "balancingAct"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding balancingAct"
+    },
+    {
+      "name": "test_ZeroPermanents",
+      "lines": [46, 73],
+      "steps": [
+        {"give": "Ruins of Trokair", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "balancingAct"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Sacrifice"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Sacrifice"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "balancingAct"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swamp", "equals": {"expression": "3 + 1"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Runeclaw Bear", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ruins of Trokair"
+    },
+    {
+      "name": "test_DiscardSimultaneously_Rielle",
+      "lines": [79, 103],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "balancingAct"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Rielle, the Everwise", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Bob", "in": "hand", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "balancingAct"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 4},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 4},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Rielle, the Everwise", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Island", "equals": 3},
+        {"expectCount": "hand", "player": "Bob", "equals": {"expression": "2 + 3"}}
+      ],
+      "skip": "Missing card definition: Rielle, the Everwise"
+    },
+    {
+      "name": "test_ZeroCardsInHand",
+      "lines": [108, 127],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "balancingAct"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Bob", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "balancingAct"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 4},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swamp", "equals": 3}
+      ],
+      "skip": "Requires the scripted card binding balancingAct"
+    }
+  ],
+  "base": "public class BalancingActTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "balancingAct",
+      "type": "String",
+      "value": "Balancing Act",
+      "declaration": "private static final String balancingAct = \"Balancing Act\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

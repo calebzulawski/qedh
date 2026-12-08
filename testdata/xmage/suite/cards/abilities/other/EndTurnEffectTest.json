@@ -1,0 +1,96 @@
+{
+  "class": "org.mage.test.cards.abilities.other.EndTurnEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/EndTurnEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellsAffinity",
+      "lines": [21, 47],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sphinx's Tutelage", "to": "Alice", "in": "battlefield"},
+        {"give": "Day's Undoing", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Day's Undoing"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Day's Undoing", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 7},
+        {"expectCount": "hand", "player": "Bob", "equals": 7},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Sphinx's Tutelage"
+    },
+    {
+      "name": "testSpellSplitCard",
+      "lines": [49, 82],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Time Stop", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Fire // Ice", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Ice", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Time Stop", "options": [{"expression": "TestPlayer.NO_TARGET"}, "Ice"]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Fire // Ice", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Time Stop", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Fire // Ice", "equals": 1},
+        {"expectTapped": "Silvercoat Lion", "equals": false},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Time Stop"
+    },
+    {
+      "name": "testSpellAftermath",
+      "lines": [87, 119],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Insult // Injury", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Glorious End", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Injury", "target": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Glorious End", "options": [{"expression": "TestPlayer.NO_TARGET"}, "Injury"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Glorious End", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Insult // Injury", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Insult // Injury", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Glorious End", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Insult // Injury"
+    },
+    {
+      "name": "testSundialOfTheInfinite",
+      "lines": [124, 150],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 10},
+        {"give": "Sundial of the Infinite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Disenchant", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sundial of the Infinite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disenchant", "target": "Sundial of the Infinite"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1},", "options": [{"expression": "TestPlayer.NO_TARGET"}, "Disenchant"]},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Disenchant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sundial of the Infinite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 7},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sundial of the Infinite"
+    }
+  ],
+  "base": "public class EndTurnEffectTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

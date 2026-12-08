@@ -1,0 +1,140 @@
+{
+  "class": "org.mage.test.cards.single.dmu.DanithaBenaliasHopeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmu/DanithaBenaliasHopeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAuraFromGraveyard",
+      "lines": [22, 38],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "wings"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "danitha"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "wings"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "danitha"}, "controller": "Alice", "power": 5, "toughness": 6},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "danitha"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding wings"
+    },
+    {
+      "name": "testNothingToAttach",
+      "lines": [40, 54],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "danitha"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "danitha"}, "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Requires the scripted card binding danitha"
+    },
+    {
+      "name": "testEquipmentFromHand",
+      "lines": [56, 72],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "flail"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "danitha"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "flail"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "danitha"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "danitha"},
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding flail"
+    },
+    {
+      "name": "testEquipmentFromHandButExiled",
+      "lines": [74, 94],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "flail"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "swords"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "danitha"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "swords"}, "options": [{"ref": "danitha"}]},
+        {"player": "Alice", "choose": {"ref": "flail"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "flail"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "danitha"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Requires the scripted card binding flail"
+    },
+    {
+      "name": "testAuraFromGraveyardButExiled",
+      "lines": [96, 116],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "wings"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "swords"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "danitha"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "swords"}, "options": [{"ref": "danitha"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "wings"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "danitha"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Requires the scripted card binding wings"
+    }
+  ],
+  "base": "public class DanithaBenaliasHopeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "danitha",
+      "type": "String",
+      "value": "Danitha, Benalia's Hope",
+      "declaration": "private static final String danitha = \"Danitha, Benalia's Hope\";"
+    },
+    {"lines": [18, 18], "name": "wings", "type": "String", "value": "Nimbus Wings", "declaration": "private static final String wings = \"Nimbus Wings\";"},
+    {"lines": [19, 19], "name": "flail", "type": "String", "value": "Gorgon Flail", "declaration": "private static final String flail = \"Gorgon Flail\";"},
+    {
+      "lines": [20, 20],
+      "name": "swords",
+      "type": "String",
+      "value": "Swords to Plowshares",
+      "declaration": "private static final String swords = \"Swords to Plowshares\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

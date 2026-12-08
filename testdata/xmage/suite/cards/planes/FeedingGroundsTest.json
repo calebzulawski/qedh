@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.planes.FeedingGroundsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/planes/FeedingGroundsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ChaosPutsCountersOnCreatureEqualToItsManaValue",
+      "lines": [15, 31],
+      "steps": [
+        {"call": "addPlane", "arguments": [{"player": "Alice"}, {"expression": "Planes.PLANE_FEEDING_GROUNDS"}]},
+        {"give": "Water Elemental", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{0}: Roll the planar"},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 1]},
+        {"player": "Alice", "chooseTarget": "Water Elemental"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Water Elemental", {"expression": "CounterType.P1P1"}, {"expression": "0 + 5"}]}
+      ],
+      "skip": "Missing card definition: Water Elemental"
+    },
+    {
+      "name": "test_ChaosUsesTheManaValueOfTheTokenCopy",
+      "lines": [33, 57],
+      "steps": [
+        {"call": "addPlane", "arguments": [{"player": "Alice"}, {"expression": "Planes.PLANE_FEEDING_GROUNDS"}]},
+        {"give": "Rite of Replication", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Water Elemental", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rite of Replication", "target": "Water Elemental"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{0}: Roll the planar"},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 1]},
+        {"player": "Alice", "chooseTarget": "Water Elemental[only copy]"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Water Elemental", {"expression": "CounterType.P1P1"}, {"expression": "0 + 5"}]}
+      ],
+      "skip": "Missing card definition: Rite of Replication"
+    },
+    {
+      "name": "test_ChaosPutsNoCountersOnAZeroManaValueCreature",
+      "lines": [59, 75],
+      "steps": [
+        {"call": "addPlane", "arguments": [{"player": "Alice"}, {"expression": "Planes.PLANE_FEEDING_GROUNDS"}]},
+        {"give": "Dryad Arbor", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{0}: Roll the planar"},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 1]},
+        {"player": "Alice", "chooseTarget": "Dryad Arbor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Dryad Arbor", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Dryad Arbor"
+    }
+  ],
+  "base": "public class FeedingGroundsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

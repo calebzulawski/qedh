@@ -1,0 +1,436 @@
+{
+  "class": "org.mage.test.cards.abilities.curses.CursesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/curses/CursesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCurseOfBloodletting",
+      "lines": [23, 38],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Curse of Bloodletting", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Bloodletting", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Curse of Bloodletting"
+    },
+    {
+      "name": "testCurseOfEchoes",
+      "lines": [40, 60],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Curse of Echoes", "to": "Alice", "in": "hand"},
+        {"give": "Jace's Ingenuity", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Echoes", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Jace's Ingenuity"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectCount": "hand", "player": "Bob", "equals": 3}
+      ],
+      "skip": "Missing card definition: Curse of Echoes"
+    },
+    {
+      "name": "testCurseOfExhaustion1",
+      "lines": [62, 81],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Curse of Exhaustion", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Exhaustion", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast a 2nd spell",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Lightning",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Missing card definition: Curse of Exhaustion"
+    },
+    {
+      "name": "testCurseOfExhaustion2",
+      "lines": [83, 99],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Curse of Exhaustion", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Exhaustion", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Curse of Exhaustion"
+    },
+    {
+      "name": "testCurseOfExhaustion3",
+      "lines": [104, 137],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Curse of Exhaustion", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Copy Enchantment", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Exhaustion", "target": {"player": "Bob"}},
+        {"turn": 4, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Copy Enchantment"},
+        {"strictChoices": false},
+        {
+          "turn": 4,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast a 2nd spell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Copy Enchantment", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Copy Enchantment", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curse of Exhaustion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Curse of Exhaustion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Curse of Exhaustion"
+    },
+    {
+      "name": "testCurseOfExhaustion4",
+      "lines": [140, 170],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Curse of Exhaustion", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Obzedat's Aid", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Obzedat's Aid", "target": "Curse of Exhaustion"},
+        {"player": "Bob", "choose": "PlayerA"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast a 2nd spell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Obzedat's Aid", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Obzedat's Aid", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Curse of Exhaustion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Curse of Exhaustion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Curse of Exhaustion"
+    },
+    {
+      "name": "testCurseOfThirst1",
+      "lines": [172, 184],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Curse of Thirst", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Thirst", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Curse of Thirst"
+    },
+    {
+      "name": "testCurseOfThirst2",
+      "lines": [186, 201],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Curse of Thirst", "to": "Alice", "in": "hand"},
+        {"give": "Curse of Bloodletting", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Bloodletting", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Curse of Thirst", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16}
+      ],
+      "skip": "Missing card definition: Curse of Thirst"
+    },
+    {
+      "name": "testCurseOfMisfortune1",
+      "lines": [203, 223],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Curse of Misfortunes", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Curse of Misfortunes", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Misfortunes", "target": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curse of Misfortunes", "equals": 1}
+      ],
+      "skip": "Missing card definition: Curse of Misfortunes"
+    },
+    {
+      "name": "testCurseOfMisfortune2",
+      "lines": [225, 244],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Curse of Bloodletting", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Curse of Misfortunes", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Misfortunes", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Curse of Bloodletting"},
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curse of Misfortunes", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curse of Bloodletting", "equals": 1}
+      ],
+      "skip": "Missing card definition: Curse of Bloodletting"
+    },
+    {
+      "name": "testCurseOfDeathsHold",
+      "lines": [246, 266],
+      "steps": [
+        {"give": "Curse of Death's Hold", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Death's Hold", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curse of Death's Hold", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Curse of Death's Hold"
+    },
+    {
+      "name": "testCurseOfDeathsHold2",
+      "lines": [268, 303],
+      "steps": [
+        {"give": "Curse of Death's Hold", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Tasigur, the Golden Fang", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Reclamation Sage", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Death's Hold", "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Reclamation Sage"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Curse of Death's Hold"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}{G/U}{G/U}: Mill two cards"},
+        {"player": "Bob", "chooseTarget": "Curse of Death's Hold"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Curse of Death's Hold", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reclamation Sage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curse of Death's Hold", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Curse of Death's Hold"
+    },
+    {
+      "name": "cruelRealityHasBothCreatureAndPwChoosePw",
+      "lines": [305, 325],
+      "steps": [
+        {"let": "ugin", "type": "String", "value": "Ugin, the Spirit Dragon"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "cReality"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "ugin"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cReality"}, "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": {"ref": "ugin"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "ugin"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cReality"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding cReality"
+    },
+    {
+      "name": "cruelRealityHasBothCreatureAndPwChooseCreature",
+      "lines": [327, 347],
+      "steps": [
+        {"let": "ugin", "type": "String", "value": "Ugin, the Spirit Dragon"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "cReality"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "ugin"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cReality"}, "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": {"ref": "memnite"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "ugin"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cReality"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding cReality"
+    },
+    {
+      "name": "cruelRealityOnlyHasCreatureNoChoiceMade",
+      "lines": [349, 366],
+      "steps": [
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "cReality"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cReality"}, "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": {"ref": "memnite"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cReality"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding cReality"
+    },
+    {
+      "name": "cruelRealityOnlyHasPwNoChoiceMade",
+      "lines": [368, 385],
+      "steps": [
+        {"let": "ugin", "type": "String", "value": "Ugin, the Spirit Dragon"},
+        {"give": {"ref": "cReality"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "ugin"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cReality"}, "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": {"ref": "ugin"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "ugin"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cReality"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding cReality"
+    },
+    {
+      "name": "cruelRealityOnlyHasCreatureTryToChooseNotToSac",
+      "lines": [387, 408],
+      "steps": [
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "cReality"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cReality"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Missing CHOICE def for turn 2, step UPKEEP, PlayerB\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"Should have had error about needing a target, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding cReality"
+    },
+    {
+      "name": "cruelRealityNoCreatureOrPwForcesLifeLoss",
+      "lines": [410, 429],
+      "steps": [
+        {"let": "gPrison", "type": "String", "value": "Ghostly Prison"},
+        {"give": {"ref": "cReality"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "gPrison"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cReality"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gPrison"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cReality"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Requires the scripted card binding cReality"
+    },
+    {
+      "name": "witchbaneOrbDestroysCursesOnETB",
+      "lines": [436, 467],
+      "steps": [
+        {"let": "wOrb", "type": "String", "value": "Witchbane Orb"},
+        {"let": "curseSG", "type": "String", "value": "Curse of Shallow Graves"},
+        {"give": {"ref": "curseSG"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "wOrb"}, "to": "Bob", "in": "hand"},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseSG"}, "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "wOrb"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "wOrb"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "curseSG"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class CursesTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "cReality", "type": "String", "value": "Cruel Reality", "declaration": "private final String cReality = \"Cruel Reality\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

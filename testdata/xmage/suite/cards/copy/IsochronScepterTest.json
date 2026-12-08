@@ -1,0 +1,406 @@
+{
+  "class": "org.mage.test.cards.copy.IsochronScepterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/IsochronScepterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testImprint",
+      "lines": [28, 46],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isochron Scepter", "equals": 1},
+        {"expectCount": "exile", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testCopyCard",
+      "lines": [51, 73],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isochron Scepter", "equals": 1},
+        {"expectCount": "exile", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 0},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testCopyCardButDontCast",
+      "lines": [75, 96],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isochron Scepter", "equals": 1},
+        {"expectCount": "exile", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testAngelsGrace",
+      "lines": [105, 151],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Angel's Grace", "to": "Alice", "in": "hand"},
+        {"give": "Dross Crocodile", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": "Angel's Grace"},
+        {"turn": 2, "player": "Bob", "attackWith": "Dross Crocodile"},
+        {"turn": 2, "player": "Bob", "attackWith": "Dross Crocodile"},
+        {"turn": 2, "player": "Bob", "attackWith": "Dross Crocodile"},
+        {"turn": 2, "player": "Bob", "attackWith": "Dross Crocodile"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Dross Crocodile"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Dross Crocodile", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dross Crocodile", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isochron Scepter", "equals": 1},
+        {"expectCount": "exile", "card": "Angel's Grace", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Angel's Grace", "equals": 0}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testSilence",
+      "lines": [158, 185],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Silence", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": "Silence"},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast Silvercoat",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Silvercoat",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isochron Scepter", "equals": 1},
+        {"expectCount": "exile", "card": "Silence", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testCopyCardWithReplicate",
+      "lines": [190, 218],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Consign to Memory", "to": "Alice", "in": "hand"},
+        {"give": "Ornithopter", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Consign to Memory"},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Ornithopter"},
+        {
+          "turn": 4,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}, {T}:",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "Ornithopter",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 3]},
+        {"expectCount": "exile", "card": "Consign to Memory", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ornithopter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testCopyCardWithReplicateAgainstChalice",
+      "lines": [222, 255],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Consign to Memory", "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Chalice of the Void", "to": "Bob", "in": "hand"},
+        {"give": "Ornithopter", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Consign to Memory"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Chalice of the Void"},
+        {"player": "Bob", "choose": "X=1"},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Ornithopter"},
+        {
+          "turn": 4,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}, {T}:",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "Ornithopter",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ornithopter", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ornithopter", "equals": 0}
+      ],
+      "skip": "Missing card definition: Isochron Scepter"
+    },
+    {
+      "name": "testCopiedCardWithTwoGrantedReplicateAbilities",
+      "lines": [257, 313],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Hatchery Sliver", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Autochthon Wurm", "to": "Bob", "in": "battlefield"},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Nameless Inversion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Nameless Inversion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": "Autochthon Wurm"},
+        {"player": "Alice", "choose": "Replicate"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "second main", "check": "checkStackSize", "label": "spell and two replicate triggers", "arguments": [{"player": "Alice"}, 3]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkStackObject",
+          "label": "two distinct replicate triggers",
+          "arguments": [
+            {"player": "Alice"},
+            "Replicate",
+            2
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "two independently paid replicate abilities",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "spell", "type": "Spell", "value": {"expression": "(Spell) game.getStack().stream().filter(Spell.class::isInstance).findFirst().get()"}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    2,
+                    {
+                      "read": "count",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"read": "getCard", "on": {"ref": "spell"}, "args": []}, "args": [{"ref": "game"}]}, "args": []},
+                        "args": [
+                          {"expression": "ReplicateAbility.class::isInstance"}
+                        ]
+                      },
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "four Nameless Inversion resolutions",
+          "arguments": [
+            {"player": "Bob"},
+            "Autochthon Wurm",
+            21,
+            2
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": "Autochthon Wurm"},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 3, "at": "first main", "check": "checkStackSize", "label": "second casting has no replicate triggers", "arguments": [{"player": "Alice"}, 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "only the cast card copy",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Nameless Inversion",
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Autochthon Wurm", "controller": "Bob", "power": 12, "toughness": 11},
+        {"expectCount": "exile", "card": "Nameless Inversion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hatchery Sliver", "equals": 2}
+      ],
+      "skip": "Missing card definition: Hatchery Sliver"
+    },
+    {
+      "name": "testSimultaneousCardCopiesKeepReplicatePaymentsIndependent",
+      "lines": [315, 358],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Pyromatics", "to": "Alice", "in": "hand"},
+        {"give": "Dramatic Reversal", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Pyromatics"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "second main", "check": "checkStackSize", "label": "first casting and its replicate trigger", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Dramatic Reversal", "options": [{"expression": "TestPlayer.NO_TARGET"}, "Replicate"]},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "player": "Alice",
+          "activate": "{2}, {T}:",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "Replicate",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkStackSize",
+          "label": "two cast copies and only the first replicate trigger",
+          "arguments": [
+            {"player": "Alice"},
+            3
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkStackObject",
+          "label": "second casting does not reuse the first payment",
+          "arguments": [
+            {"player": "Alice"},
+            "Replicate",
+            1
+          ]
+        },
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "exile", "card": "Pyromatics", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    }
+  ],
+  "base": "public class IsochronScepterTest extends CardTestPlayerBase",
+  "imports": [
+    "import org.mage.test.player.TestPlayer;",
+    "import org.mage.test.serverside.base.CardTestPlayerBase;",
+    "import org.mage.test.serverside.base.impl.CardTestPlayerAPIImpl.StackClause;"
+  ]
+}

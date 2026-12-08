@@ -1,0 +1,98 @@
+{
+  "class": "org.mage.test.cards.single._40k.LuciusTheEternalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/_40k/LuciusTheEternalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLuciusDelayedOnDieTrigger",
+      "lines": [37, 61],
+      "steps": [
+        {"give": {"ref": "lucius"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "goForTheThroat"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goForTheThroat"}, "options": [{"ref": "lucius"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Lucius in exile", "arguments": [{"player": "Alice"}, {"ref": "lucius"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goForTheThroat"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "Lucius in play", "arguments": [{"player": "Alice"}, {"ref": "lucius"}, 1]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lucius"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding lucius"
+    },
+    {
+      "name": "testLuciusDelayedOnReturnTrigger",
+      "lines": [63, 88],
+      "steps": [
+        {"give": {"ref": "lucius"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "goForTheThroat"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "unsummon"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goForTheThroat"}, "options": [{"ref": "lucius"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Lucius in exile", "arguments": [{"player": "Alice"}, {"ref": "lucius"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "unsummon"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "Lucius in play", "arguments": [{"player": "Alice"}, {"ref": "lucius"}, 1]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lucius"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "bear"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "testLuciusNeverReturn",
+      "lines": [90, 107],
+      "steps": [
+        {"give": {"ref": "lucius"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "goForTheThroat"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goForTheThroat"}, "options": [{"ref": "lucius"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "lucius"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding lucius"
+    }
+  ],
+  "base": "public class LuciusTheEternalTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "lucius",
+      "type": "String",
+      "value": "Lucius the Eternal",
+      "declaration": "private static final String lucius = \"Lucius the Eternal\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "goForTheThroat",
+      "type": "String",
+      "value": "Go for the Throat",
+      "declaration": "private static final String goForTheThroat = \"Go for the Throat\";"
+    },
+    {"lines": [31, 31], "name": "unsummon", "type": "String", "value": "Unsummon", "declaration": "private static final String unsummon = \"Unsummon\";"},
+    {"lines": [35, 35], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

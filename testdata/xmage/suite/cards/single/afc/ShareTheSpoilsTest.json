@@ -1,0 +1,423 @@
+{
+  "class": "org.mage.test.cards.single.afc.ShareTheSpoilsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/afc/ShareTheSpoilsTest.java"
+  },
+  "tests": [
+    {
+      "name": "enterTheBattleField",
+      "lines": [17, 34],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding shareTheSpoils"
+    },
+    {
+      "name": "nonOwnerLoses",
+      "lines": [39, 56],
+      "steps": [
+        {"startingLife": "Dana", "amount": 1},
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Banehound", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Banehound", "defender": {"player": "Dana"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 0}
+      ],
+      "skip": "Missing card definition: Banehound"
+    },
+    {
+      "name": "nonOwnerConcedes",
+      "lines": [61, 75],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "battlefield"},
+        {"call": "concede", "arguments": [1, "first main", {"player": "Dana"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding shareTheSpoils"
+    },
+    {
+      "name": "ownerConcedes",
+      "lines": [80, 99],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"call": "concede", "arguments": [1, "second main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding shareTheSpoils"
+    },
+    {
+      "name": "ownerLoses",
+      "lines": [104, 125],
+      "steps": [
+        {"startingLife": "Alice", "amount": 1},
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Banehound", "to": "Dana", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 2, "player": "Dana", "attackWith": "Banehound", "defender": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Banehound"
+    },
+    {
+      "name": "canCastOnOwnTurn",
+      "lines": [130, 163],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Reliquary Tower", "to": "Alice", "in": "library"},
+        {"give": "Tana, the Bloodsower", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tana, the Bloodsower"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tana, the Bloodsower", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Tana, the Bloodsower", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Reliquary Tower", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reliquary Tower"
+    },
+    {
+      "name": "playLandOnOwnTurn",
+      "lines": [168, 201],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Reliquary Tower", "to": "Alice", "in": "library"},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Tana, the Bloodsower", "to": "Alice", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Exotic Orchard"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Exotic Orchard", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Exotic Orchard", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Reliquary Tower", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reliquary Tower"
+    },
+    {
+      "name": "cannotCastWhenNotYourTurn",
+      "lines": [206, 240],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Reliquary Tower", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "normal cast", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", false]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "before play", "arguments": [{"player": "Alice"}, "Play Reliquary Tower", false]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Reliquary Tower", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Exotic Orchard"
+    },
+    {
+      "name": "tryToCastOrPlayASecondCard",
+      "lines": [245, 279],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Reliquary Tower", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Exotic Orchard"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Available Abilities",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Exotic Orchard", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Exotic Orchard"
+    },
+    {
+      "name": "checkManaSpendingForOtherExileSource",
+      "lines": [284, 335],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Augury Raven", "to": "Alice", "in": "hand"},
+        {"give": "Prosper, Tome-Bound", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tana, the Bloodsower", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Ardenvale Tactician", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "normal cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tana, the Bloodsower",
+            false
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "foretell creature cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {1}{U}",
+            false
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Dizzying Swoop"},
+        {"player": "Alice", "chooseTarget": "Prosper, Tome-Bound"},
+        {"turn": 5, "at": "first main", "waitForStack": true},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "creature cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ardenvale Tactician",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 4},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Augury Raven"
+    },
+    {
+      "name": "checkDifficultCards",
+      "lines": [340, 406],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Ardenvale Tactician", "to": "Alice", "in": "library"},
+        {"give": "Lovestruck Beast", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"give": "Alrund, God of the Cosmos", "to": "Bob", "in": "library"},
+        {"give": "Esika, God of the Tree", "to": "Charlie", "in": "library"},
+        {"give": "Fire // Ice", "to": "Dana", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Heart's Desire"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Ardenvale Tactician"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 9, "at": "first main", "player": "Alice", "cast": "Ice"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 13, "at": "first main", "player": "Alice", "cast": "Alrund, God of the Cosmos"},
+        {"player": "Alice", "choose": "Land"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 17, "at": "first main", "player": "Alice", "cast": "The Prismatic Bridge"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 17, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ardenvale Tactician", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Lovestruck Beast", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 5},
+        {"expectCount": "exile", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "player": "Charlie", "equals": 0},
+        {"expectCount": "exile", "player": "Dana", "equals": 0},
+        {"expectCount": "graveyard", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ardenvale Tactician"
+    },
+    {
+      "name": "ensureCardsNotPlayable",
+      "lines": [411, 452],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Aether Helix", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Reliquary Tower", "to": "Alice", "in": "library"},
+        {"give": "Aether Spellbomb", "to": "Alice", "in": "graveyard"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aether Helix"},
+        {"player": "Alice", "chooseTarget": {"ref": "shareTheSpoils"}},
+        {"player": "Alice", "chooseTarget": "Aether Spellbomb"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 5, "at": "first main", "check": "checkPlayableAbility", "label": "before play", "arguments": [{"player": "Alice"}, "Play Exotic Orchard", false]},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Aether Helix", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Exotic Orchard", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Exotic Orchard"
+    },
+    {
+      "name": "checkDifferentCardPools",
+      "lines": [458, 505],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Aether Helix", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Reliquary Tower", "to": "Alice", "in": "library"},
+        {"give": "Aether Spellbomb", "to": "Alice", "in": "graveyard"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aether Helix"},
+        {"player": "Alice", "chooseTarget": {"ref": "shareTheSpoils"}},
+        {"player": "Alice", "chooseTarget": "Aether Spellbomb"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before play", "arguments": [{"player": "Alice"}, "Play Exotic Orchard", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Aether Helix", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Exotic Orchard", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"expectCount": "exile", "player": "Charlie", "equals": 2},
+        {"expectCount": "exile", "player": "Dana", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Exotic Orchard"
+    },
+    {
+      "name": "checkExileFromCorrectDeck",
+      "lines": [514, 544],
+      "steps": [
+        {"give": {"ref": "shareTheSpoils"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library"},
+        {"give": "Reliquary Tower", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shareTheSpoils"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Dana", "playLand": "Exotic Orchard"},
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [{"player": "Dana"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Exotic Orchard", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Charlie", "equals": 1},
+        {"expectCount": "exile", "player": "Dana", "equals": 2}
+      ],
+      "skip": "Missing card definition: Exotic Orchard"
+    }
+  ],
+  "base": "public class ShareTheSpoilsTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [12, 12],
+      "name": "shareTheSpoils",
+      "type": "String",
+      "value": "Share the Spoils",
+      "declaration": "private static final String shareTheSpoils = \"Share the Spoils\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

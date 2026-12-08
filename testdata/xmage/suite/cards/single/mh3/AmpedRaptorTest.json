@@ -1,0 +1,123 @@
+{
+  "class": "org.mage.test.cards.single.mh3.AmpedRaptorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/AmpedRaptorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Cast_Bolt",
+      "lines": [29, 52],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "raptor"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "raptor"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1 energy spent",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, {"expression": "2 - 1"}]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Plains", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding raptor"
+    },
+    {
+      "name": "test_CastStomp",
+      "lines": [54, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "raptor"}, "to": "Alice", "in": "hand"},
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "raptor"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Stomp"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "After Stomp Cast, no energy left (2-2)",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 0]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Bonecrusher Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bonecrusher Giant"
+    },
+    {
+      "name": "test_CantCast_BonecrusherGiant",
+      "lines": [79, 103],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "raptor"}, "to": "Alice", "in": "hand"},
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "raptor"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Bonecrusher Giant"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "No energy spent",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "card": "Bonecrusher Giant", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Plains", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bonecrusher Giant"
+    }
+  ],
+  "base": "public class AmpedRaptorTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [23, 23], "name": "raptor", "type": "String", "value": "Amped Raptor", "declaration": "private static final String raptor = \"Amped Raptor\";"},
+    {
+      "helper": "private static void checkEnergyCount(String message, Player player, int expected)",
+      "lines": [25, 27],
+      "steps": [
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "message"},
+            {"ref": "expected"},
+            {"read": "getCountersCount", "on": {"ref": "player"}, "args": [{"expression": "CounterType.ENERGY"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

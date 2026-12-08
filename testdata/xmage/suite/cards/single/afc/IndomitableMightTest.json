@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.afc.IndomitableMightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/afc/IndomitableMightTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAsThoughEffect",
+      "lines": [19, 50],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "centaur"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "drake"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "might"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "might"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "boosted", "arguments": [{"player": "Alice"}, {"ref": "bear"}, 5, 5]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "centaur"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "centaur"}, "with": {"ref": "drake"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "bear"}, "with": {"ref": "crab"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "bear"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "centaur"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "drake"}, 3]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    }
+  ],
+  "base": "public class IndomitableMightTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "might",
+      "type": "String",
+      "value": "Indomitable Might",
+      "declaration": "private static final String might = \"Indomitable Might\";"
+    },
+    {"lines": [14, 14], "name": "bear", "type": "String", "value": "Runeclaw Bear", "declaration": "private static final String bear = \"Runeclaw Bear\";"},
+    {
+      "lines": [15, 15],
+      "name": "centaur",
+      "type": "String",
+      "value": "Centaur Courser",
+      "declaration": "private static final String centaur = \"Centaur Courser\";"
+    },
+    {"lines": [16, 16], "name": "drake", "type": "String", "value": "Azure Drake", "declaration": "private static final String drake = \"Azure Drake\";"},
+    {"lines": [17, 17], "name": "crab", "type": "String", "value": "Fortress Crab", "declaration": "private static final String crab = \"Fortress Crab\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

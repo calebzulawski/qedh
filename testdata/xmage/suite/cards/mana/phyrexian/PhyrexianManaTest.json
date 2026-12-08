@@ -1,0 +1,186 @@
+{
+  "class": "org.mage.test.cards.mana.phyrexian.PhyrexianManaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/phyrexian/PhyrexianManaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoManaToCast",
+      "lines": [14, 30],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Apostle's Blessing", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "Black"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Apostle's Blessing", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "life", "type": "int", "value": {"read": "getLife", "on": {"player": "Alice"}, "args": []}},
+        {"let": "hand", "type": "int", "value": {"read": "size", "on": {"read": "getHand", "on": {"player": "Alice"}, "args": []}, "args": []}},
+        {"expect": {"expression": "life == 20 && hand == 1 || life == 18 && hand == 0"}, "equals": true}
+      ],
+      "skip": "Missing card definition: Apostle's Blessing"
+    },
+    {
+      "name": "testKrrikOnlyUsableByController",
+      "lines": [32, 61],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Banehound", "to": "Alice", "in": "hand"},
+        {"give": "Banehound", "to": "Bob", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "pay 2 life for Banehound",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Banehound",
+            true
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banehound"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no Mana for Banehound",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Banehound",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Banehound", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Banehound", "equals": 0}
+      ],
+      "skip": "Missing card definition: K'rrik, Son of Yawgmoth"
+    },
+    {
+      "name": "testKrrikTriggeredAbility",
+      "lines": [63, 85],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Banehound", "to": "Alice", "in": "hand"},
+        {"give": "Crypt Ghast", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crypt Ghast", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banehound"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Banehound", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Crypt Ghast", "equals": 1}
+      ],
+      "skip": "Missing card definition: K'rrik, Son of Yawgmoth"
+    },
+    {
+      "name": "testKrrikActivatedAbility",
+      "lines": [87, 103],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Frozen Shade", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B}: {this} gets +1/+1 until end of turn."},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectStats": "Frozen Shade", "controller": "Alice", "power": 1, "toughness": 2}
+      ],
+      "skip": "Missing card definition: K'rrik, Son of Yawgmoth"
+    },
+    {
+      "name": "testKrrikTrinispherePostPay",
+      "lines": [105, 145],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Trinisphere", "to": "Alice", "in": "battlefield"},
+        {"give": "Dismember", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Banehound", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dismember", "target": "Banehound"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 1]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dismember", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Banehound", "equals": 1}
+      ],
+      "skip": "Missing card definition: K'rrik, Son of Yawgmoth"
+    },
+    {
+      "name": "testPlayerCanCastBanehoundWithoutAvailableBlackMana",
+      "lines": [147, 170],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Banehound", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banehound"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Banehound", "equals": 1}
+      ],
+      "skip": "Missing card definition: K'rrik, Son of Yawgmoth"
+    },
+    {
+      "name": "testPlayerEffectNotUsableIfKrrikNotOnBattlefield",
+      "lines": [172, 202],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Banehound", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Lightning Bolt", "target": "K'rrik, Son of Yawgmoth"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no Mana for Banehound",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Banehound",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "K'rrik, Son of Yawgmoth", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Banehound", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: K'rrik, Son of Yawgmoth"
+    }
+  ],
+  "base": "public class PhyrexianManaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,858 @@
+{
+  "class": "org.mage.test.cards.enchantments.AuraPutOntoBattlefieldTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/AuraPutOntoBattlefieldTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PutOntoBattlefield_GlasswingGrace",
+      "lines": [39, 57],
+      "steps": [
+        {"give": "Replenish", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Replenish"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Replenish"
+    },
+    {
+      "name": "test_PutOntoBattlefield_JourneyToEternity",
+      "lines": [59, 76],
+      "steps": [
+        {"give": "Open the Vaults", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Journey to Eternity", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Open the Vaults"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Journey to Eternity", "Grizzly Bears", true]}
+      ],
+      "skip": "Missing card definition: Open the Vaults"
+    },
+    {
+      "name": "test_PutOntoBattlefieldFromLibrary_StrengthOfTheHarvest",
+      "lines": [78, 102],
+      "steps": [
+        {"give": "Academy Rector", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Strength of the Harvest", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Academy Rector"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Strength of the Harvest"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Academy Rector", "equals": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Strength of the Harvest", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Academy Rector"
+    },
+    {
+      "name": "test_PutOntoBattlefieldWithoutLegalObject_GlasswingGrace",
+      "lines": [104, 121],
+      "steps": [
+        {"give": "Replenish", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Replenish"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glasswing Grace", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Glasswing Grace", "equals": 1}
+      ],
+      "skip": "Missing card definition: Replenish"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAgain_HolyStrength",
+      "lines": [123, 156],
+      "steps": [
+        {"give": "Retether", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Replenish", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Holy Strength", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Retether"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after first return", "arguments": [{"player": "Alice"}, "Holy Strength", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "aura without creature", "arguments": [{"player": "Alice"}, "Holy Strength", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Replenish"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Holy Strength", "Silvercoat Lion", true]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Retether"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_AcademyResearchers",
+      "lines": [158, 176],
+      "steps": [
+        {"give": "Academy Researchers", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Academy Researchers"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Academy Researchers", true]},
+        {"expectStats": "Academy Researchers", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Academy Researchers"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_ArcanumWings",
+      "lines": [178, 200],
+      "steps": [
+        {"give": "Arcanum Wings", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3"}},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcanum Wings", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Aura swap"},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Arcanum Wings", "equals": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Arcanum Wings"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_AuratouchedMage",
+      "lines": [202, 220],
+      "steps": [
+        {"give": "Auratouched Mage", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Auratouched Mage"},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Auratouched Mage", true]},
+        {"expectStats": "Auratouched Mage", "controller": "Alice", "power": {"expression": "3 + 2"}, "toughness": {"expression": "3 + 2"}}
+      ],
+      "skip": "Missing card definition: Auratouched Mage"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_BoonweaverGiant",
+      "lines": [222, 242],
+      "steps": [
+        {"give": "Boonweaver Giant", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boonweaver Giant"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Boonweaver Giant", true]},
+        {"expectStats": "Boonweaver Giant", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": {"expression": "4 + 2"}}
+      ],
+      "skip": "Missing card definition: Boonweaver Giant"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_BrunaLightOfAlabaster",
+      "lines": [244, 264],
+      "steps": [
+        {"give": "Bruna, Light of Alabaster", "to": "Alice", "in": "battlefield"},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Bruna, Light of Alabaster"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Bruna, Light of Alabaster", true]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5 - 2"}}
+      ],
+      "skip": "Missing card definition: Bruna, Light of Alabaster"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_CassHandOfVengeance",
+      "lines": [266, 291],
+      "steps": [
+        {"give": "Cass, Hand of Vengeance", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glasswing Grace", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Silvercoat Lion", true]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Cass, Hand of Vengeance"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_DanithaBenaliasHope",
+      "lines": [293, 312],
+      "steps": [
+        {"give": "Danitha, Benalia's Hope", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Danitha, Benalia's Hope"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Danitha, Benalia's Hope", true]},
+        {"expectStats": "Danitha, Benalia's Hope", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": {"expression": "4 + 2"}}
+      ],
+      "skip": "Missing card definition: Danitha, Benalia's Hope"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_Evershrike",
+      "lines": [314, 334],
+      "steps": [
+        {"give": "Evershrike", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 2"}},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{W/B}{W/B}: Return"},
+        {"player": "Alice", "choose": "X=5"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Evershrike", true]},
+        {"expectStats": "Evershrike", "controller": "Alice", "power": {"expression": "2 + 2 + 2"}, "toughness": {"expression": "2 + 2 + 2"}}
+      ],
+      "skip": "Missing card definition: Evershrike"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_ForumFilibuster",
+      "lines": [336, 352],
+      "steps": [
+        {"give": "Forum Filibuster", "to": "Alice", "in": "battlefield"},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Inkling Token", true]},
+        {"expectStats": "Inkling Token", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "1 + 2"}}
+      ],
+      "skip": "Missing card definition: Forum Filibuster"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_HakimLoreweaver",
+      "lines": [354, 371],
+      "steps": [
+        {"give": "Hakim, Loreweaver", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "{U}{U}: Return", "options": ["Glasswing Grace"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Hakim, Loreweaver", true]},
+        {"expectStats": "Hakim, Loreweaver", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "4 + 2"}}
+      ],
+      "skip": "Missing card definition: Hakim, Loreweaver"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_HolyAvenger",
+      "lines": [373, 395],
+      "steps": [
+        {"give": "Holy Avenger", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (2 + 2)"}}
+      ],
+      "skip": "Missing card definition: Holy Avenger"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_IridescentDrake",
+      "lines": [397, 415],
+      "steps": [
+        {"give": "Iridescent Drake", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Iridescent Drake"},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Iridescent Drake", true]},
+        {"expectStats": "Iridescent Drake", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Iridescent Drake"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_LiberatedLivestock",
+      "lines": [417, 436],
+      "steps": [
+        {"give": "Liberated Livestock", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Liberated Livestock"]},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Cat Token", true]},
+        {"expectStats": "Cat Token", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}}
+      ],
+      "skip": "Missing card definition: Liberated Livestock"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_LightPawsEmperorsVoice",
+      "lines": [438, 458],
+      "steps": [
+        {"give": "Light-Paws, Emperor's Voice", "to": "Alice", "in": "battlefield"},
+        {"give": "Ancestral Mask", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Strength of the Harvest", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ancestral Mask", "target": "Light-Paws, Emperor's Voice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Strength of the Harvest"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Strength of the Harvest", "Light-Paws, Emperor's Voice", true]}
+      ],
+      "skip": "Missing card definition: Light-Paws, Emperor's Voice"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_MantleOfTheAncients",
+      "lines": [460, 479],
+      "steps": [
+        {"give": "Mantle of the Ancients", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mantle of the Ancients", "target": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2 + 2"}, "toughness": {"expression": "2 + 2 + 2"}}
+      ],
+      "skip": "Missing card definition: Mantle of the Ancients"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_NomadMythmaker",
+      "lines": [481, 500],
+      "steps": [
+        {"give": "Nomad Mythmaker", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{W}, {T}: Put", "options": ["Glasswing Grace"]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Nomad Mythmaker"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_OneLastJob",
+      "lines": [502, 523],
+      "steps": [
+        {"give": "One Last Job", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 1"}},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "One Last Job", "target": "Glasswing Grace"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: One Last Job"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_Retether",
+      "lines": [525, 542],
+      "steps": [
+        {"give": "Retether", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Journey to Eternity", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Retether"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Journey to Eternity", "Grizzly Bears", true]}
+      ],
+      "skip": "Missing card definition: Retether"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_SovereignsOfLostAlara",
+      "lines": [544, 564],
+      "steps": [
+        {"give": "Sovereigns of Lost Alara", "to": "Alice", "in": "battlefield"},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Whenever a creature you control attacks alone, you may search"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", "Grizzly Bears", true]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - (2 + 1 + 2)"}}
+      ],
+      "skip": "Missing card definition: Sovereigns of Lost Alara"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_StormHerald",
+      "lines": [566, 589],
+      "steps": [
+        {"give": "Storm Herald", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Storm Herald"},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after return", "arguments": [{"player": "Alice"}, "Glasswing Grace", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glasswing Grace", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Glasswing Grace", "equals": 1}
+      ],
+      "skip": "Missing card definition: Storm Herald"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_ArachnusSpinner",
+      "lines": [591, 610],
+      "steps": [
+        {"give": "Arachnus Spinner", "to": "Alice", "in": "battlefield"},
+        {"give": "Arachnus Web", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Tap an untapped Spider", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "choose": "Arachnus Spinner"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Arachnus Web"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, "Arachnus Web", "Grizzly Bears", true]}
+      ],
+      "skip": "Missing card definition: Arachnus Spinner"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_DragonShadow",
+      "lines": [612, 630],
+      "steps": [
+        {"give": "Dragon Shadow", "to": "Alice", "in": "graveyard"},
+        {"give": "Craw Wurm", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Craw Wurm"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Dragon Shadow", "Craw Wurm", true]},
+        {"expectStats": "Craw Wurm", "controller": "Alice", "power": {"expression": "6 + 1"}, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Dragon Shadow"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_EaglesRescue",
+      "lines": [632, 649],
+      "steps": [
+        {"give": "Eagle's Rescue", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{W/U}{W/U}: Return", "options": ["Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Eagle's Rescue", "Memnite", true]},
+        {"expectStats": "Memnite", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}}
+      ],
+      "skip": "Missing card definition: Eagle's Rescue"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_GryffsBoon",
+      "lines": [651, 668],
+      "steps": [
+        {"give": "Gryff's Boon", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}{W}: Return", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Gryff's Boon", "Grizzly Bears", true]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Gryff's Boon"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_ReinsOfTheVinesteed",
+      "lines": [670, 694],
+      "steps": [
+        {"give": "Reins of the Vinesteed", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reins of the Vinesteed", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Runeclaw Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Reins of the Vinesteed", "Runeclaw Bear", true]},
+        {"expectStats": "Runeclaw Bear", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Reins of the Vinesteed"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttached_TravelingPlague",
+      "lines": [696, 718],
+      "steps": [
+        {"give": "Traveling Plague", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Traveling Plague", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, "Traveling Plague", "Silvercoat Lion", true]}
+      ],
+      "skip": "Missing card definition: Traveling Plague"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttachedToEquipment_RohirrimChargers",
+      "lines": [720, 740],
+      "steps": [
+        {"give": "Rohirrim Chargers", "to": "Alice", "in": "battlefield"},
+        {"give": "Bonesplitter", "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": "Rohirrim Chargers"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Bonesplitter", "Rohirrim Chargers", true]},
+        {"expectStats": "Rohirrim Chargers", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": 4},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 2"}}
+      ],
+      "skip": "Missing card definition: Rohirrim Chargers"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttachedToEquipment_RunedCrown",
+      "lines": [742, 762],
+      "steps": [
+        {"give": "Runed Crown", "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Rune of Might", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Runed Crown"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Rune of Might"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Rune of Might", "Runed Crown", true]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Runed Crown"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttachedToPlayer_BitterheartWitch",
+      "lines": [764, 784],
+      "steps": [
+        {"give": "Bitterheart Witch", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Curse of Leeches", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Bitterheart Witch"]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Curse of Leeches"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must be attached to the player",
+            {"idOf": {"player": "Bob"}},
+            {"read": "getAttachedTo", "on": {"permanent": "Curse of Leeches"}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getAttachments", "on": {"player": "Bob"}, "args": []}, "args": [{"idOf": {"permanent": "Curse of Leeches"}}]},
+          "equals": true,
+          "message": "player must be enchanted"
+        }
+      ],
+      "skip": "Missing card definition: Bitterheart Witch"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttachedToPlayer_CurseOfMisfortunes",
+      "lines": [786, 806],
+      "steps": [
+        {"give": "Curse of Misfortunes", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Curse of Leeches", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Misfortunes", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Curse of Leeches"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must be attached to the player",
+            {"idOf": {"player": "Bob"}},
+            {"read": "getAttachedTo", "on": {"permanent": "Curse of Leeches"}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getAttachments", "on": {"player": "Bob"}, "args": []}, "args": [{"idOf": {"permanent": "Curse of Leeches"}}]},
+          "equals": true,
+          "message": "player must be enchanted"
+        }
+      ],
+      "skip": "Missing card definition: Curse of Misfortunes"
+    },
+    {
+      "name": "test_PutOntoBattlefieldAttachedToPlayer_LyndeCheerfulTormentor",
+      "lines": [808, 831],
+      "steps": [
+        {"give": "Lynde, Cheerful Tormentor", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Curse of Leeches", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Leeches", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Curse of Leeches"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must be attached to the player",
+            {"idOf": {"player": "Alice"}},
+            {"read": "getAttachedTo", "on": {"permanent": "Curse of Leeches"}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getAttachments", "on": {"player": "Alice"}, "args": []}, "args": [{"idOf": {"permanent": "Curse of Leeches"}}]},
+          "equals": true,
+          "message": "player must be enchanted"
+        }
+      ],
+      "skip": "Missing card definition: Lynde, Cheerful Tormentor"
+    },
+    {
+      "name": "test_CastFaceDown_GiftOfDoom",
+      "lines": [833, 851],
+      "steps": [
+        {"give": "Gift of Doom", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Doom using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "assert": "assertAttachedTo",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            "Grizzly Bears",
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Gift of Doom"
+    },
+    {
+      "name": "test_PutOntoBattlefieldTransformedAttachedToPlayer_AccursedWitch",
+      "lines": [853, 869],
+      "steps": [
+        {"give": "Accursed Witch", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Accursed Witch"]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must be attached to the player",
+            {"idOf": {"player": "Bob"}},
+            {"read": "getAttachedTo", "on": {"permanent": "Infectious Curse"}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getAttachments", "on": {"player": "Bob"}, "args": []}, "args": [{"idOf": {"permanent": "Infectious Curse"}}]},
+          "equals": true,
+          "message": "player must be enchanted"
+        }
+      ],
+      "skip": "Missing card definition: Accursed Witch"
+    },
+    {
+      "name": "test_PutOntoBattlefieldTransformedAttachedToPlayer_RadiantGrace",
+      "lines": [871, 894],
+      "steps": [
+        {"give": "Radiant Grace", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Radiant Grace", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must be attached to the player",
+            {"idOf": {"player": "Bob"}},
+            {"read": "getAttachedTo", "on": {"permanent": "Radiant Restraints"}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getAttachments", "on": {"player": "Bob"}, "args": []}, "args": [{"idOf": {"permanent": "Radiant Restraints"}}]},
+          "equals": true,
+          "message": "player must be enchanted"
+        }
+      ],
+      "skip": "Missing card definition: Radiant Grace"
+    },
+    {
+      "name": "test_PutOntoBattlefieldTransformedAttachedToPlayerWithoutCreatures_RadiantGrace",
+      "lines": [896, 918],
+      "steps": [
+        {"give": "Radiant Grace", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Radiant Grace", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must be attached to the player",
+            {"idOf": {"player": "Bob"}},
+            {"read": "getAttachedTo", "on": {"permanent": "Radiant Restraints"}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getAttachments", "on": {"player": "Bob"}, "args": []}, "args": [{"idOf": {"permanent": "Radiant Restraints"}}]},
+          "equals": true,
+          "message": "player must be enchanted"
+        }
+      ],
+      "skip": "Missing card definition: Radiant Grace"
+    },
+    {
+      "name": "test_PutOntoBattlefieldTransformedAttached_VengefulStrangler",
+      "lines": [920, 937],
+      "steps": [
+        {"give": "Vengeful Strangler", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Vengeful Strangler"]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, "Strangling Grasp", "Grizzly Bears", true]}
+      ],
+      "skip": "Missing card definition: Vengeful Strangler"
+    }
+  ],
+  "base": "public class AuraPutOntoBattlefieldTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

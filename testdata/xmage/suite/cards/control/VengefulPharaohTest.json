@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.control.VengefulPharaohTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/VengefulPharaohTest.java"
+  },
+  "tests": [
+    {
+      "name": "controlledByOtherBeforeGraveyardTriggerTest",
+      "lines": [15, 49],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Vengeful Pharaoh", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Vindicate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Control Magic", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Vengeful Pharaoh"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Control Magic", "target": "Vengeful Pharaoh"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Vindicate", "target": "Vengeful Pharaoh"},
+        {"turn": 4, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Vindicate", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Control Magic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Vengeful Pharaoh", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "card": "Vengeful Pharaoh", "equals": 1},
+        {"expectLife": "Alice", "equals": 18}
+      ],
+      "skip": "Missing card definition: Vengeful Pharaoh"
+    },
+    {
+      "name": "doubleTriggerTest",
+      "lines": [51, 102],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Vengeful Pharaoh", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tibalt, the Fiend-Blooded", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vindicate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Expedition Envoy", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Vindicate", "target": "Vengeful Pharaoh"},
+        {"turn": 2, "player": "Bob", "attackWith": "Expedition Envoy", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": "Tibalt, the Fiend-Blooded"},
+        {"player": "Alice", "choose": "Whenever combat damage"},
+        {"player": "Alice", "chooseTarget": "Expedition Envoy"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "currentGame.getStartingLife() - 2"}},
+        {"expectCount": "library", "player": "Alice", "card": "Vengeful Pharaoh", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Expedition Envoy", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vengeful Pharaoh"
+    }
+  ],
+  "base": "public class VengefulPharaohTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

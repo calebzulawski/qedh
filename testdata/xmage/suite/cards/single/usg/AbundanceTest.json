@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.single.usg.AbundanceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/usg/AbundanceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MultiCardDraw_UseOnFirstDeclineOnSecond",
+      "lines": [14, 52],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Abundance", "to": "Alice", "in": "battlefield"},
+        {"give": "Divination", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Divination"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Abundance"
+    },
+    {
+      "name": "test_OrderWithArchmageAscension_ApplyAbundanceFirst_SkipsArchmage",
+      "lines": [54, 89],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Abundance", "to": "Alice", "in": "battlefield"},
+        {"give": "Archmage Ascension", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Archmage Ascension", {"expression": "CounterType.QUEST"}, 6]},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"player": "Alice", "choose": "Abundance"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Abundance"
+    },
+    {
+      "name": "test_OrderWithArchmageAscension_DeclineAbundance_AppliesArchmage",
+      "lines": [91, 126],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Abundance", "to": "Alice", "in": "battlefield"},
+        {"give": "Archmage Ascension", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Archmage Ascension", {"expression": "CounterType.QUEST"}, 6]},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"player": "Alice", "choose": "Abundance"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Abundance"
+    }
+  ],
+  "base": "public class AbundanceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

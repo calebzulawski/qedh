@@ -1,0 +1,124 @@
+{
+  "class": "org.mage.test.cards.single.mh3.BirthingRitualTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/BirthingRitualTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_NoSacrifice",
+      "lines": [38, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "ritual"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 4},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding ritual"
+    },
+    {
+      "name": "test_Trigger_Sacrifice_NoChoice",
+      "lines": [57, 75],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "ritual"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 4},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding ritual"
+    },
+    {
+      "name": "test_Trigger_Sacrifice_Choice",
+      "lines": [77, 109],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "ritual"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "library", "count": 8},
+        {"give": "Centaur Courser", "to": "Alice", "in": "library", "count": 8},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Centaur Courser"},
+        {"turn": 3, "at": "first main", "check": "checkPermanentCount", "label": "3: Courser in play", "arguments": [{"player": "Alice"}, "Centaur Courser", 1]},
+        {"turn": 3, "at": "first main", "check": "checkGraveyardCount", "label": "3: Bears in graveyard", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"player": "Alice", "choose": "Centaur Courser"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Centaur Courser", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Centaur Courser", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Centaur Courser", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding ritual"
+    },
+    {
+      "name": "test_Trigger_Sacrifice_MVRestriction",
+      "lines": [111, 134],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "ritual"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Baneslayer Angel", "to": "Alice", "in": "library", "count": 4},
+        {"player": "Alice", "choose": "Elite Vanguard"},
+        {"player": "Alice", "choose": "Baneslayer Angel"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["should have failed to execute, as Baneslayer Angel is too high mv"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Select up to one creature card with mana value 2 or less\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about missing choice:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class BirthingRitualTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "ritual",
+      "type": "String",
+      "value": "Birthing Ritual",
+      "declaration": "private static final String ritual = \"Birthing Ritual\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

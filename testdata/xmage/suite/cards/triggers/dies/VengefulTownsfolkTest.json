@@ -1,0 +1,181 @@
+{
+  "class": "org.mage.test.cards.triggers.dies.VengefulTownsfolkTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/dies/VengefulTownsfolkTest.java"
+  },
+  "tests": [
+    {
+      "name": "testOnTokens",
+      "lines": [27, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "duneblast"}, "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"player": "Bob", "choose": {"ref": "townsfolk"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "duneblast"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "duneblast"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": {"expression": "1 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Missing card definition: Raise the Alarm"
+    },
+    {
+      "name": "testOnNonToken",
+      "lines": [52, 74],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "duneblast"}, "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Bob", "choose": {"ref": "townsfolk"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "duneblast"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "duneblast"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding townsfolk"
+    },
+    {
+      "name": "testTwoSeparateDestroy",
+      "lines": [76, 98],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": {"expression": "3 + 2"}, "toughness": {"expression": "3 + 2"}}
+      ],
+      "skip": "Missing card definition: Doom Blade"
+    },
+    {
+      "name": "testControllerMatters",
+      "lines": [100, 122],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Missing card definition: Doom Blade"
+    },
+    {
+      "name": "testDoubleSacrifice",
+      "lines": [124, 148],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Barter in Blood", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Barter in Blood"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Barter in Blood", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Missing card definition: Barter in Blood"
+    },
+    {
+      "name": "testReplacedDieEvent_Single",
+      "lines": [150, 172],
+      "steps": [
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Baba Lysaga, Night Witch", "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of the God-Pharaoh", "to": "Alice", "in": "battlefield"},
+        {"give": "Abandoned Sarcophagus", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice up to three"},
+        {"player": "Alice", "choose": "Angel of the God-Pharaoh"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Angel of the God-Pharaoh", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Baba Lysaga, Night Witch"
+    },
+    {
+      "name": "testReplacedDieEvent_Multiple",
+      "lines": [174, 198],
+      "steps": [
+        {"give": {"ref": "townsfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Baba Lysaga, Night Witch", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Angel of the God-Pharaoh", "to": "Alice", "in": "battlefield"},
+        {"give": "Abandoned Sarcophagus", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice up to three"},
+        {"player": "Alice", "choose": "Grizzly Bears^Angel of the God-Pharaoh"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Angel of the God-Pharaoh", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "townsfolk"}, "equals": 1},
+        {"expectStats": {"ref": "townsfolk"}, "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Missing card definition: Baba Lysaga, Night Witch"
+    }
+  ],
+  "base": "public class VengefulTownsfolkTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "townsfolk",
+      "type": "String",
+      "value": "Vengeful Townsfolk",
+      "declaration": "private static final String townsfolk = \"Vengeful Townsfolk\";"
+    },
+    {"lines": [25, 25], "name": "duneblast", "type": "String", "value": "Duneblast", "declaration": "private static final String duneblast = \"Duneblast\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,41 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.TamiyoUpriserCrownedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/TamiyoUpriserCrownedTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTamiyoUpriserCrowned",
+      "lines": [38, 73],
+      "steps": [
+        {"give": "Tamiyo, Upriser Crowned", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Serra Angel", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Segovian Angel", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Grakk the Pacifist", "to": "Dana", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Tamiyo, Upriser Crowned"},
+        {"turn": 2, "player": "Dana", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Dana", "attackWith": "Serra Angel", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Dana", "attackWith": "Segovian Angel", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever a creature deals combat damage to the monarch, its controller becomes the monarch.", "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Dana"}, "Grizzly Bears", {"expression": "CounterType.STUN"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Dana"}, "Serra Angel", {"expression": "CounterType.STUN"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Dana"}, "Segovian Angel", {"expression": "CounterType.STUN"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Dana"}, "Grakk the Pacifist", {"expression": "CounterType.STUN"}, 0]},
+        {"expectTapped": "Grizzly Bears", "equals": true},
+        {"expectTapped": "Serra Angel", "equals": true},
+        {"expectTapped": "Segovian Angel", "equals": false},
+        {"expectTapped": "Grakk the Pacifist", "equals": false}
+      ],
+      "skip": "Missing card definition: Tamiyo, Upriser Crowned"
+    }
+  ],
+  "base": "public class TamiyoUpriserCrownedTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

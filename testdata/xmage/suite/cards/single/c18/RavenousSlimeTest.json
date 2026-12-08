@@ -1,0 +1,44 @@
+{
+  "class": "org.mage.test.cards.single.c18.RavenousSlimeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c18/RavenousSlimeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRavenousSlime",
+      "lines": [15, 35],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Ravenous Slime", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Runeclaw Bear"]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Ravenous Slime ate Runeclaw Bear",
+          "arguments": [
+            {"player": "Alice"},
+            "Ravenous Slime",
+            3,
+            3
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Ravenous Slime"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Ravenous Slime", "with": "Centaur Courser"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Runeclaw Bear", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Centaur Courser", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ravenous Slime", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ravenous Slime"
+    }
+  ],
+  "base": "public class RavenousSlimeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

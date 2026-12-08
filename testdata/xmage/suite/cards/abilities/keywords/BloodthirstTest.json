@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.BloodthirstTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/BloodthirstTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormal",
+      "lines": [22, 35],
+      "steps": [
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Isao, Enlightened Bushi", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Isao, Enlightened Bushi"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Isao, Enlightened Bushi", "with": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Isao, Enlightened Bushi", "controller": "Bob", "power": 4, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 0}
+      ],
+      "skip": "Missing card definition: Isao, Enlightened Bushi"
+    },
+    {
+      "name": "testBloodlord",
+      "lines": [40, 72],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bloodlord of Vaasgoth", "to": "Alice", "in": "hand"},
+        {"give": "Barony Vampire", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodlord of Vaasgoth", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barony Vampire"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Barony Vampire", "equals": 1},
+        {"let": "baron", "type": "Permanent", "value": {"permanent": "Barony Vampire", "controllerId": {"player": "Alice"}}},
+        {"let": "bloodthirstFound", "type": "boolean", "value": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Ability ability : baron.getAbilities())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (ability instanceof BloodthirstAbility)",
+                    {"do": [{"upstream": "assignment_expression", "source": "bloodthirstFound = true"}, {"upstream": "break_statement", "source": "break;"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expect": {"ref": "bloodthirstFound"}, "equals": true, "message": "Baron Vampire is missing the bloodthirst ability"},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bloodlord of Vaasgoth", "equals": 1},
+        {"expectStats": "Bloodlord of Vaasgoth", "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Barony Vampire", "equals": 1},
+        {"expectStats": "Barony Vampire", "controller": "Alice", "power": 6, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Bloodlord of Vaasgoth"
+    }
+  ],
+  "base": "public class BloodthirstTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

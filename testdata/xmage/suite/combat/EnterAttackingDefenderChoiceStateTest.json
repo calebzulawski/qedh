@@ -1,0 +1,91 @@
+{
+  "class": "org.mage.test.combat.EnterAttackingDefenderChoiceStateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/EnterAttackingDefenderChoiceStateTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EnterAttacking_Tokens",
+      "lines": [59, 80],
+      "steps": [
+        {"give": "Hanweir Garrison", "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield"},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Hanweir Garrison", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {
+              "read": "asList",
+              "on": {"ref": "Arrays"},
+              "args": ["Hanweir Garrison 3, Human Token 2, Human Token 2", "Hanweir Garrison 3, Human Token 2, Human Token 2"]
+            },
+            {"ref": "battlefieldOnDefenderChoice"}
+          ]
+        },
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 2 - 2"}}
+      ],
+      "skip": "Missing card definition: Hanweir Garrison"
+    },
+    {
+      "name": "test_EnterAttacking_Cards",
+      "lines": [82, 119],
+      "steps": [
+        {"give": "Kira Nerys, Firebrand", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield"},
+        {"give": "Collected Company", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Collected Company"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Elite Vanguard"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever another creature you control enters"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {
+              "read": "asList",
+              "on": {"ref": "Arrays"},
+              "args": [
+                "Elite Vanguard 3, Grizzly Bears 3, Kira Nerys, Firebrand 5, Silvercoat Lion 3",
+                "Elite Vanguard 3, Grizzly Bears 3, Kira Nerys, Firebrand 5, Silvercoat Lion 3"
+              ]
+            },
+            {"ref": "battlefieldOnDefenderChoice"}
+          ]
+        },
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - (3 + 1) - (3 + 1)"}}
+      ],
+      "skip": "Missing card definition: Kira Nerys, Firebrand"
+    }
+  ],
+  "base": "public class EnterAttackingDefenderChoiceStateTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [39, 39],
+      "name": "battlefieldOnDefenderChoice",
+      "type": "List<String>",
+      "value": {"expression": "new ArrayList<>()"},
+      "declaration": "private final List<String> battlefieldOnDefenderChoice = new ArrayList<>();"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestComputerPlayer;", "import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

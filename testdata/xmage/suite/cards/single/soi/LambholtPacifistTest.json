@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.single.soi.LambholtPacifistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/soi/LambholtPacifistTest.java"
+  },
+  "tests": [
+    {
+      "name": "uncrewedVehicle_LambholtCannotAttack",
+      "lines": [25, 64],
+      "steps": [
+        {"let": "heartKiran", "type": "String", "value": "Heart of Kiran"},
+        {"let": "orni", "type": "String", "value": "Ornithopter"},
+        {"give": {"ref": "lambholt"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "heartKiran"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "orni"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lambholt"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "orni"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "lambholt"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerA must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have had error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "orni"}, "equals": 1},
+        {"expectTapped": {"ref": "lambholt"}, "equals": false},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding lambholt"
+    }
+  ],
+  "base": "public class LambholtPacifistTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "lambholt",
+      "type": "String",
+      "value": "Lambholt Pacifist",
+      "declaration": "private final String lambholt = \"Lambholt Pacifist\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

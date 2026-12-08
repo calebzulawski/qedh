@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.single.neo.KairiTheSwirlingSkyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/neo/KairiTheSwirlingSkyTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Return_MV6",
+      "lines": [26, 43],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "kairi"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Colossal Dreadmaw", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "kairi"}]},
+        {"player": "Alice", "chooseTarget": "Colossal Dreadmaw"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Colossal Dreadmaw", "equals": 1}
+      ],
+      "skip": "Missing card definition: Colossal Dreadmaw"
+    },
+    {
+      "name": "test_Return_MV4_MV0",
+      "lines": [45, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "kairi"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Abbey Griffin", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "kairi"}]},
+        {"player": "Alice", "chooseTarget": "Abbey Griffin^Memnite"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Abbey Griffin", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Abbey Griffin"
+    },
+    {
+      "name": "test_Cant_Return_MV7",
+      "lines": [66, 87],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "kairi"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Axebane Stag", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "kairi"}]},
+        {"player": "Alice", "chooseTarget": "Axebane Stag"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"let": "foundError", "type": "String", "value": ""},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (AssertionError e)",
+            {"do": [{"upstream": "assignment_expression", "source": "foundError = e.getMessage()"}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "PlayerA - Targets list was setup by addTarget with [Axebane Stag], but not used",
+            {"expression": "foundError.split(\"\\n\")[0]"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Axebane Stag"
+    }
+  ],
+  "base": "public class KairiTheSwirlingSkyTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "kairi",
+      "type": "String",
+      "value": "Kairi, the Swirling Sky",
+      "declaration": "private static final String kairi = \"Kairi, the Swirling Sky\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

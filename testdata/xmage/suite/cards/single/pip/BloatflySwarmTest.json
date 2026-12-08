@@ -1,0 +1,82 @@
+{
+  "class": "org.mage.test.cards.single.pip.BloatflySwarmTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/pip/BloatflySwarmTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Bolt",
+      "lines": [26, 44],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "swarm"}, "to": "Alice", "in": "hand"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "swarm"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "swarm"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "swarm"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.RAD"}, 3]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.RAD"}, 3]}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "test_Combat",
+      "lines": [46, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Concordant Crossroads", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swarm"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Brimstone Dragon", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Spider", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "swarm"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "swarm"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "swarm"}, "with": "Brimstone Dragon"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "swarm"}, "with": "Giant Spider"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "swarm"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.RAD"}, 5]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.RAD"}, 5]}
+      ],
+      "skip": "Missing card definition: Concordant Crossroads"
+    },
+    {
+      "name": "test_Combat_Small",
+      "lines": [72, 96],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Concordant Crossroads", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swarm"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Wind Drake", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Spider", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "swarm"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "swarm"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "swarm"}, "with": "Wind Drake"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "swarm"}, "with": "Giant Spider"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "swarm"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.RAD"}, 4]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.RAD"}, 4]}
+      ],
+      "skip": "Missing card definition: Concordant Crossroads"
+    }
+  ],
+  "base": "public class BloatflySwarmTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [24, 24], "name": "swarm", "type": "String", "value": "Bloatfly Swarm", "declaration": "private static final String swarm = \"Bloatfly Swarm\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

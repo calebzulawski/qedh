@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.targets.TargetRestrictionsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/targets/TargetRestrictionsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDreamLeashWorks",
+      "lines": [15, 42],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Dream Leash", "to": "Alice", "in": "hand"},
+        {"give": "Take into Custody", "to": "Alice", "in": "hand"},
+        {"give": "Sejiri Merfolk", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Take into Custody", "target": "Sejiri Merfolk"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dream Leash", "target": "Sejiri Merfolk"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dream Leash", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sejiri Merfolk", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Dream Leash"
+    },
+    {
+      "name": "testDreamLeashUntappingAsResponseToCast",
+      "lines": [44, 79],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Dream Leash", "to": "Alice", "in": "hand"},
+        {"give": "Take into Custody", "to": "Alice", "in": "hand"},
+        {"give": "Ornamental Courage", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Sejiri Merfolk", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Take into Custody", "target": "Sejiri Merfolk"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dream Leash", "target": "Sejiri Merfolk"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Ornamental Courage", "options": ["Sejiri Merfolk", "Dream Leash"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Take into Custody", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ornamental Courage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dream Leash", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sejiri Merfolk", "equals": 1},
+        {"expectStats": "Sejiri Merfolk", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Dream Leash"
+    }
+  ],
+  "base": "public class TargetRestrictionsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

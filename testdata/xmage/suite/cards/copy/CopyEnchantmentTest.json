@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.cards.copy.CopyEnchantmentTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/CopyEnchantmentTest.java"
+  },
+  "tests": [
+    {
+      "name": "copyNonAuraEnchantment",
+      "lines": [16, 39],
+      "steps": [
+        {"give": "Copy Enchantment", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Furnace Whelp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Crucible of Fire", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Copy Enchantment"},
+        {"player": "Alice", "choose": "Crucible of Fire"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Copy Enchantment", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Crucible of Fire", "equals": 1},
+        {"expectStats": "Furnace Whelp", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Copy Enchantment"
+    },
+    {
+      "name": "copyAuraEnchantment",
+      "lines": [41, 72],
+      "steps": [
+        {"give": "Inferno Fist", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Geist of the Moors", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Copy Enchantment", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inferno Fist", "target": "Geist of the Moors"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Copy Enchantment"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Inferno Fist"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Inferno Fist", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Copy Enchantment", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Inferno Fist", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Inferno Fist", "equals": 1},
+        {"expectStats": "Geist of the Moors", "controller": "Alice", "power": 5, "toughness": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 4, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Inferno Fist"
+    },
+    {
+      "name": "copySagaLandTest",
+      "lines": [74, 91],
+      "steps": [
+        {"give": "Urza's Saga", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Echoing Deeps", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Echoing Deeps"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Urza's Saga"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Urza's Saga", {"expression": "CardType.LAND"}, {"expression": "SubType.CAVE"}]},
+        {"assert": "assertType", "arguments": ["Urza's Saga", {"expression": "CardType.LAND"}, {"expression": "SubType.URZAS"}]},
+        {"assert": "assertType", "arguments": ["Urza's Saga", {"expression": "CardType.ENCHANTMENT"}, {"expression": "SubType.SAGA"}]},
+        {"expectTapped": "Urza's Saga", "equals": true},
+        {"assert": "assertCounterCount", "arguments": ["Urza's Saga", {"expression": "CounterType.LORE"}, 1]}
+      ],
+      "skip": "Missing card definition: Urza's Saga"
+    }
+  ],
+  "base": "public class CopyEnchantmentTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

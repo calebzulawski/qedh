@@ -1,0 +1,183 @@
+{
+  "class": "org.mage.test.cards.single.tdc.StewardOfTheHarvestTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tdc/StewardOfTheHarvestTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_GainActivatedAbilities",
+      "lines": [27, 53],
+      "steps": [
+        {"give": "Steward of the Harvest", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Steward of the Harvest"},
+        {"player": "Alice", "chooseTarget": "Forest^Island"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new GreenManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new BlueManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Steward of the Harvest", {"expression": "new GreenManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Steward of the Harvest", {"expression": "new BlueManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Balduvian Bears", {"expression": "new GreenManaAbility()"}, false]},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Balduvian Bears", {"expression": "new BlueManaAbility()"}, false]}
+      ],
+      "skip": "Missing card definition: Steward of the Harvest"
+    },
+    {
+      "name": "test_ExiledLandLeftExile_LoseItsAbilities",
+      "lines": [55, 85],
+      "steps": [
+        {"give": "Steward of the Harvest", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Pull from Eternity", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Steward of the Harvest"},
+        {"player": "Alice", "chooseTarget": "Forest^Island"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "forest",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "GreenManaAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "island",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "BlueManaAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Pull from Eternity", "target": "Forest"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new BlueManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new GreenManaAbility()"}, false]}
+      ],
+      "skip": "Missing card definition: Steward of the Harvest"
+    },
+    {
+      "name": "test_NewObject_OnlyLandsExiledWithIt",
+      "lines": [87, 117],
+      "steps": [
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"give": "Steward of the Harvest", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Steward of the Harvest"},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "first object: forest",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "GreenManaAbility.class"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "target blink", "options": ["Steward of the Harvest"]},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Island", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new BlueManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new GreenManaAbility()"}, false]}
+      ],
+      "skip": "Missing card definition: Steward of the Harvest"
+    },
+    {
+      "name": "test_Rollback_OnlyLandsOfRestoredGame",
+      "lines": [119, 153],
+      "steps": [
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"give": "Steward of the Harvest", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Steward of the Harvest"},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "first object: forest",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "GreenManaAbility.class"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "target blink", "options": ["Steward of the Harvest"]},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "new object: island",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "BlueManaAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "new object: no forest",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "GreenManaAbility.class"},
+            false
+          ]
+        },
+        {"call": "rollbackTurns", "arguments": [3, "end step", {"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Island", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new GreenManaAbility()"}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new BlueManaAbility()"}, false]}
+      ],
+      "skip": "Missing card definition: Steward of the Harvest"
+    }
+  ],
+  "base": "public class StewardOfTheHarvestTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

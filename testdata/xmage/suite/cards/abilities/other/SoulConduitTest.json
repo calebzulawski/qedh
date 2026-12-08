@@ -1,0 +1,45 @@
+{
+  "class": "org.mage.test.cards.abilities.other.SoulConduitTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/SoulConduitTest.java"
+  },
+  "tests": [
+    {
+      "name": "basicTwoPlayerGame_SoulConduitEffect",
+      "lines": [25, 55],
+      "steps": [
+        {"let": "liveFast", "type": "String", "value": "Live Fast"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": {"ref": "soulConduit"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "liveFast"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "liveFast"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "{6}"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "liveFast"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.ENERGY"}, 0]},
+        {"expectTapped": {"ref": "soulConduit"}, "equals": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Requires the scripted card binding soulConduit"
+    }
+  ],
+  "base": "public class SoulConduitTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "soulConduit",
+      "type": "String",
+      "value": "Soul Conduit",
+      "declaration": "private final String soulConduit = \"Soul Conduit\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

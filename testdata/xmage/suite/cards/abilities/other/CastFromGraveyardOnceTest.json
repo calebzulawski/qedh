@@ -1,0 +1,394 @@
+{
+  "class": "org.mage.test.cards.abilities.other.CastFromGraveyardOnceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/CastFromGraveyardOnceTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDanithaAllowsOneCast",
+      "lines": [33, 62],
+      "steps": [
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bonesplitter"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "kitesail"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "machete"}, "to": "Bob", "in": "graveyard"},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Raff Capashen, Ship's Mage", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "bonesplitter your turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + bonesplitter"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "kitesail your turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + kitesail"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "only your graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + machete"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "creature not permitted",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + creature"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kitesail"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "kitesail on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kitesail"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "no second cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + bonesplitter"},
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "not during opponent's turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + bonesplitter"},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "available next turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + bonesplitter"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "bonesplitter"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bonesplitter"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testDanithaMDFC",
+      "lines": [64, 79],
+      "steps": [
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "halvar"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "front not allowed",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + halvar"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "back allowed",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + sword"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sword"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sword"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding danitha"
+    },
+    {
+      "name": "testDanithaMorph",
+      "lines": [81, 98],
+      "steps": [
+        {"give": {"ref": "danitha"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "auraMorph"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "morph not allowed",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + auraMorph + \" using Morph\""},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "aura allowed",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + auraMorph"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "auraMorph"}, "options": [{"ref": "creature"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "auraMorph"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "creature"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding danitha"
+    },
+    {
+      "name": "testKaradorCastWithoutMorph",
+      "lines": [100, 115],
+      "steps": [
+        {"give": {"ref": "karador"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "saguArcher"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "with morph",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + saguArcher + \" using Morph\""},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "without morph",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + saguArcher"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "saguArcher"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "saguArcher"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding karador"
+    },
+    {
+      "name": "testKaradorCastWithMorph",
+      "lines": [117, 132],
+      "steps": [
+        {"give": {"ref": "karador"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "saguArcher"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "with morph",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + saguArcher + \" using Morph\""},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "without morph",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + saguArcher"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "saguArcher + \" using Morph\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Requires the scripted card binding karador"
+    },
+    {
+      "name": "testKaradorCastAdventure",
+      "lines": [134, 149],
+      "steps": [
+        {"give": {"ref": "karador"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "unicorn"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + unicorn"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "sorcery",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + rider"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "unicorn"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "unicorn"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding karador"
+    }
+  ],
+  "base": "public class CastFromGraveyardOnceTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "danitha",
+      "type": "String",
+      "value": "Danitha, New Benalia's Light",
+      "declaration": "private static final String danitha = \"Danitha, New Benalia's Light\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "bonesplitter",
+      "type": "String",
+      "value": "Bonesplitter",
+      "declaration": "private static final String bonesplitter = \"Bonesplitter\";"
+    },
+    {"lines": [20, 20], "name": "kitesail", "type": "String", "value": "Kitesail", "declaration": "private static final String kitesail = \"Kitesail\";"},
+    {
+      "lines": [21, 21],
+      "name": "machete",
+      "type": "String",
+      "value": "Trusty Machete",
+      "declaration": "private static final String machete = \"Trusty Machete\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "creature",
+      "type": "String",
+      "value": "Field Creeper",
+      "declaration": "private static final String creature = \"Field Creeper\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "halvar",
+      "type": "String",
+      "value": "Halvar, God of Battle",
+      "declaration": "private static final String halvar = \"Halvar, God of Battle\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "sword",
+      "type": "String",
+      "value": "Sword of the Realms",
+      "declaration": "private static final String sword = \"Sword of the Realms\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "auraMorph",
+      "type": "String",
+      "value": "Gift of Doom",
+      "declaration": "private static final String auraMorph = \"Gift of Doom\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "saguArcher",
+      "type": "String",
+      "value": "Sagu Archer",
+      "declaration": "private static final String saguArcher = \"Sagu Archer\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "unicorn",
+      "type": "String",
+      "value": "Lonesome Unicorn",
+      "declaration": "private static final String unicorn = \"Lonesome Unicorn\";"
+    },
+    {"lines": [28, 28], "name": "rider", "type": "String", "value": "Rider in Need", "declaration": "private static final String rider = \"Rider in Need\";"},
+    {
+      "lines": [30, 30],
+      "name": "karador",
+      "type": "String",
+      "value": "Karador, Ghost Chieftain",
+      "declaration": "private static final String karador = \"Karador, Ghost Chieftain\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

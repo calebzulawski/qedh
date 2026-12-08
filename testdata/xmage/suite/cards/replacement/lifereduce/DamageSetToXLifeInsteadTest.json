@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.replacement.lifereduce.DamageSetToXLifeInsteadTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/lifereduce/DamageSetToXLifeInsteadTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDirectDamage",
+      "lines": [20, 36],
+      "steps": [
+        {"give": "Lava Axe", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elderscale Wurm", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lava Axe", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 7}
+      ],
+      "skip": "Missing card definition: Lava Axe"
+    },
+    {
+      "name": "testLessLifeTotal",
+      "lines": [42, 62],
+      "steps": [
+        {"give": "Lava Axe", "to": "Alice", "in": "hand"},
+        {"give": "Bump in the Night", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elderscale Wurm", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bump in the Night", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lava Axe", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Lava Axe"
+    },
+    {
+      "name": "testWorshipWithCreature",
+      "lines": [68, 84],
+      "steps": [
+        {"give": "Volcanic Hammer", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Worship", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Hammer", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volcanic Hammer"
+    },
+    {
+      "name": "testWorshipWithoutCreature",
+      "lines": [90, 107],
+      "steps": [
+        {"give": "Volcanic Hammer", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Worship", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volcanic Hammer", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "-1"}},
+        {"expect": {"read": "isInGame", "on": {"player": "Bob"}, "args": []}, "equals": false, "message": "PlayerB should be dead"}
+      ],
+      "skip": "Missing card definition: Volcanic Hammer"
+    }
+  ],
+  "base": "public class DamageSetToXLifeInsteadTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

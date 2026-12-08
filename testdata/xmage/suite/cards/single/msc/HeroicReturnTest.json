@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.msc.HeroicReturnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/HeroicReturnTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Attacked_CostReducedAndHeroGetsCounters",
+      "lines": [36, 54],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "heroicReturn"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "hero"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": {"ref": "heroicReturn"}, "options": [{"ref": "hero"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hero"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "hero"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding heroicReturn"
+    },
+    {
+      "name": "test_Attacked_NonHeroGetsNoCounters",
+      "lines": [56, 73],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "heroicReturn"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": {"ref": "heroicReturn"}, "options": [{"ref": "lion"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "lion"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding heroicReturn"
+    }
+  ],
+  "base": "public class HeroicReturnTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "heroicReturn",
+      "type": "String",
+      "value": "Heroic Return",
+      "declaration": "private static final String heroicReturn = \"Heroic Return\";"
+    },
+    {"lines": [19, 19], "name": "hero", "type": "String", "value": "Agent of Atlas", "declaration": "private static final String hero = \"Agent of Atlas\";"},
+    {"lines": [20, 20], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

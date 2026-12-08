@@ -1,0 +1,110 @@
+{
+  "class": "org.mage.test.cards.targets.attacking.ReselectDefenderAttackedByTargetEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/targets/attacking/ReselectDefenderAttackedByTargetEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSingleTarget",
+      "lines": [21, 45],
+      "steps": [
+        {"give": {"ref": "LION"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "SIGNPOST"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "PLANESWALKER"}, "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "LION"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "SIGNPOST"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"ref": "LION"}},
+        {"player": "Bob", "chooseTarget": {"ref": "PLANESWALKER"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "PLANESWALKER"}, {"expression": "CounterType.LOYALTY"}, 1]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding LION"
+    },
+    {
+      "name": "testBattle",
+      "lines": [47, 73],
+      "steps": [
+        {"give": {"ref": "LION"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "BATTLE"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "SIGNPOST"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "BATTLE"}, "to": "Bob", "in": "battlefield"},
+        {"player": "Bob", "choose": "PlayerC"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "LION"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "SIGNPOST"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"ref": "LION"}},
+        {"player": "Bob", "chooseTarget": {"ref": "BATTLE"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "BATTLE"}, {"expression": "CounterType.DEFENSE"}, 2]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding LION"
+    },
+    {
+      "name": "testAvoidRestrictions",
+      "lines": [78, 104],
+      "steps": [
+        {"give": {"ref": "LION"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "SIGNPOST"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "PLANESWALKER"}, "to": "Charlie", "in": "battlefield"},
+        {"give": {"ref": "ARCHON"}, "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "LION"}, "defender": {"ref": "PLANESWALKER"}},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "SIGNPOST"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"ref": "LION"}},
+        {"player": "Bob", "chooseTarget": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Charlie", "equals": 18},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "PLANESWALKER"}, {"expression": "CounterType.LOYALTY"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding LION"
+    }
+  ],
+  "base": "public class ReselectDefenderAttackedByTargetEffectTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [12, 12],
+      "name": "SIGNPOST",
+      "type": "String",
+      "value": "Misleading Signpost",
+      "declaration": "private static final String SIGNPOST = \"Misleading Signpost\";"
+    },
+    {"lines": [13, 13], "name": "LION", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String LION = \"Silvercoat Lion\";"},
+    {
+      "lines": [14, 14],
+      "name": "PLANESWALKER",
+      "type": "String",
+      "value": "Teferi, Master of Time",
+      "declaration": "private static final String PLANESWALKER = \"Teferi, Master of Time\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "BATTLE",
+      "type": "String",
+      "value": "Invasion of Segovia",
+      "declaration": "private static final String BATTLE = \"Invasion of Segovia\";"
+    },
+    {
+      "lines": [16, 16],
+      "name": "ARCHON",
+      "type": "String",
+      "value": "Blazing Archon",
+      "declaration": "private static final String ARCHON = \"Blazing Archon\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.cards.single.mh2.UrzasSagaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh2/UrzasSagaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SimplePlay",
+      "lines": [22, 53],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Black Lotus", "to": "Alice", "in": "library"},
+        {"give": "Plateau", "to": "Alice", "in": "library", "count": 2},
+        {"give": {"ref": "saga"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Sol Ring", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "saga"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sol Ring"},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "after first token creation",
+          "arguments": [
+            {"player": "Alice"},
+            "Construct Token",
+            1
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{2}"},
+        {"player": "Alice", "chooseTarget": "Black Lotus"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "saga"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Black Lotus", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Construct Token", "equals": 2},
+        {"expectStats": "Construct Token", "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Black Lotus"
+    }
+  ],
+  "base": "public class UrzasSagaTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "saga", "type": "String", "value": "Urza's Saga", "declaration": "private static final String saga = \"Urza's Saga\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

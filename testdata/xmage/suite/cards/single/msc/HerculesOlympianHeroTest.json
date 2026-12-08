@@ -1,0 +1,109 @@
+{
+  "class": "org.mage.test.cards.single.msc.HerculesOlympianHeroTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/HerculesOlympianHeroTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Attacks_PutsCounterAndGainsIndestructible",
+      "lines": [27, 46],
+      "steps": [
+        {"give": "Hercules, Olympian Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Hercules, Olympian Hero"},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": "Doom Blade", "target": "Hercules, Olympian Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hercules, Olympian Hero", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Hercules, Olympian Hero", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hercules, Olympian Hero", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Hercules, Olympian Hero"
+    },
+    {
+      "name": "test_Attacks_SurvivesLethalDamage",
+      "lines": [48, 68],
+      "steps": [
+        {"give": "Hercules, Olympian Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Char", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Hercules, Olympian Hero"},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "cast": "Char", "target": "Hercules, Olympian Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Hercules, Olympian Hero",
+            {"expression": "CounterType.P1P1"},
+            {"expression": "1 + 4"}
+          ]
+        },
+        {"expectStats": "Hercules, Olympian Hero", "controller": "Alice", "power": 8, "toughness": 8},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hercules, Olympian Hero", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 8"}}
+      ],
+      "skip": "Missing card definition: Hercules, Olympian Hero"
+    },
+    {
+      "name": "test_DealtDamage_PutsThatManyCounters",
+      "lines": [70, 87],
+      "steps": [
+        {"give": "Hercules, Olympian Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Shock", "target": "Hercules, Olympian Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hercules, Olympian Hero", {"expression": "CounterType.P1P1"}, 2]},
+        {"expectStats": "Hercules, Olympian Hero", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hercules, Olympian Hero", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hercules, Olympian Hero"
+    },
+    {
+      "name": "test_DealtDamage_OnlyFirstTimeEachTurn",
+      "lines": [89, 108],
+      "steps": [
+        {"give": "Hercules, Olympian Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Shock", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Shock", "target": "Hercules, Olympian Hero"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Shock", "target": "Hercules, Olympian Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hercules, Olympian Hero", {"expression": "CounterType.P1P1"}, 2]},
+        {"expectStats": "Hercules, Olympian Hero", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hercules, Olympian Hero", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hercules, Olympian Hero"
+    },
+    {
+      "name": "test_DealtDamage_DiesBeforeTheCounters",
+      "lines": [110, 127],
+      "steps": [
+        {"give": "Hercules, Olympian Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Hercules, Olympian Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hercules, Olympian Hero", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hercules, Olympian Hero", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hercules, Olympian Hero"
+    }
+  ],
+  "base": "public class HerculesOlympianHeroTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

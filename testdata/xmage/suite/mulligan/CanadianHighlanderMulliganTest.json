@@ -1,0 +1,637 @@
+{
+  "class": "org.mage.test.mulligan.CanadianHighlanderMulliganTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/mulligan/CanadianHighlanderMulliganTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCanadianHighlanderMulligan_NoMulligan",
+      "lines": [14, 27],
+      "uses": [
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(MulliganType.CANADIAN_HIGHLANDER, 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testCanadianHighlanderMulligan_OneMulligan",
+      "lines": [29, 58],
+      "uses": [
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(MulliganType.CANADIAN_HIGHLANDER, 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "scry", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "scry",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"call": "add", "on": {"ref": "scry"}, "arguments": [{"read": "getLibraryTopCard", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "scry"}, {"expression": "new HashSet<>(scenario.getNTopOfLibrary(1))"}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testCanadianHighlanderMulligan_OneMulligan_Scry",
+      "lines": [60, 89],
+      "uses": [
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(MulliganType.CANADIAN_HIGHLANDER, 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "scry", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "scry",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"call": "add", "on": {"ref": "scry"}, "arguments": [{"read": "getLibraryTopCard", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(26, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "scry"}, {"expression": "new HashSet<>(scenario.getNBottomOfLibrary(1))"}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testCanadianHighlanderMulligan_TwoMulligan",
+      "lines": [91, 130],
+      "uses": [
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(MulliganType.CANADIAN_HIGHLANDER, 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand3", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "scry", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(21, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(28, 6))"}]},
+                {"call": "addAll", "on": {"ref": "hand3"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "scry",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(21, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(28, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"call": "add", "on": {"ref": "scry"}, "arguments": [{"read": "getLibraryTopCard", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(21, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(28, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "scry"}, {"expression": "new HashSet<>(scenario.getNTopOfLibrary(1))"}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testCanadianHighlanderMulligan_ThreeMulligan",
+      "lines": [132, 183],
+      "uses": [
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(MulliganType.CANADIAN_HIGHLANDER, 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand3", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand4", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "scry", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(27, 7))"}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(21, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(28, 6))"}]},
+                {"call": "addAll", "on": {"ref": "hand3"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(16, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(23, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(29, 6))"}]},
+                {"call": "addAll", "on": {"ref": "hand4"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "scry",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(16, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(23, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(29, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand4"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"call": "add", "on": {"ref": "scry"}, "arguments": [{"read": "getLibraryTopCard", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(16, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(23, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(29, 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand4"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "scry"}, {"expression": "new HashSet<>(scenario.getNTopOfLibrary(1))"}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testCanadianHighlanderMulligan_AlwaysMulligan",
+      "lines": [185, 247],
+      "uses": [
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(MulliganType.CANADIAN_HIGHLANDER, 0)"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [3, 37]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [3, 37]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [2, 38]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [2, 38]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [1, 39]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [1, 39]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "scry",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [0, 40]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {"parameters": "()", "do": [{"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [0, 40]}]}
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    }
+  ],
+  "base": "public class CanadianHighlanderMulliganTest extends MulliganTestBase"
+}

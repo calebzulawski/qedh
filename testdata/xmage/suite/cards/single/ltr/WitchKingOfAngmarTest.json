@@ -1,0 +1,112 @@
+{
+  "class": "org.mage.test.cards.single.ltr.WitchKingOfAngmarTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/WitchKingOfAngmarTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Sacrifice",
+      "lines": [18, 48],
+      "steps": [
+        {"let": "watchwolf", "type": "String", "value": "Watchwolf"},
+        {"let": "swallower", "type": "String", "value": "Simic Sky Swallower"},
+        {"give": {"ref": "witchKing"}, "to": "Alice", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 5},
+        {"give": {"ref": "watchwolf"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "swallower"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Nivix Cyclops", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "watchwolf"}},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "swallower"}},
+        {
+          "turn": 2,
+          "at": "combat damage",
+          "check": "checkStackObject",
+          "label": "Sacrifice trigger check",
+          "arguments": [
+            {"player": "Bob"},
+            "Whenever one or more creatures deal combat damage to you",
+            1
+          ]
+        },
+        {"player": "Bob", "choose": {"ref": "watchwolf"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check ring bear",
+            2,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"assert": "Then non-null", "arguments": [{"read": "getRingBearer", "on": {"player": "Alice"}, "args": [{"ref": "game"}]}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"ref": "witchKing"},
+                    {"read": "getName", "on": {"read": "getRingBearer", "on": {"player": "Alice"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {"assert": "Then null", "arguments": [{"read": "getRingBearer", "on": {"player": "Bob"}, "args": [{"ref": "game"}]}]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 6"}},
+        {"expectCount": "battlefield", "player": "Bob", "equals": {"expression": "3 - 1"}}
+      ],
+      "skip": "Missing card definition: Nivix Cyclops"
+    },
+    {
+      "name": "testIndestructible",
+      "lines": [50, 69],
+      "steps": [
+        {"give": {"ref": "witchKing"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard a card:"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "witchKing"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectTapped": {"ref": "witchKing"}, "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 4},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "untap"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "witchKing"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding witchKing"
+    }
+  ],
+  "base": "public class WitchKingOfAngmarTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "witchKing",
+      "type": "String",
+      "value": "Witch-king of Angmar",
+      "declaration": "static final String witchKing = \"Witch-king of Angmar\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

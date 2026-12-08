@@ -1,0 +1,284 @@
+{
+  "class": "org.mage.test.cards.single.frc.TheUrSphinxTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/frc/TheUrSphinxTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Eminence_CommandZone",
+      "lines": [27, 47],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "command zone"},
+        {"give": {"ref": "curator"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "talrand"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Sphinx costs 1 less",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + curator"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "non-Sphinx costs full",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + talrand"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curator"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, {"ref": "urSphinx"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "curator"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "talrand"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    },
+    {
+      "name": "test_Eminence_Battlefield",
+      "lines": [49, 67],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "curator"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "talrand"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Sphinx costs 1 less",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + curator"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "non-Sphinx costs full",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + talrand"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curator"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "curator"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "talrand"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    },
+    {
+      "name": "test_OneSphinxAttacks_EachPlayerMillsOne_CastOnePerPlayer",
+      "lines": [69, 108],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "library"},
+        {"empty": "library", "of": "Bob"},
+        {"give": {"ref": "island"}, "to": "Bob", "in": "library"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "library"},
+        {"empty": "library", "of": "Charlie"},
+        {"give": {"ref": "island"}, "to": "Charlie", "in": "library"},
+        {"give": {"ref": "forest"}, "to": "Charlie", "in": "library"},
+        {"empty": "library", "of": "Dana"},
+        {"give": {"ref": "island"}, "to": "Dana", "in": "library"},
+        {"give": {"ref": "runeclaw"}, "to": "Dana", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "urSphinx"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 10"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "runeclaw"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": {"ref": "forest"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "library", "player": "Charlie", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "library", "player": "Dana", "card": {"ref": "island"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    },
+    {
+      "name": "test_TwoSphinxesAttack_EachPlayerMillsTwo_OnlyOneCastPerPlayer",
+      "lines": [110, 150],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "curator"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "library"},
+        {"empty": "library", "of": "Bob"},
+        {"give": {"ref": "island"}, "to": "Bob", "in": "library", "count": 3},
+        {"empty": "library", "of": "Charlie"},
+        {"give": {"ref": "forest"}, "to": "Charlie", "in": "library", "count": 3},
+        {"empty": "library", "of": "Dana"},
+        {"give": {"ref": "island"}, "to": "Dana", "in": "library"},
+        {"give": {"ref": "forest"}, "to": "Dana", "in": "library", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "urSphinx"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "curator"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "bears"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 10 - 4"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lion"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "island"}, "equals": 2},
+        {"expectCount": "graveyard", "player": "Charlie", "card": {"ref": "forest"}, "equals": 2},
+        {"expectCount": "graveyard", "player": "Dana", "card": {"ref": "forest"}, "equals": 2},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "library", "player": "Charlie", "card": {"ref": "forest"}, "equals": 1},
+        {"expectCount": "library", "player": "Dana", "card": {"ref": "island"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    },
+    {
+      "name": "test_OnlyLandsMilled_NothingToCast",
+      "lines": [152, 180],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "forest"}, "to": "Alice", "in": "library", "count": 2},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "library"},
+        {"empty": "library", "of": "Bob"},
+        {"give": {"ref": "island"}, "to": "Bob", "in": "library", "count": 2},
+        {"empty": "library", "of": "Charlie"},
+        {"give": {"ref": "forest"}, "to": "Charlie", "in": "library", "count": 2},
+        {"empty": "library", "of": "Dana"},
+        {"give": {"ref": "island"}, "to": "Dana", "in": "library", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "urSphinx"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "forest"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": {"ref": "forest"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Dana", "card": {"ref": "island"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "forest"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    },
+    {
+      "name": "test_ChooseNotToCast",
+      "lines": [182, 214],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "library"},
+        {"empty": "library", "of": "Bob"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "library"},
+        {"empty": "library", "of": "Charlie"},
+        {"give": {"ref": "runeclaw"}, "to": "Charlie", "in": "library"},
+        {"empty": "library", "of": "Dana"},
+        {"give": {"ref": "forest"}, "to": "Dana", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "urSphinx"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lion"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "runeclaw"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": {"ref": "runeclaw"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Dana", "card": {"ref": "forest"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    },
+    {
+      "name": "test_NonSphinxAttacks_NoTrigger",
+      "lines": [216, 237],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "urSphinx"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "lion"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "swamp"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding urSphinx"
+    }
+  ],
+  "base": "public class TheUrSphinxTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "urSphinx",
+      "type": "String",
+      "value": "The Ur-Sphinx",
+      "declaration": "private static final String urSphinx = \"The Ur-Sphinx\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "curator",
+      "type": "String",
+      "value": "Curator of Mysteries",
+      "declaration": "private static final String curator = \"Curator of Mysteries\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "talrand",
+      "type": "String",
+      "value": "Talrand, Sky Summoner",
+      "declaration": "private static final String talrand = \"Talrand, Sky Summoner\";"
+    },
+    {"lines": [20, 20], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [21, 21], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {
+      "lines": [22, 22],
+      "name": "runeclaw",
+      "type": "String",
+      "value": "Runeclaw Bear",
+      "declaration": "private static final String runeclaw = \"Runeclaw Bear\";"
+    },
+    {"lines": [23, 23], "name": "forest", "type": "String", "value": "Forest", "declaration": "private static final String forest = \"Forest\";"},
+    {"lines": [24, 24], "name": "island", "type": "String", "value": "Island", "declaration": "private static final String island = \"Island\";"},
+    {"lines": [25, 25], "name": "swamp", "type": "String", "value": "Swamp", "declaration": "private static final String swamp = \"Swamp\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

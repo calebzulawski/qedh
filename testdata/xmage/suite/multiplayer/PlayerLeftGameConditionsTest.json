@@ -1,0 +1,263 @@
+{
+  "class": "org.mage.test.multiplayer.PlayerLeftGameConditionsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/PlayerLeftGameConditionsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpponentHasNoCardsInHand_AvatarOfWill",
+      "lines": [35, 64],
+      "steps": [
+        {"give": "Avatar of Will", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Avatar of Will", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Avatar of Will", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Avatar of Will"
+    },
+    {
+      "name": "test_OpponentHasMoreLife_LinvalaThePreserver",
+      "lines": [66, 93],
+      "steps": [
+        {"give": "Linvala, the Preserver", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"startingLife": "Alice", "amount": 10},
+        {"startingLife": "Charlie", "amount": 5},
+        {"startingLife": "Dana", "amount": 5},
+        {"call": "concede", "arguments": [1, "first main", {"player": "Bob"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Linvala, the Preserver"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Linvala, the Preserver", "equals": 1},
+        {"expectLife": "Alice", "equals": 10}
+      ],
+      "skip": "Missing card definition: Linvala, the Preserver"
+    },
+    {
+      "name": "test_PlayerWithTheMostLife_Dethrone",
+      "lines": [95, 120],
+      "steps": [
+        {"give": "Marchesa's Emissary", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Alice", "amount": 5},
+        {"startingLife": "Charlie", "amount": 10},
+        {"startingLife": "Dana", "amount": 15},
+        {"call": "concede", "arguments": [1, "first main", {"player": "Bob"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Marchesa's Emissary", "defender": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Marchesa's Emissary", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Dana", "equals": {"expression": "15 - 3"}}
+      ],
+      "skip": "Missing card definition: Marchesa's Emissary"
+    },
+    {
+      "name": "test_ControlsFewerThanEachOpponent_EvenTheOdds",
+      "lines": [122, 154],
+      "steps": [
+        {"give": "Even the Odds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Even the Odds", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Even the Odds", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Even the Odds"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Even the Odds"
+    },
+    {
+      "name": "test_RepayInKind",
+      "lines": [156, 185],
+      "steps": [
+        {"give": "Repay in Kind", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"startingLife": "Charlie", "amount": 10},
+        {"startingLife": "Dana", "amount": 15},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Repay in Kind"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 10},
+        {"expectLife": "Charlie", "equals": 10},
+        {"expectLife": "Dana", "equals": 10}
+      ],
+      "skip": "Missing card definition: Repay in Kind"
+    },
+    {
+      "name": "test_ScourgeOfTheSkyclaves",
+      "lines": [187, 214],
+      "steps": [
+        {"give": "Scourge of the Skyclaves", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 5"}},
+        {"startingLife": "Alice", "amount": 15},
+        {"startingLife": "Charlie", "amount": 10},
+        {"startingLife": "Dana", "amount": 12},
+        {"call": "concede", "arguments": [1, "first main", {"player": "Bob"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Scourge of the Skyclaves"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Scourge of the Skyclaves", "controller": "Alice", "power": {"expression": "20 - 15"}, "toughness": {"expression": "20 - 15"}}
+      ],
+      "skip": "Missing card definition: Scourge of the Skyclaves"
+    },
+    {
+      "name": "test_BreenaTheDemagogue",
+      "lines": [216, 245],
+      "steps": [
+        {"give": "Breena, the Demagogue", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Breena, the Demagogue", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Breena, the Demagogue"
+    }
+  ],
+  "base": "public class PlayerLeftGameConditionsTest extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

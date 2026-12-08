@@ -1,0 +1,39 @@
+{
+  "class": "org.mage.test.cards.single.who.CrackInTimeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/CrackInTimeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileUntilLeaves",
+      "lines": [13, 46],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Crack in Time", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crack in Time"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "on etb Balduvian", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "on etb Grizzly", "arguments": [{"player": "Bob"}, "Grizzly Bears", 0]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 3, "at": "beginning of combat", "check": "checkExileCount", "label": "on main Balduvian", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"turn": 3, "at": "beginning of combat", "check": "checkExileCount", "label": "on main Grizzly", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Crack in Time"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Crack in Time"
+    }
+  ],
+  "base": "public class CrackInTimeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

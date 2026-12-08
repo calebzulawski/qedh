@@ -1,0 +1,128 @@
+{
+  "class": "org.mage.test.cards.single.woe.AlelaCunningConquerorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/AlelaCunningConquerorTest.java"
+  },
+  "tests": [
+    {
+      "name": "attackSinglePlayer",
+      "lines": [44, 62],
+      "uses": ["org.mage.test.multiplayer.MultiplayerTriggerTest"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "alela"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pestermite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "carp"}, "to": "Charlie", "in": "battlefield"},
+        {"give": {"ref": "devoted"}, "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "alela"}, "defender": {"player": "Charlie"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "pestermite"}, "defender": {"player": "Charlie"}},
+        {"player": "Alice", "chooseTarget": {"ref": "carp"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertGoadedByPlayer", "arguments": [{"ref": "carp"}, {"player": "Alice"}]},
+        {"expectLife": "Charlie", "equals": {"expression": "40 - 2 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding alela"
+    },
+    {
+      "name": "attackTwoPlayers",
+      "lines": [64, 83],
+      "uses": ["org.mage.test.multiplayer.MultiplayerTriggerTest"],
+      "steps": [
+        {"strictChoices": false},
+        {"give": {"ref": "alela"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pestermite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "carp"}, "to": "Charlie", "in": "battlefield"},
+        {"give": {"ref": "devoted"}, "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "alela"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "pestermite"}, "defender": {"player": "Dana"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertGoadedByPlayer", "arguments": [{"ref": "bears"}, {"player": "Alice"}]},
+        {"assert": "assertGoadedByPlayer", "arguments": [{"ref": "devoted"}, {"player": "Alice"}]},
+        {"expectLife": "Bob", "equals": {"expression": "40 - 2"}},
+        {"expectLife": "Dana", "equals": {"expression": "40 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding alela"
+    },
+    {
+      "name": "attackWithNotAFaerie",
+      "lines": [85, 104],
+      "uses": ["org.mage.test.multiplayer.MultiplayerTriggerTest"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "alela"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "stormCrow"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "carp"}, "to": "Charlie", "in": "battlefield"},
+        {"give": {"ref": "devoted"}, "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "alela"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "stormCrow"}, "defender": {"player": "Dana"}},
+        {"player": "Alice", "chooseTarget": {"ref": "bears"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertGoadedByPlayer", "arguments": [{"ref": "bears"}, {"player": "Alice"}]},
+        {"expectLife": "Bob", "equals": {"expression": "40 - 2"}},
+        {"expectLife": "Dana", "equals": {"expression": "40 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding alela"
+    },
+    {
+      "name": "testMultiplayerAttackStinkdrinkerBanditTrigger",
+      "lines": [29, 50],
+      "definedIn": "org.mage.test.multiplayer.MultiplayerTriggerTest",
+      "uses": ["org.mage.test.multiplayer.MultiplayerTriggerTest"],
+      "steps": [
+        {"let": "pestermite", "type": "String", "value": "Pestermite"},
+        {"let": "stinkdrinker", "type": "String", "value": "Stinkdrinker Bandit"},
+        {"give": {"ref": "stinkdrinker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pestermite"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "pestermite"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "stinkdrinker"}, "defender": {"player": "Charlie"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "stinkdrinker"}, "controller": "Alice", "power": 4, "toughness": 2},
+        {"expectStats": {"ref": "pestermite"}, "controller": "Alice", "power": 4, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding stinkdrinker"
+    }
+  ],
+  "base": "public class AlelaCunningConquerorTest extends MultiplayerTriggerTest",
+  "context": [
+    {
+      "lines": [27, 27],
+      "name": "alela",
+      "type": "String",
+      "value": "Alela, Cunning Conqueror",
+      "declaration": "private static final String alela = \"Alela, Cunning Conqueror\";"
+    },
+    {
+      "lines": [30, 30],
+      "name": "pestermite",
+      "type": "String",
+      "value": "Pestermite",
+      "declaration": "private static final String pestermite = \"Pestermite\";"
+    },
+    {"lines": [32, 32], "name": "stormCrow", "type": "String", "value": "Storm Crow", "declaration": "private static final String stormCrow = \"Storm Crow\";"},
+    {"lines": [35, 35], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [38, 38], "name": "carp", "type": "String", "value": "Ancient Carp", "declaration": "private static final String carp = \"Ancient Carp\";"},
+    {"lines": [41, 41], "name": "devoted", "type": "String", "value": "Devoted Hero", "declaration": "private static final String devoted = \"Devoted Hero\";"},
+    {
+      "helper": "private void assertGoadedByPlayer(String attacker, TestPlayer player)",
+      "lines": [106, 112],
+      "steps": [
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "attacker"}}},
+        {
+          "expect": {"read": "contains", "on": {"read": "getGoadingPlayers", "on": {"ref": "permanent"}, "args": []}, "args": [{"idOf": {"ref": "player"}}]},
+          "equals": true,
+          "message": {"expression": "\"Creature should be goaded by \" + player.getName()"}
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.multiplayer.MultiplayerTriggerTest;", "import org.mage.test.player.TestPlayer;"]
+}

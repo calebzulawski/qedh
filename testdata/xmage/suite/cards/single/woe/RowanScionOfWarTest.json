@@ -1,0 +1,923 @@
+{
+  "class": "org.mage.test.cards.single.woe.RowanScionOfWarTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/RowanScionOfWarTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReducesBlackSpellCost",
+      "lines": [14, 39],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bog Wraith", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bog Wraith"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bog Wraith", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 1]}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_ReducesRedSpellCost",
+      "lines": [41, 66],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_BlackAndRedSpell_ReducedOnce",
+      "lines": [68, 100],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Rakdos Ragemutt", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "black and red spell reduced once, still needs {1}{B}{R}",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Rakdos Ragemutt",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Wastes"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rakdos Ragemutt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rakdos Ragemutt", "equals": 1},
+        {"expectTapped": "Wastes", "equals": true}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotReduceNonBlackNonRedSpell",
+      "lines": [102, 129],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Air Elemental", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "blue spell not reduced by Rowan",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Air Elemental",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Air Elemental", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotReduceColorlessSpell",
+      "lines": [131, 158],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Juggernaut", "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "colorless spell not reduced by Rowan",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Juggernaut",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Juggernaut", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotReduceDevoidRedSpell",
+      "lines": [160, 188],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vile Aggregate", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "devoid spell with {R} in mana cost is colorless and not reduced",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Vile Aggregate",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Vile Aggregate", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_SplitCard_ReducesOnlyRedHalf",
+      "lines": [190, 225],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fire // Ice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "blue half Ice not reduced by Rowan",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ice",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fire"},
+        {"player": "Alice", "assignTo": {"player": "Bob"}, "amount": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 0]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotReduceColoredMana",
+      "lines": [227, 262],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "colored mana {R} cannot be reduced even with {6} discount",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hill Giant",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_LifeGainedDoesNotOffsetLifeLost",
+      "lines": [264, 300],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Chaplain's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chaplain's Blessing"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 5 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_LifeLossFromNonDamageEffect",
+      "lines": [302, 326],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Sign in Blood", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Scathe Zombies", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sign in Blood", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scathe Zombies"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Scathe Zombies", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotChangeManaValue",
+      "lines": [328, 360],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Disdainful Stroke", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Hill Giant"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Disdainful Stroke", "options": ["Hill Giant", "Hill Giant"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_OpponentLifeLostDoesNotCount",
+      "lines": [362, 390],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "opponent's life loss gives no discount",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hill Giant",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotReduceOpponentSpells",
+      "lines": [392, 419],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Searing Spear", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "opponent's red spell not reduced by Rowan",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Searing Spear",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Bob", "card": "Searing Spear", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_DoesNotReduceActivatedAbilityCost",
+      "lines": [421, 449],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Shivan Hellkite", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "activated ability of red creature not reduced by Rowan",
+          "arguments": [
+            {"player": "Alice"},
+            "{1}{R}:",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_AppliesToMultipleSpellsSameTurn",
+      "lines": [451, 480],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bog Wraith", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hill Giant"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bog Wraith"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bog Wraith", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_EndsAtEndOfTurn",
+      "lines": [482, 508],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "cost reduction ended at end of turn 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hill Giant",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_PersistsAfterRowanLeavesBattlefield",
+      "lines": [510, 541],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Lightning Bolt", "target": "Rowan, Scion of War"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "Rowan already left battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Rowan, Scion of War",
+            0
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rowan, Scion of War", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_ActivateOnlyAsSorcery",
+      "lines": [543, 576],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "cannot activate during upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Spells you cast this turn",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "cannot activate with spell on stack",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Spells you cast this turn",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can activate during own main phase with empty stack",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Spells you cast this turn",
+            true
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "cannot activate during opponent's main phase",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Spells you cast this turn",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_MultipleActivationsStack",
+      "lines": [578, 611],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Burst of Energy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Exsanguinate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Burst of Energy", "target": "Rowan, Scion of War"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Exsanguinate"},
+        {"player": "Alice", "choose": "X=6"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 + 6"}}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_ReducesCostIncrease",
+      "lines": [613, 642],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Blaze", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Thalia, Guardian of Thraben", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "2 + 1"}]}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_XSpell_Black_Exsanguinate",
+      "lines": [644, 674],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Exsanguinate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Exsanguinate"},
+        {"player": "Alice", "choose": "X=5"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 2 + 5"}}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_XSpell_Red_Blaze_DiscountPlusMana",
+      "lines": [676, 703],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blaze", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=5"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "1 + 3"}]}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_XSpell_MultipleX_CrackleWithPower",
+      "lines": [705, 734],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Crackle with Power", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crackle with Power"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5 * 2"}}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_XSpell_FixedGenericAndX_DiabolicRevelation",
+      "lines": [736, 770],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Diabolic Revelation", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Bog Wraith", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Diabolic Revelation"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears^Hill Giant^Bog Wraith"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Bog Wraith", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_XSpell_MinXOne_MulticolorBlackBlue_MindGrind",
+      "lines": [772, 808],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mind Grind", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Mind Grind not playable with only {U}{B} before discount (X can't be 0)",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Mind Grind",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind Grind"},
+        {"player": "Alice", "choose": "X=3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Plains", "equals": 3}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_XSpell_FromGraveyard_Aftermath_Ribbons",
+      "lines": [810, 837],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cut // Ribbons", "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ribbons"},
+        {"player": "Alice", "choose": "X=3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "exile", "player": "Alice", "card": "Cut // Ribbons", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_LifeLostAfterActivationDoesNotIncreaseDiscount",
+      "lines": [839, 880],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "life lost after Rowan resolves must not increase discount beyond {2}",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hill Giant",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Wastes"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectTapped": "Wastes", "equals": true}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_ZeroLifeLostAtActivation_LaterLifeLossGivesNoDiscount",
+      "lines": [882, 909],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Rowan resolved with 0 life lost, so later life loss gives no discount",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hill Giant",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    },
+    {
+      "name": "test_MultipleActivations_EachLocksLifeLostAtResolution",
+      "lines": [911, 955],
+      "steps": [
+        {"give": "Rowan, Scion of War", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Burst of Energy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Searing Wind", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Burst of Energy", "target": "Rowan, Scion of War"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Spells you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "total discount must be {2} + {5} = {7}, not {5} + {5} = {10}",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Searing Wind",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Wastes"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Searing Wind", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 10"}},
+        {"expectTapped": "Wastes", "equals": true}
+      ],
+      "skip": "Missing card definition: Rowan, Scion of War"
+    }
+  ],
+  "base": "public class RowanScionOfWarTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

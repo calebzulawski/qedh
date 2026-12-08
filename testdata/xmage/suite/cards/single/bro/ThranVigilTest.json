@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.single.bro.ThranVigilTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bro/ThranVigilTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CreatureReturnedByMarchesa",
+      "lines": [14, 41],
+      "steps": [
+        {"give": "Thran Vigil", "to": "Alice", "in": "battlefield"},
+        {"give": "Marchesa, the Black Rose", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Marchesa, the Black Rose"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Marchesa, the Black Rose", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Thran Vigil"
+    },
+    {
+      "name": "test_Panharmonicon_CardEntersBattlefield_TriggersAdditionalTime",
+      "lines": [43, 71],
+      "steps": [
+        {"give": "Thran Vigil", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Whenever one or more artifact and/or creature cards"},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ornithopter", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Thran Vigil"
+    },
+    {
+      "name": "test_Panharmonicon_CardExiled_NoAdditionalTrigger",
+      "lines": [73, 98],
+      "steps": [
+        {"give": "Thran Vigil", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Relic of Progenitus", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target player exiles", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ornithopter", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Thran Vigil"
+    }
+  ],
+  "base": "public class ThranVigilTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

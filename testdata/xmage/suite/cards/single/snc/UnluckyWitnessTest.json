@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.single.snc.UnluckyWitnessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/snc/UnluckyWitnessTest.java"
+  },
+  "tests": [
+    {
+      "name": "canPlayExiledCard",
+      "lines": [23, 43],
+      "steps": [
+        {"let": "murder", "type": "String", "value": "Murder"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "unluckyWitness"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Exotic Orchard", "to": "Alice", "in": "library", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Exotic Orchard"},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Exotic Orchard", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "unluckyWitness"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Exotic Orchard"
+    },
+    {
+      "name": "canCastExiledCard",
+      "lines": [48, 70],
+      "steps": [
+        {"let": "murder", "type": "String", "value": "Murder"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "unluckyWitness"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sol Ring", "to": "Alice", "in": "library", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Sol Ring"},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "unluckyWitness"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Sol Ring", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sol Ring"
+    }
+  ],
+  "base": "public class UnluckyWitnessTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "unluckyWitness",
+      "type": "String",
+      "value": "Unlucky Witness",
+      "declaration": "private static final String unluckyWitness = \"Unlucky Witness\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

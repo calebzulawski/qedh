@@ -1,0 +1,452 @@
+{
+  "class": "org.mage.test.cards.single.akh.ApproachOfTheSecondSunTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/akh/ApproachOfTheSecondSunTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWinGameTest",
+      "lines": [20, 41],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 14},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 27},
+        {"expectCount": "library", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.WON"}]}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testDontCountOpponentCast",
+      "lines": [43, 63],
+      "steps": [
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand"},
+        {"give": "Approach of the Second Sun", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Approach of the Second Sun"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.DRAW"}]},
+        {"expectLife": "Alice", "equals": 27},
+        {"expectLife": "Bob", "equals": 27}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testRightPositionInDeck",
+      "lines": [65, 96],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 15},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Concentrate", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 15},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun went to library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Concentrate", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Concentrate", "waitForResolution": true},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun is not in top 6 cards",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun is 7th card",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "Approach of the Second Sun is 7th card",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 27},
+        {"expectCount": "library", "player": "Alice", "equals": 9},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.DRAW"}]}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testCastSameCard",
+      "lines": [101, 129],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 6},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Concentrate", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Equal Treatment", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 24},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Concentrate", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "Empty Stack", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Concentrate", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "Empty Stack", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Equal Treatment", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "Empty Stack", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 27},
+        {"expectCount": "library", "player": "Alice", "equals": 0},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.WON"}]}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testRightPositionInSmallDeck",
+      "lines": [135, 164],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Concentrate", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 15},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Concentrate"},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun is not in top 3 cards",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun is 4th card",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "Approach of the Second Sun is 4th card",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 27},
+        {"expectCount": "library", "player": "Alice", "equals": 0},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.DRAW"}]}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testCastFromGraveyard",
+      "lines": [169, 220],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 6},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Finale of Promise", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mystic Monastery", "to": "Alice", "in": "battlefield", "count": 25},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Finale of Promise", "waitForResolution": true},
+        {"player": "Alice", "choose": "X=7"},
+        {"player": "Alice", "chooseTarget": {"ref": "TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Approach of the Second Sun"},
+        {"player": "Alice", "choose": "Yes"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLife",
+          "label": "Approach of the Second Sun cast from graveyard gains life",
+          "arguments": [
+            {"player": "Alice"},
+            27
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun cast from graveyard goes to library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Finale of Promise", "waitForResolution": true},
+        {"player": "Alice", "choose": "X=7"},
+        {"player": "Alice", "chooseTarget": {"ref": "TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Approach of the Second Sun"},
+        {"player": "Alice", "choose": "Yes"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLife",
+          "label": "Approach of the Second Sun cast from graveyard gains life",
+          "arguments": [
+            {"player": "Alice"},
+            34
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun cast from graveyard goes to library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            2
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.WON"}]},
+        {"expectLife": "Alice", "equals": 34},
+        {"expectCount": "library", "player": "Alice", "card": "Approach of the Second Sun", "equals": 2}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testCastCopyCard",
+      "lines": [223, 260],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 6},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Mystic Monastery", "to": "Alice", "in": "battlefield", "count": 25},
+        {"give": "Demilich", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Demilich"},
+        {"player": "Alice", "chooseTarget": "Approach of the Second Sun"},
+        {"player": "Alice", "choose": "Yes"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkLife",
+          "label": "Approach of the Second Sun cast from graveyard gains life",
+          "arguments": [
+            {"player": "Alice"},
+            27
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Copied Card Approach of the Second Sun cast from graveyard does not go to library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            0
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": "Demilich"},
+        {"player": "Alice", "chooseTarget": "Approach of the Second Sun"},
+        {"player": "Alice", "choose": "Yes"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkLife",
+          "label": "Approach of the Second Sun cast from graveyard gains life",
+          "arguments": [
+            {"player": "Alice"},
+            27
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Copied Card Approach of the Second Sun cast from graveyard does not go to library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            0
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.WON"}]},
+        {"expectLife": "Alice", "equals": 34},
+        {"expectCount": "library", "player": "Alice", "card": "Approach of the Second Sun", "equals": 0}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testCastCopy",
+      "lines": [265, 301],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 6},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Fork", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mystic Monastery", "to": "Alice", "in": "battlefield", "count": 18},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fork", "options": ["Approach of the Second Sun", "Cast Approach of the Second Sun"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [2]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "Approach of the Second Sun on stack", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "Copy of Approach of the Second Sun gains life", "arguments": [{"player": "Alice"}, 27]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Copy of Approach of the Second Sun does not put a card in library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "Approach of the Second Sun gains life", "arguments": [{"player": "Alice"}, 34]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLibraryCount",
+          "label": "Approach of the Second Sun goes to library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Fork", "options": ["Approach of the Second Sun", "Cast Approach of the Second Sun"]},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [2]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkLife",
+          "label": "Copy of 2nd Approach of the Second Sun gains life",
+          "arguments": [
+            {"player": "Alice"},
+            41
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkLibraryCount",
+          "label": "Copy of 2nd Approach of the Second Sun does not put a card in library",
+          "arguments": [
+            {"player": "Alice"},
+            "Approach of the Second Sun",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.WON"}]},
+        {"expectLife": "Alice", "equals": 41},
+        {"expectCount": "library", "player": "Alice", "card": "Approach of the Second Sun", "equals": 1}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testFirstCountered",
+      "lines": [307, 329],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Counterspell", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 16},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Counterspell", "options": ["Approach of the Second Sun", "Cast Approach of the Second Sun"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "library", "player": "Alice", "card": "Approach of the Second Sun", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Approach of the Second Sun", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.WON"}]}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    },
+    {
+      "name": "testSecondCountered",
+      "lines": [334, 355],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Approach of the Second Sun", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Counterspell", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 16},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Approach of the Second Sun"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Counterspell", "options": ["Approach of the Second Sun", "Cast Approach of the Second Sun"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 27},
+        {"expectCount": "library", "player": "Alice", "card": "Approach of the Second Sun", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Approach of the Second Sun", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.DRAW"}]}
+      ],
+      "skip": "Missing card definition: Approach of the Second Sun"
+    }
+  ],
+  "base": "public class ApproachOfTheSecondSunTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.TARGET_SKIP;"]
+}

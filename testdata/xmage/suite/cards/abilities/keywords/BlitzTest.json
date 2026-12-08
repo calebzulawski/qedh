@@ -1,0 +1,292 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.BlitzTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/BlitzTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBlitz",
+      "lines": [39, 52],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "decoy"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "decoy + withBlitz"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"assert": "assertBlitzed", "arguments": [{"ref": "decoy"}, true]}
+      ],
+      "skip": "Requires the scripted card binding decoy"
+    },
+    {
+      "name": "testBlitzSacrificed",
+      "lines": [54, 68],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "decoy"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "decoy + withBlitz"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "decoy"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding decoy"
+    },
+    {
+      "name": "test_Rollback_MustNotLostBlitz_ManaAbilityFailedWhilePaying",
+      "lines": [70, 99],
+      "steps": [
+        {"give": {"ref": "decoy"}, "to": "Alice", "in": "hand"},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Golgari Signet", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "decoy + withBlitz"}},
+        {"player": "Alice", "chooseTarget": "Runeclaw Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Runeclaw Bear", "equals": true},
+        {"expectTapped": "Golgari Signet", "equals": false},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "decoy"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wand of the Worldsoul"
+    },
+    {
+      "name": "testBlitzCopy",
+      "lines": [101, 121],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "decoy"}, "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "decoy + withBlitz"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": [{"ref": "decoy"}]},
+        {"player": "Alice", "choose": "At the beginning of the next end step"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "decoy"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Double Major", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testBlitzClone",
+      "lines": [122, 142],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "decoy"}, "to": "Alice", "in": "hand"},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "decoy + withBlitz"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "decoy"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testNoBlitz",
+      "lines": [143, 156],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "decoy"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "decoy"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "decoy"}, "equals": 1},
+        {"assert": "assertBlitzed", "arguments": [{"ref": "decoy"}, false]}
+      ],
+      "skip": "Requires the scripted card binding decoy"
+    },
+    {
+      "name": "testTenaciousUnderdogNormal",
+      "lines": [158, 178],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "underdog"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "underdog"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Shouldn't be able to cast normally from graveyard",
+                    "Can't find ability to activate command: Cast Tenacious Underdog",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "underdog"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding underdog"
+    },
+    {
+      "name": "testTenaciousUnderdogTwice",
+      "lines": [180, 202],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": {"ref": "underdog"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Go for the Throat", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 5},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "underdog + withBlitz"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Go for the Throat", "options": [{"ref": "underdog"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "underdog + withBlitz"}},
+        {"player": "Alice", "choose": "At the beginning of the"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 2},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "underdog"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Go for the Throat"
+    },
+    {
+      "name": "testTenaciousUnderdogSTP",
+      "lines": [205, 226],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "underdog"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 5},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"give": "Swords to Plowshares", "to": "Bob", "in": "hand"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "underdog + withBlitz"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Swords to Plowshares", "options": [{"ref": "underdog"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 + 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "underdog"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Swords to Plowshares"
+    },
+    {
+      "name": "testTenaciousUnderdogBlitz",
+      "lines": [228, 241],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "underdog"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "underdog + withBlitz"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertBlitzed", "arguments": [{"ref": "underdog"}, true]},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding underdog"
+    },
+    {
+      "name": "testTenaciousUnderdogYawgmothsWill",
+      "lines": [243, 258],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "will"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "underdog"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "will"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "underdog"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertBlitzed", "arguments": [{"ref": "underdog"}, false]},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding will"
+    }
+  ],
+  "base": "public class BlitzTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "withBlitz",
+      "type": "String",
+      "value": " with Blitz",
+      "declaration": "private static final String withBlitz = \" with Blitz\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "decoy",
+      "type": "String",
+      "value": "Riveteers Decoy",
+      "declaration": "private static final String decoy = \"Riveteers Decoy\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "underdog",
+      "type": "String",
+      "value": "Tenacious Underdog",
+      "declaration": "private static final String underdog = \"Tenacious Underdog\";"
+    },
+    {"lines": [20, 20], "name": "will", "type": "String", "value": "Yawgmoth's Will", "declaration": "private static final String will = \"Yawgmoth's Will\";"},
+    {
+      "helper": "private void assertBlitzed(String cardName, boolean isBlitzed)",
+      "lines": [22, 37],
+      "steps": [
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cardName"}, "equals": 1},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "cardName"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "\"Permanent should \" + (isBlitzed ? \"\" : \"not \") + \"have haste\""},
+            {"ref": "isBlitzed"},
+            {"read": "hasAbility", "on": {"ref": "permanent"}, "args": [{"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, {"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "\"Permanent should \" + (isBlitzed ? \"\" : \"not \") + \"have card draw trigger\""},
+            {"ref": "isBlitzed"},
+            {
+              "read": "anyMatch",
+              "on": {
+                "read": "map",
+                "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                "args": [
+                  {"expression": "Ability::getRule"}
+                ]
+              },
+              "args": [
+                {"expression": "\"When this creature dies, draw a card.\"::equals"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

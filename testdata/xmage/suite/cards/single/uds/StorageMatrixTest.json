@@ -1,0 +1,98 @@
+{
+  "class": "org.mage.test.cards.single.uds.StorageMatrixTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/uds/StorageMatrixTest.java"
+  },
+  "tests": [
+    {
+      "name": "testOnlyAffectsActivePlayer",
+      "lines": [25, 61],
+      "steps": [
+        {"give": {"ref": "matrix"}, "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "clock"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "chalice"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "worker"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "matrix"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "activated"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "activate": {"ref": "activated"}},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "gain 1st turn", "arguments": [{"player": "Alice"}, 21]},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "gain 1st turn", "arguments": [{"player": "Bob"}, 21]},
+        {"player": "Bob", "choose": {"read": "toString", "on": {"expression": "CardType.LAND"}, "args": []}},
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkPermanentTapped",
+          "label": "worker not land doesn't untap",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "worker"},
+            true,
+            1
+          ]
+        },
+        {"turn": 2, "at": "upkeep", "check": "checkPermanentTapped", "label": "chalice untaps", "arguments": [{"player": "Alice"}, {"ref": "chalice"}, false, 1]},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": {"ref": "activated"}},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "gain 2nd turn", "arguments": [{"player": "Alice"}, 22]},
+        {"player": "Alice", "choose": {"read": "toString", "on": {"expression": "CardType.CREATURE"}, "args": []}},
+        {"turn": 3, "at": "upkeep", "check": "checkPermanentTapped", "label": "Wastes didn't untap", "arguments": [{"player": "Alice"}, "Wastes", true, 3]},
+        {"player": "Bob", "choose": {"read": "toString", "on": {"expression": "CardType.ARTIFACT"}, "args": []}},
+        {
+          "turn": 4,
+          "at": "upkeep",
+          "check": "checkPermanentTapped",
+          "label": "worker artifact does untap",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "worker"},
+            false,
+            1
+          ]
+        },
+        {"turn": 4, "at": "upkeep", "check": "checkPermanentTapped", "label": "chalice untaps", "arguments": [{"player": "Alice"}, {"ref": "chalice"}, false, 1]},
+        {"turn": 4, "at": "first main", "player": "Alice", "activate": {"ref": "activated"}},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 23}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class StorageMatrixTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "matrix",
+      "type": "String",
+      "value": "Storage Matrix",
+      "declaration": "private static final String matrix = \"Storage Matrix\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "clock",
+      "type": "String",
+      "value": "Unwinding Clock",
+      "declaration": "private static final String clock = \"Unwinding Clock\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "chalice",
+      "type": "String",
+      "value": "Marble Chalice",
+      "declaration": "private static final String chalice = \"Marble Chalice\";"
+    },
+    {"lines": [20, 20], "name": "worker", "type": "String", "value": "Mine Worker", "declaration": "private static final String worker = \"Mine Worker\";"},
+    {
+      "lines": [21, 21],
+      "name": "activated",
+      "type": "String",
+      "value": "{T}: You gain 1 life",
+      "declaration": "private static final String activated = \"{T}: You gain 1 life\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

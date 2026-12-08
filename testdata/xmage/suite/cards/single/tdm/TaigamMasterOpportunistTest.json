@@ -1,0 +1,133 @@
+{
+  "class": "org.mage.test.cards.single.tdm.TaigamMasterOpportunistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tdm/TaigamMasterOpportunistTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCardWithSpellOption",
+      "lines": [18, 41],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "TAIGAM"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Yawgmoth's Bargain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ORNITHOPTER"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "TWINMAW"}, "to": "Alice", "in": "hand"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "TURTLE"}, "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ORNITHOPTER"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "BITE"}, "options": [{"ref": "TURTLE"}]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkCardCounters",
+          "label": "time counters",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "TWINMAW"},
+            {"expression": "CounterType.TIME"},
+            4
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"expression": "\"Cast \" + BITE"}},
+        {"player": "Alice", "chooseTarget": {"ref": "TURTLE"}},
+        {"stopAt": {"turn": 9, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "TWINMAW"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "TURTLE"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: Yawgmoth's Bargain"
+    },
+    {
+      "name": "testMDFC",
+      "lines": [43, 62],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "TAIGAM"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "ORNITHOPTER"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "AKOUM"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ORNITHOPTER"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "AKOUM"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Play Akoum Teeth"},
+        {"stopAt": {"turn": 9, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akoum Teeth", "equals": 1},
+        {"expectTapped": "Akoum Teeth", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding TAIGAM"
+    },
+    {
+      "name": "testMDFC2",
+      "lines": [64, 83],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Delay", "to": "Bob", "in": "hand"},
+        {"give": {"ref": "AKOUM"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "AKOUM"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Delay", "options": [{"ref": "AKOUM"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Play Akoum Teeth"},
+        {"stopAt": {"turn": 7, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akoum Teeth", "equals": 1},
+        {"expectTapped": "Akoum Teeth", "equals": true}
+      ],
+      "skip": "Missing card definition: Delay"
+    },
+    {
+      "name": "test",
+      "lines": [85, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "TURTLE"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Delay", "to": "Bob", "in": "hand"},
+        {"give": {"ref": "TWINMAW"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TWINMAW"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Delay", "options": [{"ref": "TWINMAW"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"expression": "\"Cast \" + BITE"}},
+        {"player": "Alice", "chooseTarget": {"ref": "TURTLE"}},
+        {"stopAt": {"turn": 7, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Delay"
+    }
+  ],
+  "base": "public class TaigamMasterOpportunistTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "TAIGAM",
+      "type": "String",
+      "value": "Taigam, Master Opportunist",
+      "declaration": "private static final String TAIGAM = \"Taigam, Master Opportunist\";"
+    },
+    {
+      "lines": [12, 12],
+      "name": "ORNITHOPTER",
+      "type": "String",
+      "value": "Ornithopter",
+      "declaration": "private static final String ORNITHOPTER = \"Ornithopter\";"
+    },
+    {
+      "lines": [13, 13],
+      "name": "TWINMAW",
+      "type": "String",
+      "value": "Twinmaw Stormbrood",
+      "declaration": "private static final String TWINMAW = \"Twinmaw Stormbrood\";"
+    },
+    {"lines": [14, 14], "name": "BITE", "type": "String", "value": "Charring Bite", "declaration": "private static final String BITE = \"Charring Bite\";"},
+    {"lines": [15, 15], "name": "TURTLE", "type": "String", "value": "Aegis Turtle", "declaration": "private static final String TURTLE = \"Aegis Turtle\";"},
+    {"lines": [16, 16], "name": "AKOUM", "type": "String", "value": "Akoum Warrior", "declaration": "private static final String AKOUM = \"Akoum Warrior\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

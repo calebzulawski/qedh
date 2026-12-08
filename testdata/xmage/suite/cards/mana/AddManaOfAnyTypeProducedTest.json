@@ -1,0 +1,157 @@
+{
+  "class": "org.mage.test.cards.mana.AddManaOfAnyTypeProducedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/AddManaOfAnyTypeProducedTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRiverOfTears",
+      "lines": [18, 37],
+      "steps": [
+        {"give": "Vorinclex, Voice of Hunger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "River of Tears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vedalken Mastermind", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Vedalken Mastermind"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Vedalken Mastermind", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vorinclex, Voice of Hunger"
+    },
+    {
+      "name": "testVorinclexVoiceofHungerRiverOfTearsManaMultiplier",
+      "lines": [42, 61],
+      "steps": [
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "River of Tears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Vorinclex, Voice of Hunger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "River of Tears"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.BLUE"}, 2]}
+      ],
+      "skip": "Missing card definition: Upwelling"
+    },
+    {
+      "name": "testGemstoneCavern",
+      "lines": [66, 98],
+      "steps": [
+        {"give": "Vorinclex, Voice of Hunger", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Gemstone Caverns", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 2},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Swamp"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add"},
+        {"player": "Bob", "choose": "White"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gemstone Caverns", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Gemstone Caverns", {"expression": "CounterType.LUCK"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "card": "Swamp", "equals": 1},
+        {"expectTapped": "Gemstone Caverns", "equals": true}
+      ],
+      "skip": "Missing card definition: Vorinclex, Voice of Hunger"
+    },
+    {
+      "name": "testCastWithGemstoneCavern",
+      "lines": [100, 131],
+      "steps": [
+        {"give": "Vorinclex, Voice of Hunger", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 7},
+        {"give": "Gemstone Caverns", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 2},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Swamp"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {C}"},
+        {"player": "Bob", "choose": "White"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Vorinclex, Voice of Hunger"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gemstone Caverns", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Gemstone Caverns", {"expression": "CounterType.LUCK"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vorinclex, Voice of Hunger", "equals": 1},
+        {"expectTapped": "Gemstone Caverns", "equals": true}
+      ],
+      "skip": "Missing card definition: Vorinclex, Voice of Hunger"
+    },
+    {
+      "name": "testChooseColorRed",
+      "lines": [137, 160],
+      "steps": [
+        {"give": {"ref": "kinnan"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "signet"}, "to": "Alice", "in": "battlefield"},
+        {"let": "raid", "type": "String", "value": "Massive Raid"},
+        {"give": {"ref": "raid"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": {"ref": "addRG"}},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "raid"}, "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": {"ref": "signet"}, "equals": true},
+        {"expectTapped": "Wastes", "equals": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "kinnan"}, 0]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testChooseColorGreen",
+      "lines": [162, 185],
+      "steps": [
+        {"give": {"ref": "kinnan"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "signet"}, "to": "Alice", "in": "battlefield"},
+        {"let": "hailstorm", "type": "String", "value": "Hail Storm"},
+        {"give": {"ref": "hailstorm"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": {"ref": "addRG"}},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hailstorm"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": {"ref": "signet"}, "equals": true},
+        {"expectTapped": "Wastes", "equals": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "kinnan"}, 1]},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class AddManaOfAnyTypeProducedTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [133, 133],
+      "name": "kinnan",
+      "type": "String",
+      "value": "Kinnan, Bonder Prodigy",
+      "declaration": "private static final String kinnan = \"Kinnan, Bonder Prodigy\";"
+    },
+    {"lines": [134, 134], "name": "signet", "type": "String", "value": "Gruul Signet", "declaration": "private static final String signet = \"Gruul Signet\";"},
+    {
+      "lines": [135, 135],
+      "name": "addRG",
+      "type": "String",
+      "value": "{1}, {T}: Add {R}{G}",
+      "declaration": "private static final String addRG = \"{1}, {T}: Add {R}{G}\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

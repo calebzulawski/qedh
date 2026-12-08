@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.modal.SameModeMoreThanOnceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/modal/SameModeMoreThanOnceTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEachModeOnce",
+      "lines": [15, 42],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Wretched Confluence", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Wretched Confluence",
+          "target": "mode=1targetPlayer=PlayerA^mode=2Pillarfield Ox^mode=3Silvercoat Lion"
+        },
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wretched Confluence", "equals": 1},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 0, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Wretched Confluence"
+    },
+    {
+      "name": "testSecondModeTwiceThridModeOnce",
+      "lines": [44, 72],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Wretched Confluence", "to": "Alice", "in": "hand"},
+        {"give": "Wall of Air", "to": "Bob", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wretched Confluence", "target": "mode=1Pillarfield Ox^mode=2Wall of Air^mode=3Silvercoat Lion"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wretched Confluence", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectStats": "Wall of Air", "controller": "Bob", "power": {"expression": "-1"}, "toughness": 3},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 0, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Wretched Confluence"
+    }
+  ],
+  "base": "public class SameModeMoreThanOnceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

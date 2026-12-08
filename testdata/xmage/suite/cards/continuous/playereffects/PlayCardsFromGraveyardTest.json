@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.continuous.playereffects.PlayCardsFromGraveyardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/playereffects/PlayCardsFromGraveyardTest.java"
+  },
+  "tests": [
+    {
+      "name": "testYawgmothsWill",
+      "lines": [15, 52],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Yawgmoth's Will", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Reviving Dose", "to": "Alice", "in": "graveyard"},
+        {"give": "Corpse Traders", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yawgmoth's Will", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reviving Dose", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Yawgmoth's Will", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "card": "Reviving Dose", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Alice", "equals": 23},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Yawgmoth's Will"
+    },
+    {
+      "name": "testYawgmothsWillNoCastingCost",
+      "lines": [58, 88],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Yawgmoth's Will", "to": "Alice", "in": "hand"},
+        {"give": "Ancestral Vision", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yawgmoth's Will"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "Can't suspend", "arguments": [{"player": "Alice"}, "Suspend", false]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast 0 cost cards",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ancestral",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Yawgmoth's Will", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "card": "Ancestral Vision", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ancestral Vision", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Yawgmoth's Will"
+    }
+  ],
+  "base": "public class PlayCardsFromGraveyardTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,132 @@
+{
+  "class": "org.mage.test.cards.rules.NamePredicateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/NamePredicateTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SearchPermanentsByName",
+      "lines": [26, 55],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": {"expression": "3 + 1"}},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"assert": "assertNamePredicate", "arguments": ["by rules - empty choice must return zero", 0, "", false]},
+        {
+          "assert": "assertNamePredicate",
+          "arguments": [
+            "by rules - face down choice must return zero",
+            0,
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            false
+          ]
+        },
+        {"assert": "assertNamePredicate", "arguments": ["by rules - non existing name must return zero", 0, "Island", false]},
+        {"assert": "assertNamePredicate", "arguments": ["by rules - existing name must work", 3, "Forest", false]},
+        {
+          "control": "if",
+          "parts": [
+            "if (!EmptyNames.FACE_DOWN_CREATURE.getObjectName().isEmpty())",
+            {"do": [{"assert": "assertNamePredicate", "arguments": ["by inner - empty choice must return zero", 0, "", true]}]}
+          ]
+        },
+        {
+          "assert": "assertNamePredicate",
+          "arguments": [
+            "by inner - face down choice must work",
+            1,
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertNamePredicate", "arguments": ["by inner - non existing name must return zero", 0, "Island", true]},
+        {"assert": "assertNamePredicate", "arguments": ["by inner - existing name must work", 3, "Forest", true]}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testCityInABottle",
+      "lines": [57, 81],
+      "steps": [
+        {"let": "bottle", "type": "String", "value": "City in a Bottle"},
+        {"let": "nomads", "type": "String", "value": "Desert Nomads"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Camel", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bottle"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "nomads"}, "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Nomads, unbottled",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Desert Nomads",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottle"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkGraveyardCount", "label": "Camel sacrificed", "arguments": [{"player": "Alice"}, "Camel", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Nomads, bottled",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Desert Nomads",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottle"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 5}
+      ],
+      "skip": "Missing card definition: Camel"
+    }
+  ],
+  "base": "public class NamePredicateTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void assertNamePredicate(String checkName, int needAmount, String needName, boolean ignoreMtgRules)",
+      "lines": [17, 24],
+      "steps": [
+        {"upstream": "assignment_expression", "source": "needName = EmptyNames.replaceTestCommandByObjectName(needName)"},
+        {"let": "filter", "type": "FilterPermanent", "value": {"expression": "new FilterPermanent()"}},
+        {"call": "add", "on": {"ref": "filter"}, "arguments": [{"expression": "new NamePredicate(needName, ignoreMtgRules)"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "checkName"},
+            {"ref": "needAmount"},
+            {
+              "read": "countAll",
+              "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"ref": "filter"},
+                {"idOf": {"player": "Alice"}},
+                {"ref": "currentGame"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

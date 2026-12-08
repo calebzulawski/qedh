@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.sth.WallOfEssenceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/sth/WallOfEssenceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger",
+      "lines": [22, 37],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wall"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": {"ref": "wall"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wall"}, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding wall"
+    },
+    {
+      "name": "test_NotTrigger_OtherCombatDamage",
+      "lines": [39, 59],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wall"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Memnite"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": {"ref": "wall"}},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 2, 0]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wall"}, 0]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding wall"
+    },
+    {
+      "name": "test_NonCombat_NoTrigger",
+      "lines": [61, 76],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wall"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "wall"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wall"}, 3]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding wall"
+    }
+  ],
+  "base": "public class WallOfEssenceTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "wall", "type": "String", "value": "Wall of Essence", "declaration": "private static final String wall = \"Wall of Essence\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

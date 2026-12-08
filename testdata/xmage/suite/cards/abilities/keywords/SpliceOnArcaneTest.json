@@ -1,0 +1,155 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.SpliceOnArcaneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/SpliceOnArcaneTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpliceThroughTheBreach",
+      "lines": [20, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lava Spike", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Through the Breach", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lava Spike", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Through the Breach"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lava Spike", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Through the Breach", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "All available mana has to be used",
+            "[]",
+            {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Lava Spike"
+    },
+    {
+      "name": "testSpliceTorrentOfStone",
+      "lines": [52, 85],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lava Spike", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Torrent of Stone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lava Spike", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Mountain", "times": 2},
+        {"player": "Alice", "chooseTarget": "Torrent of Stone"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lava Spike", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Torrent of Stone", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 0},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "No more mana available",
+            "[]",
+            {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Lava Spike"
+    },
+    {
+      "name": "testSpliceThroughTheBreach2",
+      "lines": [96, 130],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Nourishing Shoal", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Through the Breach", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nourishing Shoal"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast with alternative cost: Exile a green card with mana value X from your hand (source: Nourishing Shoal"},
+        {"player": "Alice", "choose": "Giant Growth"},
+        {"player": "Alice", "chooseTarget": "Through the Breach"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Nourishing Shoal", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Through the Breach", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "All available mana has to be used",
+            "[]",
+            {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Nourishing Shoal"
+    },
+    {
+      "name": "testCounteredBecauseOfNoLegalTarget",
+      "lines": [162, 195],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Nourishing Shoal", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goryo's Vengeance", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Griselbrand", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nourishing Shoal"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Griselbrand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Goryo's Vengeance", "options": ["Griselbrand", "Nourishing Shoal"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Nourishing Shoal", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Goryo's Vengeance", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Griselbrand", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class SpliceOnArcaneTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,147 @@
+{
+  "class": "org.mage.test.cards.single.fra.UldarosTheorixTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fra/UldarosTheorixTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileOneCardOfEachCardType",
+      "lines": [22, 46],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Uldaros Theorix", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "graveyard"},
+        {"give": "Shock", "to": "Alice", "in": "graveyard"},
+        {"give": "Propaganda", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uldaros Theorix"},
+        {"player": "Alice", "chooseTarget": "Gray Ogre^Shock^Propaganda"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Uldaros Theorix", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Shock", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Propaganda", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Uldaros Theorix"
+    },
+    {
+      "name": "test_CanNotExileTwoCardsOfTheSameCardType",
+      "lines": [56, 76],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Uldaros Theorix", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uldaros Theorix"},
+        {"player": "Alice", "chooseTarget": "Gray Ogre^Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1}
+      ],
+      "skip": "Missing card definition: Uldaros Theorix"
+    },
+    {
+      "name": "test_FreeCastsAreLimitedToTotalManaValueOfSix",
+      "lines": [86, 111],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Uldaros Theorix", "to": "Alice", "in": "hand"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "graveyard"},
+        {"give": "Shock", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uldaros Theorix"},
+        {"player": "Alice", "chooseTarget": "Divination^Gray Ogre^Shock"},
+        {"player": "Alice", "choose": "Divination"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Gray Ogre"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "card": "Shock", "equals": 1}
+      ],
+      "skip": "Missing card definition: Uldaros Theorix"
+    },
+    {
+      "name": "test_PermanentCastThisWayIsAToken",
+      "lines": [121, 146],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"give": "Uldaros Theorix", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uldaros Theorix"},
+        {"player": "Alice", "chooseTarget": "Gray Ogre"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Gray Ogre"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gray Ogre", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Gray Ogre", "equals": 1}
+      ],
+      "skip": "Missing card definition: Uldaros Theorix"
+    },
+    {
+      "name": "test_NoLegalTargetsDoesNothing",
+      "lines": [156, 173],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Uldaros Theorix", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uldaros Theorix"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Uldaros Theorix", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Uldaros Theorix"
+    },
+    {
+      "name": "test_DoesNotTriggerWhenPutOntoBattlefieldWithoutBeingCast",
+      "lines": [183, 200],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Zombify", "to": "Alice", "in": "hand"},
+        {"give": "Uldaros Theorix", "to": "Alice", "in": "graveyard"},
+        {"give": "Gray Ogre", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zombify"},
+        {"player": "Alice", "chooseTarget": "Uldaros Theorix"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Uldaros Theorix", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Zombify"
+    }
+  ],
+  "base": "public class UldarosTheorixTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

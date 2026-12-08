@@ -1,0 +1,548 @@
+{
+  "class": "org.mage.test.cards.triggers.BecomesTargetTriggerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/BecomesTargetTriggerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAshenmoorLiege",
+      "lines": [19, 38],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Claustrophobia", "to": "Alice", "in": "hand"},
+        {"give": "Ashenmoor Liege", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Claustrophobia", "target": "Ashenmoor Liege"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Claustrophobia", "equals": 1},
+        {"expectStats": "Ashenmoor Liege", "controller": "Bob", "power": 4, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Claustrophobia"
+    },
+    {
+      "name": "testVeneratedRotpriest",
+      "lines": [40, 59],
+      "steps": [
+        {"let": "rotpriest", "type": "String", "value": "Venerated Rotpriest"},
+        {"let": "growth", "type": "String", "value": "Giant Growth"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "rotpriest"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "growth"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "growth"}, "options": [{"ref": "rotpriest"}]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 1]},
+        {"expectStats": {"ref": "rotpriest"}, "controller": "Alice", "power": 4, "toughness": 5}
+      ],
+      "skip": "Requires the scripted card binding rotpriest"
+    },
+    {
+      "name": "testGlyphKeeperCountersFirstSpell",
+      "lines": [65, 80],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "gKeeper"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "gKeeper"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gKeeper"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testGlyphKeeperCountersFirstSpellEachTurn",
+      "lines": [82, 98],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "gKeeper"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "gKeeper"}]},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "gKeeper"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gKeeper"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testGlyphKeeperCountersFirstSpellButNotSecondSpell",
+      "lines": [100, 116],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "gKeeper"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "gKeeper"}]},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "gKeeper"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gKeeper"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testGlyphKeeperCountersFirstAbilityButNotSecondOne",
+      "lines": [118, 165],
+      "steps": [
+        {"let": "sStinger", "type": "String", "value": "Soulstinger"},
+        {"let": "cStrength", "type": "String", "value": "Cartouche of Strength"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "gKeeper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sStinger"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cStrength"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sStinger"}},
+        {"player": "Alice", "chooseTarget": {"ref": "gKeeper"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cStrength"}, "options": [{"ref": "gKeeper"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "memnite"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "gKeeper"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sStinger"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cStrength"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cStrength"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectStats": {"ref": "gKeeper"}, "controller": "Alice", "power": 6, "toughness": 4, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "gKeeper"}, {"expression": "CounterType.M1M1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding gKeeper"
+    },
+    {
+      "name": "testDiffusionSliver",
+      "lines": [167, 195],
+      "steps": [
+        {"let": "diffusion", "type": "String", "value": "Diffusion Sliver"},
+        {"let": "metallic", "type": "String", "value": "Metallic Sliver"},
+        {"give": {"ref": "diffusion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "metallic"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Cunning Sparkmage", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "options": [{"ref": "metallic"}]},
+        {"player": "Bob", "choose": false},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "{T}: {this} deals", "options": [{"ref": "diffusion"}]},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectTapped": "Cunning Sparkmage", "equals": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "diffusion"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "metallic"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Cunning Sparkmage"
+    },
+    {
+      "name": "testThunderbreakRegent",
+      "lines": [197, 214],
+      "steps": [
+        {"let": "dragon", "type": "String", "value": "Thunderbreak Regent"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "options": [{"ref": "dragon"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "dragon"}, 3]},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding dragon"
+    },
+    {
+      "name": "testCloudCover",
+      "lines": [216, 236],
+      "steps": [
+        {"let": "cloud", "type": "String", "value": "Cloud Cover"},
+        {"let": "myr", "type": "String", "value": "Omega Myr"},
+        {"give": "Cunning Sparkmage", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "cloud"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "myr"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}: {this} deals", "options": [{"ref": "myr"}]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "myr"}, "equals": 1},
+        {"expectTapped": "Cunning Sparkmage", "equals": true}
+      ],
+      "skip": "Missing card definition: Cunning Sparkmage"
+    },
+    {
+      "name": "testIllusionaryArmor",
+      "lines": [238, 263],
+      "steps": [
+        {"let": "armor", "type": "String", "value": "Illusionary Armor"},
+        {"let": "beast", "type": "String", "value": "Axebane Beast"},
+        {"give": {"ref": "beast"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "armor"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "armor"}, "options": [{"ref": "beast"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Boosted", "arguments": [{"player": "Alice"}, {"ref": "beast"}, 7, 8]},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": {"ref": "bolt"}, "options": [{"ref": "beast"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "armor"}, "equals": 1},
+        {"expectStats": {"ref": "beast"}, "controller": "Alice", "power": 3, "toughness": 4},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "beast"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding beast"
+    },
+    {
+      "name": "testFracturedLoyalty",
+      "lines": [265, 288],
+      "steps": [
+        {"let": "hatchling", "type": "String", "value": "Kraken Hatchling"},
+        {"let": "aura", "type": "String", "value": "Fractured Loyalty"},
+        {"give": {"ref": "hatchling"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "aura"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aura"}, "options": [{"ref": "hatchling"}]},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": {"ref": "bolt"}, "options": [{"ref": "hatchling"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hatchling"}, "equals": 0},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "hatchling"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding hatchling"
+    },
+    {
+      "name": "testDormantGomazoa",
+      "lines": [290, 315],
+      "steps": [
+        {"let": "gomazoa", "type": "String", "value": "Dormant Gomazoa"},
+        {"give": {"ref": "gomazoa"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "gomazoa"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentTapped",
+          "label": "Enters tapped",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "gomazoa"},
+            true,
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": {"ref": "bolt"}, "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectTapped": {"ref": "gomazoa"}, "equals": false},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding gomazoa"
+    },
+    {
+      "name": "testBattleMammothSeparateTargets",
+      "lines": [323, 343],
+      "steps": [
+        {"give": {"ref": "mammoth"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "cBond"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "cBond"}, "options": [{"expression": "mammoth+\"^\"+bear"}]},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "cBond"}, "equals": 1},
+        {"expectStats": {"ref": "mammoth"}, "controller": "Alice", "power": 7, "toughness": 6},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Savannah"
+    },
+    {
+      "name": "testBattleMammothSameTarget",
+      "lines": [345, 363],
+      "steps": [
+        {"give": {"ref": "mammoth"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "cBond"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "cBond"}, "options": [{"expression": "bear+\"^\"+bear"}]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "cBond"}, "equals": 1},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Savannah"
+    },
+    {
+      "name": "testBattleMammothRepeatAbility",
+      "lines": [365, 384],
+      "steps": [
+        {"give": {"ref": "mammoth"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 8},
+        {"give": "Shapers of Nature", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{3}{G}: Put", "options": [{"ref": "bear"}]},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{3}{G}: Put", "options": [{"ref": "bear"}]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Shapers of Nature"
+    },
+    {
+      "name": "testAngelicCubDoubleTarget",
+      "lines": [386, 404],
+      "steps": [
+        {"let": "cub", "type": "String", "value": "Angelic Cub"},
+        {"give": {"ref": "cub"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "cBond"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cBond"}, "options": [{"expression": "cub+\"^\"+cub"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "cub"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "cub"}, {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Savannah"
+    },
+    {
+      "name": "testUnsettledMarinerFieldOfRuin",
+      "lines": [406, 431],
+      "steps": [
+        {"let": "mariner", "type": "String", "value": "Unsettled Mariner"},
+        {"let": "ruin", "type": "String", "value": "Field of Ruin"},
+        {"give": {"ref": "mariner"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Evolving Wilds", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ruin"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{2}, {T}, Sacrifice"},
+        {"player": "Bob", "chooseTarget": "Evolving Wilds"},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "ruin"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Evolving Wilds"
+    },
+    {
+      "name": "testCounterAbilitySacrificedSource",
+      "lines": [433, 457],
+      "steps": [
+        {"let": "mariner", "type": "String", "value": "Unsettled Mariner"},
+        {"let": "felidar", "type": "String", "value": "Felidar Cub"},
+        {"let": "anthem", "type": "String", "value": "Glorious Anthem"},
+        {"give": {"ref": "mariner"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "anthem"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "felidar"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "Sacrifice"},
+        {"player": "Bob", "chooseTarget": {"ref": "anthem"}},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "felidar"}, "equals": 1},
+        {"expectStats": {"ref": "mariner"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding mariner"
+    },
+    {
+      "name": "testFirstMode",
+      "lines": [473, 496],
+      "steps": [
+        {"give": {"ref": "protector"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "hostility"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hostility"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "protector"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "protector"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "protector"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectStats": {"ref": "dragon"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "dragon"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 3]}
+      ],
+      "skip": "Requires the scripted card binding protector"
+    },
+    {
+      "name": "testSecondMode",
+      "lines": [498, 521],
+      "steps": [
+        {"give": {"ref": "protector"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "hostility"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hostility"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "dragon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "protector"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "protector"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectStats": {"ref": "dragon"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "dragon"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 3]}
+      ],
+      "skip": "Requires the scripted card binding protector"
+    },
+    {
+      "name": "testBothModes",
+      "lines": [523, 548],
+      "steps": [
+        {"give": {"ref": "protector"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "hostility"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hostility"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "protector"}},
+        {"player": "Alice", "chooseTarget": {"ref": "dragon"}},
+        {"player": "Alice", "choose": "Whenever {this} attacks"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "protector"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "protector"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectStats": {"ref": "dragon"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "dragon"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 0]}
+      ],
+      "skip": "Requires the scripted card binding protector"
+    }
+  ],
+  "base": "public class BecomesTargetTriggerTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [61, 61], "name": "gKeeper", "type": "String", "value": "Glyph Keeper", "declaration": "private static final String gKeeper = \"Glyph Keeper\";"},
+    {"lines": [63, 63], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [317, 317],
+      "name": "mammoth",
+      "type": "String",
+      "value": "Battle Mammoth",
+      "declaration": "private static final String mammoth = \"Battle Mammoth\";"
+    },
+    {"lines": [319, 319], "name": "bear", "type": "String", "value": "Runeclaw Bear", "declaration": "private static final String bear = \"Runeclaw Bear\";"},
+    {"lines": [320, 320], "name": "cBond", "type": "String", "value": "Common Bond", "declaration": "private static final String cBond = \"Common Bond\";"},
+    {
+      "lines": [461, 461],
+      "name": "hostility",
+      "type": "String",
+      "value": "Borrowed Hostility",
+      "declaration": "private static final String hostility = \"Borrowed Hostility\";"
+    },
+    {
+      "lines": [467, 467],
+      "name": "protector",
+      "type": "String",
+      "value": "Angelic Protector",
+      "declaration": "private static final String protector = \"Angelic Protector\";"
+    },
+    {
+      "lines": [470, 470],
+      "name": "dragon",
+      "type": "String",
+      "value": "Goldspan Dragon",
+      "declaration": "private static final String dragon = \"Goldspan Dragon\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

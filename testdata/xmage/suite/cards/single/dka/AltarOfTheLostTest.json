@@ -1,0 +1,53 @@
+{
+  "class": "org.mage.test.cards.single.dka.AltarOfTheLostTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dka/AltarOfTheLostTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFlashback",
+      "lines": [24, 42],
+      "steps": [
+        {"give": "Altar of the Lost", "to": "Alice", "in": "battlefield"},
+        {"give": "Lingering Souls", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "choose": "X=0"},
+        {"player": "Alice", "choose": "X=0"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Flashback {1}{B}"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spirit Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Altar of the Lost"
+    },
+    {
+      "name": "testCantCastFromHand",
+      "lines": [47, 58],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Altar of the Lost", "to": "Alice", "in": "battlefield"},
+        {"give": "Lingering Souls", "to": "Alice", "in": "hand"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "mana not available",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lingering",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spirit Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Altar of the Lost"
+    }
+  ],
+  "base": "public class AltarOfTheLostTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

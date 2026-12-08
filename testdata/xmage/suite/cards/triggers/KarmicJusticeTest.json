@@ -1,0 +1,58 @@
+{
+  "class": "org.mage.test.cards.triggers.KarmicJusticeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/KarmicJusticeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstTriggeredAbility",
+      "lines": [23, 41],
+      "steps": [
+        {"give": "Karmic Justice", "to": "Alice", "in": "battlefield"},
+        {"give": "Naturalize", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Naturalize", "target": "Karmic Justice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Naturalize", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Karmic Justice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Forest", "equals": 1}
+      ],
+      "skip": "Missing card definition: Karmic Justice"
+    },
+    {
+      "name": "testMultiplePermanentsDestroyedTriggeredAbility",
+      "lines": [46, 78],
+      "steps": [
+        {"give": "First Response", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Karmic Justice", "to": "Alice", "in": "battlefield"},
+        {"give": "Planar Cleansing", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Planar Cleansing"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Plains"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Swamp"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Planar Cleansing", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Karmic Justice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "First Response", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mountain", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Plains", "equals": 1}
+      ],
+      "skip": "Missing card definition: First Response"
+    }
+  ],
+  "base": "public class KarmicJusticeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

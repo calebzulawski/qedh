@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.combat.CantAttackOrBlockAloneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/CantAttackOrBlockAloneTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCantAttackAlone",
+      "lines": [18, 32],
+      "steps": [
+        {"give": "Mogg Flunkies", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Mogg Flunkies"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"let": "moggFlunkies", "type": "Permanent", "value": {"permanent": "Mogg Flunkies", "controlledBy": "Bob"}},
+        {"expectTapped": {"ref": "moggFlunkies"}, "equals": false, "message": "Shouldn't be tapped because it can't attack alone"}
+      ]
+    },
+    {
+      "name": "testCantAttackAlone2",
+      "lines": [37, 49],
+      "steps": [
+        {"give": "Mogg Flunkies", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Mogg Flunkies"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15}
+      ]
+    },
+    {
+      "name": "testCanAttackWithTwo",
+      "lines": [54, 66],
+      "steps": [
+        {"give": "Mogg Flunkies", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "player": "Bob", "attackWith": "Mogg Flunkies"},
+        {"turn": 2, "player": "Bob", "attackWith": "Mogg Flunkies"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 14}
+      ]
+    },
+    {
+      "name": "testCantBlockAlone",
+      "lines": [71, 83],
+      "steps": [
+        {"give": "Mogg Flunkies", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Mogg Flunkies"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18}
+      ]
+    },
+    {
+      "name": "testCantBlockAlone2",
+      "lines": [88, 102],
+      "steps": [
+        {"give": "Mogg Flunkies", "to": "Alice", "in": "battlefield"},
+        {"give": "Ember Beast", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Mogg Flunkies"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Ember Beast"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20}
+      ]
+    },
+    {
+      "name": "testCanAttackWithThree",
+      "lines": [107, 121],
+      "steps": [
+        {"give": "Orcish Conscripts", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "player": "Alice", "attackWith": "Orcish Conscripts"},
+        {"turn": 1, "player": "Alice", "attackWith": "Orcish Conscripts"},
+        {"turn": 1, "player": "Alice", "attackWith": "Orcish Conscripts"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 14}
+      ]
+    }
+  ],
+  "base": "public class CantAttackOrBlockAloneTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

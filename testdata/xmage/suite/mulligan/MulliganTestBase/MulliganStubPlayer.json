@@ -1,0 +1,86 @@
+{
+  "class": "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/mulligan/MulliganTestBase.java"
+  },
+  "tests": [],
+  "base": "static class MulliganStubPlayer extends StubPlayer",
+  "context": [
+    {"lines": [169, 169], "name": "steps", "type": "List<Step>", "value": {"expression": "null"}, "declaration": "private List<Step> steps = null;"},
+    {"lines": [170, 170], "name": "current", "type": "int", "value": 0, "declaration": "private int current = 0;"},
+    {
+      "helper": "public MulliganStubPlayer(String name, RangeOfInfluence range)",
+      "lines": [172, 174],
+      "steps": [
+        {"upstream": "explicit_constructor_invocation", "source": "super(name, range);"}
+      ]
+    },
+    {
+      "helper": "@Override\n        public boolean chooseMulligan(Game game)",
+      "lines": [176, 188],
+      "steps": [
+        {"control": "if", "parts": ["if (steps == null)", {"do": [{"upstream": "return_statement", "source": "return super.chooseMulligan(game);"}]}]},
+        {"control": "if", "parts": ["if (current >= steps.size())", {"do": [{"call": "fail", "arguments": ["Tried to mulligan without a test step."]}]}]},
+        {"let": "step", "type": "Step", "value": {"read": "get", "on": {"ref": "steps"}, "args": [{"expression": "current++"}]}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Expected mulligan step.",
+            {"read": "isAssignableFrom", "on": {"expression": "MulliganStep.class"}, "args": [{"read": "getClass", "on": {"ref": "step"}, "args": []}]}
+          ]
+        },
+        {"upstream": "return_statement", "source": "return ((MulliganStep) step).mulligan();"}
+      ]
+    },
+    {
+      "helper": "@Override\n        public boolean chooseScry(Game game, UUID cardId)",
+      "lines": [190, 202],
+      "steps": [
+        {"control": "if", "parts": ["if (steps == null)", {"do": [{"upstream": "return_statement", "source": "return super.chooseScry(game, cardId);"}]}]},
+        {"control": "if", "parts": ["if (current >= steps.size())", {"do": [{"call": "fail", "arguments": ["Tried to scry without a test step."]}]}]},
+        {"let": "step", "type": "Step", "value": {"read": "get", "on": {"ref": "steps"}, "args": [{"expression": "current++"}]}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Expected scry step.",
+            {"read": "isAssignableFrom", "on": {"expression": "ScryStep.class"}, "args": [{"read": "getClass", "on": {"ref": "step"}, "args": []}]}
+          ]
+        },
+        {"upstream": "return_statement", "source": "return ((ScryStep) step).scry();"}
+      ]
+    },
+    {
+      "helper": "@Override\n        public List<UUID> chooseDiscardBottom(Game game, int count, List<UUID> cardIds)",
+      "lines": [204, 216],
+      "steps": [
+        {
+          "control": "if",
+          "parts": [
+            "if (steps == null)",
+            {"do": [{"upstream": "return_statement", "source": "return super.chooseDiscardBottom(game, count, cardIds);"}]}
+          ]
+        },
+        {"control": "if", "parts": ["if (current >= steps.size())", {"do": [{"call": "fail", "arguments": ["Tried to discard without a test step."]}]}]},
+        {"let": "step", "type": "Step", "value": {"read": "get", "on": {"ref": "steps"}, "args": [{"expression": "current++"}]}},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            "Expected discard bottom step.",
+            {"read": "isAssignableFrom", "on": {"expression": "DiscardBottomStep.class"}, "args": [{"read": "getClass", "on": {"ref": "step"}, "args": []}]}
+          ]
+        },
+        {"upstream": "return_statement", "source": "return ((DiscardBottomStep) step).discardBottom(count);"}
+      ]
+    },
+    {"helper": "public void setSteps(List<Step> steps)", "lines": [218, 220], "steps": [{"upstream": "assignment_expression", "source": "this.steps = steps"}]},
+    {
+      "helper": "public void assertStepsComplete()",
+      "lines": [222, 224],
+      "steps": [
+        {"assert": "assertEquals", "arguments": [{"read": "size", "on": {"ref": "steps"}, "args": []}, {"ref": "current"}]}
+      ]
+    }
+  ]
+}

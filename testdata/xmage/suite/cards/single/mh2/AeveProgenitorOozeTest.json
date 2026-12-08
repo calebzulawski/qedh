@@ -1,0 +1,102 @@
+{
+  "class": "org.mage.test.cards.single.mh2.AeveProgenitorOozeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh2/AeveProgenitorOozeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAeve",
+      "lines": [33, 59],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "aeve"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aeve"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "aeve"}, "equals": 2},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, {"ref": "aeve"}, 1]},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getActivePermanents(StaticFilters.FILTER_PERMANENT_CREATURE, playerA.getId(), currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(aeve))",
+                    {
+                      "do": [
+                        {
+                          "control": "if",
+                          "parts": [
+                            "if (permanent instanceof PermanentToken)",
+                            {
+                              "do": [
+                                {
+                                  "assert": "Then equal",
+                                  "arguments": [
+                                    0,
+                                    {
+                                      "read": "getCount",
+                                      "on": {"read": "getCounters", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]},
+                                      "args": [
+                                        {"expression": "CounterType.P1P1"}
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            "else",
+                            {
+                              "do": [
+                                {
+                                  "assert": "Then equal",
+                                  "arguments": [
+                                    1,
+                                    {
+                                      "read": "getCount",
+                                      "on": {"read": "getCounters", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]},
+                                      "args": [
+                                        {"expression": "CounterType.P1P1"}
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding aeve"
+    }
+  ],
+  "base": "public class AeveProgenitorOozeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "aeve",
+      "type": "String",
+      "value": "Aeve, Progenitor Ooze",
+      "declaration": "private static final String aeve = \"Aeve, Progenitor Ooze\";"
+    },
+    {"lines": [31, 31], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "public static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

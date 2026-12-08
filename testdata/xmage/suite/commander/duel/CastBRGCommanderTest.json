@@ -1,0 +1,163 @@
+{
+  "class": "org.mage.test.commander.duel.CastBRGCommanderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/CastBRGCommanderTest.java"
+  },
+  "tests": [
+    {
+      "name": "castCommanderWithFlash",
+      "lines": [30, 52],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Savage Summoning", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Savage Summoning"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Prossh, Skyraider of Kher"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Savage Summoning", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Prossh, Skyraider of Kher", "equals": 1},
+        {"expectStats": "Prossh, Skyraider of Kher", "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kobolds of Kher Keep", "equals": 6}
+      ],
+      "skip": "Missing card definition: Savage Summoning"
+    },
+    {
+      "name": "castCommanderAfterKarnUltimate",
+      "lines": [58, 82],
+      "steps": [
+        {"give": "Karn Liberated", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+4: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+4: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "-14: Restart"},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Karn Liberated", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Prossh, Skyraider of Kher", 1]},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Bob"}, "Daxos of Meletis", 1]}
+      ],
+      "skip": "Missing card definition: Karn Liberated"
+    },
+    {
+      "name": "testCommanderRestoredToBattlefieldAfterKarnUltimate",
+      "lines": [88, 146],
+      "steps": [
+        {"give": "Karn Liberated", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+4: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Daxos of Meletis"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+4: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 4, "player": "Bob", "attackWith": "Daxos of Meletis"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "-3: Exile target permanent", "options": ["Daxos of Meletis"]},
+        {"player": "Bob", "choose": false},
+        {"turn": 7, "at": "first main", "player": "Alice", "activate": "+4: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 9, "at": "first main", "player": "Alice", "activate": "-14: Restart"},
+        {"stopAt": {"turn": 9, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Karn Liberated", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 3},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Prossh, Skyraider of Kher", 1]},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Bob"}, "Daxos of Meletis", 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "B commander must be on battlefield",
+            0,
+            {
+              "read": "size",
+              "on": {
+                "read": "getCommanderCardsFromCommandZone",
+                "on": {"ref": "currentGame"},
+                "args": [
+                  {"player": "Bob"},
+                  {"expression": "CommanderCardType.COMMANDER_OR_OATHBREAKER"}
+                ]
+              },
+              "args": []
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "B commander must be on battlefield",
+            1,
+            {
+              "read": "size",
+              "on": {
+                "read": "getCommanderCardsFromAnyZones",
+                "on": {"ref": "currentGame"},
+                "args": [
+                  {"player": "Bob"},
+                  {"expression": "CommanderCardType.COMMANDER_OR_OATHBREAKER"},
+                  "battlefield"
+                ]
+              },
+              "args": []
+            }
+          ]
+        },
+        {
+          "let": "watcher",
+          "type": "CommanderInfoWatcher",
+          "value": {
+            "read": "getWatcher",
+            "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"expression": "CommanderInfoWatcher.class"},
+              {"read": "next", "on": {"read": "iterator", "on": {"read": "getCommandersIds", "on": {"player": "Bob"}, "args": []}, "args": []}, "args": []}
+            ]
+          }
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Watcher is reset to 0 commander damage",
+            0,
+            {"read": "size", "on": {"read": "getDamageToPlayer", "on": {"ref": "watcher"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Karn Liberated"
+    },
+    {
+      "name": "castMoggInfestation",
+      "lines": [153, 178],
+      "steps": [
+        {"give": "Mogg Infestation", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Daxos of Meletis"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Mogg Infestation"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mogg Infestation", "equals": 1},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Bob"}, "Daxos of Meletis", 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Goblin Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mogg Infestation"
+    }
+  ],
+  "base": "public class CastBRGCommanderTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

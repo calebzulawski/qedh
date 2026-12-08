@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.flipcoin.FlipCoinTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/flipcoin/FlipCoinTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_RandomResult",
+      "lines": [13, 25],
+      "steps": [
+        {"give": "Wirefly Hive", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Wirefly Hive"
+    },
+    {
+      "name": "test_StrictMode_MustFailWithoutResultSetup",
+      "lines": [27, 39],
+      "annotations": ["@Test(expected = AssertionError.class)"],
+      "steps": [
+        {"give": "Wirefly Hive", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "XMage exception or timeout contract"
+    },
+    {
+      "name": "test_StrictMode_MustWorkWithResultSetup",
+      "lines": [41, 65],
+      "steps": [
+        {"give": "Wirefly Hive", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 7, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 9, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 9, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wirefly", "equals": 5}
+      ],
+      "skip": "Missing card definition: Wirefly Hive"
+    }
+  ],
+  "base": "public class FlipCoinTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

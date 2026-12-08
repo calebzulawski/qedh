@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.single.mom.EssenceOfOrthodoxyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mom/EssenceOfOrthodoxyTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ArgentEtchings_TransformedIncubatorsMustNotTrigger",
+      "lines": [30, 51],
+      "steps": [
+        {"give": {"ref": "essence"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "eleshNorn"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{W}, Sacrifice"},
+        {"player": "Alice", "choose": "Silvercoat Lion^Silvercoat Lion^Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Argent Etchings", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Token", "equals": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Incubator Token", "equals": 0},
+        {"expectStats": "Phyrexian Token", "controller": "Alice", "power": 2, "toughness": 2, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Requires the scripted card binding essence"
+    },
+    {
+      "name": "test_Incubate_FrontFaceMustNotTrigger",
+      "lines": [53, 68],
+      "steps": [
+        {"give": {"ref": "essence"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Eyes of Gitaxias", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eyes of Gitaxias"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Incubator Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Eyes of Gitaxias"
+    },
+    {
+      "name": "test_PhyrexianBackFaceEntering_MustTrigger",
+      "lines": [70, 100],
+      "steps": [
+        {"give": {"ref": "essence"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Eyes of Gitaxias", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Copy Artifact", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eyes of Gitaxias"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: Transform"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after transform", "arguments": [{"player": "Alice"}, "Phyrexian Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after transform", "arguments": [{"player": "Alice"}, "Incubator Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Copy Artifact"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Phyrexian Token"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Incubator Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Eyes of Gitaxias"
+    }
+  ],
+  "base": "public class EssenceOfOrthodoxyTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "essence",
+      "type": "String",
+      "value": "Essence of Orthodoxy",
+      "declaration": "private static final String essence = \"Essence of Orthodoxy\";"
+    },
+    {"lines": [28, 28], "name": "eleshNorn", "type": "String", "value": "Elesh Norn", "declaration": "private static final String eleshNorn = \"Elesh Norn\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

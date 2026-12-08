@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single.mkm.NoWitnessesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/NoWitnessesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoCreaturesEachPlayerInvestigates",
+      "lines": [33, 39],
+      "steps": [
+        {"call": "castWitnesses", "arguments": []},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "clue"}, "equals": 1}
+      ],
+      "skip": "Requires upstream helper castWitnesses"
+    },
+    {
+      "name": "testTieAtTwoBothInvestigate",
+      "lines": [44, 54],
+      "steps": [
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield", "count": 2},
+        {"call": "castWitnesses", "arguments": []},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding bears"
+    },
+    {
+      "name": "testOnlyMostInvestigates",
+      "lines": [59, 66],
+      "steps": [
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "castWitnesses", "arguments": []},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "clue"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bears"
+    }
+  ],
+  "base": "public class NoWitnessesTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "witnesses",
+      "type": "String",
+      "value": "No Witnesses",
+      "declaration": "private static final String witnesses = \"No Witnesses\";"
+    },
+    {"lines": [17, 17], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [18, 18], "name": "clue", "type": "String", "value": "Clue Token", "declaration": "private static final String clue = \"Clue Token\";"},
+    {
+      "helper": "private void castWitnesses()",
+      "lines": [20, 28],
+      "steps": [
+        {"give": {"ref": "witnesses"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "witnesses"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "witnesses"}, "equals": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

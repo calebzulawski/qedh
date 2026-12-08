@@ -1,0 +1,154 @@
+{
+  "class": "org.mage.test.commander.duel.CommanderAffinityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/CommanderAffinityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AffinityNormal",
+      "lines": [24, 39],
+      "steps": [
+        {"give": "Blinkmoth Infusion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Abzan Banner", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "before", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blinkmoth Infusion"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkHandCardCount", "label": "after", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Blinkmoth Infusion"
+    },
+    {
+      "name": "test_AffinityCommanderNormalReduction",
+      "lines": [41, 62],
+      "steps": [
+        {"give": "Blinkmoth Infusion", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Abzan Banner", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2 * 2"}},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "before", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blinkmoth Infusion"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "beginning of combat", "check": "checkCommandCardCount", "label": "after 1", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Blinkmoth Infusion"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "end step", "check": "checkCommandCardCount", "label": "after 2", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Blinkmoth Infusion"
+    },
+    {
+      "name": "test_AffinityCommanderAdditionalReduction",
+      "lines": [64, 85],
+      "steps": [
+        {"give": "Blinkmoth Infusion", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Abzan Banner", "to": "Alice", "in": "battlefield", "count": 20},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "before", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blinkmoth Infusion"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "beginning of combat", "check": "checkCommandCardCount", "label": "after 1", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Blinkmoth Infusion"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "end step", "check": "checkCommandCardCount", "label": "after 2", "arguments": [{"player": "Alice"}, "Blinkmoth Infusion", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Blinkmoth Infusion"
+    },
+    {
+      "name": "test_Gained_Affinity",
+      "lines": [87, 135],
+      "steps": [
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new CreateTokenEffect(new ArtifactWallToken(), 7), new ManaCostsImpl<>(\"{R}\"))"}
+        },
+        {"call": "addCustomCardWithAbility", "arguments": ["generate tokens", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Karn, Silver Golem", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Ancient Grudge", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mycosynth Golem", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "before", "arguments": [{"player": "Alice"}, "Karn, Silver Golem", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Karn, Silver Golem", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Karn, Silver Golem"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ancient Grudge", "target": "Karn, Silver Golem"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "after destroy ", "arguments": [{"player": "Alice"}, "Karn, Silver Golem", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after destroy",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Karn, Silver Golem",
+            false
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after move",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Karn, Silver Golem",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: Create"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after tokens", "arguments": [{"player": "Alice"}, "Wall Token", 7]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after tokens",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Karn, Silver Golem",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Karn, Silver Golem"
+    },
+    {
+      "name": "test_Gained_Convoke",
+      "lines": [137, 161],
+      "steps": [
+        {"give": "Chief Engineer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Karn, Silver Golem", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "5 - 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Karn, Silver Golem", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Karn, Silver Golem"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Karn, Silver Golem", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chief Engineer"
+    }
+  ],
+  "base": "public class CommanderAffinityTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

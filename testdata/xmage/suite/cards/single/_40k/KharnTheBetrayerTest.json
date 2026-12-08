@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single._40k.KharnTheBetrayerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/_40k/KharnTheBetrayerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEffect",
+      "lines": [21, 49],
+      "steps": [
+        {"give": {"ref": "KHARN"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 5},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 5},
+        {"give": "Mountain", "to": "Charlie", "in": "battlefield", "count": 2},
+        {"give": {"ref": "BOLT"}, "to": "Charlie", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Charlie", "cast": {"ref": "BOLT"}, "options": [{"ref": "KHARN"}]},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"turn": 1, "at": "first main", "player": "Charlie", "cast": {"ref": "BOLT"}, "options": [{"ref": "KHARN"}]},
+        {"player": "Bob", "choose": "PlayerC"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 2"}},
+        {"expectCount": "hand", "player": "Bob", "equals": 2},
+        {"expectCount": "hand", "player": "Charlie", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": {"ref": "KHARN"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding KHARN"
+    },
+    {
+      "name": "testLostControl",
+      "lines": [51, 70],
+      "steps": [
+        {"give": {"ref": "KHARN"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "OFFERING"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "OFFERING"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"ref": "KHARN"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "KHARN"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding KHARN"
+    }
+  ],
+  "base": "public class KharnTheBetrayerTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "KHARN",
+      "type": "String",
+      "value": "Kharn the Betrayer",
+      "declaration": "private static final String KHARN = \"Kharn the Betrayer\";"
+    },
+    {"lines": [12, 12], "name": "BOLT", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String BOLT = \"Lightning Bolt\";"},
+    {
+      "lines": [13, 13],
+      "name": "OFFERING",
+      "type": "String",
+      "value": "Harmless Offering",
+      "declaration": "private static final String OFFERING = \"Harmless Offering\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

@@ -1,0 +1,91 @@
+{
+  "class": "org.mage.test.cards.abilities.other.OathOfKayaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/OathOfKayaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackingPlayer",
+      "lines": [14, 32],
+      "steps": [
+        {"give": "Oath of Kaya", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Liliana, Dreadhorde General", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Liliana, Dreadhorde General", {"expression": "CounterType.LOYALTY"}, 6]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Oath of Kaya"
+    },
+    {
+      "name": "test_AttackingPlaneswalker",
+      "lines": [34, 53],
+      "steps": [
+        {"give": "Oath of Kaya", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Liliana, Dreadhorde General", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": "Liliana, Dreadhorde General"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": "Liliana, Dreadhorde General"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Bob"},
+            "Liliana, Dreadhorde General",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "6 - 2 * 2"}
+          ]
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Oath of Kaya"
+    },
+    {
+      "name": "test_AttackingTwoPlaneswalkers",
+      "lines": [55, 76],
+      "steps": [
+        {"give": "Oath of Kaya", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Liliana, Dreadhorde General", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Vivien, Champion of the Wilds", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": "Liliana, Dreadhorde General"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": "Vivien, Champion of the Wilds"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Bob"},
+            "Liliana, Dreadhorde General",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "6 - 2"}
+          ]
+        },
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Bob"},
+            "Vivien, Champion of the Wilds",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 - 2"}
+          ]
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Oath of Kaya"
+    }
+  ],
+  "base": "public class OathOfKayaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

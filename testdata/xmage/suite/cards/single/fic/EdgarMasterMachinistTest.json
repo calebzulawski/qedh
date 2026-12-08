@@ -1,0 +1,289 @@
+{
+  "class": "org.mage.test.cards.single.fic.EdgarMasterMachinistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fic/EdgarMasterMachinistTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_cast_from_yard",
+      "lines": [22, 41],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Golgari Signet", "to": "Alice", "in": "graveyard"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast Elite Vanguard",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Elite Vanguard",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast Golgari Signet",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Golgari Signet",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Golgari Signet"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Golgari Signet", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Golgari Signet", true, 1]}
+      ],
+      "skip": "Missing card definition: Golgari Signet"
+    },
+    {
+      "name": "test_tapped_effect_wait_for_cleanup",
+      "lines": [43, 61],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Golgari Signet", "to": "Alice", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Golgari Signet"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Golgari Signet", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]},
+        {"assert": "assertTappedCount", "arguments": ["Golgari Signet", true, 1]}
+      ],
+      "skip": "Missing card definition: Golgari Signet"
+    },
+    {
+      "name": "test_cast_limits",
+      "lines": [63, 93],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Golgari Signet", "to": "Alice", "in": "graveyard"},
+        {"give": "Bear Trap", "to": "Alice", "in": "graveyard"},
+        {"give": "Orzhov Signet", "to": "Bob", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast opponent Orzhov Signet",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Orzhov Signet",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast Golgari Signet",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Golgari Signet",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can cast Bear Trap", "arguments": [{"player": "Alice"}, "Cast Bear Trap", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Golgari Signet"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast 2 per turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bear Trap",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast opponent Orzhov Signet",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Orzhov Signet",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "opp can not cast Orzhov Signet",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Orzhov Signet",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast Bear Trap on opp turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bear Trap",
+            false
+          ]
+        },
+        {"turn": 3, "at": "upkeep", "player": "Alice", "cast": "Bear Trap"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Golgari Signet", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bear Trap", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Bear Trap", true, 1]}
+      ],
+      "skip": "Missing card definition: Golgari Signet"
+    },
+    {
+      "name": "test_mdfc",
+      "lines": [95, 113],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Halvar, God of Battle", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast Halvar, God of Battle",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Halvar, God of Battle",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast Sword of the Realms",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Sword of the Realms",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sword of the Realms"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sword of the Realms", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Sword of the Realms", true, 1]}
+      ],
+      "skip": "Missing card definition: Halvar, God of Battle"
+    },
+    {
+      "name": "test_adventure",
+      "lines": [115, 133],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Horn of Valhalla", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast Ysgard's Call",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ysgard's Call",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast Horn of Valhalla",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Horn of Valhalla",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Horn of Valhalla"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Horn of Valhalla", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Horn of Valhalla", true, 1]}
+      ],
+      "skip": "Missing card definition: Horn of Valhalla"
+    },
+    {
+      "name": "test_remand_recast",
+      "lines": [135, 158],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Remand", "to": "Bob", "in": "hand"},
+        {"give": "Golgari Signet", "to": "Alice", "in": "graveyard"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Golgari Signet"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Remand", "options": ["Golgari Signet", "Golgari Signet"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Golgari Signet"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Golgari Signet", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Remand", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Golgari Signet", false, 1]}
+      ],
+      "skip": "Missing card definition: Remand"
+    },
+    {
+      "name": "test_blink",
+      "lines": [160, 179],
+      "steps": [
+        {"give": {"ref": "edgar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentTapped", "label": "Memnite entered tapped", "arguments": [{"player": "Alice"}, "Memnite", true, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Memnite", false, 1]}
+      ],
+      "skip": "Requires the scripted card binding edgar"
+    }
+  ],
+  "base": "public class EdgarMasterMachinistTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "edgar",
+      "type": "String",
+      "value": "Edgar, Master Machinist",
+      "declaration": "private static final String edgar = \"Edgar, Master Machinist\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

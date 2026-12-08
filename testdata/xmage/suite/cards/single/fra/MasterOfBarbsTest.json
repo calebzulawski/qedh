@@ -1,0 +1,147 @@
+{
+  "class": "org.mage.test.cards.single.fra.MasterOfBarbsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fra/MasterOfBarbsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimultaneousDamageToMultipleOpponentsTriggersOnce",
+      "lines": [89, 104],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "FLAME_RIFT"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "FLAME_RIFT"}},
+        {"call": "executeUntilPostcombatMain", "arguments": []},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectLife": "Charlie", "equals": 16},
+        {"expectLife": "Dana", "equals": 16},
+        {"expectStats": {"ref": "MASTER"}, "controller": "Alice", "power": 3, "toughness": 1},
+        {"expectStats": {"ref": "LION"}, "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding FLAME_RIFT"
+    },
+    {
+      "name": "testSeparateDamageEventsEachTrigger",
+      "lines": [106, 122],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "FLAME_RIFT"}, "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "FLAME_RIFT"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "FLAME_RIFT"}},
+        {"call": "executeUntilPostcombatMain", "arguments": []},
+        {"expectLife": "Alice", "equals": 12},
+        {"expectLife": "Bob", "equals": 12},
+        {"expectLife": "Charlie", "equals": 12},
+        {"expectLife": "Dana", "equals": 12},
+        {"expectStats": {"ref": "MASTER"}, "controller": "Alice", "power": 4, "toughness": 1},
+        {"expectStats": {"ref": "LION"}, "controller": "Alice", "power": 4, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding FLAME_RIFT"
+    },
+    {
+      "name": "testDamageToControllerDoesNotTrigger",
+      "lines": [124, 136],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "SHOCK"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "SHOCK"}, "target": {"player": "Alice"}},
+        {"call": "executeUntilPostcombatMain", "arguments": []},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectStats": {"ref": "MASTER"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectStats": {"ref": "LION"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding SHOCK"
+    },
+    {
+      "name": "testCombatDamageDoesNotTrigger",
+      "lines": [138, 149],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "LION"}, "defender": {"player": "Bob"}},
+        {"call": "executeUntilPostcombatMain", "arguments": []},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectStats": {"ref": "MASTER"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectStats": {"ref": "LION"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires upstream helper setupBattlefield"
+    },
+    {
+      "name": "testOpponentControlledSourceTriggers",
+      "lines": [151, 163],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "PYROMANCER"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}: ", "options": [{"player": "Charlie"}]},
+        {"call": "executeUntilPostcombatMain", "arguments": []},
+        {"expectLife": "Charlie", "equals": 19},
+        {"expectStats": {"ref": "MASTER"}, "controller": "Alice", "power": 3, "toughness": 1},
+        {"expectStats": {"ref": "LION"}, "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding PYROMANCER"
+    },
+    {
+      "name": "testBoostExpiresAtEndOfTurn",
+      "lines": [165, 179],
+      "steps": [
+        {"call": "setupBattlefield", "arguments": []},
+        {"give": {"ref": "FLAME_RIFT"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "FLAME_RIFT"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectStats": {"ref": "MASTER"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectStats": {"ref": "LION"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding FLAME_RIFT"
+    }
+  ],
+  "base": "public class MasterOfBarbsTest extends CardTestMultiPlayerBase",
+  "context": [
+    {
+      "lines": [31, 31],
+      "name": "MASTER",
+      "type": "String",
+      "value": "Master of Barbs",
+      "declaration": "private static final String MASTER = \"Master of Barbs\";"
+    },
+    {"lines": [34, 34], "name": "LION", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String LION = \"Silvercoat Lion\";"},
+    {
+      "lines": [41, 41],
+      "name": "FLAME_RIFT",
+      "type": "String",
+      "value": "Flame Rift",
+      "declaration": "private static final String FLAME_RIFT = \"Flame Rift\";"
+    },
+    {"lines": [48, 48], "name": "SHOCK", "type": "String", "value": "Shock", "declaration": "private static final String SHOCK = \"Shock\";"},
+    {
+      "lines": [56, 56],
+      "name": "PYROMANCER",
+      "type": "String",
+      "value": "Prodigal Pyromancer",
+      "declaration": "private static final String PYROMANCER = \"Prodigal Pyromancer\";"
+    },
+    {
+      "helper": "private void setupBattlefield()",
+      "lines": [69, 73],
+      "steps": [
+        {"give": {"ref": "MASTER"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "LION"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4}
+      ]
+    },
+    {
+      "helper": "private void executeUntilPostcombatMain()",
+      "lines": [75, 79],
+      "steps": [
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

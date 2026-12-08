@@ -1,0 +1,125 @@
+{
+  "class": "org.mage.test.cards.single.msh.TeamworkTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msh/TeamworkTest.java"
+  },
+  "tests": [
+    {
+      "name": "teamworkPaidWithAgentMariaHillChoosesBothModesAndTriggers",
+      "lines": [22, 56],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": {"ref": "goNuts"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "maria"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vanguard"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goNuts"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"player": "Alice", "chooseTarget": {"ref": "vanguard"}},
+        {"player": "Alice", "choose": {"expression": "maria + \"^\" + lion"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "maria"}, "equals": true},
+        {"expectTapped": {"ref": "lion"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "maria"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "bear"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "vanguard"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "goNuts"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding goNuts"
+    },
+    {
+      "name": "teamworkPaidWithoutAgentMariaHillDoesNotTriggerHer",
+      "lines": [58, 92],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": {"ref": "goNuts"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "maria"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vanguard"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goNuts"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"player": "Alice", "chooseTarget": {"ref": "vanguard"}},
+        {"player": "Alice", "choose": {"expression": "lion + \"^\" + bear"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "maria"}, "equals": false},
+        {"expectTapped": {"ref": "lion"}, "equals": true},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "maria"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "lion"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "vanguard"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "goNuts"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding goNuts"
+    },
+    {
+      "name": "teamworkDeclinedChoosesOnlyOneModeAndDoesNotTriggerAgentMariaHill",
+      "lines": [94, 116],
+      "steps": [
+        {"give": {"ref": "goNuts"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "maria"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vanguard"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goNuts"}},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "maria"}, "equals": false},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "maria"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "bear"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "vanguard"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "goNuts"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding goNuts"
+    }
+  ],
+  "base": "public class TeamworkTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [16, 16], "name": "goNuts", "type": "String", "value": "Go Nuts!", "declaration": "private static final String goNuts = \"Go Nuts!\";"},
+    {
+      "lines": [17, 17],
+      "name": "maria",
+      "type": "String",
+      "value": "Agent Maria Hill",
+      "declaration": "private static final String maria = \"Agent Maria Hill\";"
+    },
+    {"lines": [18, 18], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [19, 19], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "lines": [20, 20],
+      "name": "vanguard",
+      "type": "String",
+      "value": "Elite Vanguard",
+      "declaration": "private static final String vanguard = \"Elite Vanguard\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

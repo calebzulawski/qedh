@@ -1,0 +1,43 @@
+{
+  "class": "org.mage.test.cards.abilities.equipped.LeoninShikariTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/equipped/LeoninShikariTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEquipInstant",
+      "lines": [20, 54],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Leonin Shikari", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Leonin Scimitar", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Boomerang", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "Equip {1}", "options": ["Silvercoat Lion"]},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Boomerang", "options": ["Leonin Scimitar", "Equip"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Leonin Scimitar"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boomerang", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Leonin Scimitar", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controlledBy": "Alice"}},
+        {
+          "expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []},
+          "equals": true,
+          "message": "Silvercoat Lion may not have any attachments"
+        },
+        {"let": "leoninScimitar", "type": "Permanent", "value": {"permanent": "Leonin Scimitar", "controlledBy": "Alice"}},
+        {"expect": {"expression": "leoninScimitar.getAttachedTo() == null"}, "equals": true}
+      ],
+      "skip": "Missing card definition: Leonin Shikari"
+    }
+  ],
+  "base": "public class LeoninShikariTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

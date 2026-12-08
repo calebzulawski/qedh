@@ -1,0 +1,335 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.MayhemTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/MayhemTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastRegular",
+      "lines": [16, 28],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "islanders"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "islanders"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "islanders"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding islanders"
+    },
+    {
+      "name": "testCastDiscarded",
+      "lines": [32, 47],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "imp"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "islanders"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": {"ref": "islanders"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "islanders + \" with Mayhem\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "islanders"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding imp"
+    },
+    {
+      "name": "testCantCastGraveyard",
+      "lines": [49, 66],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "islanders"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "islanders + \" with Mayhem\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "\"Should fail to be able to cast \" + islanders + \" with mayhem as it wasn't discarded this turn\""},
+                    {"expression": "\"Can't find ability to activate command: Cast \" + islanders + \" with Mayhem\""},
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding islanders"
+    },
+    {
+      "name": "testCantCastDiscardedPreviously",
+      "lines": [68, 88],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "imp"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "islanders"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": {"ref": "islanders"}},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": {"expression": "islanders + \" with Mayhem\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "\"Should fail to be able to cast \" + islanders + \" with mayhem as it wasn't discarded this turn\""},
+                    {"expression": "\"Can't find ability to activate command: Cast \" + islanders + \" with Mayhem\""},
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding imp"
+    },
+    {
+      "name": "test_Mayhem_MadnessDeclined_GreenGoblin",
+      "lines": [93, 119],
+      "steps": [
+        {"give": "Green Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Fiery Temper", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "in graveyard after declined madness",
+          "arguments": [
+            {"player": "Alice"},
+            "Fiery Temper",
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Fiery Temper with Mayhem", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Temper", "equals": 1}
+      ],
+      "skip": "Missing card definition: Green Goblin"
+    },
+    {
+      "name": "test_Mayhem_MadnessDeclined_PrintedMayhem_SpiderIslanders",
+      "lines": [121, 147],
+      "steps": [
+        {"give": "Falkenrath Gorger", "to": "Alice", "in": "battlefield"},
+        {"give": "Maskwood Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Spider-Islanders", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Spider-Islanders"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "in graveyard after declined madness",
+          "arguments": [
+            {"player": "Alice"},
+            "Spider-Islanders",
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Spider-Islanders with Mayhem"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spider-Islanders", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Falkenrath Gorger"
+    },
+    {
+      "name": "test_Mayhem_MadnessCast_CannotCastWithMayhem",
+      "lines": [149, 176],
+      "steps": [
+        {"give": "Green Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2"}},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Fiery Temper", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "resolved into graveyard", "arguments": [{"player": "Alice"}, "Fiery Temper", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "no mayhem after madness cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fiery Temper with Mayhem",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Green Goblin"
+    },
+    {
+      "name": "test_Mayhem_MadnessDeclined_CardLeftExileBeforeResolve_CannotCastWithMayhem",
+      "lines": [178, 209],
+      "steps": [
+        {"give": "Green Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Fiery Temper", "to": "Alice", "in": "hand"},
+        {"give": "Pull from Eternity", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pull from Eternity", "target": "Fiery Temper"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "in graveyard from Pull from Eternity",
+          "arguments": [
+            {"player": "Alice"},
+            "Fiery Temper",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "no mayhem when moved by Pull from Eternity",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fiery Temper with Mayhem",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Temper", "equals": 1}
+      ],
+      "skip": "Missing card definition: Green Goblin"
+    },
+    {
+      "name": "test_Mayhem_MadnessDeclined_ReExiledBeforeResolve_StaysInExile",
+      "lines": [211, 242],
+      "steps": [
+        {"give": "Green Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Tormod's Crypt", "to": "Alice", "in": "battlefield"},
+        {"give": "Fiery Temper", "to": "Alice", "in": "hand"},
+        {"give": "Pull from Eternity", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pull from Eternity", "target": "Fiery Temper"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice", "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Fiery Temper", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Temper", "equals": 0}
+      ],
+      "skip": "Missing card definition: Green Goblin"
+    },
+    {
+      "name": "test_Mayhem_MadnessDeclined_NextTurn_CannotCastWithMayhem",
+      "lines": [244, 267],
+      "steps": [
+        {"give": "Green Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Fiery Temper", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"player": "Alice", "choose": false},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no mayhem on later turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fiery Temper with Mayhem",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Temper", "equals": 1}
+      ],
+      "skip": "Missing card definition: Green Goblin"
+    },
+    {
+      "name": "test_Mayhem_MadnessDeclined_RestInPeace_StaysInExile",
+      "lines": [269, 293],
+      "steps": [
+        {"give": "Green Goblin", "to": "Alice", "in": "battlefield"},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield"},
+        {"give": "Putrid Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Fiery Temper", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"player": "Alice", "choose": "Fiery Temper"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Fiery Temper", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Temper", "equals": 0}
+      ],
+      "skip": "Missing card definition: Green Goblin"
+    }
+  ],
+  "base": "public class MayhemTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "islanders",
+      "type": "String",
+      "value": "Spider-Islanders",
+      "declaration": "private static final String islanders = \"Spider-Islanders\";"
+    },
+    {"lines": [30, 30], "name": "imp", "type": "String", "value": "Putrid Imp", "declaration": "private static final String imp = \"Putrid Imp\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

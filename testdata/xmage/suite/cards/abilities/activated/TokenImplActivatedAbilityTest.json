@@ -1,0 +1,36 @@
+{
+  "class": "org.mage.test.cards.abilities.activated.TokenImplActivatedAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/activated/TokenImplActivatedAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "testActivatedManaAbility",
+      "lines": [20, 36],
+      "steps": [
+        {"give": "Omnath, Locus of Mana", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Freyalise, Llanowar's Fury", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2: Create a 1/1 green Elf Druid creature token with \"{T}: Add {G}.\""},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+2: Create a 1/1 green Elf Druid creature token with \"{T}: Add {G}.\""},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}."},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elf Druid Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Freyalise, Llanowar's Fury", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "one green mana has to be in the mana pool",
+            1,
+            {"read": "get", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": [{"expression": "ManaType.GREEN"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Omnath, Locus of Mana"
+    }
+  ],
+  "base": "public class TokenImplActivatedAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

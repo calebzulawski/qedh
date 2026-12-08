@@ -1,0 +1,197 @@
+{
+  "class": "org.mage.test.multiplayer.MyriadTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/MyriadTest.java"
+  },
+  "tests": [
+    {
+      "name": "CallerOfThePackTest",
+      "lines": [51, 63],
+      "steps": [
+        {"give": "Caller of the Pack", "to": "Dana", "in": "battlefield"},
+        {"turn": 2, "player": "Dana", "attackWith": "Caller of the Pack", "defender": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Caller of the Pack", "equals": 3}
+      ],
+      "skip": "Missing card definition: Caller of the Pack"
+    },
+    {
+      "name": "CallerOfThePackTestExile",
+      "lines": [65, 83],
+      "steps": [
+        {"give": "Caller of the Pack", "to": "Dana", "in": "battlefield"},
+        {"turn": 2, "player": "Dana", "attackWith": "Caller of the Pack", "defender": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Caller of the Pack", "equals": 1},
+        {"expectLife": "Alice", "equals": 32},
+        {"expectLife": "Bob", "equals": 32},
+        {"expectLife": "Charlie", "equals": 32},
+        {"expectLife": "Dana", "equals": 40}
+      ],
+      "skip": "Missing card definition: Caller of the Pack"
+    },
+    {
+      "name": "CallerOfThePackTestExilePlaneswalker",
+      "lines": [85, 117],
+      "steps": [
+        {"give": "Caller of the Pack", "to": "Dana", "in": "battlefield"},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"turn": 2, "at": "first main", "check": "checkLife", "label": "must have +2 life", "arguments": [{"player": "Alice"}, {"expression": "40 + 2"}]},
+        {"turn": 2, "player": "Dana", "attackWith": "Caller of the Pack", "defender": {"player": "Charlie"}},
+        {"player": "Dana", "chooseTarget": "Ajani Goldmane"},
+        {
+          "turn": 2,
+          "at": "end of combat",
+          "check": "checkPermanentCount",
+          "label": "must have 3 packs",
+          "arguments": [
+            {"player": "Dana"},
+            "Caller of the Pack",
+            3
+          ]
+        },
+        {"turn": 2, "at": "end of combat", "check": "checkPermanentCount", "label": "ajani must die", "arguments": [{"player": "Alice"}, "Ajani Goldmane", 0]},
+        {
+          "turn": 2,
+          "at": "end of combat",
+          "check": "checkLife",
+          "label": "pack must not damage playerA",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "40 + 2"}
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "end of combat",
+          "check": "checkLife",
+          "label": "pack must damage playerB by 8",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "40 - 8"}
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "end of combat",
+          "check": "checkLife",
+          "label": "pack must damage playerC",
+          "arguments": [
+            {"player": "Charlie"},
+            {"expression": "40 - 8"}
+          ]
+        },
+        {"turn": 2, "at": "end of combat", "check": "checkLife", "label": "pack must not damage playerD", "arguments": [{"player": "Dana"}, 40]},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Caller of the Pack", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ajani Goldmane", "equals": 1}
+      ],
+      "skip": "Missing card definition: Caller of the Pack"
+    },
+    {
+      "name": "BladeOfSelves",
+      "lines": [124, 173],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Charlie", "in": "battlefield", "count": 2},
+        {"give": "Pillarfield Ox", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": "Blade of Selves", "to": "Dana", "in": "battlefield"},
+        {"give": "Island", "to": "Dana", "in": "battlefield", "count": 4},
+        {"give": "Man-o'-War", "to": "Dana", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Man-o'-War"},
+        {"player": "Dana", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 6, "at": "first main", "player": "Dana", "activate": "Equip", "options": ["Man-o'-War"]},
+        {"turn": 6, "player": "Dana", "attackWith": "Man-o'-War", "defender": {"player": "Charlie"}},
+        {"player": "Dana", "choose": "Yes"},
+        {"player": "Dana", "choose": "Yes"},
+        {"player": "Dana", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Dana", "chooseTarget": "Pillarfield Ox"},
+        {"stopAt": {"turn": 6, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Man-o'-War", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Pillarfield Ox", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Charlie", "card": "Silvercoat Lion", "equals": 2},
+        {"expectCount": "hand", "player": "Charlie", "card": "Pillarfield Ox", "equals": 1},
+        {"expectLife": "Alice", "equals": 38},
+        {"expectLife": "Bob", "equals": 38},
+        {"expectLife": "Charlie", "equals": 38},
+        {"expectLife": "Dana", "equals": 40}
+      ],
+      "skip": "Missing card definition: Blade of Selves"
+    },
+    {
+      "name": "test_MyriadAttackingThatPlayerOrPlaneswalkerNotBattle_CallerOfThePack",
+      "lines": [175, 197],
+      "steps": [
+        {"give": "Caller of the Pack", "to": "Dana", "in": "battlefield"},
+        {"give": "Invasion of Segovia", "to": "Dana", "in": "battlefield"},
+        {"player": "Dana", "choose": "PlayerB"},
+        {"turn": 2, "player": "Dana", "attackWith": "Caller of the Pack", "defender": {"player": "Alice"}},
+        {"player": "Dana", "choose": true},
+        {"player": "Dana", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Dana"}, "Invasion of Segovia", {"expression": "CounterType.DEFENSE"}, 4]},
+        {"expectLife": "Alice", "equals": {"expression": "40 - 8"}},
+        {"expectLife": "Bob", "equals": {"expression": "40 - 8"}},
+        {"expectLife": "Charlie", "equals": {"expression": "40 - 8"}}
+      ],
+      "skip": "Missing card definition: Caller of the Pack"
+    },
+    {
+      "name": "test_MyriadIgnoreLeavedPlayers_CallerOfThePack",
+      "lines": [199, 225],
+      "steps": [
+        {"give": "Caller of the Pack", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 40]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 40", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Caller of the Pack", "defender": {"player": "Charlie"}},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 1,
+          "at": "declare blockers",
+          "check": "checkPermanentCount",
+          "label": "must have 2 packs",
+          "arguments": [
+            {"player": "Alice"},
+            "Caller of the Pack",
+            2
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Charlie", "equals": {"expression": "40 - 8"}},
+        {"expectLife": "Dana", "equals": {"expression": "40 - 8"}}
+      ],
+      "skip": "Missing card definition: Caller of the Pack"
+    }
+  ],
+  "base": "public class MyriadTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

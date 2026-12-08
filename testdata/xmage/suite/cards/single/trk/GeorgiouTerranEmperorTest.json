@@ -1,0 +1,106 @@
+{
+  "class": "org.mage.test.cards.single.trk.GeorgiouTerranEmperorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/GeorgiouTerranEmperorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EndStep_LoseAndDraw",
+      "lines": [17, 30],
+      "steps": [
+        {"give": "Georgiou, Terran Emperor", "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Officer Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Georgiou, Terran Emperor"
+    },
+    {
+      "name": "test_EndStep_OnlyYourEndStep",
+      "lines": [32, 45],
+      "steps": [
+        {"give": "Georgiou, Terran Emperor", "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Georgiou, Terran Emperor"
+    },
+    {
+      "name": "test_EndStep_LifeExactlyZero_TenTokens",
+      "lines": [47, 67],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 17]},
+        {"give": "Georgiou, Terran Emperor", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 17", "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 17 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Officer Token", "equals": 10},
+        {"expectStats": "Officer Token", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Officer Token", "R", true]},
+        {"assert": "assertSubtype", "arguments": ["Officer Token", {"expression": "SubType.OFFICER"}]}
+      ],
+      "skip": "Missing card definition: Georgiou, Terran Emperor"
+    },
+    {
+      "name": "test_EndStep_LifeAboveZero_NoTokens",
+      "lines": [69, 85],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 16]},
+        {"give": "Georgiou, Terran Emperor", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 16", "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 16 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Officer Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Georgiou, Terran Emperor"
+    },
+    {
+      "name": "test_DontLoseForNegativeLife",
+      "lines": [87, 105],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 25]},
+        {"give": "Georgiou, Terran Emperor", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 25", "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "second main", "check": "checkPlayerInGame", "label": "negative life", "arguments": [{"player": "Alice"}, {"player": "Alice"}, true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 25 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Officer Token", "equals": 10}
+      ],
+      "skip": "Missing card definition: Georgiou, Terran Emperor"
+    },
+    {
+      "name": "test_DontLoseForNegativeLife_OnlyWhileOnBattlefield",
+      "lines": [107, 124],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 25]},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Georgiou, Terran Emperor", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 25", "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayerInGame", "label": "negative life", "arguments": [{"player": "Alice"}, {"player": "Alice"}, true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Georgiou, Terran Emperor"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertResult", "arguments": [{"player": "Alice"}, {"expression": "GameResult.LOST"}]}
+      ],
+      "skip": "Missing card definition: Georgiou, Terran Emperor"
+    }
+  ],
+  "base": "public class GeorgiouTerranEmperorTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

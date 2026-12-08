@@ -1,0 +1,282 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.OneShotNonTargetTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/OneShotNonTargetTest.java"
+  },
+  "tests": [
+    {
+      "name": "YorionChooseAfterTriggerTest",
+      "lines": [14, 41],
+      "steps": [
+        {"give": "Yorion, Sky Nomad", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Resolute Reinforcements", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yorion, Sky Nomad"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "Yorion on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Yorion, Sky Nomad",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Resolute Reinforcements"},
+        {"player": "Alice", "choose": "Resolute Reinforcements"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, "Soldier Token", 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Yorion, Sky Nomad", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Resolute Reinforcements", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 7]}
+      ],
+      "skip": "Missing card definition: Yorion, Sky Nomad"
+    },
+    {
+      "name": "YuffieChooseOtherThanTargetTest",
+      "lines": [43, 65],
+      "steps": [
+        {"let": "yuffie", "type": "String", "value": "Yuffie, Materia Hunter"},
+        {"give": {"ref": "yuffie"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Short Sword", "to": "Alice", "in": "battlefield"},
+        {"give": "Bonesplitter", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "yuffie"}},
+        {"player": "Alice", "chooseTarget": "Bonesplitter"},
+        {"player": "Alice", "choose": "Short Sword"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bonesplitter", "equals": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Short Sword", {"ref": "yuffie"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Bonesplitter", {"ref": "yuffie"}, false]},
+        {"expectStats": {"ref": "yuffie"}, "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Short Sword"
+    },
+    {
+      "name": "BoltbenderChooseSpellTest",
+      "lines": [67, 93],
+      "steps": [
+        {"let": "boltbender", "type": "String", "value": "Boltbender"},
+        {"give": {"ref": "boltbender"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boltbender using Disguise", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{R}: Turn"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "boltbender"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding boltbender"
+    },
+    {
+      "name": "NonTargetAdjusterTest",
+      "lines": [95, 116],
+      "steps": [
+        {"give": "Temporal Firestorm", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Python", "to": "Alice", "in": "battlefield"},
+        {"give": "Watchwolf", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Temporal Firestorm"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Squire^Python"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Squire", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Python", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Watchwolf", "equals": 1}
+      ],
+      "skip": "Missing card definition: Temporal Firestorm"
+    },
+    {
+      "name": "BlackSunsTwilightAdjusterWithTargetTest",
+      "lines": [118, 138],
+      "steps": [
+        {"let": "twilight", "type": "String", "value": "Black Sun's Twilight"},
+        {"give": {"ref": "twilight"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Craw Wurm", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "twilight"}, "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": "X=5"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Craw Wurm", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding twilight"
+    },
+    {
+      "name": "ModeSelectionTest",
+      "lines": [140, 169],
+      "steps": [
+        {"give": "SOLDIER Military Program", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Squire", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "SOLDIER Military Program"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "choose": "Squire"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "choose": "Squire"},
+        {"player": "Alice", "choose": "Soldier Token"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Squire", "controller": "Alice", "power": 3, "toughness": 4},
+        {"expectStats": "Soldier Token", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: SOLDIER Military Program"
+    },
+    {
+      "name": "MuseVesselTest",
+      "lines": [171, 235],
+      "steps": [
+        {"let": "muse", "type": "String", "value": "Muse Vessel"},
+        {"give": {"ref": "muse"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 30},
+        {"give": "Vizier of Tumbling Sands", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Squire", "to": "Alice", "in": "hand"},
+        {"give": "Alpha Myr", "to": "Alice", "in": "hand"},
+        {"give": "Void Snare", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "hand"},
+        {"give": "Corridor Monitor", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "muse"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Target player", "options": [{"player": "Bob"}]},
+        {"player": "Bob", "choose": "Island"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Untap", "options": [{"ref": "muse"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Target player", "options": [{"player": "Bob"}]},
+        {"player": "Bob", "choose": "Corridor Monitor"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Untap", "options": [{"ref": "muse"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "choose": "Squire"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: Choose"},
+        {"player": "Alice", "choose": "Island"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: Choose"},
+        {"player": "Alice", "choose": "Squire"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Squire", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Void Snare", "target": {"ref": "muse"}, "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "muse"}, "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}: Choose"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{3}, {T}: Target player", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "choose": "Alpha Myr"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}: Choose"},
+        {"player": "Alice", "choose": "Alpha Myr"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast on current turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Alpha Myr",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast on future turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Alpha Myr",
+            false
+          ]
+        },
+        {"turn": 3, "at": "beginning of combat", "player": "Alice", "activate": "{1}: Choose"},
+        {"player": "Alice", "choose": "Alpha Myr"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Alpha Myr"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Squire", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Alpha Myr", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vizier of Tumbling Sands"
+    },
+    {
+      "name": "MuseVesselPermissionEndsOnZoneChangeTest",
+      "lines": [239, 266],
+      "steps": [
+        {"give": "Muse Vessel", "to": "Alice", "in": "battlefield"},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Target player", "options": [{"player": "Bob"}]},
+        {"player": "Bob", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: Choose"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Chosen card can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Bolt exiled again", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "New object can't be cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Muse Vessel"
+    }
+  ],
+  "base": "public class OneShotNonTargetTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

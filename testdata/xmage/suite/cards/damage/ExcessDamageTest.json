@@ -1,0 +1,212 @@
+{
+  "class": "org.mage.test.cards.damage.ExcessDamageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/damage/ExcessDamageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExcessDamageRegular",
+      "lines": [33, 48],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spill"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spill"}, "options": [{"ref": "bear"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ]
+    },
+    {
+      "name": "testExcessDamageAlreadyDamaged",
+      "lines": [50, 67],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spill"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "jab"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "jab"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "spill"}, "options": [{"ref": "bear"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testExcessDamageDeathtouch",
+      "lines": [69, 85],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spirit"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spill"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "spill"}, "options": [{"ref": "bear"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testExcessDamageIndestructible",
+      "lines": [87, 102],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "myr"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spill"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spill"}, "options": [{"ref": "myr"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "myr"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "myr"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ]
+    },
+    {
+      "name": "testExcessDamagePlaneswalker",
+      "lines": [104, 124],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "gideon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "leyline"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spill"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"ref": "gideon"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "0:"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "spill"}, "options": [{"ref": "gideon"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "gideon"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "gideon"}, "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding gideon"
+    },
+    {
+      "name": "testAegarTheFreezingFlame",
+      "lines": [126, 142],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "aegar"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "bear"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bear"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding aegar"
+    },
+    {
+      "name": "testAegarTheFreezingFlameMultiDamage",
+      "lines": [144, 172],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "aegar"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "envoy"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bondedConstruct"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "myrSuperion"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"ref": "myrSuperion"}, "waitForResolution": true},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "myrSuperion"}, "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": {"ref": "myrSuperion"}, "with": {"ref": "bear"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": {"ref": "myrSuperion"}, "with": {"ref": "envoy"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": {"ref": "myrSuperion"}, "with": {"ref": "bondedConstruct"}},
+        {"player": "Bob", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding aegar"
+    },
+    {
+      "name": "testMagmaticGalleon",
+      "lines": [174, 192],
+      "steps": [
+        {"let": "mg", "type": "String", "value": "Magmatic Galleon"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "mg"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Storm's Wrath", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Storm's Wrath"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bear"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: Storm's Wrath"
+    }
+  ],
+  "base": "public class ExcessDamageTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [15, 15], "name": "spill", "type": "String", "value": "Flame Spill", "declaration": "private static final String spill = \"Flame Spill\";"},
+    {"lines": [16, 16], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "lines": [17, 17],
+      "name": "envoy",
+      "type": "String",
+      "value": "Expedition Envoy",
+      "declaration": "private static final String envoy = \"Expedition Envoy\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "bondedConstruct",
+      "type": "String",
+      "value": "Bonded Construct",
+      "declaration": "private static final String bondedConstruct = \"Bonded Construct\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "myrSuperion",
+      "type": "String",
+      "value": "Myr Superion",
+      "declaration": "private static final String myrSuperion = \"Myr Superion\";"
+    },
+    {"lines": [25, 25], "name": "jab", "type": "String", "value": "Flame Jab", "declaration": "private static final String jab = \"Flame Jab\";"},
+    {
+      "lines": [26, 26],
+      "name": "spirit",
+      "type": "String",
+      "value": "Pestilent Spirit",
+      "declaration": "private static final String spirit = \"Pestilent Spirit\";"
+    },
+    {"lines": [27, 27], "name": "myr", "type": "String", "value": "Darksteel Myr", "declaration": "private static final String myr = \"Darksteel Myr\";"},
+    {"lines": [28, 28], "name": "gideon", "type": "String", "value": "Gideon Jura", "declaration": "private static final String gideon = \"Gideon Jura\";"},
+    {
+      "lines": [29, 29],
+      "name": "leyline",
+      "type": "String",
+      "value": "Leyline of Punishment",
+      "declaration": "private static final String leyline = \"Leyline of Punishment\";"
+    },
+    {"lines": [30, 30], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [31, 31],
+      "name": "aegar",
+      "type": "String",
+      "value": "Aegar, the Freezing Flame",
+      "declaration": "private static final String aegar = \"Aegar, the Freezing Flame\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

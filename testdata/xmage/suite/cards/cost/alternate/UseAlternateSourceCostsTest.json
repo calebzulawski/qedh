@@ -1,0 +1,148 @@
+{
+  "class": "org.mage.test.cards.cost.alternate.UseAlternateSourceCostsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/alternate/UseAlternateSourceCostsTest.java"
+  },
+  "tests": [
+    {
+      "name": "DreamHallsCastColoredSpell",
+      "lines": [14, 34],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dream Halls", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Gray Ogre", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gray Ogre"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Discard a card that shares a color with that spell (source: Dream Halls"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dream Halls"
+    },
+    {
+      "name": "DreamHallsCantCastColorlessSpell",
+      "lines": [36, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dream Halls", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Juggernaut", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Haunted Plate Mail", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Juggernaut"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Haunted Plate Mail", "equals": 0},
+        {"expectTapped": "Mountain", "equals": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Juggernaut", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dream Halls"
+    },
+    {
+      "name": "DreamHallsCastWithFutureSight",
+      "lines": [58, 84],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dream Halls", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Future Sight", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Gray Ogre", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gray Ogre"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Discard a card that shares a color with that spell (source: Dream Halls"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": "Mountain", "equals": false},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dream Halls"
+    },
+    {
+      "name": "test_Playable_WithMana",
+      "lines": [87, 109],
+      "steps": [
+        {"give": "Abolish", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Alpha Myr", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Abolish", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Abolish", "options": ["Alpha Myr"]},
+        {"player": "Alice", "choose": "Cast with alternative cost: Discard a Plains card (source: Abolish"},
+        {"player": "Alice", "choose": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Alpha Myr", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", false, 3]}
+      ],
+      "skip": "Missing card definition: Abolish"
+    },
+    {
+      "name": "test_Playable_WithoutMana",
+      "lines": [111, 132],
+      "steps": [
+        {"give": "Abolish", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Alpha Myr", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Abolish", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Abolish", "options": ["Alpha Myr"]},
+        {"player": "Alice", "choose": "Cast with alternative cost: Discard a Plains card (source: Abolish"},
+        {"player": "Alice", "choose": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Alpha Myr", "equals": 1}
+      ],
+      "skip": "Missing card definition: Abolish"
+    },
+    {
+      "name": "test_Playable_WithOpponentGainingLive",
+      "lines": [153, 172],
+      "steps": [
+        {"give": "Invigorate", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Invigorate", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": "Cast with alternative cost: An opponent gains 3 life (source: Invigorate"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Invigorate", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectLife": "Bob", "equals": 23}
+      ],
+      "skip": "Missing card definition: Invigorate"
+    },
+    {
+      "name": "testSetXOnStack",
+      "lines": [207, 231],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Harmonize", "to": "Alice", "in": "hand"},
+        {"give": "Nourishing Shoal", "to": "Alice", "in": "hand"},
+        {"give": "Geometer's Arthropod", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nourishing Shoal"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Exile a green card with mana value X from your hand (source: Nourishing Shoal"},
+        {"player": "Alice", "choose": "Harmonize"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectCount": "hand", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Harmonize"
+    }
+  ],
+  "base": "public class UseAlternateSourceCostsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

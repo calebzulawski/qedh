@@ -1,0 +1,195 @@
+{
+  "class": "org.mage.test.cards.single.lcc.AshlingTheLimitlessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lcc/AshlingTheLimitlessTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGrantedEvokeDoesNotActivatePrintedEvoke",
+      "lines": [12, 33],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Solitude", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Solitude"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"player": "Alice", "choose": "When {this} enters, exile up to one other target creature"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Solitude", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Solitude", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    },
+    {
+      "name": "testGrantedEvokeCreatesHastyCopy",
+      "lines": [35, 51],
+      "steps": [
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Thorn Elemental", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn Elemental"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"turn": 1, "player": "Alice", "attackWith": "Thorn Elemental", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Thorn Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thorn Elemental", "equals": 1},
+        {"expectLife": "Bob", "equals": 13}
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    },
+    {
+      "name": "testCounteredGrantedEvokeDoesNotSacrificeCardThatEntersLater",
+      "lines": [53, 72],
+      "steps": [
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Thorn Elemental", "to": "Alice", "in": "hand"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn Elemental"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "target": "Thorn Elemental"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Thorn Elemental"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Thorn Elemental", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thorn Elemental", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    },
+    {
+      "name": "testCopyIsSacrificedUnlessWubrgIsPaid",
+      "lines": [74, 94],
+      "steps": [
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Thorn Elemental", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn Elemental"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Thorn Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thorn Elemental", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    },
+    {
+      "name": "testDelayedPaymentTriggerRemainsAfterAshlingLeavesBattlefield",
+      "lines": [96, 123],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Thorn Elemental", "to": "Alice", "in": "hand"},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn Elemental"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "target": "Ashling, the Limitless"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ashling, the Limitless", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Thorn Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thorn Elemental", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    },
+    {
+      "name": "testSinglePaymentKeepsAllCopiesCreatedByTokenDoubler",
+      "lines": [125, 148],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Parallel Lives", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Thorn Elemental", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn Elemental"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Thorn Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thorn Elemental", "equals": 2}
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    },
+    {
+      "name": "testJubilationWithTwinflameTravelersAndYarok",
+      "lines": [150, 184],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Ashling, the Limitless", "to": "Alice", "in": "battlefield"},
+        {"give": "Twinflame Travelers", "to": "Alice", "in": "battlefield"},
+        {"give": "Yarok, the Desecrated", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Jubilation", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Jubilation"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {4}"},
+        {"player": "Alice", "choose": "Yarok, the Desecrated"},
+        {"player": "Alice", "choose": "When this permanent enters"},
+        {"player": "Alice", "choose": "When {this} enters", "times": 2},
+        {"player": "Alice", "choose": "Whenever you sacrifice a nontoken Elemental"},
+        {"player": "Alice", "choose": "Yarok, the Desecrated"},
+        {"player": "Alice", "choose": "When {this} enters", "times": 2},
+        {"player": "Alice", "choose": "Yarok, the Desecrated"},
+        {"player": "Alice", "choose": "When {this} enters", "times": 2},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Jubilation", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jubilation", "equals": 2},
+        {"expectStats": "Ashling, the Limitless", "controller": "Alice", "power": {"expression": "2 + 18"}, "toughness": {"expression": "3 + 18"}},
+        {"expectStats": "Twinflame Travelers", "controller": "Alice", "power": {"expression": "3 + 18"}, "toughness": {"expression": "3 + 18"}},
+        {"expectStats": "Yarok, the Desecrated", "controller": "Alice", "power": {"expression": "3 + 18"}, "toughness": {"expression": "5 + 18"}},
+        {
+          "expectStats": "Jubilation",
+          "controller": "Alice",
+          "power": {"expression": "5 + 12"},
+          "toughness": {"expression": "5 + 12"},
+          "options": [
+            {"expression": "Filter.ComparisonScope.Any"}
+          ]
+        },
+        {
+          "expectStats": "Jubilation",
+          "controller": "Alice",
+          "power": {"expression": "5 + 6"},
+          "toughness": {"expression": "5 + 6"},
+          "options": [
+            {"expression": "Filter.ComparisonScope.Any"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Ashling, the Limitless"
+    }
+  ],
+  "base": "public class AshlingTheLimitlessTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

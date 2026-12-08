@@ -1,0 +1,66 @@
+{
+  "class": "org.mage.test.cards.conditional.LifeCompareConditionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/LifeCompareConditionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test10OrLess",
+      "lines": [13, 55],
+      "steps": [
+        {"let": "lacerator", "type": "String", "value": "Vampire Lacerator"},
+        {"let": "cullblade", "type": "String", "value": "Ruthless Cullblade"},
+        {"let": "vengeance", "type": "String", "value": "Sorin's Vengeance"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "lacerator"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "cullblade"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "vengeance"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lacerator"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lacerator"}},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "opp at 20", "arguments": [{"player": "Alice"}, {"ref": "cullblade"}, 2, 1]},
+        {"player": "Alice", "choose": "At the beginning"},
+        {"turn": 3, "at": "first main", "check": "checkPT", "label": "opp at 20", "arguments": [{"player": "Alice"}, {"ref": "cullblade"}, 2, 1]},
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "2 life lost", "arguments": [{"player": "Alice"}, 18]},
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "no damage dealt", "arguments": [{"player": "Bob"}, 20]},
+        {"player": "Alice", "choose": "At the beginning"},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "vengeance"}, "target": {"player": "Bob"}},
+        {"turn": 5, "at": "second main", "check": "checkPT", "label": "opp at 10", "arguments": [{"player": "Alice"}, {"ref": "cullblade"}, 4, 2]},
+        {"turn": 5, "at": "second main", "check": "checkLife", "label": "4 life lost, 10 gained", "arguments": [{"player": "Alice"}, 26]},
+        {"turn": 5, "at": "second main", "check": "checkLife", "label": "10 damage dealt", "arguments": [{"player": "Bob"}, 10]},
+        {"player": "Alice", "choose": "At the beginning"},
+        {"stopAt": {"turn": 7, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 26},
+        {"expectLife": "Bob", "equals": 10}
+      ],
+      "skip": "Requires the scripted card binding lacerator"
+    },
+    {
+      "name": "test25orMore",
+      "lines": [57, 82],
+      "steps": [
+        {"let": "angel", "type": "String", "value": "Angel of Vitality"},
+        {"let": "missionary", "type": "String", "value": "Lone Missionary"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "missionary"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "angel"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "20 life", "arguments": [{"player": "Alice"}, {"ref": "angel"}, 2, 2]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "missionary"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 25},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectStats": {"ref": "angel"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectStats": {"ref": "missionary"}, "controller": "Alice", "power": 2, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding missionary"
+    }
+  ],
+  "base": "public class LifeCompareConditionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

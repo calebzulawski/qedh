@@ -1,0 +1,437 @@
+{
+  "class": "org.mage.test.cards.abilities.flicker.CloudshiftTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/flicker/CloudshiftTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellFizzle",
+      "lines": [27, 44],
+      "steps": [
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1}
+      ]
+    },
+    {
+      "name": "testCopyEffectDiscarded",
+      "lines": [52, 78],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Knight of Meadowgrain", "to": "Bob", "in": "battlefield"},
+        {"give": "Heirs of Stromkirk", "to": "Bob", "in": "battlefield"},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Knight of Meadowgrain"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Knight of Meadowgrain"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Heirs of Stromkirk"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "clone", "type": "Permanent", "value": {"permanent": "Heirs of Stromkirk", "controlledBy": "Alice"}},
+        {"assert": "Then non-null", "arguments": [{"ref": "clone"}]},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "clone"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "IntimidateAbility"}, "args": []}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "clone"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+            ]
+          },
+          "equals": false
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "clone"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []}
+            ]
+          },
+          "equals": false
+        }
+      ],
+      "skip": "Missing card definition: Knight of Meadowgrain"
+    },
+    {
+      "name": "testEquipmentDetached",
+      "lines": [80, 103],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Bonesplitter", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": ["Silvercoat Lion"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "bonesplitter", "type": "Permanent", "value": {"permanent": "Bonesplitter", "controlledBy": "Alice"}},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controlledBy": "Alice"}},
+        {"expectLife": "Alice", "equals": 20},
+        {"expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}, "equals": true},
+        {
+          "assert": "Then null",
+          "arguments": [
+            "Bonesplitter must not be connected to Silvercoat Lion",
+            {"read": "getAttachedTo", "on": {"ref": "bonesplitter"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Silvercoat Lion's power without equipment has to be 2",
+            2,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Silvercoat Lion's toughness has to be 2",
+            2,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Bonesplitter"
+    },
+    {
+      "name": "testCreatureCanBlockAgainAfterCloudshift",
+      "lines": [110, 138],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Timberland Guide", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Fervent Cathar", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Fervent Cathar"},
+        {"player": "Bob", "chooseTarget": "Timberland Guide"},
+        {"turn": 2, "player": "Bob", "attackWith": "Fervent Cathar"},
+        {"turn": 2, "at": "declare attackers", "player": "Alice", "cast": "Cloudshift", "target": "Timberland Guide"},
+        {"player": "Alice", "chooseTarget": "Timberland Guide"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Fervent Cathar", "with": "Timberland Guide"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Fervent Cathar", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Timberland Guide", "equals": 0}
+      ],
+      "skip": "Missing card definition: Timberland Guide"
+    },
+    {
+      "name": "testThatCardIsHandledAsNewInstanceAfterCloudshift",
+      "lines": [140, 160],
+      "steps": [
+        {"give": "Trostani, Selesnya's Voice", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Giant Growth",
+          "options": ["Grizzly Bears", "you gain life equal to that creature's toughness"]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Cloudshift",
+          "options": [
+            "Grizzly Bears",
+            {"expression": "null"},
+            "you gain life equal to that creature's toughness"
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 27}
+      ],
+      "skip": "Missing card definition: Trostani, Selesnya's Voice"
+    },
+    {
+      "name": "testDontApplyEffectToNewInstanceOfPreviousEquipedPermanent",
+      "lines": [168, 200],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Umezawa's Jitte", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": ["Silvercoat Lion"]},
+        {"turn": 3, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {
+          "turn": 3,
+          "at": "end of combat",
+          "player": "Alice",
+          "activate": "Remove a charge counter from {this}: Choose one &mdash;<br>&bull Equipped creature gets"
+        },
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 3, "at": "end of combat", "player": "Alice", "cast": "Cloudshift", "options": ["Silvercoat Lion", "Remove a charge counter from"]},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"let": "Umezawa", "type": "Permanent", "value": {"permanent": "Umezawa's Jitte", "controlledBy": "Alice"}},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controlledBy": "Alice"}},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18},
+        {"assert": "assertCounterCount", "arguments": ["Umezawa's Jitte", {"expression": "CounterType.CHARGE"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}, "equals": true},
+        {"assert": "Then null", "arguments": ["Umezawa must not be connected to Silvercoat Lion", {"read": "getAttachedTo", "on": {"ref": "Umezawa"}, "args": []}]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Umezawa's Jitte"
+    },
+    {
+      "name": "testDontApplyEffectToNewInstanceOfPreviousEquipedPermanentFlickerwisp",
+      "lines": [202, 238],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Umezawa's Jitte", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Flickerwisp", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": ["Silvercoat Lion"]},
+        {"turn": 3, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 4, "at": "draw", "player": "Alice", "activate": "Remove a charge counter from {this}: Choose one &mdash;<br>&bull Equipped creature gets"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Flickerwisp"},
+        {"player": "Bob", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"let": "Umezawa", "type": "Permanent", "value": {"permanent": "Umezawa's Jitte", "controlledBy": "Alice"}},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controlledBy": "Alice"}},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18},
+        {"assert": "assertCounterCount", "arguments": ["Umezawa's Jitte", {"expression": "CounterType.CHARGE"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Flickerwisp", "equals": 1},
+        {"expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}, "equals": true},
+        {"assert": "Then null", "arguments": ["Umezawa must not be connected to Silvercoat Lion", {"read": "getAttachedTo", "on": {"ref": "Umezawa"}, "args": []}]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Umezawa's Jitte"
+    },
+    {
+      "name": "testReturnIfExiledByAnotherSpell",
+      "lines": [248, 273],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"give": "Swords to Plowshares", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Swords to Plowshares", "options": ["Silvercoat Lion", "Cloudshift"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swords to Plowshares", "equals": 1},
+        {"expectLife": "Alice", "equals": 22},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Swords to Plowshares"
+    },
+    {
+      "name": "testReturnOfOwnerIsAnotherPlayer",
+      "lines": [279, 303],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Act of Treason", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0}
+      ]
+    },
+    {
+      "name": "testReturnOfOwnerIsAnotherPlayerConjurersCloset",
+      "lines": [309, 333],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Conjurer's Closet", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Conjurer's Closet", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Act of Treason", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Conjurer's Closet"
+    },
+    {
+      "name": "testDoubleFlickerwisp",
+      "lines": [348, 373],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Flickerwisp", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Courser of Kruphix", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flickerwisp"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Flickerwisp"},
+        {"player": "Alice", "chooseTarget": "Flickerwisp"},
+        {"player": "Alice", "chooseTarget": "Courser of Kruphix"},
+        {"player": "Alice", "choose": "At the beginning"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Flickerwisp", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Courser of Kruphix", "equals": 0},
+        {"expectCount": "exile", "card": "Courser of Kruphix", "equals": 1}
+      ],
+      "skip": "Missing card definition: Flickerwisp"
+    },
+    {
+      "name": "flickerMDFCtest",
+      "lines": [375, 399],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grazing Gladehart", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Soul Warden", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ghostly Flicker", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Umara Wizard", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Bonesplitter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Umara Skyfalls"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ghostly Flicker"},
+        {"player": "Alice", "chooseTarget": "Umara Skyfalls"},
+        {"player": "Alice", "chooseTarget": "Bonesplitter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Umara Wizard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Umara Skyfalls", "equals": 0}
+      ],
+      "skip": "Missing card definition: Grazing Gladehart"
+    },
+    {
+      "name": "testEntersTriggerNotSuppressed",
+      "lines": [407, 428],
+      "steps": [
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "kor"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lignify"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cloudshift"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "upkeep", "check": "checkPT", "label": "Kor", "arguments": [{"player": "Alice"}, {"ref": "kor"}, 2, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lignify"}, "options": [{"ref": "kor"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Treefolk", "arguments": [{"player": "Alice"}, {"ref": "kor"}, 0, 4]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "cloudshift"}, "options": [{"ref": "kor"}]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cloudshift"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lignify"}, "equals": 1},
+        {"expectStats": {"ref": "kor"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Missing card definition: Savannah"
+    },
+    {
+      "name": "testEntersSubtype",
+      "lines": [430, 456],
+      "steps": [
+        {"let": "mystic", "type": "String", "value": "Elvish Mystic"},
+        {"let": "vanguard", "type": "String", "value": "Elvish Vanguard"},
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "mystic"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Orchard Warden", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lignify"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cloudshift"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "upkeep", "check": "checkPT", "label": "Elf", "arguments": [{"player": "Alice"}, {"ref": "mystic"}, 1, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lignify"}, "options": [{"ref": "mystic"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Treefolk", "arguments": [{"player": "Alice"}, {"ref": "mystic"}, 0, 4]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "cloudshift"}, "options": [{"ref": "mystic"}]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cloudshift"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lignify"}, "equals": 1},
+        {"expectStats": {"ref": "mystic"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectStats": {"ref": "vanguard"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Savannah"
+    },
+    {
+      "name": "testEntersTriggerNotSuppressedDelayed",
+      "lines": [458, 480],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "kor"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lignify"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mist"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "upkeep", "check": "checkPT", "label": "Kor", "arguments": [{"player": "Alice"}, {"ref": "kor"}, 2, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lignify"}, "options": [{"ref": "kor"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Treefolk", "arguments": [{"player": "Alice"}, {"ref": "kor"}, 0, 4]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "mist"}, "options": [{"ref": "kor"}]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "mist"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lignify"}, "equals": 1},
+        {"expectStats": {"ref": "kor"}, "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Requires the scripted card binding kor"
+    }
+  ],
+  "base": "public class CloudshiftTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [402, 402],
+      "name": "cloudshift",
+      "type": "String",
+      "value": "Cloudshift",
+      "declaration": "private static final String cloudshift = \"Cloudshift\";"
+    },
+    {"lines": [403, 403], "name": "mist", "type": "String", "value": "Turn to Mist", "declaration": "private static final String mist = \"Turn to Mist\";"},
+    {"lines": [404, 404], "name": "kor", "type": "String", "value": "Lone Missionary", "declaration": "private static final String kor = \"Lone Missionary\";"},
+    {"lines": [405, 405], "name": "lignify", "type": "String", "value": "Lignify", "declaration": "private static final String lignify = \"Lignify\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.single._5ed.AnHavvaConstableTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/_5ed/AnHavvaConstableTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAnHavva",
+      "lines": [26, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "constable"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "constable"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cub"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "cub"}, "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "An-Havva Constable has toughness 7",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "constable"},
+            2,
+            {"expression": "1 + 6"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "cub"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "An-Havva Constable has toughness 6",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "constable"},
+            2,
+            {"expression": "1 + 5"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "call": "ifPresent",
+          "on": {
+            "read": "findFirst",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getCards", "on": {"read": "getHand", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+                "args": []
+              },
+              "args": [
+                {"parameters": "card", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "card"}, "args": []}, "arguments": [{"ref": "constable"}]}]}
+              ]
+            },
+            "args": []
+          },
+          "arguments": [
+            {
+              "parameters": "card",
+              "do": [
+                {"assert": "Then equal", "arguments": [6, {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "card"}, "args": []}, "args": []}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding constable"
+    }
+  ],
+  "base": "public class AnHavvaConstableTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "constable",
+      "type": "String",
+      "value": "An-Havva Constable",
+      "declaration": "private static final String constable = \"An-Havva Constable\";"
+    },
+    {"lines": [25, 25], "name": "cub", "type": "String", "value": "Bear Cub", "declaration": "private static final String cub = \"Bear Cub\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,160 @@
+{
+  "class": "org.mage.test.cards.abilities.activated.EquipAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/activated/EquipAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEquipHexproof",
+      "lines": [20, 35],
+      "steps": [
+        {"give": "Ring of Evos Isle", "to": "Alice", "in": "battlefield"},
+        {"give": "Merfolk Spy", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Merfolk Spy"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "merfolk", "type": "Permanent", "value": {"permanent": "Merfolk Spy", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "merfolk"}]},
+        {"assert": "Then equal", "arguments": [1, {"read": "size", "on": {"read": "getAttachments", "on": {"ref": "merfolk"}, "args": []}, "args": []}]}
+      ],
+      "skip": "Missing card definition: Ring of Evos Isle"
+    },
+    {
+      "name": "testAsAttachesToCreatureAbility",
+      "lines": [77, 108],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 5"}},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Sanctuary Blade", "to": "Alice", "in": "battlefield"},
+        {"give": "Falkenrath Noble", "to": "Alice", "in": "battlefield"},
+        {"give": "Elvish Mystic", "to": "Alice", "in": "battlefield"},
+        {"give": "Paleontologist's Pick-Axe", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Llanowar Elves"]},
+        {"player": "Alice", "choose": "White"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Craft"},
+        {"player": "Alice", "chooseTarget": "Falkenrath Noble"},
+        {"player": "Alice", "chooseTarget": "Elvish Mystic"},
+        {"player": "Alice", "choose": "Falkenrath Noble"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Llanowar Elves",
+            {"read": "from", "on": {"ref": "ProtectionAbility"}, "args": [{"expression": "ObjectColor.WHITE"}]},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dinosaur Headdress", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Falkenrath Noble", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Mystic", "equals": 0}
+      ],
+      "skip": "Missing card definition: Sanctuary Blade"
+    },
+    {
+      "name": "testEquipRequirements",
+      "lines": [113, 137],
+      "steps": [
+        {"give": "Blackblade Reforged", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "On Serra's Wings", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "quality equip has no legal target",
+          "arguments": [
+            {"player": "Alice"},
+            "Equip legendary creature",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "plain equip does", "arguments": [{"player": "Alice"}, "Equip {7}", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "On Serra's Wings", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "target is now legendary",
+          "arguments": [
+            {"player": "Alice"},
+            "Equip legendary creature",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "no longer affordable", "arguments": [{"player": "Alice"}, "Equip {7}", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip legendary creature", "options": ["Silvercoat Lion"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 10, "toughness": 10}
+      ],
+      "skip": "Missing card definition: Blackblade Reforged"
+    },
+    {
+      "name": "testEquipIllegalTargetDoesNotMoveEquipment",
+      "lines": [141, 162],
+      "steps": [
+        {"give": "O-Naginata", "to": "Alice", "in": "battlefield"},
+        {"give": "Barbarian Horde", "to": "Alice", "in": "battlefield"},
+        {"give": "Benevolent Bodyguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "equip is activatable even on an illegal host",
+          "arguments": [
+            {"player": "Alice"},
+            "Equip",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Barbarian Horde"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Benevolent Bodyguard"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Barbarian Horde", "controller": "Alice", "power": 6, "toughness": 3},
+        {"expectStats": "Benevolent Bodyguard", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "O-Naginata", "Barbarian Horde", true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "O-Naginata", "Benevolent Bodyguard", false]}
+      ],
+      "skip": "Missing card definition: O-Naginata"
+    },
+    {
+      "name": "testEquipFallsOff",
+      "lines": [164, 181],
+      "steps": [
+        {"give": "O-Naginata", "to": "Alice", "in": "battlefield"},
+        {"give": "Barbarian Horde", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Befuddle", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Barbarian Horde"]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Befuddle", "target": "Barbarian Horde"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Barbarian Horde", "controller": "Alice", "power": {"expression": "-1"}, "toughness": 3},
+        {
+          "expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"permanent": "Barbarian Horde", "controllerId": {"player": "Alice"}}, "args": []}, "args": []},
+          "equals": true
+        }
+      ],
+      "skip": "Missing card definition: O-Naginata"
+    }
+  ],
+  "base": "public class EquipAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

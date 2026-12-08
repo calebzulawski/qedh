@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.abilities.curses.CurseOfShallowGravesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/curses/CurseOfShallowGravesTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackPlayer",
+      "lines": [23, 47],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Curse of Shallow Graves", "to": "Alice", "in": "hand"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Shallow Graves", "target": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "curse on battle",
+          "arguments": [
+            {"player": "Alice"},
+            "Curse of Shallow Graves",
+            1
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "zombie 0", "arguments": [{"player": "Alice"}, "Zombie Token", 0]},
+        {"turn": 3, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "zombie 1", "arguments": [{"player": "Alice"}, "Zombie Token", 1]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}}
+      ],
+      "skip": "Missing card definition: Curse of Shallow Graves"
+    },
+    {
+      "name": "test_AttackPlaneswalker",
+      "lines": [49, 76],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Curse of Shallow Graves", "to": "Alice", "in": "hand"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Chandra Ablaze", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Shallow Graves", "target": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "curse on battle",
+          "arguments": [
+            {"player": "Alice"},
+            "Curse of Shallow Graves",
+            1
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "zombie 0", "arguments": [{"player": "Alice"}, "Zombie Token", 0]},
+        {"turn": 3, "player": "Alice", "attackWith": "Balduvian Bears", "defender": "Chandra Ablaze"},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "zombie 0", "arguments": [{"player": "Alice"}, "Zombie Token", 0]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Chandra Ablaze", {"expression": "CounterType.LOYALTY"}, {"expression": "5 - 2"}]}
+      ],
+      "skip": "Missing card definition: Curse of Shallow Graves"
+    }
+  ],
+  "base": "public class CurseOfShallowGravesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

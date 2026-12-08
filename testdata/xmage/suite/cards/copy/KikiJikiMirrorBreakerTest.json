@@ -1,0 +1,179 @@
+{
+  "class": "org.mage.test.cards.copy.KikiJikiMirrorBreakerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/KikiJikiMirrorBreakerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleCopy",
+      "lines": [20, 34],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Kiki-Jiki, Mirror Breaker", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Voice of Resurgence", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Voice of Resurgence", "equals": 2}
+      ],
+      "skip": "Missing card definition: Kiki-Jiki, Mirror Breaker"
+    },
+    {
+      "name": "testSimpleCopySacrificeAtEnd",
+      "lines": [36, 51],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Kiki-Jiki, Mirror Breaker", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Voice of Resurgence", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Voice of Resurgence", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kiki-Jiki, Mirror Breaker"
+    },
+    {
+      "name": "testCopyAndCopiedTokenDies",
+      "lines": [53, 79],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Kiki-Jiki, Mirror Breaker", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Voice of Resurgence", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Flamebreak", "to": "Bob", "in": "hand"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
+        },
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Flamebreak"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Flamebreak", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Voice of Resurgence", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Voice of Resurgence", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Kiki-Jiki, Mirror Breaker"
+    },
+    {
+      "name": "testTokenNotSacrificedIfNotControlled",
+      "lines": [85, 114],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blustersquall", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Kiki-Jiki, Mirror Breaker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Humble Defector", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Blustersquall", "target": "Humble Defector"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Bob",
+          "activate": "{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
+        },
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "{T}: Draw two cards. Target opponent gains control"},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Bob", "equals": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blustersquall", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Humble Defector", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Humble Defector", "equals": 1}
+      ],
+      "skip": "Missing card definition: Blustersquall"
+    },
+    {
+      "name": "testCopyBodyDouble",
+      "lines": [128, 165],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Kiki-Jiki, Mirror Breaker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Body Double", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Body Double", "waitForResolution": true},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Bob",
+          "activate": "{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
+        },
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 2},
+        {"let": "kikiCopy", "type": "Permanent", "value": {"expression": "null"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents(StaticFilters.FILTER_PERMANENT_CREATURE, currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(\"Silvercoat Lion\") && (permanent instanceof PermanentToken))",
+                    {"do": [{"upstream": "assignment_expression", "source": "kikiCopy = permanent"}, {"upstream": "break_statement", "source": "break;"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (kikiCopy != null)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Has to have haste",
+                    {
+                      "read": "containsClass",
+                      "on": {"read": "getAbilities", "on": {"ref": "kikiCopy"}, "args": [{"ref": "currentGame"}]},
+                      "args": [
+                        {"expression": "HasteAbility.class"}
+                      ]
+                    },
+                    true
+                  ]
+                }
+              ]
+            },
+            "else",
+            {"do": [{"assert": "Then equal", "arguments": ["Silvercoat Lion copied by Kiki is missing", {"expression": "kikiCopy != null"}, true]}]}
+          ]
+        },
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Kiki-Jiki, Mirror Breaker"
+    }
+  ],
+  "base": "public class KikiJikiMirrorBreakerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

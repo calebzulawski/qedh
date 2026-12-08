@@ -1,0 +1,241 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.BeamMeUpTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/BeamMeUpTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalCastDoesNotRequireReturningACreatureOrExile",
+      "lines": [26, 40],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spell"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spell"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "spell"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spell"}, "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 1]}
+      ],
+      "skip": "Requires the scripted card binding spell"
+    },
+    {
+      "name": "testGraveyardCastReturnsWithoutTargetingAndPaysItsOwnCost",
+      "lines": [42, 65],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Wall of Denial", "to": "Alice", "in": "battlefield"},
+        {"give": "Catalyst Stone", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spell"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "beamMeUp"}},
+        {"player": "Alice", "choose": "Wall of Denial"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wall of Denial", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Wall of Denial", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "spell"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spell"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 3]}
+      ],
+      "skip": "Missing card definition: Wall of Denial"
+    },
+    {
+      "name": "testRequiresACreatureBeforeCasting",
+      "lines": [67, 88],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "creature"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "spell"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no controlled creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beamMeUp"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "controlled creature available",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beamMeUp"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "spell"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "creature"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Darksteel Relic"
+    },
+    {
+      "name": "testOnlyFromGraveyardAtSorcerySpeed",
+      "lines": [90, 114],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "spell"}, "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "not available from hand",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beamMeUp"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spell"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "available from graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beamMeUp"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "not available during combat",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beamMeUp"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": {"ref": "beamMeUp"}},
+        {"player": "Alice", "choose": {"ref": "creature"}},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "not available from exile",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "beamMeUp"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creature"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "creature"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spell"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding creature"
+    },
+    {
+      "name": "testExiledWhenCountered",
+      "lines": [116, 119],
+      "steps": [
+        {"check": "checkCounteredSpell", "arguments": ["Counterspell"]}
+      ],
+      "skip": "Requires scheduled check checkCounteredSpell"
+    },
+    {
+      "name": "testExiledInsteadOfReturningToHand",
+      "lines": [121, 127],
+      "steps": [
+        {"check": "checkCounteredSpell", "arguments": ["Remand"]}
+      ],
+      "skip": "Requires scheduled check checkCounteredSpell"
+    },
+    {
+      "name": "testReturnsToOwnerRatherThanController",
+      "lines": [151, 174],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "spell"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "creature"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "options": [{"ref": "creature"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "beamMeUp"}},
+        {"player": "Alice", "choose": {"ref": "creature"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "creature"}, "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "creature"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creature"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "creature"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spell"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding spell"
+    }
+  ],
+  "base": "public class BeamMeUpTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "spell",
+      "type": "String",
+      "value": "Open Communications",
+      "declaration": "private static final String spell = \"Open Communications\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "beamMeUp",
+      "type": "String",
+      "value": "Beam me up {2}{U}",
+      "declaration": "private static final String beamMeUp = \"Beam me up {2}{U}\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "creature",
+      "type": "String",
+      "value": "Grizzly Bears",
+      "declaration": "private static final String creature = \"Grizzly Bears\";"
+    },
+    {"helper": "@Before\n    public void enableStrictMode()", "lines": [21, 24], "steps": [{"strictChoices": true}]},
+    {
+      "helper": "private void checkCounteredSpell(String counterspell)",
+      "lines": [129, 149],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "spell"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "counterspell"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "beamMeUp"}},
+        {"player": "Alice", "choose": {"ref": "creature"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "counterspell"}, "options": [{"ref": "spell"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creature"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "creature"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "spell"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spell"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "counterspell"}, "equals": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

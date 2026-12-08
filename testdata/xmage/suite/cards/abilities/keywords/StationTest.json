@@ -1,0 +1,129 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.StationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/StationTest.java"
+  },
+  "tests": [
+    {
+      "name": "testStationInsufficient",
+      "lines": [45, 59],
+      "steps": [
+        {"give": {"ref": "sawship"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "devils"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": {"ref": "devils"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "devils"}, "equals": true},
+        {"check": "checkSpacecraft", "arguments": [2]}
+      ],
+      "skip": "Requires the scripted card binding sawship"
+    },
+    {
+      "name": "testStationSufficient",
+      "lines": [63, 77],
+      "steps": [
+        {"give": {"ref": "sawship"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "giant"}, "equals": true},
+        {"check": "checkSpacecraft", "arguments": [3]}
+      ],
+      "skip": "Requires the scripted card binding sawship"
+    },
+    {
+      "name": "testTapestryWarden",
+      "lines": [81, 96],
+      "steps": [
+        {"give": {"ref": "sawship"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "warden"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "devils"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": {"ref": "devils"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "devils"}, "equals": true},
+        {"check": "checkSpacecraft", "arguments": [3]}
+      ],
+      "skip": "Requires the scripted card binding sawship"
+    },
+    {
+      "name": "testEntropicBattlecruiser",
+      "lines": [99, 118],
+      "steps": [
+        {"give": "Entropic Battlecruiser", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Specter's Wail", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wastes", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Specter's Wail"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Entropic Battlecruiser"
+    }
+  ],
+  "base": "public class StationTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "sawship",
+      "type": "String",
+      "value": "Galvanizing Sawship",
+      "declaration": "private static final String sawship = \"Galvanizing Sawship\";"
+    },
+    {
+      "helper": "private void checkSpacecraft(int counters)",
+      "lines": [20, 30],
+      "steps": [
+        {"let": "isLeveled", "type": "boolean", "value": {"expression": "counters >= 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sawship"}, {"expression": "CounterType.CHARGE"}, {"ref": "counters"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sawship"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            {"ref": "isLeveled"}
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sawship"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            {"ref": "isLeveled"}
+          ]
+        },
+        {"assert": "assertType", "arguments": [{"ref": "sawship"}, {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.SPACECRAFT"}]},
+        {"assert": "assertType", "arguments": [{"ref": "sawship"}, {"expression": "CardType.CREATURE"}, {"ref": "isLeveled"}]},
+        {"control": "if", "parts": ["if (isLeveled)", {"do": [{"expectStats": {"ref": "sawship"}, "controller": "Alice", "power": 6, "toughness": 5}]}]}
+      ]
+    },
+    {"lines": [43, 43], "name": "devils", "type": "String", "value": "Riot Devils", "declaration": "private static final String devils = \"Riot Devils\";"},
+    {"lines": [61, 61], "name": "giant", "type": "String", "value": "Hill Giant", "declaration": "private static final String giant = \"Hill Giant\";"},
+    {
+      "lines": [79, 79],
+      "name": "warden",
+      "type": "String",
+      "value": "Tapestry Warden",
+      "declaration": "private static final String warden = \"Tapestry Warden\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

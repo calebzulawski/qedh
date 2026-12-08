@@ -1,0 +1,91 @@
+{
+  "class": "org.mage.test.cards.single.ltr.GlamdringTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/GlamdringTest.java"
+  },
+  "tests": [
+    {
+      "name": "tooExpensiveToCastForFree",
+      "lines": [27, 47],
+      "steps": [
+        {"call": "setUp", "arguments": []},
+        {"turn": 1, "player": "Alice", "attackWith": "Blur Sliver"},
+        {"player": "Alice", "choose": "In Garruk's Wake"},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"stopAt": {"turn": 1, "step": "first combat damage"}}, {"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {"expression": "e.getMessage().contains(\"Found wrong choice command\") && e.getMessage().contains(\"In Garruk's Wake\")"},
+                  "equals": true,
+                  "message": {"expression": "\"catch wrong exception: \" + e.getMessage()"}
+                },
+                {"upstream": "return_statement", "source": "return;"}
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "arguments": ["Was able to pick [[In Garruk's Wake]] but it costs more than 2"]}
+      ],
+      "skip": "Missing card definition: Healing Salve"
+    },
+    {
+      "name": "canCastForFree",
+      "lines": [49, 63],
+      "steps": [
+        {"call": "setUp", "arguments": []},
+        {"turn": 1, "player": "Alice", "attackWith": "Blur Sliver"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "first combat damage"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 3"}}
+      ],
+      "skip": "Missing card definition: Healing Salve"
+    },
+    {
+      "name": "enoughCardsInGraveyardToCastInGarruksWake",
+      "lines": [65, 84],
+      "steps": [
+        {"call": "setUp", "arguments": []},
+        {"give": "Serum Visions", "to": "Alice", "in": "graveyard", "count": 7},
+        {"give": "Brainstorm", "to": "Alice", "in": "graveyard", "count": 5},
+        {"give": "Elder Deep-Fiend", "to": "Bob", "in": "battlefield", "count": 2, "tapped": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Blur Sliver"},
+        {"player": "Alice", "choose": "In Garruk's Wake"},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "first combat damage"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - (7 + 5)"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elder Deep-Fiend", "equals": 0}
+      ],
+      "skip": "Missing card definition: Healing Salve"
+    }
+  ],
+  "base": "public class GlamdringTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "void setUp()",
+      "lines": [12, 26],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Healing Salve", "to": "Alice", "in": "hand"},
+        {"give": "In Garruk's Wake", "to": "Alice", "in": "hand"},
+        {"give": "Blue Sun's Zenith", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Glamdring", "to": "Alice", "in": "battlefield"},
+        {"give": "Blur Sliver", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Blur Sliver"]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

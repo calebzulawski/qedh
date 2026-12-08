@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.cards.single.tor.RebornHeroTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tor/RebornHeroTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReturnUnderYourControl",
+      "lines": [13, 39],
+      "steps": [
+        {"give": "Reborn Hero", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 7},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Reborn Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Disfigure", "target": "Reborn Hero"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reborn Hero", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Reborn Hero", "equals": 0}
+      ],
+      "skip": "Missing card definition: Reborn Hero"
+    },
+    {
+      "name": "test_Return_NewObjectInGraveyard",
+      "lines": [41, 68],
+      "steps": [
+        {"give": "Reborn Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 7},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Disfigure", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Makeshift Mannequin", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 4 + 1"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [{"expression": "1 + 4 + 1"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Disfigure", "target": "Reborn Hero"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Makeshift Mannequin",
+          "options": [
+            "Reborn Hero",
+            "you may pay",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Disfigure",
+          "options": [
+            "Reborn Hero",
+            "you may pay",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reborn Hero", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reborn Hero", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reborn Hero"
+    }
+  ],
+  "base": "public class RebornHeroTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

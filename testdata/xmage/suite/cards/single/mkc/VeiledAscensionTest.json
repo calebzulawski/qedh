@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.single.mkc.VeiledAscensionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkc/VeiledAscensionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCloakTheTopCardOfYourLibrary",
+      "lines": [22, 37],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"give": {"ref": "veiledAscension"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Boltbender", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"call": "showBattlefield", "arguments": [{"ref": "ACTIVATE_ABILITY"}, 1, {"ref": "stopAtStep"}, {"player": "Alice"}]},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Boltbender"
+    },
+    {
+      "name": "testPutAFlyingCounterOnFaceDownCreature",
+      "lines": [39, 60],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"give": {"ref": "veiledAscension"}, "to": "Alice", "in": "hand"},
+        {"give": "Boltbender", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boltbender using Disguise", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "veiledAscension"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"call": "showBattlefield", "arguments": [{"ref": "ACTIVATE_ABILITY"}, 1, {"ref": "stopAtStep"}, {"player": "Alice"}]},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CounterType.FLYING"},
+            1
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Boltbender"
+    },
+    {
+      "name": "testFaceDownCreatureEnterWithFlyingCounter",
+      "lines": [62, 82],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"give": {"ref": "veiledAscension"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Boltbender", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boltbender using Disguise", "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"call": "showBattlefield", "arguments": [{"ref": "ACTIVATE_ABILITY"}, 1, {"ref": "stopAtStep"}, {"player": "Alice"}]},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CounterType.FLYING"},
+            1
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Boltbender"
+    }
+  ],
+  "base": "public class VeiledAscensionTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "veiledAscension",
+      "type": "String",
+      "value": "Veiled Ascension",
+      "declaration": "private static final String veiledAscension = \"Veiled Ascension\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

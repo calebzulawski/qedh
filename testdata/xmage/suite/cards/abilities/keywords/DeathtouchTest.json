@@ -1,0 +1,88 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DeathtouchTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DeathtouchTest.java"
+  },
+  "tests": [
+    {
+      "name": "simpleDeathtouchDuringCombat",
+      "lines": [15, 33],
+      "steps": [
+        {"give": "Archangel of Thune", "to": "Alice", "in": "battlefield"},
+        {"give": "Typhoid Rats", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Typhoid Rats"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Typhoid Rats", "with": "Archangel of Thune"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 23},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Archangel of Thune", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Typhoid Rats", "equals": 1}
+      ]
+    },
+    {
+      "name": "testMarathWillOfTheWild",
+      "lines": [40, 78],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Basilisk Collar", "to": "Alice", "in": "battlefield"},
+        {"give": "Marath, Will of the Wild", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Archangel of Thune", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Marath, Will of the Wild"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "Equip {2}",
+          "options": [
+            "Marath, Will of the Wild",
+            "Marath, Will of the Wild",
+            {"expression": "StackClause.WHILE_NOT_ON_STACK"}
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{X}, Remove X +1/+1 counters from Marath", "options": ["Archangel of Thune"]},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Marath, Will of the Wild", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Archangel of Thune", "equals": 0},
+        {"expectLife": "Alice", "equals": 23},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Basilisk Collar"
+    },
+    {
+      "name": "testMarathWillOfTheWildEleshNorn",
+      "lines": [80, 122],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Basilisk Collar", "to": "Alice", "in": "battlefield"},
+        {"give": "Marath, Will of the Wild", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Elesh Norn, Grand Cenobite", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Marath, Will of the Wild", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": ["Marath, Will of the Wild"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{X}, Remove X +1/+1 counters from Marath", "options": ["Elesh Norn, Grand Cenobite"]},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "choose": "X=1"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Marath, Will of the Wild", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elesh Norn, Grand Cenobite", "equals": 0},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Basilisk Collar"
+    }
+  ],
+  "base": "public class DeathtouchTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

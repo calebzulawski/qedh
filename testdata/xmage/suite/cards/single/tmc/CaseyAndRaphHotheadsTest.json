@@ -1,0 +1,284 @@
+{
+  "class": "org.mage.test.cards.single.tmc.CaseyAndRaphHotheadsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tmc/CaseyAndRaphHotheadsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileModeCastSpellForFree",
+      "lines": [42, 61],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "casey"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testExileModePlayLand",
+      "lines": [63, 79],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Forest", "to": "Dana", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"turn": 2, "at": "first main", "player": "Dana", "playLand": "Forest"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Forest", "equals": 1}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testOnlyTargetPlayerCanPlay",
+      "lines": [81, 98],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Lightning Bolt", "to": "Dana", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "controller can't cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "target player can cast",
+          "arguments": [
+            {"player": "Dana"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Dana", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testExileModeCastOnAnotherPlayersTurn",
+      "lines": [100, 118],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Lightning Bolt", "to": "Charlie", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Charlie"}},
+        {"turn": 2, "at": "end step", "player": "Charlie", "cast": "Lightning Bolt", "target": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testExileModeEndsAtThatPlayersEndStep",
+      "lines": [120, 137],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Lightning Bolt", "to": "Dana", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before end step",
+          "arguments": [
+            {"player": "Dana"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after end step",
+          "arguments": [
+            {"player": "Dana"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Dana", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testExileModeOnControllerEndsThisTurn",
+      "lines": [139, 158],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before end step",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after end step",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testTreasureMode",
+      "lines": [160, 174],
+      "steps": [
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Treasure Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testBothModesDifferentPlayers",
+      "lines": [176, 195],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"player": "Alice", "chooseTarget": {"player": "Charlie"}},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Treasure Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Treasure Token", "equals": 0}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    },
+    {
+      "name": "testBothModesSamePlayer",
+      "lines": [197, 220],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "library"},
+        {"call": "castCasey", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Targets list was setup by addTarget with [targetPlayer=PlayerD], but not used\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must have thrown error about unused target, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Dana", "card": "Treasure Token", "equals": 0}
+      ],
+      "skip": "Requires upstream helper castCasey"
+    }
+  ],
+  "base": "public class CaseyAndRaphHotheadsTest extends CardTestMultiPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "casey",
+      "type": "String",
+      "value": "Casey & Raph, Hotheads",
+      "declaration": "private static final String casey = \"Casey & Raph, Hotheads\";"
+    },
+    {
+      "helper": "private void castCasey()",
+      "lines": [36, 40],
+      "steps": [
+        {"give": {"ref": "casey"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "casey"}}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

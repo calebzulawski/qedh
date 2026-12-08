@@ -1,0 +1,148 @@
+{
+  "class": "org.mage.test.cards.copy.TokenCopyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/TokenCopyTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyDFC",
+      "lines": [65, 78],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "prowler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rite"}, "options": [{"ref": "prowler"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "rite"}, "equals": 1},
+        {"check": "checkProwlers", "arguments": [{"expression": "1 + 1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding prowler"
+    },
+    {
+      "name": "testCopyDFCAndTransform",
+      "lines": [80, 98],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 5 + 4"}},
+        {"give": {"ref": "prowler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rite"}, "options": [{"ref": "prowler"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{G}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{G}"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "rite"}, "equals": 1},
+        {"check": "checkProwlers", "arguments": [0, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testCopyTransformedDFC",
+      "lines": [100, 115],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 4"}},
+        {"give": {"ref": "prowler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{G}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rite"}, "options": [{"ref": "predator"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "rite"}, "equals": 1},
+        {"check": "checkProwlers", "arguments": [0, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testBackFromTheBrink",
+      "lines": [117, 130],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "6 + 1"}},
+        {"give": {"ref": "brink"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "prowler"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "prowler"}, "equals": 1},
+        {"check": "checkProwlers", "arguments": [1, 0]}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testBackFromTheBrinkTransform",
+      "lines": [132, 146],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "6 + 1 + 5"}},
+        {"give": {"ref": "brink"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "prowler"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{4}{G}"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "prowler"}, "equals": 1},
+        {"check": "checkProwlers", "arguments": [0, 1]}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    }
+  ],
+  "base": "public class TokenCopyTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "rite",
+      "type": "String",
+      "value": "Rite of Replication",
+      "declaration": "private static final String rite = \"Rite of Replication\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "prowler",
+      "type": "String",
+      "value": "Kessig Prowler",
+      "declaration": "private static final String prowler = \"Kessig Prowler\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "predator",
+      "type": "String",
+      "value": "Sinuous Predator",
+      "declaration": "private static final String predator = \"Sinuous Predator\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "brink",
+      "type": "String",
+      "value": "Back from the Brink",
+      "declaration": "private static final String brink = \"Back from the Brink\";"
+    },
+    {
+      "helper": "private void checkProwlers(int prowlerCount, int predatorCount)",
+      "lines": [23, 63],
+      "steps": [
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "prowler"}, "equals": {"ref": "prowlerCount"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "predator"}, "equals": {"ref": "predatorCount"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents())",
+            {
+              "do": [
+                {"let": "copyPrefix", "type": "String", "value": {"expression": "permanent.isCopy() ? \"copy of \" : \"\""}},
+                {"let": "needManaValue", "type": "int"},
+                {
+                  "upstream": "switch_expression",
+                  "source": "switch (permanent.getName()) {\n                case prowler:\n                    Assert.assertEquals(\"Power of \" + copyPrefix + prowler + \" should be 2\", 2, permanent.getPower().getValue());\n                    Assert.assertEquals(\"Toughness of \" + copyPrefix + prowler + \" should be 1\", 1, permanent.getToughness().getValue());\n                    Assert.assertEquals(copyPrefix + prowler + \" should be green\", ObjectColor.GREEN, permanent.getColor(currentGame));\n                    Assert.assertTrue(copyPrefix + prowler + \" should be a Werewolf\", permanent.hasSubtype(SubType.WEREWOLF, currentGame));\n                    Assert.assertTrue(copyPrefix + prowler + \" should be a Horror\", permanent.hasSubtype(SubType.HORROR, currentGame));\n                    Assert.assertFalse(copyPrefix + prowler + \" should not be an Eldrazi\", permanent.hasSubtype(SubType.ELDRAZI, currentGame));\n                    // front side of non-modal transforming dfc - mana value from front side\n                    needManaValue = 1;\n                    Assert.assertEquals(copyPrefix + prowler + \" should have mana value\", needManaValue, permanent.getManaValue());\n                    Assert.assertFalse(copyPrefix + prowler + \" should not be transformed\", permanent.isTransformed());\n                    break;\n                case predator:\n                    Assert.assertEquals(\"Power of \" + copyPrefix + predator + \" should be 4\", 4, permanent.getPower().getValue());\n                    Assert.assertEquals(\"Toughness of \" + copyPrefix + predator + \" should be 4\", 4, permanent.getToughness().getValue());\n                    Assert.assertTrue(copyPrefix + predator + \" should be colorless\", permanent.getColor(currentGame).isColorless());\n                    Assert.assertTrue(copyPrefix + predator + \" should be an Eldrazi\", permanent.hasSubtype(SubType.ELDRAZI, currentGame));\n                    Assert.assertTrue(copyPrefix + predator + \" should be a Werewolf\", permanent.hasSubtype(SubType.WEREWOLF, currentGame));\n                    Assert.assertFalse(copyPrefix + predator + \" should not be a Horror\", permanent.hasSubtype(SubType.HORROR, currentGame));\n                    // back side of non-modal transforming dfc - mana value:\n                    // - for original: from front side\n                    // - for copy: 0\n                    // 712.8e\n                    // While a nonmodal double-faced permanent has its back face up, it has only the characteristics of its back face. \n                    // However, its mana value is calculated using the mana cost of its front face. \n                    // If a permanent is copying the back face of a nonmodal double-faced permanent (even if the object representing \n                    // that copy is itself a double-faced permanent), the mana value of that permanent is 0. See rule 202.3b.\n                    needManaValue = permanent.isCopy() ? 0 : 1;\n                    Assert.assertEquals(copyPrefix + predator + \" should have mana value\", needManaValue, permanent.getManaValue());\n                    Assert.assertTrue(copyPrefix + prowler + \" should be transformed\", permanent.isTransformed());\n                    break;\n            }"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

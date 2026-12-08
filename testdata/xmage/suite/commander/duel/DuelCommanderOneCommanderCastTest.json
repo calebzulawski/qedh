@@ -1,0 +1,106 @@
+{
+  "class": "org.mage.test.commander.duel.DuelCommanderOneCommanderCastTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/DuelCommanderOneCommanderCastTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCantCastSecondCommander",
+      "lines": [43, 58],
+      "steps": [
+        {"call": "prepareCommandersAndLands", "arguments": []},
+        {"call": "enableDuelCommanderRule", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thrasios, Triton Hero"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "second is locked", "arguments": [{"player": "Alice"}, "Cast Ishai", false]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "still locked next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ishai",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thrasios, Triton Hero", "equals": 1},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Ishai, Ojutai Dragonspeaker", 1]}
+      ],
+      "skip": "Missing card definition: Thrasios, Triton Hero"
+    },
+    {
+      "name": "testCanRecastFirstCommander",
+      "lines": [60, 83],
+      "steps": [
+        {"call": "prepareCommandersAndLands", "arguments": []},
+        {"call": "enableDuelCommanderRule", "arguments": []},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thrasios, Triton Hero"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Thrasios, Triton Hero"},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Thrasios, Triton Hero"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "second is still locked",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ishai",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thrasios, Triton Hero", "equals": 1},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Ishai, Ojutai Dragonspeaker", 1]}
+      ],
+      "skip": "Missing card definition: Thrasios, Triton Hero"
+    },
+    {
+      "name": "testNormalCommanderCanCastBothPartners",
+      "lines": [85, 99],
+      "steps": [
+        {"call": "prepareCommandersAndLands", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thrasios, Triton Hero"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Ishai, Ojutai Dragonspeaker"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Thrasios, Triton Hero", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ishai, Ojutai Dragonspeaker", "equals": 1}
+      ],
+      "skip": "Missing card definition: Thrasios, Triton Hero"
+    }
+  ],
+  "base": "public class DuelCommanderOneCommanderCastTest extends CardTestCommanderDuelBase",
+  "context": [
+    {
+      "helper": "private void enableDuelCommanderRule()",
+      "lines": [15, 17],
+      "steps": [
+        {"call": "setCastOnlyOneCommanderPerGame", "on": {"expression": "((GameCommanderImpl) currentGame)"}, "arguments": [true]}
+      ]
+    },
+    {
+      "helper": "private void prepareCommandersAndLands()",
+      "lines": [19, 28],
+      "steps": [
+        {"give": "Thrasios, Triton Hero", "to": "Alice", "in": "command zone"},
+        {"give": "Ishai, Ojutai Dragonspeaker", "to": "Alice", "in": "command zone"},
+        {"give": "Daxos of Meletis", "to": "Bob", "in": "command zone"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

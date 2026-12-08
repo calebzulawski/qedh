@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.single.inv.TravelersCloakTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/inv/TravelersCloakTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MustHaveLandWalkOfTheChosenType",
+      "lines": [17, 52],
+      "steps": [
+        {"give": "Traveler's Cloak", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "LandwalkAbility.class"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Traveler's Cloak", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Swamp"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "LandwalkAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check blocking",
+            1,
+            "declare blockers",
+            {"player": "Bob"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "blocker",
+                  "type": "Permanent",
+                  "value": {
+                    "read": "get",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Kitesail Corsair"]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": []
+                  }
+                },
+                {
+                  "expect": {
+                    "read": "canBlock",
+                    "on": {"read": "get", "on": {"read": "getGroups", "on": {"read": "getCombat", "on": {"ref": "game"}, "args": []}, "args": []}, "args": [0]},
+                    "args": [
+                      {"ref": "blocker"},
+                      {"ref": "game"}
+                    ]
+                  },
+                  "equals": false,
+                  "message": "Grizzly Bears must be protected from blocking by Kitesail Corsair"
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Traveler's Cloak"
+    }
+  ],
+  "base": "public class TravelersCloakTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

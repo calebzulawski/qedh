@@ -1,0 +1,245 @@
+{
+  "class": "org.mage.test.cards.continuous.ConditionalPreventionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/ConditionalPreventionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NotPreventDamage",
+      "lines": [23, 37],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 0}
+      ]
+    },
+    {
+      "name": "test_PreventDamageNormal",
+      "lines": [39, 55],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "prevent",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new PreventAllDamageToAllEffect(Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT))"}
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 0}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_PreventDamageConditionalActive",
+      "lines": [57, 79],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "prevent",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new ConditionalPreventionEffect(\n                        new PreventAllDamageToAllEffect(Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT),\n                        MyTurnCondition.instance,\n                        \"\"\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 0}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_PreventDamageConditionalNotActive",
+      "lines": [81, 103],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "prevent",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new ConditionalPreventionEffect(\n                        new PreventAllDamageToAllEffect(Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT),\n                        NotMyTurnCondition.instance,\n                        \"\"\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 0}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_PreventDamageConditionalNotActiveWithOtherEffect",
+      "lines": [105, 130],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "prevent",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new ConditionalPreventionEffect(\n                        new PreventAllDamageToAllEffect(Duration.WhileOnBattlefield, StaticFilters.FILTER_PERMANENT),\n                        new PreventAllDamageToPlayersEffect(Duration.WhileOnBattlefield, false),\n                        NotMyTurnCondition.instance,\n                        \"\"\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 0}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_PreventableCombatDamage",
+      "lines": [132, 155],
+      "steps": [
+        {"give": "Bubble Matrix", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"turn": 4, "player": "Bob", "attackWith": "Balduvian Bears", "defender": {"player": "Alice"}},
+        {"turn": 4, "player": "Alice", "attemptToBlock": "Balduvian Bears", "with": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Bubble Matrix"
+    },
+    {
+      "name": "test_UnpreventableCombatDamage",
+      "lines": [157, 185],
+      "steps": [
+        {"give": "Questing Beast", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Bubble Matrix", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears", "defender": {"player": "Bob"}},
+        {"turn": 4, "player": "Bob", "attackWith": "Balduvian Bears", "defender": {"player": "Alice"}},
+        {"turn": 4, "player": "Alice", "attemptToBlock": "Balduvian Bears", "with": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Questing Beast"
+    },
+    {
+      "name": "test_UnpreventableCombatDamageToPlayer",
+      "lines": [187, 203],
+      "steps": [
+        {"give": "Questing Beast", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "The One Ring", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The One Ring"},
+        {"turn": 2, "player": "Bob", "attackWith": "Questing Beast"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Questing Beast"
+    },
+    {
+      "name": "test_PreventSomeDamage_Normal",
+      "lines": [205, 237],
+      "steps": [
+        {"give": "Pollen Remedy", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pollen Remedy"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "assignTo": "Balduvian Bears", "amount": 3},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "shield", "arguments": [{"player": "Alice"}, "Pollen Remedy", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 2]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Pollen Remedy"
+    },
+    {
+      "name": "test_PreventSomeDamage_Kicked",
+      "lines": [239, 274],
+      "steps": [
+        {"give": "Pollen Remedy", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pollen Remedy"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Swamp"},
+        {"player": "Alice", "assignTo": "Balduvian Bears", "amount": 6},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "shield", "arguments": [{"player": "Alice"}, "Pollen Remedy", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 3]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Pollen Remedy"
+    }
+  ],
+  "base": "public class ConditionalPreventionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

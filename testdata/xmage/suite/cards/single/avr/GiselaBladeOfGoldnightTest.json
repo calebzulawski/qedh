@@ -1,0 +1,167 @@
+{
+  "class": "org.mage.test.cards.single.avr.GiselaBladeOfGoldnightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/avr/GiselaBladeOfGoldnightTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCard",
+      "lines": [17, 58],
+      "steps": [
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Gisela, Blade of Goldnight", "to": "Alice", "in": "battlefield"},
+        {"give": "Devout Chaplain", "to": "Alice", "in": "battlefield"},
+        {"give": "Corpse Traders", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Air Elemental", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Air Elemental"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Devout Chaplain"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Llanowar Elves"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 14},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Devout Chaplain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Air Elemental", "equals": 0}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    },
+    {
+      "name": "test_DamageToOpponent_WithGisela",
+      "lines": [60, 74],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Gisela, Blade of Goldnight", "to": "Bob", "in": "battlefield"},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "X=5"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 10"}}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    },
+    {
+      "name": "test_DamageToOpponentsCreature_WithGisela",
+      "lines": [76, 92],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Gisela, Blade of Goldnight", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": "Grizzly Bears"},
+        {"player": "Bob", "choose": "X=1"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    },
+    {
+      "name": "test_DamageToPlayer_Preventable",
+      "lines": [94, 107],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "X=4"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Banefire"
+    },
+    {
+      "name": "test_DamageToPlayer_Unpreventable",
+      "lines": [109, 122],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "X=5"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15}
+      ],
+      "skip": "Missing card definition: Banefire"
+    },
+    {
+      "name": "test_DamageToPlayer_PreventableWithGisela",
+      "lines": [124, 138],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Gisela, Blade of Goldnight", "to": "Alice", "in": "battlefield"},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "X=4"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    },
+    {
+      "name": "test_DamageToPlayer_UnpreventableWithGisela",
+      "lines": [140, 154],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Gisela, Blade of Goldnight", "to": "Alice", "in": "battlefield"},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "X=5"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    },
+    {
+      "name": "test_DamageToCreature_PreventableWithGisela",
+      "lines": [156, 172],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Gisela, Blade of Goldnight", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": "Grizzly Bears"},
+        {"player": "Bob", "choose": "X=2"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    },
+    {
+      "name": "test_DamageToCreature_UnpreventableWithGisela",
+      "lines": [174, 190],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 7},
+        {"give": "Gisela, Blade of Goldnight", "to": "Alice", "in": "battlefield"},
+        {"give": "Colossal Dreadmaw", "to": "Alice", "in": "battlefield"},
+        {"give": "Banefire", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Banefire", "target": "Colossal Dreadmaw"},
+        {"player": "Bob", "choose": "X=6"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Colossal Dreadmaw", "equals": 0},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Gisela, Blade of Goldnight"
+    }
+  ],
+  "base": "public class GiselaBladeOfGoldnightTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

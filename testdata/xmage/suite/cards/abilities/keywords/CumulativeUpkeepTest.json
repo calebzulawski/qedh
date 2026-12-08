@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.CumulativeUpkeepTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/CumulativeUpkeepTest.java"
+  },
+  "tests": [
+    {
+      "name": "basicTest",
+      "lines": [17, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Phobian Phantasm", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phobian Phantasm"},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Phobian Phantasm"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "Age counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Phobian Phantasm",
+            {"expression": "CounterType.AGE"},
+            1
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "player": "Alice", "attackWith": "Phobian Phantasm"},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "Age counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Phobian Phantasm",
+            {"expression": "CounterType.AGE"},
+            2
+          ]
+        },
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 7, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Phobian Phantasm", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Phobian Phantasm"
+    },
+    {
+      "name": "controlChangeTest",
+      "lines": [57, 108],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Kor Celebrant", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Illusions of Grandeur", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Puca's Mischief", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Illusions of Grandeur"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Kor Celebrant"},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Puca's Mischief"},
+        {"player": "Alice", "choose": "Cumulative upkeep"},
+        {"player": "Alice", "chooseTarget": "Illusions of Grandeur"},
+        {"player": "Alice", "chooseTarget": "Kor Celebrant"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "Age counters",
+          "arguments": [
+            {"player": "Bob"},
+            "Illusions of Grandeur",
+            {"expression": "CounterType.AGE"},
+            2
+          ]
+        },
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 40},
+        {"expectLife": "Bob", "equals": 21},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kor Celebrant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Illusions of Grandeur", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kor Celebrant"
+    }
+  ],
+  "base": "public class CumulativeUpkeepTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,172 @@
+{
+  "class": "org.mage.test.cards.single.frc.VenserFerventForgerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/frc/VenserFerventForgerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyOpponentSpellTwiceWithFlash",
+      "lines": [23, 52],
+      "steps": [
+        {"give": {"ref": "venser"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "target": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "venser"}, "options": [{"expression": "null"}, {"ref": "bolt"}]},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"ref": "bolt"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "venser"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding venser"
+    },
+    {
+      "name": "testCantCopyOwnSpell",
+      "lines": [54, 73],
+      "steps": [
+        {"give": {"ref": "venser"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "shock"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shock"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "venser"}, "options": [{"expression": "null"}, {"ref": "shock"}]},
+        {"player": "Alice", "chooseMode": "1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "venser"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "shock"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding venser"
+    },
+    {
+      "name": "testCopyOpponentCreature",
+      "lines": [75, 105],
+      "steps": [
+        {"give": {"ref": "venser"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "venser"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "bears"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "both tokens have haste",
+            1,
+            "declare attackers",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "tokens",
+                  "type": "List<Permanent>",
+                  "value": {
+                    "read": "collect",
+                    "on": {
+                      "read": "filter",
+                      "on": {
+                        "read": "stream",
+                        "on": {
+                          "read": "getAllActivePermanents",
+                          "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []},
+                          "args": [
+                            {"expression": "StaticFilters.FILTER_PERMANENT_CREATURE"},
+                            {"idOf": {"ref": "player"}},
+                            {"ref": "game"}
+                          ]
+                        },
+                        "args": []
+                      },
+                      "args": [
+                        {"parameters": "permanent", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "permanent"}, "args": []}, "arguments": [{"ref": "bears"}]}]}
+                      ]
+                    },
+                    "args": [
+                      {"read": "toList", "on": {"ref": "Collectors"}, "args": []}
+                    ]
+                  }
+                },
+                {"assert": "Then equal", "arguments": [{"ref": "info"}, 2, {"read": "size", "on": {"ref": "tokens"}, "args": []}]},
+                {
+                  "call": "forEach",
+                  "on": {"ref": "tokens"},
+                  "arguments": [
+                    {
+                      "parameters": "token",
+                      "do": [
+                        {
+                          "expect": {"read": "hasAbility", "on": {"ref": "token"}, "args": [{"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, {"ref": "game"}]},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bears"}},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "two copies", "arguments": [{"player": "Alice"}, {"ref": "bears"}, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "venser"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding venser"
+    },
+    {
+      "name": "testCopyOpponentNoncreature",
+      "lines": [107, 125],
+      "steps": [
+        {"give": {"ref": "venser"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "solRing"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "venser"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "solRing"}},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "two copies", "arguments": [{"player": "Alice"}, {"ref": "solRing"}, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "solRing"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "solRing"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding venser"
+    }
+  ],
+  "base": "public class VenserFerventForgerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "venser",
+      "type": "String",
+      "value": "Venser, Fervent Forger",
+      "declaration": "private static final String venser = \"Venser, Fervent Forger\";"
+    },
+    {"lines": [18, 18], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {"lines": [19, 19], "name": "shock", "type": "String", "value": "Shock", "declaration": "private static final String shock = \"Shock\";"},
+    {"lines": [20, 20], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [21, 21], "name": "solRing", "type": "String", "value": "Sol Ring", "declaration": "private static final String solRing = \"Sol Ring\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

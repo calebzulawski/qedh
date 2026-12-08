@@ -1,0 +1,132 @@
+{
+  "class": "org.mage.test.cards.single.mh3.PartyThrasherTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/PartyThrasherTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPlayFromExile",
+      "lines": [26, 48],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Memnite", "to": "Alice", "in": "library"},
+        {"give": "Accorder's Shield", "to": "Alice", "in": "library"},
+        {"give": {"ref": "partyThrasher"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnarch", "to": "Alice", "in": "hand", "count": 1},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Memnarch"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnarch", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Accorder's Shield", "equals": 1}
+      ],
+      "skip": "Missing card definition: Memnarch"
+    },
+    {
+      "name": "testTryUnplayableCard",
+      "lines": [50, 77],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Memnite", "to": "Alice", "in": "library"},
+        {"give": "Accorder's Shield", "to": "Alice", "in": "library"},
+        {"give": {"ref": "partyThrasher"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnarch", "to": "Alice", "in": "hand", "count": 1},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Memnarch"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Accorder's Shield"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {
+              "do": [
+                {"run": true},
+                {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["Should have failed to execute, as Accorder's Shield should not be castable"]}
+              ]
+            },
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: Cast Accorder's Shield\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about missing ability:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Memnarch"
+    },
+    {
+      "name": "testTryPlayFromExileNextTurn",
+      "lines": [79, 108],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Memnite", "to": "Alice", "in": "library"},
+        {"give": "Accorder's Shield", "to": "Alice", "in": "library"},
+        {"give": {"ref": "partyThrasher"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnarch", "to": "Alice", "in": "hand", "count": 1},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Memnarch"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"player": "Alice", "choose": "No"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {
+              "do": [
+                {"run": true},
+                {
+                  "call": "fail",
+                  "on": {"ref": "Assert"},
+                  "arguments": ["Should have failed to execute, as Memnite should not be castable the turn after Party Thrasher Exiled it."]
+                }
+              ]
+            },
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: Cast Memnite\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about missing ability:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Memnarch"
+    }
+  ],
+  "base": "public class PartyThrasherTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "partyThrasher",
+      "type": "String",
+      "value": "Party Thrasher",
+      "declaration": "private static final String partyThrasher = \"Party Thrasher\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

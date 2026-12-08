@@ -1,0 +1,72 @@
+{
+  "class": "org.mage.test.cards.copy.VesuvaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/VesuvaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGlimmerpost",
+      "lines": [28, 51],
+      "steps": [
+        {"give": "Glimmerpost", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Vesuva", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Glimmerpost", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Glimmerpost"},
+        {"turn": 2, "at": "first main", "player": "Bob", "playLand": "Glimmerpost"},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Vesuva"},
+        {"player": "Alice", "choose": "Glimmerpost"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glimmerpost", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Glimmerpost", "equals": 1},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 22}
+      ],
+      "skip": "Missing card definition: Glimmerpost"
+    },
+    {
+      "name": "testDarkDepth",
+      "lines": [53, 77],
+      "steps": [
+        {"give": "Dark Depths", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Vesuva", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Vesuva"},
+        {"player": "Alice", "choose": "Dark Depths"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dark Depths", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dark Depths", "equals": 1},
+        {"let": "darkDepth", "type": "Permanent", "value": {"permanent": "Dark Depths", "controllerId": {"player": "Alice"}}},
+        {
+          "control": "if",
+          "parts": [
+            "if (darkDepth != null)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    10,
+                    {
+                      "read": "getCount",
+                      "on": {"read": "getCounters", "on": {"ref": "darkDepth"}, "args": [{"ref": "currentGame"}]},
+                      "args": [
+                        {"expression": "CounterType.ICE"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertTappedCount", "arguments": ["Dark Depths", true, 1]}
+      ],
+      "skip": "Missing card definition: Dark Depths"
+    }
+  ],
+  "base": "public class VesuvaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

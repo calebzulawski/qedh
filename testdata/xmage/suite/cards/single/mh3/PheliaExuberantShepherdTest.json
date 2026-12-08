@@ -1,0 +1,163 @@
+{
+  "class": "org.mage.test.cards.single.mh3.PheliaExuberantShepherdTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/PheliaExuberantShepherdTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple_Opponent",
+      "lines": [22, 39],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Memnite got exiled", "arguments": [{"player": "Bob"}, "Memnite", 1]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phelia"}, "equals": 1},
+        {"expectStats": {"ref": "phelia"}, "controller": "Alice", "power": {"expression": "2 + 0"}, "toughness": {"expression": "2 + 0"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding phelia"
+    },
+    {
+      "name": "test_Simple_Owned",
+      "lines": [41, 58],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Memnite got exiled", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phelia"}, "equals": 1},
+        {"expectStats": {"ref": "phelia"}, "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding phelia"
+    },
+    {
+      "name": "test_Killed_OnTrigger",
+      "lines": [60, 80],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "phelia"}]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Memnite got exiled", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phelia"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Doom Blade"
+    },
+    {
+      "name": "test_Killed_AfterTrigger",
+      "lines": [82, 103],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": "Doom Blade", "options": [{"ref": "phelia"}]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Memnite got exiled", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phelia"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Doom Blade"
+    },
+    {
+      "name": "test_Blink_OnTrigger",
+      "lines": [105, 126],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Ephemerate", "options": [{"ref": "phelia"}]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Memnite got exiled", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phelia"}, "equals": 1},
+        {"expectStats": {"ref": "phelia"}, "controller": "Alice", "power": {"expression": "2 + 0"}, "toughness": {"expression": "2 + 0"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ephemerate"
+    },
+    {
+      "name": "test_Blink_AfterTrigger",
+      "lines": [128, 150],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": "Ephemerate", "options": [{"ref": "phelia"}]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Memnite got exiled", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "phelia"}, "equals": 1},
+        {"expectStats": {"ref": "phelia"}, "controller": "Alice", "power": {"expression": "2 + 0"}, "toughness": {"expression": "2 + 0"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ephemerate"
+    },
+    {
+      "name": "test_Stifle",
+      "lines": [154, 182],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "phelia"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Stifle", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Stifle", "target": "stack ability (At the beginning"},
+        {"turn": 2, "at": "second main", "check": "checkExileCount", "label": "Memnite still exiled", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "phelia"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectStats": {"ref": "phelia"}, "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectCount": "exile", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ornithopter"
+    }
+  ],
+  "base": "public class PheliaExuberantShepherdTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "phelia",
+      "type": "String",
+      "value": "Phelia, Exuberant Shepherd",
+      "declaration": "private static final String phelia = \"Phelia, Exuberant Shepherd\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

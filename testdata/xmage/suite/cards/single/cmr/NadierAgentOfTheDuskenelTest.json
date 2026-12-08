@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.single.cmr.NadierAgentOfTheDuskenelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/cmr/NadierAgentOfTheDuskenelTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DieAnother",
+      "lines": [15, 47],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Nadier, Agent of the Duskenel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "The Hive", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{5}, {T}: Create"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Wasp", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["The Hive"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "on non-token", "arguments": [{"player": "Alice"}, "The Hive", 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "on non-token - no triggers", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Wasp"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "on token", "arguments": [{"player": "Alice"}, "Wasp", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "on token - must trigger",
+          "arguments": [
+            {"player": "Alice"},
+            "Nadier, Agent of the Duskenel",
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Nadier, Agent of the Duskenel"
+    },
+    {
+      "name": "test_DieItself",
+      "lines": [49, 82],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}, 2]},
+        {"give": "Nadier, Agent of the Duskenel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "The Hive", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{5}, {T}: Create"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Wasp", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Wasp^Nadier, Agent of the Duskenel"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "must triggers x2", "arguments": [{"player": "Alice"}, 2]},
+        {"player": "Alice", "choose": "Whenever a token you control leaves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Hive", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wasp", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Nadier, Agent of the Duskenel", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elf Warrior Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Nadier, Agent of the Duskenel"
+    }
+  ],
+  "base": "public class NadierAgentOfTheDuskenelTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

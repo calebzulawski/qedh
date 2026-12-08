@@ -1,0 +1,225 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.KaghaShadowArchdruidAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/KaghaShadowArchdruidAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "testKaghaAttackTrigger",
+      "lines": [13, 32],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "battlefield", "count": 1},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Kagha, Shadow Archdruid"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Kagha, Shadow Archdruid",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Kagha, Shadow Archdruid"
+    },
+    {
+      "name": "testKaghaCheckSpecialEffect",
+      "lines": [35, 79],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 6},
+        {"give": "Mulch", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Sol Ring", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Grapple with the Past", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "library", "count": 4},
+        {"shuffleBeforePlay": false},
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mulch"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Kagha, Shadow Archdruid"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Kagha, Shadow Archdruid",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grapple with the Past",
+            false
+          ]
+        },
+        {"turn": 3, "at": "second main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Sol Ring", true]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 7},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kagha, Shadow Archdruid", "equals": 4},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grapple with the Past", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mulch", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mulch"
+    },
+    {
+      "name": "testKaghaCheckSpecialEffectOnce",
+      "lines": [83, 117],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 6},
+        {"give": "Mulch", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Sol Ring", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Kagha, Shadow Archdruid"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "check cast Sol Ring",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Sol Ring",
+            true
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Sol Ring"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "check cast Sol Ring",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Sol Ring",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Kagha, Shadow Archdruid",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Mulch"
+    },
+    {
+      "name": "testKaghaCheckSpecialEffectOtherSources",
+      "lines": [120, 164],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 6},
+        {"give": "Mulch", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Sol Ring", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Grapple with the Past", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Mulch"},
+        {"turn": 3, "player": "Alice", "attackWith": "Kagha, Shadow Archdruid"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Kagha, Shadow Archdruid",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grapple with the Past",
+            false
+          ]
+        },
+        {"turn": 3, "at": "second main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Sol Ring", true]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 7},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kagha, Shadow Archdruid", "equals": 4},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grapple with the Past", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mulch", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mulch"
+    },
+    {
+      "name": "test_CastDoubleFacedCard",
+      "lines": [166, 189],
+      "steps": [
+        {"give": "Kagha, Shadow Archdruid", "to": "Alice", "in": "battlefield"},
+        {"give": "Thought Scour", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"shuffleBeforePlay": false},
+        {"give": "Kazandu Mammoth", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thought Scour", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "milled", "arguments": [{"player": "Alice"}, "Kazandu Mammoth", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kazandu Mammoth"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kazandu Mammoth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kagha, Shadow Archdruid"
+    }
+  ],
+  "base": "public class KaghaShadowArchdruidAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

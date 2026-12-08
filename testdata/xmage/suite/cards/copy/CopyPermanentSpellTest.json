@@ -1,0 +1,248 @@
+{
+  "class": "org.mage.test.cards.copy.CopyPermanentSpellTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/CopyPermanentSpellTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleToken",
+      "lines": [31, 43],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2}
+      ],
+      "skip": "Requires upstream helper makeTester"
+    },
+    {
+      "name": "testAuraToken",
+      "lines": [45, 60],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Holy Strength", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Holy Strength", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Holy Strength", "equals": 2}
+      ],
+      "skip": "Requires upstream helper makeTester"
+    },
+    {
+      "name": "testAuraTokenRedirect",
+      "lines": [62, 84],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"give": "Serra Angel", "to": "Bob", "in": "battlefield"},
+        {"give": "Dead Weight", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dead Weight", "target": "Centaur Courser"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1},
+        {"expectStats": "Centaur Courser", "controller": "Bob", "power": {"expression": "3 - 2"}, "toughness": {"expression": "3 - 2"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Serra Angel", "equals": 1},
+        {"expectStats": "Serra Angel", "controller": "Bob", "power": {"expression": "4 - 2"}, "toughness": {"expression": "4 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dead Weight", "equals": 2}
+      ],
+      "skip": "Missing card definition: Serra Angel"
+    },
+    {
+      "name": "testKickerTrigger",
+      "lines": [86, 101],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Bushwhacker", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Goblin Bushwhacker"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Bushwhacker", "equals": 2},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 4, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Goblin Bushwhacker"
+    },
+    {
+      "name": "testKickerReplacement",
+      "lines": [103, 117],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Aether Figment", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aether Figment"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Aether Figment", "equals": 2},
+        {"expectStats": "Aether Figment", "controller": "Alice", "power": 3, "toughness": 3, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Missing card definition: Aether Figment"
+    },
+    {
+      "name": "testSurgeTrigger",
+      "lines": [119, 134],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {"give": "Reckless Bushwhacker", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reckless Bushwhacker with surge"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reckless Bushwhacker", "equals": 2},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 3, "toughness": 1, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Missing card definition: Reckless Bushwhacker"
+    },
+    {
+      "name": "testBestow",
+      "lines": [136, 152],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Nimbus Naiad", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nimbus Naiad using bestow", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nimbus Naiad", "equals": 2}
+      ],
+      "skip": "Missing card definition: Nimbus Naiad"
+    },
+    {
+      "name": "testBestowRedirect",
+      "lines": [154, 180],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield"},
+        {"give": "Nimbus Naiad", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nimbus Naiad using bestow", "target": "Grizzly Bears"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2 + 2"}, "toughness": {"expression": "2 + 2 + 2"}},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arbor Elf", "equals": 1},
+        {"expectStats": "Arbor Elf", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Arbor Elf", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, false]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nimbus Naiad", "equals": 2}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "testBestowFallOff",
+      "lines": [182, 204],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Murder", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Nimbus Naiad", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nimbus Naiad using bestow", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Murder", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nimbus Naiad", "equals": 2}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "testBestowRedirectFallOff",
+      "lines": [206, 231],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Murder", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Nimbus Naiad", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nimbus Naiad using bestow", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Murder", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nimbus Naiad", "equals": 2}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "testBestowIllegalTarget",
+      "lines": [233, 256],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"call": "makeTester", "arguments": []},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Murder", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Nimbus Naiad", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nimbus Naiad using bestow", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nimbus Naiad", "equals": 2}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class CopyPermanentSpellTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void makeTester()",
+      "lines": [20, 29],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "Forker",
+            {"player": "Alice"},
+            {
+              "expression": "new SpellCastControllerTriggeredAbility(\n                        new CopyTargetStackObjectEffect(true),\n                        StaticFilters.FILTER_SPELL, false,\n                        SetTargetPointer.SPELL\n                )"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

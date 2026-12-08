@@ -1,0 +1,171 @@
+{
+  "class": "org.mage.test.cards.single.zen.GomazoaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/zen/GomazoaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimple",
+      "lines": [33, 49],
+      "steps": [
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gomazoa"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "crab"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "crab"}, "with": {"ref": "gomazoa"}},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "{T}: Put"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "gomazoa"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "crab"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding crab"
+    },
+    {
+      "name": "testRemoveAttackerFromCombat",
+      "lines": [51, 71],
+      "steps": [
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gomazoa"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "labyrinth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "crab"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "crab"}, "with": {"ref": "gomazoa"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{4}, {T}: Remove", "options": [{"ref": "crab"}]},
+        {"turn": 1, "at": "declare blockers", "waitForStack": true},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "{T}: Put"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "gomazoa"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "crab"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testRemoveGomazoaFromCombat",
+      "lines": [73, 93],
+      "steps": [
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gomazoa"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "labyrinth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "crab"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "crab"}, "with": {"ref": "gomazoa"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{4}, {T}: Remove", "options": [{"ref": "gomazoa"}]},
+        {"turn": 1, "at": "declare blockers", "waitForStack": true},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "{T}: Put"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "gomazoa"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "crab"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testRemoveGomazoaInResponse",
+      "lines": [96, 115],
+      "steps": [
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gomazoa"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Blood Bairn", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "crab"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "crab"}, "with": {"ref": "gomazoa"}},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "{T}: Put"},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "Sacrifice"},
+        {"player": "Bob", "choose": {"ref": "gomazoa"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "gomazoa"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "crab"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Blood Bairn"
+    },
+    {
+      "name": "testWithAetherplasm",
+      "lines": [117, 141],
+      "steps": [
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "aetherplasm"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "gomazoa"}, "to": "Bob", "in": "hand"},
+        {"give": "Fervor", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "crab"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "crab"}, "with": {"ref": "aetherplasm"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "gomazoa"}},
+        {"turn": 1, "at": "declare blockers", "waitForStack": true},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "{T}: Put"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "gomazoa"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "crab"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "aetherplasm"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Fervor"
+    },
+    {
+      "name": "testWithBalduvianWarlord",
+      "lines": [143, 166],
+      "steps": [
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "wishcoin"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "warlord"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gomazoa"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "crab"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wishcoin"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "crab"}, "with": {"ref": "gomazoa"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{T}: Remove", "options": [{"ref": "gomazoa"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "wishcoin"}},
+        {"turn": 1, "at": "declare blockers", "waitForStack": true},
+        {"turn": 1, "at": "declare blockers", "player": "Bob", "activate": "{T}: Put"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "gomazoa"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "crab"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "wishcoin"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding crab"
+    }
+  ],
+  "base": "public class GomazoaTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [15, 15], "name": "gomazoa", "type": "String", "value": "Gomazoa", "declaration": "private static final String gomazoa = \"Gomazoa\";"},
+    {
+      "lines": [18, 18],
+      "name": "aetherplasm",
+      "type": "String",
+      "value": "Aetherplasm",
+      "declaration": "private static final String aetherplasm = \"Aetherplasm\";"
+    },
+    {"lines": [22, 22], "name": "crab", "type": "String", "value": "Fortress Crab", "declaration": "private static final String crab = \"Fortress Crab\";"},
+    {
+      "lines": [23, 23],
+      "name": "wishcoin",
+      "type": "String",
+      "value": "Wishcoin Crab",
+      "declaration": "private static final String wishcoin = \"Wishcoin Crab\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "labyrinth",
+      "type": "String",
+      "value": "Labyrinth of Skophos",
+      "declaration": "private static final String labyrinth = \"Labyrinth of Skophos\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "warlord",
+      "type": "String",
+      "value": "Balduvian Warlord",
+      "declaration": "private static final String warlord = \"Balduvian Warlord\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

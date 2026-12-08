@@ -1,0 +1,94 @@
+{
+  "class": "org.mage.test.cards.conditional.TheWretchedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/TheWretchedTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainControl_One_NoRegenThusNothingIsRemovedFromCombat",
+      "lines": [14, 31],
+      "steps": [
+        {"give": "The Wretched", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Pine Needles", "to": "Bob", "in": "battlefield"},
+        {"give": "Living Wall", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "The Wretched"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Wall of Pine Needles"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Living Wall"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Wretched", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wall of Pine Needles", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Living Wall", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Wretched"
+    },
+    {
+      "name": "testGainControl_One_RegenWhichRemovesBlockerFromCombat",
+      "lines": [33, 59],
+      "steps": [
+        {"give": "The Wretched", "to": "Alice", "in": "battlefield"},
+        {"give": "Bad Moon", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Wall of Pine Needles", "to": "Bob", "in": "battlefield"},
+        {"give": "Living Wall", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "The Wretched"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Wall of Pine Needles"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Living Wall"},
+        {"turn": 3, "at": "declare blockers", "player": "Bob", "activate": "{G}: Regenerate {this}."},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Wretched", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Living Wall", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Pine Needles", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Wretched"
+    },
+    {
+      "name": "testLoseControlOfTheWretched",
+      "lines": [61, 84],
+      "steps": [
+        {"give": "The Wretched", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Pine Needles", "to": "Bob", "in": "battlefield"},
+        {"give": "Living Wall", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Control Magic", "to": "Bob", "in": "hand"},
+        {"turn": 3, "player": "Alice", "attackWith": "The Wretched"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Wall of Pine Needles"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Living Wall"},
+        {"turn": 4, "at": "second main", "player": "Bob", "cast": "Control Magic", "target": "The Wretched"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "The Wretched", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wall of Pine Needles", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Pine Needles", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Living Wall", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Wretched"
+    },
+    {
+      "name": "testRegenTheWretchedThusRemovingFromCombat",
+      "lines": [86, 108],
+      "steps": [
+        {"give": "The Wretched", "to": "Alice", "in": "battlefield"},
+        {"give": "Regenerate", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wall of Pine Needles", "to": "Bob", "in": "battlefield"},
+        {"give": "Wall of Spears", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "The Wretched"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Wall of Pine Needles"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "The Wretched", "with": "Wall of Spears"},
+        {"turn": 3, "at": "declare blockers", "player": "Alice", "cast": "Regenerate", "target": "The Wretched"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Wretched", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Pine Needles", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Spears", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Wretched"
+    }
+  ],
+  "base": "public class TheWretchedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

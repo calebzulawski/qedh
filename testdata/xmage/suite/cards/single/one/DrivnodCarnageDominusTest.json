@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.cards.single.one.DrivnodCarnageDominusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/one/DrivnodCarnageDominusTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OneOrMoreCreaturesDie_TriggersAdditionalTime",
+      "lines": [14, 42],
+      "steps": [
+        {"give": "Drivnod, Carnage Dominus", "to": "Alice", "in": "battlefield"},
+        {"give": "Chainsaw", "to": "Alice", "in": "battlefield"},
+        {"give": "Innocent Blood", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Innocent Blood"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Bob", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Whenever one or more creatures die"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Chainsaw", {"expression": "CounterType.REV"}, 2]}
+      ],
+      "skip": "Missing card definition: Drivnod, Carnage Dominus"
+    },
+    {
+      "name": "test_DiesAtSameTimeAsOtherCreatures_TriggersAdditionalTime",
+      "lines": [44, 69],
+      "steps": [
+        {"give": "Drivnod, Carnage Dominus", "to": "Alice", "in": "battlefield"},
+        {"give": "Chainsaw", "to": "Alice", "in": "battlefield"},
+        {"give": "Wrath of God", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wrath of God"},
+        {"player": "Alice", "choose": "Whenever one or more creatures die"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Drivnod, Carnage Dominus", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Chainsaw", {"expression": "CounterType.REV"}, 2]}
+      ],
+      "skip": "Missing card definition: Drivnod, Carnage Dominus"
+    }
+  ],
+  "base": "public class DrivnodCarnageDominusTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

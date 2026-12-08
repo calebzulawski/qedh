@@ -1,0 +1,87 @@
+{
+  "class": "org.mage.test.cards.conditional.ConditionalAsThoughTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/ConditionalAsThoughTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayFromNotOwnHandZoneAllEffect",
+      "lines": [24, 68],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "play any library on any creature",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                Zone.ALL,\n                new ConditionalAsThoughEffect(\n                        new PlayFromNotOwnHandZoneAllEffect(\n                                StaticFilters.FILTER_CARD,\n                                Zone.LIBRARY,\n                                false,\n                                TargetController.ANY,\n                                Duration.EndOfTurn\n                        ),\n                        new PermanentsOnTheBattlefieldCondition(\n                                StaticFilters.FILTER_PERMANENT_CREATURE,\n                                ComparisonType.MORE_THAN,\n                                0\n                        )\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Silvercoat Lion", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Silvercoat Lion", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_PlayFromNotOwnHandZoneTargetEffect",
+      "lines": [80, 133],
+      "steps": [
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                Zone.ALL,\n                new ConditionalAsThoughEffect(\n                        new PlayFromNotOwnHandZoneTargetEffect(\n                                Zone.GRAVEYARD,\n                                TargetController.ANY,\n                                Duration.EndOfTurn\n                        ),\n                        new PermanentsOnTheBattlefieldCondition(\n                                StaticFilters.FILTER_PERMANENT_CREATURE,\n                                ComparisonType.MORE_THAN,\n                                0\n                        )\n                ).setText(\"allow target cast\"),\n                new ManaCostsImpl<>(\"{R}\")\n        )"
+          }
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetCardInOpponentsGraveyard(StaticFilters.FILTER_CARD)"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["play any opponent hand", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Silvercoat Lion", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: Allow"},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after bad", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after bad", "arguments": [{"player": "Alice"}, "Cast Silvercoat Lion", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after bad", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after good", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after good", "arguments": [{"player": "Alice"}, "Cast Silvercoat Lion", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after good", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Requires upstream helper addTarget"
+    }
+  ],
+  "base": "public class ConditionalAsThoughTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

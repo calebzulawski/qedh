@@ -1,0 +1,728 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.TransformTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/TransformTest.java"
+  },
+  "tests": [
+    {
+      "name": "NissaVastwoodSeerTest",
+      "lines": [288, 322],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "nissaVastwoodSeer"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Rootrunner", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nissaVastwoodSeer"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "{G}{G}", "options": ["Swamp"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "+1: Reveal"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Rootrunner", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nissaVastwoodSeer"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nissaSageAnimist"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "nissaSageAnimist"}, {"expression": "CounterType.LOYALTY"}, 4]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Swamp", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rootrunner"
+    },
+    {
+      "name": "LilianaHereticalHealer",
+      "lines": [324, 350],
+      "steps": [
+        {"give": {"ref": "silvercoatLion"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "lilianaHereticalHealer"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lightningBolt"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lilianaHereticalHealer"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "silvercoatLion"}]},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "silvercoatLion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lightningBolt"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lilianaHereticalHealer"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lilianaDefiantNecromancer"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "lilianaDefiantNecromancer"}, {"expression": "CounterType.LOYALTY"}, 3]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding silvercoatLion"
+    },
+    {
+      "name": "LilianaHereticalHealer2",
+      "lines": [358, 381],
+      "steps": [
+        {"give": {"ref": "silvercoatLion"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "lilianaHereticalHealer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "languish"}, "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "languish"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "languish"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lilianaDefiantNecromancer"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "silvercoatLion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lilianaHereticalHealer"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding silvercoatLion"
+    },
+    {
+      "name": "TestEnchantmentToCreature",
+      "lines": [383, 399],
+      "steps": [
+        {"give": {"ref": "silvercoatLion"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": {"ref": "fireball"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": {"ref": "infernalScarring"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": {"ref": "autumnalGloom"}, "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "autumnalGloom"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ancientOfTheEquinox"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding silvercoatLion"
+    },
+    {
+      "name": "testCultOfTheWaxingMoon",
+      "lines": [412, 429],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Cult of the Waxing Moon", "to": "Alice", "in": "battlefield"},
+        {"give": "Hinterland Logger", "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 2, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cult of the Waxing Moon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Timber Shredder", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wolf Token", "equals": 1},
+        {"assert": "assertAbilityCount", "arguments": [{"player": "Alice"}, "Timber Shredder", {"expression": "WerewolfFrontTriggeredAbility.class"}, 0]}
+      ],
+      "skip": "Missing card definition: Cult of the Waxing Moon"
+    },
+    {
+      "name": "testStartledAwake",
+      "lines": [438, 459],
+      "steps": [
+        {"give": "Startled Awake", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Startled Awake", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}{U}{U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 13},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Startled Awake", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Persistent Nightmare", "equals": 1},
+        {"assert": "assertType", "arguments": ["Persistent Nightmare", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": ["Persistent Nightmare", {"expression": "CardType.SORCERY"}, false]}
+      ],
+      "skip": "Missing card definition: Startled Awake"
+    },
+    {
+      "name": "testPersistentNightmareTrigger",
+      "lines": [461, 483],
+      "steps": [
+        {"give": "Startled Awake", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Startled Awake", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}{U}{U}"},
+        {"turn": 3, "player": "Alice", "attackWith": "Persistent Nightmare"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "combat damage"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 13},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Startled Awake", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Persistent Nightmare", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Startled Awake", "equals": 1}
+      ],
+      "skip": "Missing card definition: Startled Awake"
+    },
+    {
+      "name": "testStartledAwakeMoonmist",
+      "lines": [485, 508],
+      "steps": [
+        {"give": "Startled Awake", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "moonmist"}, "to": "Alice", "in": "hand"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 11},
+        {"give": {"ref": "maskwoodNexus"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Startled Awake", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}{U}{U}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "moonmist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 13},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Startled Awake", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Persistent Nightmare", "equals": 1},
+        {"assert": "assertType", "arguments": ["Persistent Nightmare", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": ["Persistent Nightmare", {"expression": "CardType.SORCERY"}, false]}
+      ],
+      "skip": "Missing card definition: Startled Awake"
+    },
+    {
+      "name": "testTransformCopy",
+      "lines": [519, 541],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lambholt Pacifist", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Clone", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lambholt Pacifist"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clone"},
+        {"player": "Bob", "choose": "Lambholt Pacifist"},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lambholt Butcher", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Lambholt Pacifist", "equals": 1}
+      ],
+      "skip": "Missing card definition: Lambholt Pacifist"
+    },
+    {
+      "name": "testDisturbExile",
+      "lines": [543, 560],
+      "steps": [
+        {"give": {"ref": "baithookAngler"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "lightningBolt"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "hookHauntDrifter + \" using Disturb\""}},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "hookHauntDrifter"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hookHauntDrifter"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "baithookAngler"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding baithookAngler"
+    },
+    {
+      "name": "testTransformCopyTransformed",
+      "lines": [571, 599],
+      "steps": [
+        {"give": "Uninvited Geist", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Mirror Mockery", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Uninvited Geist"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Mirror Mockery", "target": "Unimpeded Trespasser"},
+        {"turn": 3, "player": "Alice", "attackWith": "Unimpeded Trespasser"},
+        {"stopAt": {"turn": 3, "step": "combat damage"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 3"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mirror Mockery", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Unimpeded Trespasser", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Unimpeded Trespasser", "equals": 1},
+        {"expectStats": "Unimpeded Trespasser", "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Uninvited Geist"
+    },
+    {
+      "name": "testTransformArchangelAvacyn",
+      "lines": [605, 637],
+      "steps": [
+        {"give": "Archangel Avacyn", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "silvercoatLion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "eldraziDisplacer"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "silvercoatLion"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{2}{C}", "options": ["Archangel Avacyn"]},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lightningBolt"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "silvercoatLion"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "eldraziDisplacer"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Avacyn, the Purifier", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Archangel Avacyn", "equals": 1}
+      ],
+      "skip": "Missing card definition: Archangel Avacyn"
+    },
+    {
+      "name": "testHuntmaster",
+      "lines": [669, 704],
+      "steps": [
+        {"give": {"ref": "huntmasterOfTheFells"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "eldraziDisplacer"}, "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "huntmasterOfTheFells"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "eldraziDisplacer"}},
+        {"turn": 4, "at": "upkeep", "player": "Bob", "activate": "{2}{C}", "options": [{"ref": "huntmasterOfTheFells"}, "At the beginning of each upkeep"]},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wolf Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "eldraziDisplacer"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ravagerOfTheFells"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "huntmasterOfTheFells"}, "equals": 1},
+        {"expectStats": {"ref": "huntmasterOfTheFells"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 1]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testHuntmasterTransformed",
+      "lines": [706, 732],
+      "steps": [
+        {"give": {"ref": "huntmasterOfTheFells"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "silvercoatLion"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "huntmasterOfTheFells"}, "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "silvercoatLion"}, "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "silvercoatLion"}},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wolf Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "silvercoatLion"}, "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ravagerOfTheFells"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "huntmasterOfTheFells"}, "equals": 1},
+        {"expectStats": {"ref": "huntmasterOfTheFells"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding huntmasterOfTheFells"
+    },
+    {
+      "name": "testWildsongHowlerTrigger",
+      "lines": [734, 758],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "howlpackPiper"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "silvercoatLion"}, "to": "Alice", "in": "library", "count": 50},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "howlpackPiper"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "silvercoatLion"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "howlpackPiper"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "silvercoatLion"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "wildsongHowler"}, "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "howlpackPiper"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "silvercoatLion"}, "equals": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 3}
+      ],
+      "skip": "Requires the scripted card binding howlpackPiper"
+    },
+    {
+      "name": "testCopyTransformedThingInTheIce",
+      "lines": [770, 808],
+      "steps": [
+        {"give": {"ref": "thingInTheIce"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bannersRaised"}, "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "phantasmalImage"}, "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "thingInTheIce"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bannersRaised"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bannersRaised"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bannersRaised"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bannersRaised"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "phantasmalImage"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bannersRaised"}, "equals": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "thingInTheIce"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "awokenHorror"}, "equals": 1},
+        {"expectStats": {"ref": "awokenHorror"}, "controller": "Alice", "power": 7, "toughness": 8},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "awokenHorror"}, "equals": 1},
+        {"expectStats": {"ref": "awokenHorror"}, "controller": "Bob", "power": 7, "toughness": 8}
+      ],
+      "skip": "Requires the scripted card binding thingInTheIce"
+    },
+    {
+      "name": "testMoonmistDelver",
+      "lines": [810, 836],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "delverOfSecrets"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "moonmist"}, "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "delverOfSecrets"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "moonmist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "delverOfSecrets"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "insectileAberration"}, "equals": 1},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "moonmist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "delverOfSecrets"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "insectileAberration"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding delverOfSecrets"
+    },
+    {
+      "name": "testMoonmistHuntmasterDressdown",
+      "lines": [838, 863],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "huntmasterOfTheFells"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "maskwoodNexus"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dressDown"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "moonmist"}, "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": {"ref": "dressDown"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "moonmist"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Huntmaster flipped",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "ravagerOfTheFells"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "moonmist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "dressDown"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "huntmasterOfTheFells"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": {"expression": "6 + 1 + 1"}}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "testTokenCopyTransformed",
+      "lines": [865, 886],
+      "steps": [
+        {"give": {"ref": "baithookAngler"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Breeding Pool", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "croakingCounterpart"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "croakingCounterpart"}, "options": [{"ref": "hookHauntDrifter"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent token : currentGame.getBattlefield().getActivePermanents(playerA.getId(), currentGame))",
+            {
+              "do": [
+                {"control": "if", "parts": ["if (!(token instanceof PermanentToken))", {"do": [{"upstream": "continue_statement", "source": "continue;"}]}]},
+                {
+                  "assert": "assertTrue",
+                  "arguments": [
+                    {"read": "contains", "on": {"read": "getSubtype", "on": {"ref": "token"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "SubType.FROG"}]}
+                  ]
+                },
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    {"expression": "ObjectColor.GREEN"},
+                    {"read": "getColor", "on": {"ref": "token"}, "args": [{"ref": "currentGame"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Breeding Pool"
+    },
+    {
+      "name": "testFrontSaga",
+      "lines": [888, 901],
+      "steps": [
+        {"give": {"ref": "azusasManyJourneys"}, "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "azusasManyJourneys"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "likenessOfTheSeeker"}, "equals": 1},
+        {"expectStats": {"ref": "likenessOfTheSeeker"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertAbilityCount", "arguments": [{"player": "Alice"}, {"ref": "likenessOfTheSeeker"}, {"expression": "SagaAbility.class"}, 0]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding azusasManyJourneys"
+    },
+    {
+      "name": "testDiesTrigger",
+      "lines": [906, 926],
+      "steps": [
+        {"give": {"ref": "baithookAngler"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "abnormalEndurance"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lightningBolt"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "baithookAngler"}]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "player": "Alice",
+          "cast": {"ref": "abnormalEndurance"},
+          "options": [
+            {"ref": "baithookAngler"},
+            {"ref": "lightningBolt"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "baithookAngler"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lightningBolt"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "baithookAngler"}, "equals": 1},
+        {
+          "assert": "assertTrue",
+          "arguments": [
+            {"read": "isTapped", "on": {"permanent": {"ref": "baithookAngler"}, "controllerId": {"player": "Alice"}}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding baithookAngler"
+    },
+    {
+      "name": "testCloneCantReturnTransformed",
+      "lines": [931, 954],
+      "steps": [
+        {"give": {"ref": "azusasManyJourneys"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Clever Impersonator@impersonator", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clever Impersonator"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "azusasManyJourneys"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "@impersonator", {"expression": "CounterType.LORE"}, 2]},
+        {"player": "Alice", "choose": "II"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "azusasManyJourneys"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "likenessOfTheSeeker"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clever Impersonator", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Clever Impersonator", "equals": 1}
+      ],
+      "skip": "Missing card definition: Clever Impersonator@impersonator"
+    }
+  ],
+  "base": "public class TransformTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [32, 32],
+      "name": "silvercoatLion",
+      "type": "String",
+      "value": "Silvercoat Lion",
+      "declaration": "private static final String silvercoatLion = \"Silvercoat Lion\";"
+    },
+    {
+      "lines": [40, 40],
+      "name": "lightningBolt",
+      "type": "String",
+      "value": "Lightning Bolt",
+      "declaration": "private static final String lightningBolt = \"Lightning Bolt\";"
+    },
+    {
+      "lines": [56, 56],
+      "name": "azusasManyJourneys",
+      "type": "String",
+      "value": "Azusa's Many Journeys",
+      "declaration": "private static final String azusasManyJourneys = \"Azusa's Many Journeys\";"
+    },
+    {
+      "lines": [57, 57],
+      "name": "likenessOfTheSeeker",
+      "type": "String",
+      "value": "Likeness of the Seeker",
+      "declaration": "private static final String likenessOfTheSeeker = \"Likeness of the Seeker\";"
+    },
+    {
+      "lines": [73, 73],
+      "name": "lilianaHereticalHealer",
+      "type": "String",
+      "value": "Liliana, Heretical Healer",
+      "declaration": "private static final String lilianaHereticalHealer = \"Liliana, Heretical Healer\";"
+    },
+    {
+      "lines": [74, 74],
+      "name": "lilianaDefiantNecromancer",
+      "type": "String",
+      "value": "Liliana, Defiant Necromancer",
+      "declaration": "private static final String lilianaDefiantNecromancer = \"Liliana, Defiant Necromancer\";"
+    },
+    {"lines": [82, 82], "name": "languish", "type": "String", "value": "Languish", "declaration": "private static final String languish = \"Languish\";"},
+    {
+      "lines": [98, 98],
+      "name": "nissaVastwoodSeer",
+      "type": "String",
+      "value": "Nissa, Vastwood Seer",
+      "declaration": "private static final String nissaVastwoodSeer = \"Nissa, Vastwood Seer\";"
+    },
+    {
+      "lines": [99, 99],
+      "name": "nissaSageAnimist",
+      "type": "String",
+      "value": "Nissa, Sage Animist",
+      "declaration": "private static final String nissaSageAnimist = \"Nissa, Sage Animist\";"
+    },
+    {"lines": [108, 108], "name": "fireball", "type": "String", "value": "Fireball", "declaration": "private static final String fireball = \"Fireball\";"},
+    {
+      "lines": [117, 117],
+      "name": "infernalScarring",
+      "type": "String",
+      "value": "Infernal Scarring",
+      "declaration": "private static final String infernalScarring = \"Infernal Scarring\";"
+    },
+    {
+      "lines": [131, 131],
+      "name": "autumnalGloom",
+      "type": "String",
+      "value": "Autumnal Gloom",
+      "declaration": "private static final String autumnalGloom = \"Autumnal Gloom\";"
+    },
+    {
+      "lines": [132, 132],
+      "name": "ancientOfTheEquinox",
+      "type": "String",
+      "value": "Ancient of the Equinox",
+      "declaration": "private static final String ancientOfTheEquinox = \"Ancient of the Equinox\";"
+    },
+    {
+      "lines": [149, 149],
+      "name": "huntmasterOfTheFells",
+      "type": "String",
+      "value": "Huntmaster of the Fells",
+      "declaration": "private static final String huntmasterOfTheFells = \"Huntmaster of the Fells\";"
+    },
+    {
+      "lines": [150, 150],
+      "name": "ravagerOfTheFells",
+      "type": "String",
+      "value": "Ravager of the Fells",
+      "declaration": "private static final String ravagerOfTheFells = \"Ravager of the Fells\";"
+    },
+    {
+      "lines": [160, 160],
+      "name": "eldraziDisplacer",
+      "type": "String",
+      "value": "Eldrazi Displacer",
+      "declaration": "private static final String eldraziDisplacer = \"Eldrazi Displacer\";"
+    },
+    {
+      "lines": [177, 177],
+      "name": "howlpackPiper",
+      "type": "String",
+      "value": "Howlpack Piper",
+      "declaration": "private static final String howlpackPiper = \"Howlpack Piper\";"
+    },
+    {
+      "lines": [178, 178],
+      "name": "wildsongHowler",
+      "type": "String",
+      "value": "Wildsong Howler",
+      "declaration": "private static final String wildsongHowler = \"Wildsong Howler\";"
+    },
+    {
+      "lines": [193, 193],
+      "name": "thingInTheIce",
+      "type": "String",
+      "value": "Thing in the Ice",
+      "declaration": "private static final String thingInTheIce = \"Thing in the Ice\";"
+    },
+    {
+      "lines": [194, 194],
+      "name": "awokenHorror",
+      "type": "String",
+      "value": "Awoken Horror",
+      "declaration": "private static final String awokenHorror = \"Awoken Horror\";"
+    },
+    {
+      "lines": [202, 202],
+      "name": "bannersRaised",
+      "type": "String",
+      "value": "Banners Raised",
+      "declaration": "private static final String bannersRaised = \"Banners Raised\";"
+    },
+    {
+      "lines": [210, 210],
+      "name": "phantasmalImage",
+      "type": "String",
+      "value": "Phantasmal Image",
+      "declaration": "private static final String phantasmalImage = \"Phantasmal Image\";"
+    },
+    {
+      "lines": [224, 224],
+      "name": "delverOfSecrets",
+      "type": "String",
+      "value": "Delver of Secrets",
+      "declaration": "private static final String delverOfSecrets = \"Delver of Secrets\";"
+    },
+    {
+      "lines": [225, 225],
+      "name": "insectileAberration",
+      "type": "String",
+      "value": "Insectile Aberration",
+      "declaration": "private static final String insectileAberration = \"Insectile Aberration\";"
+    },
+    {"lines": [233, 233], "name": "moonmist", "type": "String", "value": "Moonmist", "declaration": "private static final String moonmist = \"Moonmist\";"},
+    {
+      "lines": [242, 242],
+      "name": "maskwoodNexus",
+      "type": "String",
+      "value": "Maskwood Nexus",
+      "declaration": "private static final String maskwoodNexus = \"Maskwood Nexus\";"
+    },
+    {
+      "lines": [253, 253],
+      "name": "dressDown",
+      "type": "String",
+      "value": "Dress Down",
+      "declaration": "private static final String dressDown = \"Dress Down\";"
+    },
+    {
+      "lines": [268, 268],
+      "name": "baithookAngler",
+      "type": "String",
+      "value": "Baithook Angler",
+      "declaration": "private static final String baithookAngler = \"Baithook Angler\";"
+    },
+    {
+      "lines": [269, 269],
+      "name": "hookHauntDrifter",
+      "type": "String",
+      "value": "Hook-Haunt Drifter",
+      "declaration": "private static final String hookHauntDrifter = \"Hook-Haunt Drifter\";"
+    },
+    {
+      "lines": [278, 278],
+      "name": "croakingCounterpart",
+      "type": "String",
+      "value": "Croaking Counterpart",
+      "declaration": "private static final String croakingCounterpart = \"Croaking Counterpart\";"
+    },
+    {
+      "lines": [286, 286],
+      "name": "abnormalEndurance",
+      "type": "String",
+      "value": "Abnormal Endurance",
+      "declaration": "private static final String abnormalEndurance = \"Abnormal Endurance\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

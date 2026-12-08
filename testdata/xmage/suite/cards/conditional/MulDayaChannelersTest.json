@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.conditional.MulDayaChannelersTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/MulDayaChannelersTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBoostFromTopCreatureCard",
+      "lines": [14, 31],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mul Daya Channelers", "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mul Daya Channelers"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mul Daya Channelers", "equals": 1},
+        {"expectStats": "Mul Daya Channelers", "controller": "Alice", "power": 5, "toughness": 5, "options": [{"expression": "Filter.ComparisonScope.Any"}]}
+      ],
+      "skip": "Missing card definition: Mul Daya Channelers"
+    },
+    {
+      "name": "testNoBoostFromTopNonCreatureCard",
+      "lines": [33, 48],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mul Daya Channelers", "to": "Alice", "in": "hand"},
+        {"give": "Shock", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mul Daya Channelers"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mul Daya Channelers", "equals": 1},
+        {"expectStats": "Mul Daya Channelers", "controller": "Alice", "power": 2, "toughness": 2, "options": [{"expression": "Filter.ComparisonScope.Any"}]}
+      ],
+      "skip": "Missing card definition: Mul Daya Channelers"
+    },
+    {
+      "name": "testBoostLossThroughPhases",
+      "lines": [50, 71],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mul Daya Channelers", "to": "Alice", "in": "hand"},
+        {"give": "Shock", "to": "Alice", "in": "library"},
+        {"give": "Memnite", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mul Daya Channelers"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mul Daya Channelers", "equals": 1},
+        {
+          "call": "println",
+          "on": {"expression": "System.out"},
+          "arguments": [
+            {
+              "read": "getName",
+              "on": {
+                "read": "getFromTop",
+                "on": {"read": "getLibrary", "on": {"read": "getPlayer", "on": {"ref": "currentGame"}, "args": [{"idOf": {"player": "Alice"}}]}, "args": []},
+                "args": [
+                  {"ref": "currentGame"}
+                ]
+              },
+              "args": []
+            }
+          ]
+        },
+        {"expectStats": "Mul Daya Channelers", "controller": "Alice", "power": 2, "toughness": 2, "options": [{"expression": "Filter.ComparisonScope.Any"}]}
+      ],
+      "skip": "Missing card definition: Mul Daya Channelers"
+    }
+  ],
+  "base": "public class MulDayaChannelersTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

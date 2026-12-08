@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.single.dgm.RevivalRevengeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dgm/RevivalRevengeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Revenge_DoubleLifeTotalAndOpponentLosesHalf",
+      "lines": [18, 38],
+      "steps": [
+        {"give": "Revival // Revenge", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ajani's Pridemate", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 15},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Revenge", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 20"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani's Pridemate", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "15 - 8"}}
+      ],
+      "skip": "Missing card definition: Revival // Revenge"
+    },
+    {
+      "name": "test_Revenge_DoubleNegativeLifeTotal",
+      "lines": [40, 59],
+      "steps": [
+        {"give": "Revival // Revenge", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Platinum Angel", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Alice", "amount": {"expression": "-5"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Revenge", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "-5 * 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 10"}}
+      ],
+      "skip": "Missing card definition: Revival // Revenge"
+    }
+  ],
+  "base": "public class RevivalRevengeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

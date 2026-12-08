@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.EvokeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/EvokeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCreatureComesIntoPlay",
+      "lines": [30, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Shriekmaw", "to": "Alice", "in": "hand"},
+        {"give": "Exhume", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shriekmaw"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {1}{B} (source: Shriekmaw"},
+        {"player": "Alice", "choose": "When this permanent enters, if its evoke cost was paid, its controller sacrifices it."},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Exhume"},
+        {"player": "Bob", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Shriekmaw"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Exhume", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shriekmaw", "equals": 1}
+      ],
+      "skip": "Missing card definition: Shriekmaw"
+    },
+    {
+      "name": "testControllerSacrifices",
+      "lines": [66, 92],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Wrong Turn", "to": "Alice", "in": "hand"},
+        {"give": "Mulldrifter", "to": "Alice", "in": "hand"},
+        {"give": "Proper Burial", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mulldrifter"},
+        {"player": "Alice", "choose": "Cast with Evoke alternative cost: {2}{U} (source: Mulldrifter"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"player": "Alice", "choose": "When {this} enters, draw"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wrong Turn"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Mulldrifter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mulldrifter", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wrong Turn", "equals": 1},
+        {"expectLife": "Bob", "equals": 22},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Wrong Turn"
+    }
+  ],
+  "base": "public class EvokeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

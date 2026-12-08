@@ -1,0 +1,85 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DelveTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DelveTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayDelve_Manual",
+      "lines": [17, 39],
+      "steps": [
+        {"give": "Ethereal Forager", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 4},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ethereal Forager"},
+        {"player": "Alice", "choose": "Blue"},
+        {"player": "Alice", "choose": "Blue"},
+        {"player": "Alice", "choose": "Exile up to"},
+        {"player": "Alice", "choose": "Balduvian Bears", "times": 4},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ethereal Forager", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ethereal Forager"
+    },
+    {
+      "name": "test_PlayDelve_AI_AutoPay",
+      "lines": [41, 57],
+      "steps": [
+        {"give": "Ethereal Forager", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ethereal Forager"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ethereal Forager", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ethereal Forager"
+    },
+    {
+      "name": "test_PlayDelve_AI_FullPlay",
+      "lines": [59, 74],
+      "steps": [
+        {"give": "Ethereal Forager", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 4},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ethereal Forager", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ethereal Forager"
+    },
+    {
+      "name": "test_CheatWithCancel",
+      "lines": [76, 109],
+      "steps": [
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Treasure Cruise", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Treasure Cruise"},
+        {"player": "Alice", "choose": "Exile up to"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.MANA_CANCEL"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Treasure Cruise"
+    }
+  ],
+  "base": "public class DelveTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

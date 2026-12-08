@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.cards.triggers.FathomMageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/FathomMageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDrawCardsAddedCounters",
+      "lines": [26, 42],
+      "steps": [
+        {"give": "Blessings of Nature", "to": "Alice", "in": "hand"},
+        {"give": "Fathom Mage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blessings of Nature", "target": "Fathom Mage"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fathom Mage", "equals": 1},
+        {"expectStats": "Fathom Mage", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectCount": "hand", "player": "Alice", "equals": 4}
+      ],
+      "skip": "Missing card definition: Blessings of Nature"
+    },
+    {
+      "name": "testDrawCardsEntersTheBattlefield",
+      "lines": [44, 67],
+      "steps": [
+        {"give": "Fathom Mage", "to": "Alice", "in": "hand"},
+        {"give": "Master Biomancer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fathom Mage"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fathom Mage", "equals": 1},
+        {"expectStats": "Fathom Mage", "controller": "Alice", "power": 3, "toughness": 3},
+        {"let": "fathomMage", "type": "Permanent", "value": {"permanent": "Fathom Mage", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Fathom Mage has to be a Mutant",
+            true,
+            {"read": "hasSubtype", "on": {"ref": "fathomMage"}, "args": [{"expression": "SubType.MUTANT"}, {"ref": "currentGame"}]}
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Fathom Mage"
+    }
+  ],
+  "base": "public class FathomMageTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

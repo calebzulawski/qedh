@@ -1,0 +1,98 @@
+{
+  "class": "org.mage.test.cards.replacement.WouldDieExileInsteadTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/WouldDieExileInsteadTest.java"
+  },
+  "tests": [
+    {
+      "name": "kalitasDamnationInteraction",
+      "lines": [16, 48],
+      "steps": [
+        {"give": "Kalitas, Traitor of Ghet", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Damnation", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Bronze Sable", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Wall of Roots", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Sigiled Starfish", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Damnation"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kalitas, Traitor of Ghet", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Damnation", "equals": 1},
+        {"expectCount": "exile", "card": "Bronze Sable", "equals": 1},
+        {"expectCount": "exile", "card": "Wall of Roots", "equals": 1},
+        {"expectCount": "exile", "card": "Sigiled Starfish", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "card": "Kalitas, Traitor of Ghet", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Kalitas, Traitor of Ghet"
+    },
+    {
+      "name": "magmaSpray_SoulScarMageEffect_ShouldExile",
+      "lines": [54, 89],
+      "steps": [
+        {"let": "mSpray", "type": "String", "value": "Magma Spray"},
+        {"let": "ssMage", "type": "String", "value": "Soul-Scar Mage"},
+        {"let": "gBears", "type": "String", "value": "Grizzly Bears"},
+        {"give": {"ref": "ssMage"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mSpray"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "gBears"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mSpray"}, "options": [{"ref": "gBears"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ssMage"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "mSpray"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gBears"}, "equals": 0},
+        {"expectStats": {"ref": "ssMage"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "gBears"}, "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "gBears"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding ssMage"
+    },
+    {
+      "name": "incendiaryFlow_SoulScarMageEffect_ShouldNotExile",
+      "lines": [94, 130],
+      "steps": [
+        {"let": "ssMage", "type": "String", "value": "Soul-Scar Mage"},
+        {"let": "iFlow", "type": "String", "value": "Incendiary Flow"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "ssMage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "iFlow"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "hGiant"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "iFlow"}, "options": [{"ref": "hGiant"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ssMage"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "iFlow"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "hGiant"}, "equals": 0},
+        {"expectStats": {"ref": "ssMage"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "hGiant"}, "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "hGiant"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding ssMage"
+    },
+    {
+      "name": "miseryShadowReplacement",
+      "lines": [132, 152],
+      "steps": [
+        {"give": "Misery's Shadow", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Giant Spider", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "target": "Giant Spider"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Spider", "equals": 0},
+        {"expectCount": "exile", "card": "Giant Spider", "equals": 1}
+      ],
+      "skip": "Missing card definition: Misery's Shadow"
+    }
+  ],
+  "base": "public class WouldDieExileInsteadTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,205 @@
+{
+  "class": "org.mage.test.cards.single.woc.CourtOfLocthwainTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woc/CourtOfLocthwainTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoMonarch",
+      "lines": [33, 60],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "court"}, "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "evangel"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "reveler"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "court"}},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "evangel"}, "defender": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "exile", "cardOrOwner": {"ref": "reveler"}, "equals": 1},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "reveler"}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "reveler"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Scrubland", true, 2]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testMonarchChoiceCastForFree",
+      "lines": [62, 86],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "court"}, "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "reveler"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "court"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "check": "checkExileCount", "label": "reveler got exiled", "arguments": [{"player": "Alice"}, {"ref": "reveler"}, 1]},
+        {"player": "Alice", "choose": "Without paying manacost: "},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "reveler"}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "reveler"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Scrubland", true, 0]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testMonarchChoiceCastMDFCForFree",
+      "lines": [88, 115],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "court"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Fire // Ice", "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "court"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "check": "checkExileCount", "label": "fire/ice got exiled", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"player": "Alice", "choose": "Without paying manacost: "},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Ice", "target": "Grizzly Bears"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 0]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Fire // Ice", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Grizzly Bears", true, 1]},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1 + 1"}}
+      ],
+      "skip": "Missing card definition: Fire // Ice"
+    },
+    {
+      "name": "testMonarchChoiceCastForMana",
+      "lines": [117, 141],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "court"}, "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "reveler"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "court"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "check": "checkExileCount", "label": "reveler got exiled", "arguments": [{"player": "Alice"}, {"ref": "reveler"}, 1]},
+        {"player": "Alice", "choose": "Court"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "reveler"}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "reveler"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Scrubland", true, 2]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testMonarchArmageddon",
+      "lines": [143, 176],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "court"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "armageddon"}, "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "reveler"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": {"ref": "evangel"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "court"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "armageddon"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "check": "checkExileCount", "label": "evangel got exiled", "arguments": [{"player": "Alice"}, {"ref": "evangel"}, 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "reveler is not yet exiled",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "reveler"},
+            0
+          ]
+        },
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 5, "at": "first main", "check": "checkExileCount", "label": "evangel still exiled", "arguments": [{"player": "Alice"}, {"ref": "evangel"}, 1]},
+        {"turn": 5, "at": "first main", "check": "checkExileCount", "label": "reveler got exiled", "arguments": [{"player": "Alice"}, {"ref": "reveler"}, 1]},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "reveler"}, "waitForResolution": true},
+        {"player": "Alice", "choose": "Without paying manacost"},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "reveler"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Scrubland", "equals": 0}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testMonarchDoubleCast",
+      "lines": [178, 213],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "court"}, "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "reveler"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": {"ref": "evangel"}, "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "court"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "check": "checkExileCount", "label": "evangel got exiled", "arguments": [{"player": "Alice"}, {"ref": "evangel"}, 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "reveler is not yet exiled",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "reveler"},
+            0
+          ]
+        },
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 5, "at": "first main", "check": "checkExileCount", "label": "evangel still exiled", "arguments": [{"player": "Alice"}, {"ref": "evangel"}, 1]},
+        {"turn": 5, "at": "first main", "check": "checkExileCount", "label": "reveler got exiled", "arguments": [{"player": "Alice"}, {"ref": "reveler"}, 1]},
+        {"player": "Alice", "choose": "Court"},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "evangel"}, "waitForResolution": true},
+        {"player": "Alice", "choose": "Without paying manacost"},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "reveler"}},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "evangel"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "reveler"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Scrubland", true, 2]}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    }
+  ],
+  "base": "public class CourtOfLocthwainTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "court",
+      "type": "String",
+      "value": "Court of Locthwain",
+      "declaration": "private static String court = \"Court of Locthwain\";"
+    },
+    {"lines": [28, 28], "name": "armageddon", "type": "String", "value": "Armageddon", "declaration": "private static String armageddon = \"Armageddon\";"},
+    {"lines": [30, 30], "name": "evangel", "type": "String", "value": "Cabal Evangel", "declaration": "private static String evangel = \"Cabal Evangel\";"},
+    {
+      "lines": [31, 31],
+      "name": "reveler",
+      "type": "String",
+      "value": "Falkenrath Reaver",
+      "declaration": "private static String reveler = \"Falkenrath Reaver\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

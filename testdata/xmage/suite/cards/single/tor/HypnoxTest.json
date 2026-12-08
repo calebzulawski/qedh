@@ -1,0 +1,40 @@
+{
+  "class": "org.mage.test.cards.single.tor.HypnoxTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tor/HypnoxTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileAndReturn",
+      "lines": [20, 45],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 11},
+        {"give": {"ref": "hypnox"}, "to": "Alice", "in": "hand"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Watchwolf", "to": "Bob", "in": "hand"},
+        {"give": "Bloodthrone Vampire", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hypnox"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Hypnox", "arguments": [{"player": "Alice"}, {"ref": "hypnox"}, 8, 8]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkExileCount", "label": "exiled from hand", "arguments": [{"player": "Bob"}, "Shock", 1]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkExileCount", "label": "exiled from hand", "arguments": [{"player": "Bob"}, "Watchwolf", 1]},
+        {"turn": 1, "at": "end of combat", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": {"ref": "hypnox"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "hypnox"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Shock", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Watchwolf", "equals": 1}
+      ],
+      "skip": "Missing card definition: Watchwolf"
+    }
+  ],
+  "base": "public class HypnoxTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "hypnox", "type": "String", "value": "Hypnox", "declaration": "private static final String hypnox = \"Hypnox\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

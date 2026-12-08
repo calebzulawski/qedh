@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.rules.SacrificeSourceTriggeredAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/SacrificeSourceTriggeredAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SacrificedFaceDown_CarrotCake",
+      "lines": [26, 50],
+      "steps": [
+        {"give": "Carrot Cake", "to": "Alice", "in": "hand"},
+        {"give": "Scroll of Fate", "to": "Alice", "in": "battlefield"},
+        {"give": "Claws of Gix", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Manifest"},
+        {"player": "Alice", "chooseTarget": "Carrot Cake"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Alice", "choose": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Carrot Cake", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rabbit Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Carrot Cake"
+    },
+    {
+      "name": "test_SacrificedUnderRestInPeace_CarrotCake",
+      "lines": [52, 73],
+      "steps": [
+        {"give": "Carrot Cake", "to": "Alice", "in": "battlefield"},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield"},
+        {"give": "Claws of Gix", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Alice", "choose": "Carrot Cake"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Carrot Cake", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rabbit Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Carrot Cake"
+    },
+    {
+      "name": "test_SacrificedWithoutAbilities_DaemogothWoeEater",
+      "lines": [75, 98],
+      "steps": [
+        {"give": "Daemogoth Woe-Eater", "to": "Alice", "in": "battlefield"},
+        {"give": "Dress Down", "to": "Alice", "in": "battlefield"},
+        {"give": "Claws of Gix", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Alice", "choose": "Daemogoth Woe-Eater"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Daemogoth Woe-Eater", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Daemogoth Woe-Eater"
+    }
+  ],
+  "base": "public class SacrificeSourceTriggeredAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

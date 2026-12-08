@@ -1,0 +1,827 @@
+{
+  "class": "org.mage.test.cards.continuous.CommandersCastTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/CommandersCastTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastToBattlefieldOneTime",
+      "lines": [19, 35],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "test_CastToBattlefieldTwoTimes",
+      "lines": [37, 71],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast 1", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after destroy",
+          "arguments": [
+            {"player": "Bob"},
+            {"player": "Alice"},
+            "Balduvian Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "after cast 2", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, {"expression": "2 + 4"}]}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "test_PlayAsLandOneTime",
+      "lines": [73, 87],
+      "steps": [
+        {"give": "Academy Ruins", "to": "Alice", "in": "command zone", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Academy Ruins"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Academy Ruins", 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Academy Ruins", "equals": 1}
+      ],
+      "skip": "Missing card definition: Academy Ruins"
+    },
+    {
+      "name": "test_PlayAsLandTwoTimes",
+      "lines": [89, 128],
+      "steps": [
+        {"give": "Academy Ruins", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Pillage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Academy Ruins"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after play 1", "arguments": [{"player": "Alice"}, "Academy Ruins", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pillage", "target": "Academy Ruins"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after destroy", "arguments": [{"player": "Alice"}, "Academy Ruins", 0]},
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 5, "at": "second main", "player": "Alice", "playLand": "Academy Ruins"},
+        {"turn": 5, "at": "second main", "waitForStack": true},
+        {"turn": 5, "at": "second main", "check": "checkPermanentCount", "label": "after cast 2", "arguments": [{"player": "Alice"}, "Academy Ruins", 1]},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Academy Ruins", 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Academy Ruins", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pillage", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]}
+      ],
+      "skip": "Missing card definition: Academy Ruins"
+    },
+    {
+      "name": "test_ModesNormal",
+      "lines": [130, 155],
+      "steps": [
+        {"give": "Planewide Celebration", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Planewide Celebration"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "4"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Citizen Token", 3]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Alice"}, {"expression": "20 + 4"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Planewide Celebration"
+    },
+    {
+      "name": "test_ModesCommander",
+      "lines": [157, 183],
+      "steps": [
+        {"give": "Planewide Celebration", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Planewide Celebration"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "4"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Citizen Token", 3]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Alice"}, {"expression": "20 + 4"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Planewide Celebration"
+    },
+    {
+      "name": "test_CastFromHandWithoutTaxIncrease",
+      "lines": [185, 223],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Remand", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Remand", "options": ["Balduvian Bears", "Balduvian Bears"]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "check": "checkCommandCardCount", "label": "cast 1", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "cast 1", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "cast 1", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 5, "at": "first main", "player": "Bob", "cast": "Remand", "options": ["Balduvian Bears", "Balduvian Bears"]},
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "at": "second main", "check": "checkCommandCardCount", "label": "cast 2", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 5, "at": "second main", "check": "checkHandCardCount", "label": "cast 2", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 5, "at": "second main", "check": "checkPermanentCount", "label": "cast 2", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 9, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 9, "at": "beginning of combat", "check": "checkCommandCardCount", "label": "cast 3", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 9, "at": "beginning of combat", "check": "checkHandCardCount", "label": "cast 3", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 9, "at": "beginning of combat", "check": "checkPermanentCount", "label": "cast 3", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 9, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Remand"
+    },
+    {
+      "name": "test_AlternativeSpellNormal",
+      "lines": [225, 244],
+      "steps": [
+        {"give": "Weapon Surge", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Weapon Surge with overload"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Balduvian Bears",
+            {"expression": "FirstStrikeAbility.class"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Weapon Surge"
+    },
+    {
+      "name": "test_AlternativeSpellCommander",
+      "lines": [246, 266],
+      "steps": [
+        {"give": "Weapon Surge", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Weapon Surge with overload"},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Balduvian Bears",
+            {"expression": "FirstStrikeAbility.class"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Weapon Surge"
+    },
+    {
+      "name": "test_ExileWithDelvePayAndReturn",
+      "lines": [275, 317],
+      "steps": [
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ethereal Forager", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"player": "Alice", "choose": "Green", "times": 2},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ethereal Forager"},
+        {"player": "Alice", "choose": "Blue", "times": 5},
+        {"player": "Alice", "choose": "Exile a card"},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]}
+      ],
+      "skip": "Missing card definition: Ethereal Forager"
+    },
+    {
+      "name": "test_SplitCard",
+      "lines": [319, 370],
+      "steps": [
+        {"give": "Fire // Ice", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "before cast", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before cast", "arguments": [{"player": "Alice"}, "Cast Fire", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before cast", "arguments": [{"player": "Alice"}, "Cast Ice", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fire"},
+        {"player": "Alice", "assignTo": {"player": "Bob"}, "amount": 2},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "after first cast", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after first cast", "arguments": [{"player": "Alice"}, "Cast Fire", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after first cast", "arguments": [{"player": "Alice"}, "Cast Ice", false]},
+        {"turn": 5, "at": "first main", "check": "checkPlayableAbility", "label": "before second cast", "arguments": [{"player": "Alice"}, "Cast Fire", true]},
+        {"turn": 5, "at": "first main", "check": "checkPlayableAbility", "label": "before second cast", "arguments": [{"player": "Alice"}, "Cast Ice", true]},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Ice"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "at": "first main", "waitForStack": true},
+        {"turn": 5, "at": "first main", "check": "checkCommandCardCount", "label": "after second cast", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"turn": 5, "at": "first main", "check": "checkPlayableAbility", "label": "after second cast", "arguments": [{"player": "Alice"}, "Cast Fire", false]},
+        {"turn": 5, "at": "first main", "check": "checkPlayableAbility", "label": "after second cast", "arguments": [{"player": "Alice"}, "Cast Ice", false]},
+        {"turn": 5, "at": "first main", "check": "checkPermanentTapped", "label": "after second cast", "arguments": [{"player": "Alice"}, "Mountain", true, 2]},
+        {"turn": 5, "at": "first main", "check": "checkPermanentTapped", "label": "after second cast", "arguments": [{"player": "Alice"}, "Island", true, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Fire // Ice"
+    },
+    {
+      "name": "test_AdventureCard",
+      "lines": [372, 478],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 10]},
+        {"give": "Curious Pair", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "before cast", "arguments": [{"player": "Alice"}, "Curious Pair", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before cast", "arguments": [{"player": "Alice"}, "Cast Curious Pair", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before cast", "arguments": [{"player": "Alice"}, "Cast Treats to Share", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Treats to Share"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "after first cast", "arguments": [{"player": "Alice"}, "Curious Pair", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after first cast", "arguments": [{"player": "Alice"}, "Food Token", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after first cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after first cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after mana add", "arguments": [{"player": "Alice"}, "Cast Curious Pair", false]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after mana add",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Treats to Share"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after second cast", "arguments": [{"player": "Alice"}, "Food Token", 2]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after second cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after second cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Curious Pair"},
+        {"turn": 5, "at": "first main", "waitForStack": true},
+        {"turn": 5, "at": "first main", "check": "checkPermanentCount", "label": "after exile cast", "arguments": [{"player": "Alice"}, "Curious Pair", 1]},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentTapped",
+          "label": "after exile cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Forest",
+            true,
+            {"expression": "4 - 2"}
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "target damage 10", "options": ["Curious Pair"]},
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "at": "first main", "check": "checkPlayableAbility", "label": "after return 2", "arguments": [{"player": "Alice"}, "Cast Curious Pair", false]},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after return 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check commander tax 2x",
+            9,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "card",
+                  "type": "AdventureCard",
+                  "value": {"expression": "(AdventureCard) game.getCommanderCardsFromCommandZone(player, CommanderCardType.ANY).stream().findFirst().get()"}
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    2,
+                    {
+                      "read": "calculate",
+                      "on": {"expression": "CommanderCastCountValue.instance"},
+                      "args": [
+                        {"ref": "game"},
+                        {"read": "getSpellAbility", "on": {"ref": "card"}, "args": []},
+                        {"expression": "null"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    2,
+                    {
+                      "read": "calculate",
+                      "on": {"expression": "CommanderCastCountValue.instance"},
+                      "args": [
+                        {"ref": "game"},
+                        {"read": "getSpellAbility", "on": {"read": "getSpellCard", "on": {"ref": "card"}, "args": []}, "args": []},
+                        {"expression": "null"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 9,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before last cast 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            false
+          ]
+        },
+        {
+          "turn": 9,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before last cast 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {"turn": 9, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {
+          "turn": 9,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before last cast 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            false
+          ]
+        },
+        {
+          "turn": 9,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before last cast 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            true
+          ]
+        },
+        {"turn": 13, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {
+          "turn": 13,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before last cast 3",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            true
+          ]
+        },
+        {
+          "turn": 13,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before last cast 3",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            true
+          ]
+        },
+        {"turn": 13, "at": "first main", "player": "Alice", "cast": "Curious Pair"},
+        {"turn": 13, "at": "first main", "waitForStack": true},
+        {"turn": 13, "at": "first main", "check": "checkPermanentCount", "label": "after last cast", "arguments": [{"player": "Alice"}, "Curious Pair", 1]},
+        {
+          "turn": 13,
+          "at": "first main",
+          "check": "checkPermanentTapped",
+          "label": "after last cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Forest",
+            true,
+            {"expression": "2 + 2 + 2"}
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check commander tax 3x",
+            13,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "card",
+                  "type": "AdventureCard",
+                  "value": {"expression": "(AdventureCard) game.getCard(game.getCommandersIds(player, CommanderCardType.ANY, false).stream().findFirst().get())"}
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    3,
+                    {
+                      "read": "calculate",
+                      "on": {"expression": "CommanderCastCountValue.instance"},
+                      "args": [
+                        {"ref": "game"},
+                        {"read": "getSpellAbility", "on": {"ref": "card"}, "args": []},
+                        {"expression": "null"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    3,
+                    {
+                      "read": "calculate",
+                      "on": {"expression": "CommanderCastCountValue.instance"},
+                      "args": [
+                        {"ref": "game"},
+                        {"read": "getSpellAbility", "on": {"read": "getSpellCard", "on": {"ref": "card"}, "args": []}, "args": []},
+                        {"expression": "null"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 13, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Curious Pair"
+    },
+    {
+      "name": "test_ModalDoubleFacedCard_1",
+      "lines": [480, 533],
+      "steps": [
+        {"give": "Tergrid, God of Fright", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Angelic Edict", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "check": "checkCommandCardCount", "label": "before cast", "arguments": [{"player": "Alice"}, "Tergrid, God of Fright", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tergrid, God of Fright",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tergrid's Lantern",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tergrid, God of Fright"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Tergrid, God of Fright", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angelic Edict", "target": "Tergrid, God of Fright"},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before second cast 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tergrid, God of Fright",
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before second cast 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tergrid's Lantern",
+            true
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [{"expression": "5 - 1"}]},
+        {
+          "turn": 5,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before second cast 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tergrid, God of Fright",
+            false
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before second cast 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Tergrid's Lantern",
+            true
+          ]
+        },
+        {"turn": 5, "at": "second main", "player": "Alice", "cast": "Tergrid's Lantern"},
+        {"turn": 5, "at": "second main", "waitForStack": true},
+        {"turn": 5, "at": "second main", "check": "checkPermanentCount", "label": "after second cast", "arguments": [{"player": "Alice"}, "Tergrid's Lantern", 1]},
+        {"turn": 5, "at": "second main", "check": "checkPermanentTapped", "label": "after second cast", "arguments": [{"player": "Alice"}, "Swamp", true, 5]},
+        {"turn": 5, "at": "second main", "check": "checkPermanentTapped", "label": "after second cast", "arguments": [{"player": "Alice"}, "Plains", true, 5]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Tergrid, God of Fright"
+    },
+    {
+      "name": "test_ModalDoubleFacedCard_CanReturnAfterKillAndCommanderControlCondition",
+      "lines": [535, 569],
+      "steps": [
+        {"give": "Cosima, God of the Voyage", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Fierce Guardianship", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cosima, God of the Voyage"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Cosima, God of the Voyage", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Cosima, God of the Voyage"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Cosima, God of the Voyage"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "must have 2 bolts on stack", "arguments": [{"player": "Alice"}, 2]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "must see commander on battle for free cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Fierce Guardianship",
+            true
+          ]
+        },
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Cosima, God of the Voyage"
+    },
+    {
+      "name": "test_Escape_CantBeCastableFromCommandZone",
+      "lines": [571, 601],
+      "steps": [
+        {"give": "Uro, Titan of Nature's Wrath", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "normal cast allowed",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Uro, Titan of Nature's Wrath",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "escape cast not allowed",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Uro, Titan of Nature's Wrath with Escape",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uro, Titan of Nature's Wrath"},
+        {"player": "Alice", "choose": "Whenever {this} enters or attacks"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Uro, Titan of Nature's Wrath", "equals": 1}
+      ],
+      "skip": "Missing card definition: Uro, Titan of Nature's Wrath"
+    },
+    {
+      "name": "test_AI_MustPlayCommander",
+      "lines": [603, 628],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {
+          "call": "runCode",
+          "arguments": [
+            "test",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "copied", "type": "GameState", "value": {"read": "copy", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": []}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "original commander must have 1 ability",
+                    1,
+                    {
+                      "read": "size",
+                      "on": {
+                        "read": "getAbilities",
+                        "on": {"read": "get", "on": {"read": "getCommand", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": []}, "args": [0]},
+                        "args": []
+                      },
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "copied commander must have 1 ability",
+                    1,
+                    {
+                      "read": "size",
+                      "on": {"read": "getAbilities", "on": {"read": "get", "on": {"read": "getCommand", "on": {"ref": "copied"}, "args": []}, "args": [0]}, "args": []},
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]}
+      ],
+      "skip": "Requires upstream helper runCode"
+    }
+  ],
+  "base": "public class CommandersCastTest extends CardTestCommander4PlayersWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4PlayersWithAIHelps;"]
+}

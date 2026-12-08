@@ -1,0 +1,121 @@
+{
+  "class": "org.mage.test.cards.single.mh3.AbstruseAppropriationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/AbstruseAppropriationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoColorless",
+      "lines": [22, 48],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "appropriation"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Darkheart Sliver", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "appropriation"}, "target": "Darkheart Sliver", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can not cast Darkheart Sliver out of Swamps",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Darkheart Sliver",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Darkheart Sliver"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["should have failed to execute on cast"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: Cast Darkheart Sliver\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to cast Darkheart Sliver, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Darkheart Sliver"
+    },
+    {
+      "name": "test_ColorlessAsAnyColor",
+      "lines": [50, 81],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "appropriation"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Wastes", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Darkheart Sliver", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "appropriation"}, "target": "Darkheart Sliver", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can not cast Darkheart Sliver out of 1 mana",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Darkheart Sliver",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Wastes"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast Darkheart Sliver out of {B}{C} with the effect from Appropriation",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Darkheart Sliver",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Darkheart Sliver"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Darkheart Sliver", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 4]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class AbstruseAppropriationTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "appropriation",
+      "type": "String",
+      "value": "Abstruse Appropriation",
+      "declaration": "private static final String appropriation = \"Abstruse Appropriation\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

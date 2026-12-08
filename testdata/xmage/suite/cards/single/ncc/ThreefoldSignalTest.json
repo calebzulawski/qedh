@@ -1,0 +1,189 @@
+{
+  "class": "org.mage.test.cards.single.ncc.ThreefoldSignalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/ThreefoldSignalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testShouldWork",
+      "lines": [28, 45],
+      "steps": [
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "esperSojourners"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "esperSojourners"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "esperSojourners"}, "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding threefoldSignal"
+    },
+    {
+      "name": "testShouldNotWork1Color",
+      "lines": [50, 63],
+      "steps": [
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding threefoldSignal"
+    },
+    {
+      "name": "testShouldNotWork5Color",
+      "lines": [68, 84],
+      "steps": [
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "atogatog"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "atogatog"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "atogatog"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding threefoldSignal"
+    },
+    {
+      "name": "testShouldNotWorkOpponent",
+      "lines": [89, 104],
+      "steps": [
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "esperSojourners"}, "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "esperSojourners"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "esperSojourners"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding threefoldSignal"
+    },
+    {
+      "name": "oneHalfOfSplitCardDoesntTrigger",
+      "lines": [114, 136],
+      "steps": [
+        {"let": "beckCall", "type": "String", "value": "Beck // Call"},
+        {"give": {"ref": "beckCall"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 3"}},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Call"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bird Token", "equals": 4}
+      ],
+      "skip": "Requires the scripted card binding beckCall"
+    },
+    {
+      "name": "fusedSplitCardTriggers",
+      "lines": [141, 176],
+      "steps": [
+        {"let": "beckCall", "type": "String", "value": "Beck // Call"},
+        {"give": {"ref": "beckCall"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 3"}},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "fused Beck // Call"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": "Whenever", "times": 3},
+        {"player": "Alice", "choose": true, "times": 4},
+        {"player": "Alice", "choose": "Whenever", "times": 7},
+        {"player": "Alice", "choose": true, "times": 8},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bird Token", "equals": {"expression": "4 + 4"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "4 + (4+4)"}}
+      ],
+      "skip": "Requires the scripted card binding beckCall"
+    },
+    {
+      "name": "fusedSplitCardTriggers2",
+      "lines": [181, 229],
+      "steps": [
+        {"let": "fleshBlood", "type": "String", "value": "Flesh // Blood"},
+        {"give": {"ref": "fleshBlood"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "threefoldSignal"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "1+3 + 3"}},
+        {"let": "lion", "type": "String", "value": "Silvercoat Lion"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"let": "griffin", "type": "String", "value": "Abbey Griffin"},
+        {"give": {"ref": "griffin"}, "to": "Alice", "in": "graveyard"},
+        {"let": "centaur", "type": "String", "value": "Accursed Centaur"},
+        {"give": {"ref": "centaur"}, "to": "Alice", "in": "graveyard"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "fused Flesh // Blood"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": {"ref": "griffin"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "centaur"}},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "lion"}, {"expression": "CounterType.P1P1"}, 4]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - (2+2) - (2+2+2)"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "griffin"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "centaur"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding fleshBlood"
+    }
+  ],
+  "base": "public class ThreefoldSignalTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "threefoldSignal",
+      "type": "String",
+      "value": "Threefold Signal",
+      "declaration": "private static final String threefoldSignal = \"Threefold Signal\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "lightningBolt",
+      "type": "String",
+      "value": "Lightning Bolt",
+      "declaration": "private static final String lightningBolt = \"Lightning Bolt\";"
+    },
+    {"lines": [21, 21], "name": "atogatog", "type": "String", "value": "Atogatog", "declaration": "private static final String atogatog = \"Atogatog\";"},
+    {
+      "lines": [23, 23],
+      "name": "esperSojourners",
+      "type": "String",
+      "value": "Esper Sojourners",
+      "declaration": "private static final String esperSojourners = \"Esper Sojourners\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

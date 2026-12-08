@@ -1,0 +1,205 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.UndyingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/UndyingTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithBoost",
+      "lines": [18, 31],
+      "steps": [
+        {"give": "Geralf's Messenger", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Last Gasp", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Last Gasp", "target": "Geralf's Messenger"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Geralf's Messenger", "equals": 1},
+        {"expectStats": "Geralf's Messenger", "controller": "Alice", "power": 4, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Geralf's Messenger"
+    },
+    {
+      "name": "testWithMassBoost",
+      "lines": [37, 52],
+      "steps": [
+        {"give": "Strangleroot Geist", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Cower in Fear", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Cower in Fear"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Strangleroot Geist", "equals": 1},
+        {"expectStats": "Strangleroot Geist", "controller": "Alice", "power": 3, "toughness": 2}
+      ]
+    },
+    {
+      "name": "testUndyingEvil",
+      "lines": [57, 81],
+      "steps": [
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Last Gasp", "to": "Alice", "in": "hand"},
+        {"give": "Undying Evil", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Last Gasp", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Undying Evil", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Elite Vanguard", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Last Gasp"
+    },
+    {
+      "name": "testUndyingControlledReturnsToOwner",
+      "lines": [87, 118],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Strangleroot Geist", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Threads of Disloyalty", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Strangleroot Geist"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Threads of Disloyalty", "target": "Strangleroot Geist"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Strangleroot Geist"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Threads of Disloyalty", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Strangleroot Geist", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Strangleroot Geist", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Strangleroot Geist", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Strangleroot Geist", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Threads of Disloyalty"
+    },
+    {
+      "name": "testReplacementEffectPreventsReturnOfUndying",
+      "lines": [128, 155],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Butcher Ghoul", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Anafenza, the Foremost", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Butcher Ghoul"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Butcher Ghoul"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Anafenza, the Foremost", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Butcher Ghoul", "equals": 0},
+        {"expectCount": "exile", "card": "Butcher Ghoul", "equals": 1}
+      ],
+      "skip": "Missing card definition: Butcher Ghoul"
+    },
+    {
+      "name": "testReplacementEffectPreventsReturnOfUndyingWrath",
+      "lines": [165, 193],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Butcher Ghoul", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Wrath of God", "to": "Bob", "in": "hand"},
+        {"give": "Anafenza, the Foremost", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Butcher Ghoul"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Wrath of God"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Anafenza, the Foremost", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Wrath of God", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Butcher Ghoul", "equals": 0},
+        {"expectCount": "exile", "card": "Butcher Ghoul", "equals": 1}
+      ],
+      "skip": "Missing card definition: Butcher Ghoul"
+    },
+    {
+      "name": "testUndyingMikaeusTheUnhallowed",
+      "lines": [199, 220],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mikaeus, the Unhallowed", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mikaeus, the Unhallowed", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Silvercoat Lion", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Mikaeus, the Unhallowed"
+    },
+    {
+      "name": "testUndyingMikaeusAndTatterkite",
+      "lines": [227, 251],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mikaeus, the Unhallowed", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tatterkite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Tatterkite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tatterkite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mikaeus, the Unhallowed", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Tatterkite", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Tatterkite", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Mikaeus, the Unhallowed"
+    },
+    {
+      "name": "testUndyingMikaeusAndTatterkiteSacrifice",
+      "lines": [253, 277],
+      "steps": [
+        {"give": "Ashnod's Altar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mikaeus, the Unhallowed", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tatterkite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature"},
+        {"player": "Alice", "choose": "Tatterkite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tatterkite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mikaeus, the Unhallowed", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Tatterkite", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Tatterkite", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Ashnod's Altar"
+    },
+    {
+      "name": "testUndyingCreatureReturnsUnderOwnersControl",
+      "lines": [285, 318],
+      "steps": [
+        {"give": "Vorapede", "to": "Bob", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Vorapede"},
+        {"turn": 1, "player": "Alice", "attackWith": "Vorapede"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Doom Blade", "target": "Vorapede"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Act of Treason", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vorapede", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Vorapede", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Vorapede", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Vorapede", "controller": "Bob", "power": 6, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Vorapede"
+    }
+  ],
+  "base": "public class UndyingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,151 @@
+{
+  "class": "org.mage.test.cards.single.iko.RielleTheEverwiseTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/iko/RielleTheEverwiseTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CleanupDiscard_Opp_Response",
+      "lines": [32, 82],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "rielle"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "hand", "count": 10},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Alice", "choose": "Island", "times": 3},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Trigger on the stack",
+            1,
+            "cleanup",
+            {"player": "Bob"},
+            {"parameters": "(i, p, g)", "do": [{"check": "checkMidExecute", "arguments": [{"ref": "i"}, {"player": "Alice"}, {"ref": "g"}, 1, 7, 20]}]}
+          ]
+        },
+        {"turn": 1, "at": "cleanup", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Trigger+Bolt on the stack",
+            1,
+            "cleanup",
+            {"player": "Bob"},
+            {"parameters": "(i, p, g)", "do": [{"check": "checkMidExecute", "arguments": [{"ref": "i"}, {"player": "Alice"}, {"ref": "g"}, 2, 7, 20]}]}
+          ]
+        },
+        {"turn": 1, "at": "cleanup", "waitForStack": true, "options": [1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Trigger+Bolt on the stack",
+            1,
+            "cleanup",
+            {"player": "Bob"},
+            {
+              "parameters": "(i, p, g)",
+              "do": [
+                {"check": "checkMidExecute", "arguments": [{"ref": "i"}, {"player": "Alice"}, {"ref": "g"}, 1, 7, {"expression": "20 - 3"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "cleanup", "waitForStack": true, "options": [1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Trigger+Bolt on the stack",
+            1,
+            "cleanup",
+            {"player": "Bob"},
+            {
+              "parameters": "(i, p, g)",
+              "do": [
+                {"check": "checkMidExecute", "arguments": [{"ref": "i"}, {"player": "Alice"}, {"ref": "g"}, 0, 10, {"expression": "20 - 3"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "cleanup", "player": "Bob", "cast": "Shock", "target": {"player": "Alice"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Trigger+Bolt on the stack",
+            1,
+            "cleanup",
+            {"player": "Bob"},
+            {
+              "parameters": "(i, p, g)",
+              "do": [
+                {"check": "checkMidExecute", "arguments": [{"ref": "i"}, {"player": "Alice"}, {"ref": "g"}, 1, 10, {"expression": "20 - 3"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "cleanup", "waitForStack": true, "options": [1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Trigger+Bolt on the stack",
+            1,
+            "cleanup",
+            {"player": "Bob"},
+            {
+              "parameters": "(i, p, g)",
+              "do": [
+                {"check": "checkMidExecute", "arguments": [{"ref": "i"}, {"player": "Alice"}, {"ref": "g"}, 0, 10, {"expression": "20 - 3 - 2"}]}
+              ]
+            }
+          ]
+        },
+        {"player": "Alice", "choose": "Island", "times": 3},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 7},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Island", "equals": {"expression": "3 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding rielle"
+    }
+  ],
+  "base": "public class RielleTheEverwiseTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "rielle",
+      "type": "String",
+      "value": "Rielle, the Everwise",
+      "declaration": "private static final String rielle = \"Rielle, the Everwise\";"
+    },
+    {
+      "helper": "private static void checkMidExecute(String info, Player player, Game game, int stack, int hand, int life)",
+      "lines": [25, 29],
+      "steps": [
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" - stack size\""},
+            {"ref": "stack"},
+            {"read": "size", "on": {"read": "getStack", "on": {"ref": "game"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" - hand size\""},
+            {"ref": "hand"},
+            {"read": "size", "on": {"read": "getHand", "on": {"ref": "player"}, "args": []}, "args": []}
+          ]
+        },
+        {"assert": "Then equal", "arguments": [{"expression": "info + \" - life\""}, {"ref": "life"}, {"read": "getLife", "on": {"ref": "player"}, "args": []}]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

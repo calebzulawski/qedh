@@ -1,0 +1,1204 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ManifestTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ManifestTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple_ManifestFromOwnLibrary",
+      "lines": [27, 41],
+      "steps": [
+        {"give": "Soul Summons", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_Simple_ManifestFromHand",
+      "lines": [43, 59],
+      "steps": [
+        {"give": "Scroll of Fate", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Basking Rootwalla", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Manifest"},
+        {"player": "Alice", "chooseTarget": "Basking Rootwalla"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Scroll of Fate"
+    },
+    {
+      "name": "test_Simple_ManifestTargetPlayer",
+      "lines": [61, 80],
+      "steps": [
+        {"give": "Reality Shift", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reality Shift"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Reality Shift"
+    },
+    {
+      "name": "test_Simple_ManifestFromOpponentLibrary",
+      "lines": [82, 120],
+      "steps": [
+        {"give": "Thieving Amalgam", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "call": "runCode",
+          "arguments": [
+            "before",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "libraries must be same on start",
+                    {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []},
+                    {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Bob"}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1.A - no face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1.B - no face down",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 2.A - +1 face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            1
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 2.B - no face down",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 3.A - +1 face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 3.B - no face down",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 4.A - +2 face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            2
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 4.B - no face down",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 5.A - +2 face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            2
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 5.B - no face down",
+          "arguments": [
+            {"player": "Bob"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        },
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "manifested cards must be taken from opponent's library",
+            2,
+            {"expression": "playerA.getLibrary().size() - playerB.getLibrary().size()"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Thieving Amalgam"
+    },
+    {
+      "name": "test_ManifestThenBlink_Creature",
+      "lines": [168, 171],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Grizzly Bears", "Grizzly Bears"]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_Instant",
+      "lines": [173, 176],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Lightning Bolt", {"expression": "null"}]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_MDFC_Creature",
+      "lines": [178, 181],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Akoum Warrior // Akoum Teeth", "Akoum Warrior"]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_MDFC_LandOnMainSide",
+      "lines": [183, 186],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Barkchannel Pathway // Tidechannel Pathway", "Barkchannel Pathway"]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_MDFC_LandOnSecondSide",
+      "lines": [188, 191],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Bala Ged Recovery // Bala Ged Sanctuary", {"expression": "null"}]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_Split_Normal",
+      "lines": [193, 196],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Assault // Battery", {"expression": "null"}]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_Split_Fused",
+      "lines": [198, 201],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Alive // Well", {"expression": "null"}]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_Split_Aftermath",
+      "lines": [203, 206],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Dusk // Dawn", {"expression": "null"}]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_Meld",
+      "lines": [208, 211],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Graf Rats", "Graf Rats"]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "test_ManifestThenBlink_Adventure",
+      "lines": [213, 216],
+      "steps": [
+        {"call": "runManifestThenBlink", "arguments": ["Ardenvale Tactician // Dizzying Swoop", "Ardenvale Tactician"]}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "testETBTriggeredAbilities",
+      "lines": [221, 246],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand"},
+        {"give": "Tranquil Cove", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectTapped": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}, "equals": false}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "testETBTriggeredAbilities2",
+      "lines": [252, 279],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand"},
+        {"give": "Doomwake Giant", "to": "Alice", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Soul Summons"
+    },
+    {
+      "name": "testETBTriggeredAbilities3",
+      "lines": [285, 316],
+      "steps": [
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Reality Shift", "to": "Bob", "in": "hand"},
+        {"give": "Doomwake Giant", "to": "Alice", "in": "library"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Reality Shift", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reality Shift", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 2, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Reality Shift"
+    },
+    {
+      "name": "testNylea",
+      "lines": [322, 352],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Reality Shift", "to": "Bob", "in": "hand"},
+        {"give": "Nylea, God of the Hunt", "to": "Alice", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Reality Shift", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reality Shift", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        }
+      ],
+      "skip": "Missing card definition: Reality Shift"
+    },
+    {
+      "name": "testColorOfManifestedCardDoesNotCount",
+      "lines": [358, 389],
+      "steps": [
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Reality Shift", "to": "Bob", "in": "hand"},
+        {"give": "Gore Swine", "to": "Alice", "in": "library"},
+        {"give": "Foundry Street Denizen", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Reality Shift", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reality Shift", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectStats": "Foundry Street Denizen", "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Reality Shift"
+    },
+    {
+      "name": "testCardGetsExiledFaceUp",
+      "lines": [394, 436],
+      "steps": [
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Reality Shift", "to": "Bob", "in": "hand"},
+        {"give": "Silence the Believers", "to": "Bob", "in": "hand"},
+        {"give": "Gore Swine", "to": "Alice", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Reality Shift", "target": "Silvercoat Lion"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "player": "Bob",
+          "cast": "Silence the Believers",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reality Shift", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "card": "Gore Swine", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Gore Swine\"))",
+                    {"do": [{"expect": {"expression": "!card.isFaceDown(currentGame)"}, "equals": true, "message": "Gore Swine may not be face down in exile"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Reality Shift"
+    },
+    {
+      "name": "testManifestAura",
+      "lines": [440, 469],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Qarsi High Priest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Illusory Gains", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}{B}, {T}, Sacrifice another creature"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Illusory Gains", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Qarsi High Priest"
+    },
+    {
+      "name": "testManifestMegamorph_TurnUpByMegamorphCost",
+      "lines": [477, 512],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Qarsi High Priest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Aerie Bowmasters", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}{B}, {T}, Sacrifice another creature"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "{5}{G}: Turn"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Aerie Bowmasters", "equals": 1},
+        {"expectStats": "Aerie Bowmasters", "controller": "Bob", "power": 4, "toughness": 5},
+        {"let": "aerie", "type": "Permanent", "value": {"permanent": "Aerie Bowmasters", "controllerId": {"player": "Bob"}}},
+        {"expect": {"expression": "aerie != null && aerie.getColor(currentGame).isGreen()"}, "equals": true, "message": "Aerie Bowmasters has to be green"}
+      ],
+      "skip": "Missing card definition: Qarsi High Priest"
+    },
+    {
+      "name": "testManifestMegamorph_TurnUpBySimpleCost",
+      "lines": [514, 550],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Qarsi High Priest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Aerie Bowmasters", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}{B}, {T}, Sacrifice another creature"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "{2}{G}{G}: Turn"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Aerie Bowmasters", "equals": 1},
+        {"expectStats": "Aerie Bowmasters", "controller": "Bob", "power": 3, "toughness": 4},
+        {"let": "aerie", "type": "Permanent", "value": {"permanent": "Aerie Bowmasters", "controllerId": {"player": "Bob"}}},
+        {"expect": {"expression": "aerie != null && aerie.getColor(currentGame).isGreen()"}, "equals": true, "message": "Aerie Bowmasters has to be green"}
+      ],
+      "skip": "Missing card definition: Qarsi High Priest"
+    },
+    {
+      "name": "testManifestForest",
+      "lines": [556, 587],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Courser of Kruphix", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Qarsi High Priest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}{B}, {T}, Sacrifice another creature"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Courser of Kruphix"
+    },
+    {
+      "name": "testWhisperwoodElemental",
+      "lines": [592, 624],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Seismic Rupture", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Whisperwood Elemental", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "Sacrifice"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Seismic Rupture"},
+        {"player": "Bob", "choose": "When {this} dies"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Seismic Rupture", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Whisperwood Elemental", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 2},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        }
+      ],
+      "skip": "Missing card definition: Seismic Rupture"
+    },
+    {
+      "name": "testDiesTriggeredAbilitiesOfManifestedCreatures",
+      "lines": [630, 676],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Nantuko Husk", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Qarsi High Priest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Smothering Abomination", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}{B}, {T}, Sacrifice another creature"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "Sacrifice a creature"},
+        {"player": "Bob", "choose": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Qarsi High Priest", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Nantuko Husk", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Smothering Abomination", "equals": 1},
+        {"expectStats": "Nantuko Husk", "controller": "Bob", "power": 4, "toughness": 4},
+        {"expectCount": "hand", "player": "Bob", "card": "Mountain", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nantuko Husk"
+    },
+    {
+      "name": "test_ManifestSorceryAndBlinkIt",
+      "lines": [678, 727],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Qarsi High Priest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Cloudshift", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}{B}, {T}, Sacrifice another creature"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [{"player": "Bob"}]},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Cloudshift",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Qarsi High Priest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cloudshift", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Lightning Bolt", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Mountain", "equals": 1}
+      ],
+      "skip": "Missing card definition: Qarsi High Priest"
+    },
+    {
+      "name": "test_ManifestNonPermanentWithCounters",
+      "lines": [729, 747],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Fierce Invocation", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fierce Invocation"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 4,
+          "toughness": 4
+        }
+      ],
+      "skip": "Missing card definition: Fierce Invocation"
+    },
+    {
+      "name": "test_FaceDownCardsMustBeVisibleOnGameEnd",
+      "lines": [805, 840],
+      "steps": [
+        {"give": "Reality Shift", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reality Shift", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "on active game",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "permanent",
+                  "type": "PermanentView",
+                  "value": {"read": "findFaceDownPermanent", "args": [{"ref": "game"}, {"player": "Alice"}, {"player": "Bob"}]}
+                },
+                {"assert": "assertFaceDownManifest", "arguments": ["in game: must hide from opponent", {"ref": "permanent"}, "Mountain", false]},
+                {"upstream": "assignment_expression", "source": "permanent = findFaceDownPermanent(game, playerB, playerB)"},
+                {"assert": "assertFaceDownManifest", "arguments": ["in game: must show for yourself", {"ref": "permanent"}, "Mountain", true]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"call": "won", "on": {"player": "Alice"}, "arguments": [{"ref": "currentGame"}]},
+        {"expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []}, "equals": true},
+        {
+          "let": "permanent",
+          "type": "PermanentView",
+          "value": {"read": "findFaceDownPermanent", "args": [{"ref": "currentGame"}, {"player": "Alice"}, {"player": "Bob"}]}
+        },
+        {"assert": "assertFaceDownManifest", "arguments": ["end game: must show for opponent", {"ref": "permanent"}, "Mountain", true]},
+        {"upstream": "assignment_expression", "source": "permanent = findFaceDownPermanent(currentGame, playerB, playerB)"},
+        {"assert": "assertFaceDownManifest", "arguments": ["end game: must show for yourself", {"ref": "permanent"}, "Mountain", true]}
+      ],
+      "skip": "Missing card definition: Reality Shift"
+    },
+    {
+      "name": "testJeskaiInfiltrator",
+      "lines": [842, 871],
+      "steps": [
+        {"let": "infiltrator", "type": "String", "value": "Jeskai Infiltrator"},
+        {"let": "excommunicate", "type": "String", "value": "Excommunicate"},
+        {"let": "missionary", "type": "String", "value": "Lone Missionary"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "infiltrator"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "missionary"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "excommunicate"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "excommunicate"}, "options": [{"ref": "missionary"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "infiltrator"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "missionary manifest",
+          "arguments": [
+            {"player": "Alice"},
+            "{1}{W}: Turn ",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "infiltrator manifest",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}{U}: Turn ",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "excommunicate"}, "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Tundra"
+    }
+  ],
+  "base": "public class ManifestTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void runManifestThenBlink(String cardToManifest, String cardAfterBlink)",
+      "lines": [122, 166],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardToManifest"}, "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "need face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Cloudshift",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "need no face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "after blink",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (cardAfterBlink == null)",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            "after blink card must keep in exile",
+                            1,
+                            {
+                              "read": "size",
+                              "on": {
+                                "read": "getCardsInRange",
+                                "on": {"read": "getExile", "on": {"ref": "currentGame"}, "args": []},
+                                "args": [
+                                  {"ref": "currentGame"},
+                                  {"idOf": {"player": "Alice"}}
+                                ]
+                              },
+                              "args": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "else",
+                    {
+                      "do": [
+                        {
+                          "let": "realPermanentName",
+                          "type": "String",
+                          "value": {
+                            "read": "orElse",
+                            "on": {
+                              "read": "findFirst",
+                              "on": {
+                                "read": "filter",
+                                "on": {
+                                  "read": "map",
+                                  "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []},
+                                  "args": [
+                                    {"expression": "MageObject::getName"}
+                                  ]
+                                },
+                                "args": [
+                                  {"parameters": "name", "do": [{"call": "equals", "on": {"ref": "name"}, "arguments": [{"ref": "cardAfterBlink"}]}]}
+                                ]
+                              },
+                              "args": []
+                            },
+                            "args": [
+                              {"expression": "null"}
+                            ]
+                          }
+                        },
+                        {"assert": "Then equal", "arguments": ["after blink card must go to battlefield", {"ref": "cardAfterBlink"}, {"ref": "realPermanentName"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ]
+    },
+    {
+      "helper": "private PermanentView findFaceDownPermanent(Game game, TestPlayer viewFromPlayer, TestPlayer searchInPlayer)",
+      "lines": [749, 784],
+      "steps": [
+        {
+          "let": "perm",
+          "type": "Permanent",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "filter",
+                  "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                  "args": [
+                    {"parameters": "permanent", "do": [{"call": "isFaceDown", "on": {"ref": "permanent"}, "arguments": [{"ref": "game"}]}]}
+                  ]
+                },
+                "args": [
+                  {
+                    "parameters": "permanent",
+                    "do": [
+                      {"assert": "Then equal", "arguments": ["face down permanent must have not name", "", {"read": "getName", "on": {"ref": "permanent"}, "args": []}]},
+                      {"upstream": "return_statement", "source": "return true;"}
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "perm"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "server side face down permanent must have empty name",
+            {"read": "getObjectName", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"read": "getName", "on": {"ref": "perm"}, "args": []}
+          ]
+        },
+        {"let": "gameView", "type": "GameView", "value": {"expression": "new GameView(game.getState(), game, viewFromPlayer.getId(), null)"}},
+        {
+          "let": "playerView",
+          "type": "PlayerView",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getPlayers", "on": {"ref": "gameView"}, "args": []}, "args": []},
+                "args": [
+                  {
+                    "parameters": "view",
+                    "do": [
+                      {"call": "equals", "on": {"read": "getPlayerId", "on": {"ref": "view"}, "args": []}, "arguments": [{"idOf": {"ref": "searchInPlayer"}}]}
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "playerView"}]},
+        {
+          "let": "permanentView",
+          "type": "PermanentView",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "filter",
+                  "on": {"read": "stream", "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"ref": "playerView"}, "args": []}, "args": []}, "args": []},
+                  "args": [
+                    {"expression": "CardView::isFaceDown"}
+                  ]
+                },
+                "args": [
+                  {
+                    "parameters": "p",
+                    "do": [
+                      {
+                        "let": "debugView",
+                        "type": "CardView",
+                        "value": {"expression": "new CardView((PermanentCard) currentGame.getPermanent(p.getId()), currentGame, false, false)"}
+                      },
+                      {"assert": "Then unequal", "arguments": ["face down view must have name", "", {"read": "getName", "on": {"ref": "p"}, "args": []}]},
+                      {"upstream": "return_statement", "source": "return true;"}
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "permanentView"}]},
+        {"upstream": "return_statement", "source": "return permanentView;"}
+      ]
+    },
+    {
+      "helper": "private void assertFaceDownManifest(String checkInfo, PermanentView faceDownPermanentView, String needRealName, boolean needShowRealInfo)",
+      "lines": [786, 803],
+      "steps": [
+        {"let": "info", "type": "String", "value": {"expression": "checkInfo + \" - \" + faceDownPermanentView"}},
+        {
+          "let": "needName",
+          "type": "String",
+          "value": {
+            "read": "getCardNameForGUI",
+            "on": {"ref": "CardUtil"},
+            "args": [
+              {"expression": "needShowRealInfo ? needRealName : \"\""},
+              {"expression": "TokenRepository.XMAGE_IMAGE_NAME_FACE_DOWN_MANIFEST"}
+            ]
+          }
+        },
+        {
+          "expect": {"read": "isFaceDown", "on": {"ref": "faceDownPermanentView"}, "args": []},
+          "equals": true,
+          "message": {"expression": "info + \" - wrong face down status\""}
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" - wrong name\""},
+            {"ref": "needName"},
+            {"read": "getName", "on": {"ref": "faceDownPermanentView"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" - wrong power\""},
+            "2",
+            {"read": "getPower", "on": {"ref": "faceDownPermanentView"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" - wrong toughness\""},
+            "2",
+            {"read": "getToughness", "on": {"ref": "faceDownPermanentView"}, "args": []}
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (needShowRealInfo)",
+            {
+              "do": [
+                {
+                  "assert": "Then non-null",
+                  "arguments": [
+                    {"expression": "info + \" - miss original card data\""},
+                    {"read": "getOriginal", "on": {"ref": "faceDownPermanentView"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - wrong original card name\""},
+                    {"ref": "needRealName"},
+                    {"read": "getName", "on": {"read": "getOriginal", "on": {"ref": "faceDownPermanentView"}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            },
+            "else",
+            {
+              "do": [
+                {
+                  "assert": "Then null",
+                  "arguments": [
+                    {"expression": "info + \" - original data must be hidden\""},
+                    {"read": "getOriginal", "on": {"ref": "faceDownPermanentView"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,43 @@
+{
+  "class": "org.mage.test.cards.single.c16.DivergentTransformationsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c16/DivergentTransformationsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDivergentTransformationsExiles",
+      "lines": [18, 56],
+      "steps": [
+        {"let": "dTransformations", "type": "String", "value": "Divergent Transformations"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"let": "gBears", "type": "String", "value": "Grizzly Bears"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"let": "mFlunkies", "type": "String", "value": "Mogg Flunkies"},
+        {"give": {"ref": "dTransformations"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gBears"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "hGiant"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "mFlunkies"}, "to": "Bob", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dTransformations"}, "options": [{"expression": "memnite + '^' + gBears"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "dTransformations"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 6]},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "gBears"}, "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "memnite"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gBears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hGiant"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "mFlunkies"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding dTransformations"
+    }
+  ],
+  "base": "public class DivergentTransformationsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

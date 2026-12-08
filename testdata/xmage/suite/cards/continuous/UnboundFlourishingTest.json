@@ -1,0 +1,253 @@
+{
+  "class": "org.mage.test.cards.continuous.UnboundFlourishingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/UnboundFlourishingTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OnCastPermanent_MustDoubleX",
+      "lines": [24, 40],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Endless One", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Endless One"},
+        {"player": "Alice", "choose": "X=3"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Endless One",
+            {"expression": "CounterType.P1P1"},
+            {"expression": "3 * 2"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnCastPermanent_MustDoubleX_MultipleTimes",
+      "lines": [42, 59],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Endless One", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Endless One"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Whenever you cast a permanent spell"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Endless One",
+            {"expression": "CounterType.P1P1"},
+            {"expression": "3 * 2 * 2"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnCastInstantOrSorcery_MustCopy",
+      "lines": [61, 81],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Banefire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "before", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banefire", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Alice"}, {"expression": "20 - 3"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnCastPermanent_MustIgnoreAdditionCost",
+      "lines": [83, 101],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bond of Agony", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bond of Agony"},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Alice"}, {"expression": "20 - 3"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3 * 2"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnActivatedAbility_MustCopy1",
+      "lines": [103, 121],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Helix Pinnacle", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Helix Pinnacle",
+            {"expression": "CounterType.TOWER"},
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}:"},
+        {"player": "Alice", "choose": "X=3"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Helix Pinnacle",
+            {"expression": "CounterType.TOWER"},
+            {"expression": "3 + 3"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnActivatedAbility_MustCopy1_MultipleTimes",
+      "lines": [123, 142],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Helix Pinnacle", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Helix Pinnacle",
+            {"expression": "CounterType.TOWER"},
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}:"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Whenever you cast an instant or sorcery spell"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Helix Pinnacle",
+            {"expression": "CounterType.TOWER"},
+            {"expression": "3 + 3 * 2"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnActivatedAbility_MustCopy2",
+      "lines": [144, 164],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cinder Elemental", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "before", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{R}", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Alice"}, {"expression": "20 - 3"}]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_OnActivatedAbility_MustCopy2Counter",
+      "lines": [166, 194],
+      "steps": [
+        {"give": "Unbound Flourishing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cinder Elemental", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Stifle", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "before", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{R}", "options": [{"player": "Alice"}]},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Stifle"},
+        {"player": "Bob", "chooseTarget": "stack ability ({X}{R}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "after", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Unbound Flourishing"
+    },
+    {
+      "name": "test_MultipleXInstances",
+      "lines": [217, 231],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Chalice of the Void", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chalice of the Void"},
+        {"player": "Alice", "choose": "X=1"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Chalice of the Void",
+            {"expression": "CounterType.CHARGE"},
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    }
+  ],
+  "base": "public class UnboundFlourishingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

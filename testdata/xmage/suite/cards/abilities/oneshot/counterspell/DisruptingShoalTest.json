@@ -1,0 +1,155 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.counterspell.DisruptingShoalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/counterspell/DisruptingShoalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithManaPaymentEqual",
+      "lines": [23, 43],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Disrupting Shoal", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disrupting Shoal", "options": ["Silvercoat Lion", "Silvercoat Lion"]},
+        {"player": "Bob", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disrupting Shoal", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Disrupting Shoal"
+    },
+    {
+      "name": "testWithManaPaymentDifferent",
+      "lines": [45, 65],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Disrupting Shoal", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disrupting Shoal", "options": ["Silvercoat Lion", "Silvercoat Lion"]},
+        {"player": "Bob", "choose": "X=1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disrupting Shoal", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Disrupting Shoal"
+    },
+    {
+      "name": "testWithBlueCardsInHand",
+      "lines": [71, 115],
+      "steps": [
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "hand"},
+        {"give": "Spell Snare", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Disrupting Shoal", "to": "Bob", "in": "hand"},
+        {"give": "Mistfire Adept", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pillarfield Ox"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disrupting Shoal", "options": ["Pillarfield Ox", "Pillarfield Ox"]},
+        {"player": "Bob", "choose": "Cast with alternative cost: Exile a blue card with mana value X from your hand (source: Disrupting Shoal"},
+        {"player": "Bob", "choose": "Mistfire Adept"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't cast Spell Snare",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Spell Snare",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disrupting Shoal", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Mistfire Adept", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Spell Snare", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pillarfield Ox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Spell Snare"
+    },
+    {
+      "name": "testWithFuseCardCounterCMC_LeftIgnore",
+      "lines": [117, 150],
+      "steps": [
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Disrupting Shoal", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Far // Away", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disrupting Shoal", "options": ["Grizzly Bears", "Grizzly Bears"]},
+        {"player": "Bob", "choose": "Cast with alternative cost: Exile a blue card with mana value X from your hand (source: Disrupting Shoal"},
+        {"player": "Bob", "choose": "Far // Away"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disrupting Shoal", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Disrupting Shoal"
+    },
+    {
+      "name": "testWithFuseCardCounterCMC_RightIgnore",
+      "lines": [152, 181],
+      "steps": [
+        {"give": "Centaur Courser", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Disrupting Shoal", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Far // Away", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Centaur Courser"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disrupting Shoal", "options": ["Centaur Courser", "Centaur Courser"]},
+        {"player": "Bob", "choose": "Cast with alternative cost: Exile a blue card with mana value X from your hand (source: Disrupting Shoal"},
+        {"player": "Bob", "choose": "Far // Away"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disrupting Shoal", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Centaur Courser", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Centaur Courser", "equals": 0}
+      ],
+      "skip": "Missing card definition: Disrupting Shoal"
+    },
+    {
+      "name": "testWithFuseCardShouldNotCounterCMC_BothUses",
+      "lines": [183, 212],
+      "steps": [
+        {"give": "Air Elemental", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Disrupting Shoal", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Far // Away", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Air Elemental"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disrupting Shoal", "options": ["Air Elemental", "Air Elemental"]},
+        {"player": "Bob", "choose": "Cast with alternative cost: Exile a blue card with mana value X from your hand (source: Disrupting Shoal"},
+        {"player": "Bob", "choose": "Far // Away"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disrupting Shoal", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Air Elemental", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Air Elemental", "equals": 1}
+      ],
+      "skip": "Missing card definition: Air Elemental"
+    }
+  ],
+  "base": "public class DisruptingShoalTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

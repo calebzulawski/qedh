@@ -1,0 +1,129 @@
+{
+  "class": "org.mage.test.cards.single.rex.IndoraptorThePerfectHybridTests",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/rex/IndoraptorThePerfectHybridTests.java"
+  },
+  "tests": [
+    {
+      "name": "testNoDamageETB",
+      "lines": [23, 37],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "indoraptorName"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "indoraptorName"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "indoraptorName"}, "controller": "Alice", "power": 3, "toughness": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "indoraptorName"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding indoraptorName"
+    },
+    {
+      "name": "testDamageETB",
+      "lines": [39, 57],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "indoraptorName"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "indoraptorName"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "indoraptorName"}, "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "1 + 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "indoraptorName"}, {"expression": "CounterType.P1P1"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding indoraptorName"
+    },
+    {
+      "name": "testEnrageNoCreaturesToSac",
+      "lines": [59, 83],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "indoraptorName"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "indoraptorName"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "indoraptorName"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "indoraptorName"}, "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "1 + 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "indoraptorName"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 3 - (3 + 3)"}}
+      ],
+      "skip": "Requires the scripted card binding indoraptorName"
+    },
+    {
+      "name": "testEnrageWithCreaturesToSac",
+      "lines": [85, 117],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "indoraptorName"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "indoraptorName"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "indoraptorName"}},
+        {"player": "Bob", "choose": "Yes"},
+        {"player": "Bob", "choose": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "indoraptorName"}, "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "1 + 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "indoraptorName"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 3"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding indoraptorName"
+    },
+    {
+      "name": "testEnrageWithCreaturesToSacChooseNo",
+      "lines": [119, 149],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "indoraptorName"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "indoraptorName"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "indoraptorName"}},
+        {"player": "Bob", "choose": "No"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "indoraptorName"}, "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "1 + 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "indoraptorName"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 3 - (3 + 3)"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding indoraptorName"
+    }
+  ],
+  "base": "public class IndoraptorThePerfectHybridTests extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "indoraptorName",
+      "type": "String",
+      "value": "Indoraptor, the Perfect Hybrid",
+      "declaration": "private static final String indoraptorName = \"Indoraptor, the Perfect Hybrid\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

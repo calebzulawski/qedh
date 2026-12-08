@@ -1,0 +1,82 @@
+{
+  "class": "org.mage.test.cards.single.fin.ViviOrnitierTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fin/ViviOrnitierTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_2Power",
+      "lines": [42, 64],
+      "steps": [
+        {"give": {"ref": "vivi"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "dictate"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "incinerate"}, "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: bolt can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + bolt"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: incinerate can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + incinerate"},
+            true
+          ]
+        },
+        {"player": "Alice", "choose": "X=0"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "incinerate"}, "target": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "2: bolt can not be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + bolt"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 1"}},
+        {"expectStats": {"ref": "vivi"}, "controller": "Alice", "power": 3, "toughness": 6}
+      ],
+      "skip": "Requires the scripted card binding vivi"
+    }
+  ],
+  "base": "public class ViviOrnitierTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "vivi", "type": "String", "value": "Vivi Ornitier", "declaration": "private static final String vivi = \"Vivi Ornitier\";"},
+    {
+      "lines": [25, 25],
+      "name": "dictate",
+      "type": "String",
+      "value": "Dictate of Heliod",
+      "declaration": "private static final String dictate = \"Dictate of Heliod\";"
+    },
+    {"lines": [27, 27], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [28, 28],
+      "name": "incinerate",
+      "type": "String",
+      "value": "Incinerate",
+      "declaration": "private static final String incinerate = \"Incinerate\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

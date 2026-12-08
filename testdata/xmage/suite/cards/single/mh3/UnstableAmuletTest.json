@@ -1,0 +1,284 @@
+{
+  "class": "org.mage.test.cards.single.mh3.UnstableAmuletTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/UnstableAmuletTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [22, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "amulet"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "amulet"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Pay {E}{E}"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "No mana to cast Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Bears in exile", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "Can play Bears", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", true]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_ExileAnother_EndPreviousPlay",
+      "lines": [47, 82],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "amulet"}, "to": "Alice", "in": "hand"},
+        {"give": "Tune the Narrative", "to": "Alice", "in": "hand"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "amulet"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Pay {E}{E}"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: No mana to cast Grizzly Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "1: Bears in exile", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2: Can play Grizzly Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Tune the Narrative", "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}, Pay {E}{E}"},
+        {"turn": 3, "at": "second main", "check": "checkExileCount", "label": "3: Grizzly Bears in exile", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "3: Balduvian Bears in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Balduvian Bears",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "3: Can no longer play Grizzly Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "3: Can play Balduvian Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            true
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_Split",
+      "lines": [84, 111],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "amulet"}, "to": "Alice", "in": "hand"},
+        {"give": "Fire // Ice", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "amulet"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Pay {E}{E}"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "No mana to cast Fire", "arguments": [{"player": "Alice"}, "Cast Fire", false]},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "No mana to cast Ice", "arguments": [{"player": "Alice"}, "Cast Ice", false]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Fire // Ice in exile", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "Can play Fire", "arguments": [{"player": "Alice"}, "Cast Fire", true]},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "Can play Ice", "arguments": [{"player": "Alice"}, "Cast Ice", true]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Ice", "options": [{"ref": "amulet"}]},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectTapped": {"ref": "amulet"}, "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Volcanic Island", true, 2]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "test_Adventure",
+      "lines": [113, 147],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "amulet"}, "to": "Alice", "in": "hand"},
+        {"give": "Curious Pair", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "amulet"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Pay {E}{E}"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: No mana to cast Curious Pair",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: No mana to cast Treats to Share",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "1: Curious Pair in exile", "arguments": [{"player": "Alice"}, "Curious Pair", 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2: Can play Curious Pair",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2: Can play Treats to Share",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Treats to Share"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "3: No mana to cast Curious Pair",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "3: Can't cast Treats to Share (on an adventure)",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "3: Curious Pair in exile (on an adventure)",
+          "arguments": [
+            {"player": "Alice"},
+            "Curious Pair",
+            1
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "4: Can play Curious Pair",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Curious Pair",
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "4: Can't cast Treats to Share (on an adventure)",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Treats to Share",
+            false
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Curious Pair"},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertTappedCount", "arguments": ["Taiga", true, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Curious Pair", "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    }
+  ],
+  "base": "public class UnstableAmuletTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "amulet",
+      "type": "String",
+      "value": "Unstable Amulet",
+      "declaration": "private static final String amulet = \"Unstable Amulet\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

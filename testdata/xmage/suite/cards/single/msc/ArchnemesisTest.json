@@ -1,0 +1,154 @@
+{
+  "class": "org.mage.test.cards.single.msc.ArchnemesisTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/ArchnemesisTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackEnchantedPlayer",
+      "lines": [48, 64],
+      "steps": [
+        {"give": {"ref": "archnemesis"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "archnemesis"}, "target": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_AttackOtherPlayerOrEnchantedPlayersPlaneswalker_NoTrigger",
+      "lines": [66, 88],
+      "steps": [
+        {"give": {"ref": "archnemesis"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Ajani Goldmane", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "archnemesis"}, "target": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Charlie"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion", "defender": "Ajani Goldmane"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, {"expression": "4 - 2"}]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_OtherPlayerAttacksEnchantedPlayer_NoTrigger",
+      "lines": [90, 106],
+      "steps": [
+        {"give": {"ref": "archnemesis"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "archnemesis"}, "target": {"player": "Bob"}},
+        {"turn": 3, "player": "Charlie", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_PlayerAttacksYou_AttachToThatPlayer",
+      "lines": [108, 135],
+      "steps": [
+        {"give": {"ref": "archnemesis"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "archnemesis"}, "target": {"player": "Bob"}},
+        {"turn": 2, "player": "Dana", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "player": "Alice", "attackWith": "Silvercoat Lion", "defender": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 + 2"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 2 - 2"}},
+        {
+          "expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"player": "Bob"}, "args": []}, "args": []},
+          "equals": true,
+          "message": "playerB must lose the aura"
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "playerD must get the aura",
+            1,
+            {"read": "size", "on": {"read": "getAttachments", "on": {"player": "Dana"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_PlayerAttacksYou_Decline",
+      "lines": [137, 159],
+      "steps": [
+        {"give": {"ref": "archnemesis"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "archnemesis"}, "target": {"player": "Bob"}},
+        {"turn": 2, "player": "Dana", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 5, "player": "Alice", "attackWith": "Silvercoat Lion", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectLife": "Dana", "equals": 20}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_PlayerAttacksYourPlaneswalkerOrOtherPlayer_NoTrigger",
+      "lines": [161, 182],
+      "steps": [
+        {"give": {"ref": "archnemesis"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "archnemesis"}, "target": {"player": "Bob"}},
+        {"turn": 2, "player": "Dana", "attackWith": "Grizzly Bears", "defender": "Ajani Goldmane"},
+        {"turn": 2, "player": "Dana", "attackWith": "Silvercoat Lion", "defender": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, {"expression": "4 - 2"}]},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class ArchnemesisTest extends CardTestMultiPlayerBase",
+  "context": [
+    {
+      "lines": [35, 35],
+      "name": "archnemesis",
+      "type": "String",
+      "value": "Archnemesis",
+      "declaration": "private static final String archnemesis = \"Archnemesis\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

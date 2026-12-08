@@ -1,0 +1,459 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DisturbTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DisturbTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SpellAttributesOnStack",
+      "lines": [26, 74],
+      "steps": [
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hook-Haunt Drifter using Disturb",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "on stack",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hook-Haunt Drifter using Disturb",
+            1
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check stack",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "spell", "type": "Spell", "value": {"expression": "(Spell) game.getStack().getFirstOrNull()"}},
+                {"assert": "Then equal", "arguments": ["Hook-Haunt Drifter", {"read": "getName", "on": {"ref": "spell"}, "args": []}]},
+                {"assert": "Then equal", "arguments": [1, {"read": "size", "on": {"read": "getCardType", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "CardType.CREATURE"},
+                    {"read": "get", "on": {"read": "getCardType", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": [0]}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [1, {"read": "size", "on": {"read": "getSubtype", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "SubType.SPIRIT"},
+                    {"read": "get", "on": {"read": "getSubtype", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": [0]}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [1, {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "spell"}, "args": []}, "args": []}]},
+                {"assert": "Then equal", "arguments": [2, {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "spell"}, "args": []}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "U",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [2, {"read": "getManaValue", "on": {"ref": "spell"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "{1}{U}",
+                    {"read": "getText", "on": {"read": "getManaCosts", "on": {"read": "getSpellAbility", "on": {"ref": "spell"}, "args": []}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Hook-Haunt Drifter", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "after", "arguments": [{"player": "Alice"}, "Hook-Haunt Drifter", 1, 2]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkSubType",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Hook-Haunt Drifter",
+            {"expression": "SubType.SPIRIT"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Hook-Haunt Drifter"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after die", "arguments": [{"player": "Alice"}, "Hook-Haunt Drifter", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after die", "arguments": [{"player": "Alice"}, "Baithook Angler", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Baithook Angler"
+    },
+    {
+      "name": "test_SpellAttributesOnStack2",
+      "lines": [80, 127],
+      "steps": [
+        {"give": "Galedrifter", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Waildrifter using Disturb",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Waildrifter using Disturb"},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "on stack", "arguments": [{"player": "Alice"}, "Cast Waildrifter using Disturb", 1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check stack",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "spell", "type": "Spell", "value": {"expression": "(Spell) game.getStack().getFirstOrNull()"}},
+                {"assert": "Then equal", "arguments": ["Waildrifter", {"read": "getName", "on": {"ref": "spell"}, "args": []}]},
+                {"assert": "Then equal", "arguments": [1, {"read": "size", "on": {"read": "getCardType", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "CardType.CREATURE"},
+                    {"read": "get", "on": {"read": "getCardType", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": [0]}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [2, {"read": "size", "on": {"read": "getSubtype", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "SubType.HIPPOGRIFF"},
+                    {"read": "get", "on": {"read": "getSubtype", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": [0]}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "SubType.SPIRIT"},
+                    {"read": "get", "on": {"read": "getSubtype", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": [1]}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [2, {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "spell"}, "args": []}, "args": []}]},
+                {"assert": "Then equal", "arguments": [2, {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "spell"}, "args": []}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "U",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "spell"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [4, {"read": "getManaValue", "on": {"ref": "spell"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "{4}{U}",
+                    {"read": "getText", "on": {"read": "getManaCosts", "on": {"read": "getSpellAbility", "on": {"ref": "spell"}, "args": []}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Waildrifter", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "after", "arguments": [{"player": "Alice"}, "Waildrifter", 2, 2]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkSubType",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Waildrifter",
+            {"expression": "SubType.SPIRIT"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Waildrifter"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after die", "arguments": [{"player": "Alice"}, "Waildrifter", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after die", "arguments": [{"player": "Alice"}, "Galedrifter", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Volcanic Island", true, 6]}
+      ],
+      "skip": "Missing card definition: Galedrifter"
+    },
+    {
+      "name": "test_SpellAttributesTrigger",
+      "lines": [129, 145],
+      "steps": [
+        {"give": "Faithbound Judge", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Firebrand Archer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Sinner's Judgment using Disturb", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 9},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sinner's Judgment", "equals": 1},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Faithbound Judge"
+    },
+    {
+      "name": "test_SpellAttributesIndirectTrigger",
+      "lines": [147, 163],
+      "steps": [
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lys Alana Huntmaster", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Maskwood Nexus", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elf Warrior Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Baithook Angler"
+    },
+    {
+      "name": "test_CostModification_CanPlay",
+      "lines": [174, 201],
+      "steps": [
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCustomEffect_SpellCostModification", "arguments": [{"player": "Alice"}, {"expression": "-1"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hook-Haunt Drifter using Disturb",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check stack",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "spell", "type": "Spell", "value": {"expression": "(Spell) game.getStack().getFirstOrNull()"}},
+                {"assert": "Then equal", "arguments": ["mana value must be from main side", 2, {"read": "getManaValue", "on": {"ref": "spell"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "mana cost to pay must be modified",
+                    "{U}",
+                    {"read": "getText", "on": {"read": "getManaCostsToPay", "on": {"read": "getSpellAbility", "on": {"ref": "spell"}, "args": []}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Hook-Haunt Drifter", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Baithook Angler"
+    },
+    {
+      "name": "test_ConditionalCostModifications",
+      "lines": [222, 241],
+      "steps": [
+        {"give": "Faithbound Judge", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Transcendent Envoy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Reidane, God of the Worthy", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Pearl Medallion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Sinner's Judgment using Disturb", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sinner's Judgment", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 5]}
+      ],
+      "skip": "Missing card definition: Faithbound Judge"
+    },
+    {
+      "name": "test_SpellAttributesIndirectCostModifications",
+      "lines": [244, 262],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Maskwood Nexus", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dragonlord's Servant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hook-Haunt Drifter", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 1]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_CopySpell",
+      "lines": [269, 297],
+      "steps": [
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Double Major", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hook-Haunt Drifter using Disturb",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": ["Hook-Haunt Drifter", "Hook-Haunt Drifter"]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "before copy spell", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy spell", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Hook-Haunt Drifter", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Baithook Angler"
+    },
+    {
+      "name": "test_Counter",
+      "lines": [306, 331],
+      "steps": [
+        {"give": "Baithook Angler", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Hook-Haunt Drifter using Disturb",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Hook-Haunt Drifter using Disturb"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Counterspell", "options": ["Hook-Haunt Drifter", "Hook-Haunt Drifter"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Hook-Haunt Drifter", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after", "arguments": [{"player": "Alice"}, "Baithook Angler", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Baithook Angler"
+    },
+    {
+      "name": "testDisturbAura",
+      "lines": [337, 363],
+      "steps": [
+        {"let": "mirrorhallMimic", "type": "String", "value": "Mirrorhall Mimic"},
+        {"let": "ghastlyMimicry", "type": "String", "value": "Ghastly Mimicry"},
+        {"let": "lightningBolt", "type": "String", "value": "Lightning Bolt"},
+        {"give": {"ref": "mirrorhallMimic"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Alloy Myr", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"expression": "\"Cast \" + ghastlyMimicry + \" using Disturb\""}},
+        {"player": "Alice", "chooseTarget": "Alloy Myr"},
+        {"player": "Alice", "choose": "Blue"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ghastlyMimicry"}, "equals": 1},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "target": "Alloy Myr"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "cardOrOwner": {"ref": "mirrorhallMimic"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Alloy Myr"
+    },
+    {
+      "name": "test_DisturbAura_TwinbladeGeist",
+      "lines": [365, 388],
+      "steps": [
+        {"give": "Twinblade Geist", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Twinblade Invocation using Disturb"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Twinblade Invocation", "Grizzly Bears", true]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "DoubleStrikeAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 2"}}
+      ],
+      "skip": "Missing card definition: Twinblade Geist"
+    }
+  ],
+  "base": "public class DisturbTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

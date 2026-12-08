@@ -1,0 +1,156 @@
+{
+  "class": "org.mage.test.cards.single.trk.DeathIsIrrelevantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/DeathIsIrrelevantTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ArtifactCreaturesYouControlHaveIndestructible_OthersDoNot",
+      "lines": [17, 45],
+      "steps": [
+        {"give": "Death Is Irrelevant", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Ornithopter"]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Sol Ring"]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Memnite"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Ornithopter",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sol Ring", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Death Is Irrelevant"
+    },
+    {
+      "name": "test_EndStep_AssimilatesCreatureFromOwnGraveyard_GainsIndestructible",
+      "lines": [47, 72],
+      "steps": [
+        {"give": "Death Is Irrelevant", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]}
+      ],
+      "skip": "Missing card definition: Death Is Irrelevant"
+    },
+    {
+      "name": "test_EndStep_AssimilatesCreatureFromOpponentsGraveyard",
+      "lines": [74, 99],
+      "steps": [
+        {"give": "Death Is Irrelevant", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]}
+      ],
+      "skip": "Missing card definition: Death Is Irrelevant"
+    },
+    {
+      "name": "test_OpponentsEndStep_DoesNotTrigger",
+      "lines": [101, 119],
+      "steps": [
+        {"give": "Death Is Irrelevant", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"turn": 2, "at": "end step", "check": "checkStackSize", "label": "must not trigger on opponent's end step", "arguments": [{"player": "Bob"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Death Is Irrelevant"
+    },
+    {
+      "name": "test_LeavesBattlefield_AssimilatedCreatureLosesIndestructibleButRemainsBorgArtifact",
+      "lines": [136, 163],
+      "steps": [
+        {"give": "Death Is Irrelevant", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Death Is Irrelevant"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Death Is Irrelevant", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Death Is Irrelevant"
+    }
+  ],
+  "base": "public class DeathIsIrrelevantTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

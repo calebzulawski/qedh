@@ -1,0 +1,482 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.FlashbackTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/FlashbackTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalWildHunger",
+      "lines": [17, 36],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Wild Hunger", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 5, "toughness": 3},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "exile", "card": "Wild Hunger", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wild Hunger"
+    },
+    {
+      "name": "testSnapcasterMageWithFracturingGust",
+      "lines": [44, 72],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Fracturing Gust", "to": "Alice", "in": "graveyard"},
+        {"give": "Berserkers' Onslaught", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Darksteel Citadel", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback {2}{G/W}{G/W}{G/W}"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Berserkers' Onslaught", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Darksteel Citadel", "equals": 1},
+        {"expectCount": "exile", "card": "Fracturing Gust", "equals": 1}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testSnapcasterMageWithRepeal",
+      "lines": [80, 102],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Repeal", "to": "Alice", "in": "graveyard", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Repeal"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Snapcaster Mage"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Repeal", "equals": 0},
+        {"expectCount": "exile", "card": "Repeal", "equals": 1}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testSnapcasterMageWithBlaze",
+      "lines": [110, 134],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Blaze", "to": "Alice", "in": "graveyard", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Blaze"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "chooseTarget": "Snapcaster Mage"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blaze", "equals": 0},
+        {"expectCount": "exile", "card": "Blaze", "equals": 1}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testUnburialRites",
+      "lines": [140, 179],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Unburial Rites", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Iona, Shield of Emeria", "to": "Alice", "in": "graveyard"},
+        {"give": "Lurebound Scarecrow", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unburial Rites", "target": "Iona, Shield of Emeria"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback {3}{W}"},
+        {"player": "Alice", "chooseTarget": "Lurebound Scarecrow"},
+        {"player": "Alice", "choose": "White"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Iona, Shield of Emeria", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lurebound Scarecrow", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "card": "Unburial Rites", "equals": 1}
+      ],
+      "skip": "Missing card definition: Unburial Rites"
+    },
+    {
+      "name": "testFlashbackWithConverge",
+      "lines": [184, 210],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Unified Front", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback {3}{W}"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kor Ally Token", "equals": 4},
+        {"expectCount": "exile", "card": "Unified Front", "equals": 1}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testConflagrate",
+      "lines": [216, 239],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Conflagrate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Conflagrate"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "choose": "X=4"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 14},
+        {"expectCount": "exile", "card": "Conflagrate", "equals": 1}
+      ],
+      "skip": "Missing card definition: Conflagrate"
+    },
+    {
+      "name": "testFlashbackAncestralVision",
+      "lines": [249, 276],
+      "steps": [
+        {"give": "Ancestral Vision", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Ancestral Vision"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "No flashback", "arguments": [{"player": "Alice"}, "Flashback", false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Snapcaster Mage", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ancestral Vision", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Ancestral Vision"
+    },
+    {
+      "name": "testFlashbackReturnToHandAndCastAgain",
+      "lines": [284, 307],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Silent Departure", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Runic Repetition", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Runic Repetition", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silent Departure", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"expectCount": "exile", "card": "Silent Departure", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silent Departure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Runic Repetition", "equals": 1}
+      ],
+      "skip": "Missing card definition: Silent Departure"
+    },
+    {
+      "name": "testAltarsReap",
+      "lines": [312, 335],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Altar's Reap", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "choose": "Snapcaster Mage"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Snapcaster Mage", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Altar's Reap", "equals": 1}
+      ],
+      "skip": "Missing card definition: Altar's Reap"
+    },
+    {
+      "name": "testSnapcasterMageWithIcefallRegent",
+      "lines": [343, 377],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Terminate", "to": "Alice", "in": "graveyard"},
+        {"give": "Berserkers' Onslaught", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Icefall Regent", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Terminate"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "chooseTarget": "Icefall Regent"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Icefall Regent", "equals": 1},
+        {"expectCount": "exile", "card": "Terminate", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 2]}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testSnapcasterMageWithBuyback",
+      "lines": [379, 405],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Whispers of the Muse", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Whispers of the Muse", "equals": 0},
+        {"expectCount": "exile", "card": "Whispers of the Muse", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testCombinedFlashbackCosts",
+      "lines": [410, 427],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Deep Analysis", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deep Analysis", "equals": 0},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]}
+      ],
+      "skip": "Missing card definition: Deep Analysis"
+    },
+    {
+      "name": "firecatBlitzFlashback",
+      "lines": [438, 456],
+      "steps": [
+        {"let": "fCatBlitz", "type": "String", "value": "Firecat Blitz"},
+        {"let": "mountain", "type": "String", "value": "Mountain"},
+        {"give": {"ref": "fCatBlitz"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "choose": "X=1"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "fCatBlitz"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Cat Token", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "mountain"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding fCatBlitz"
+    },
+    {
+      "name": "battleScreechFlashback",
+      "lines": [468, 492],
+      "steps": [
+        {"let": "bScreech", "type": "String", "value": "Battle Screech"},
+        {"let": "eVanguard", "type": "String", "value": "Elite Vanguard"},
+        {"let": "yOx", "type": "String", "value": "Yoked Ox"},
+        {"let": "wKnight", "type": "String", "value": "White Knight"},
+        {"give": {"ref": "bScreech"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "eVanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "yOx"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "wKnight"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "eVanguard"}, "equals": true},
+        {"expectTapped": {"ref": "yOx"}, "equals": true},
+        {"expectTapped": {"ref": "wKnight"}, "equals": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bScreech"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bird Token", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding bScreech"
+    },
+    {
+      "name": "dreadReturnFlashback",
+      "lines": [505, 532],
+      "steps": [
+        {"let": "dReturn", "type": "String", "value": "Dread Return"},
+        {"let": "yOx", "type": "String", "value": "Yoked Ox"},
+        {"let": "eVanguard", "type": "String", "value": "Elite Vanguard"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"let": "bSable", "type": "String", "value": "Bronze Sable"},
+        {"give": {"ref": "dReturn"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "bSable"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "yOx"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "eVanguard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "eVanguard"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "yOx"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "dReturn"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bSable"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding dReturn"
+    },
+    {
+      "name": "testSnapcasterMageSpellWithAlternateCost",
+      "lines": [539, 585],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Force of Will", "to": "Alice", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Force of Will"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Snapcaster Mage"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback", "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Flashback$spellOnStack=Lightning Bolt\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to play Force of Will, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    },
+    {
+      "name": "testReduceMixedFlashbackCosts",
+      "lines": [590, 615],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mizzix of the Izmagnus", "to": "Alice", "in": "battlefield"},
+        {"give": "Deep Analysis", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deep Analysis", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deep Analysis", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Deep Analysis", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 4},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.EXPERIENCE"}, 2]},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Missing card definition: Mizzix of the Izmagnus"
+    },
+    {
+      "name": "test_SplitCards_EachPartMustGainFlashback",
+      "lines": [617, 659],
+      "steps": [
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Fire // Ice", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Fire", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Ice", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Flashback {1}{R}{1}{U}", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Flashback {1}{R}", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Flashback {1}{U}", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Fire // Ice"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Fire", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Ice", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Flashback {1}{R}{1}{U}", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Flashback {1}{R}", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Flashback {1}{U}", true]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "test",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "flashbackCount",
+                  "type": "long",
+                  "value": {
+                    "read": "count",
+                    "on": {
+                      "read": "filter",
+                      "on": {"read": "stream", "on": {"read": "getPlayable", "on": {"ref": "player"}, "args": [{"ref": "game"}, true]}, "args": []},
+                      "args": [
+                        {"expression": "FlashbackAbility.class::isInstance"}
+                      ]
+                    },
+                    "args": []
+                  }
+                },
+                {"assert": "Then equal", "arguments": ["must have only two playable abilities without duplicates", 2, {"ref": "flashbackCount"}]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Snapcaster Mage"
+    }
+  ],
+  "base": "public class FlashbackTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

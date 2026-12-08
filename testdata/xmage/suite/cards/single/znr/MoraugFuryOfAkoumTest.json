@@ -1,0 +1,154 @@
+{
+  "class": "org.mage.test.cards.single.znr.MoraugFuryOfAkoumTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/znr/MoraugFuryOfAkoumTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPrecombatLandfall",
+      "lines": [50, 75],
+      "steps": [
+        {"call": "makeCombatCounter", "arguments": []},
+        {"call": "makeAttackers", "arguments": []},
+        {"give": {"ref": "moraug"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 100},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "mountain"}},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "lion"}, "equals": true},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"expectTapped": {"ref": "corpse"}, "equals": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "100 - 9 - 0"}}
+      ],
+      "skip": "Requires the scripted card binding moraug"
+    },
+    {
+      "name": "testPostcombatLandfall",
+      "lines": [77, 96],
+      "steps": [
+        {"call": "makeCombatCounter", "arguments": []},
+        {"call": "makeAttackers", "arguments": []},
+        {"give": {"ref": "moraug"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 100},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": {"ref": "mountain"}},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "100 - 9 - 12"}}
+      ],
+      "skip": "Requires the scripted card binding moraug"
+    },
+    {
+      "name": "testDoubleLandfall",
+      "lines": [98, 121],
+      "steps": [
+        {"call": "makeCombatCounter", "arguments": []},
+        {"call": "makeAttackers", "arguments": []},
+        {"give": {"ref": "moraug"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "azusa"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "hand", "count": 2},
+        {"startingLife": "Bob", "amount": 100},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": {"ref": "mountain"}},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": {"ref": "mountain"}},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "100 - 9 - 12 - 15"}}
+      ],
+      "skip": "Requires the scripted card binding moraug"
+    },
+    {
+      "name": "testDoubleMoraug",
+      "lines": [123, 144],
+      "steps": [
+        {"call": "makeCombatCounter", "arguments": []},
+        {"call": "makeAttackers", "arguments": []},
+        {"give": "Mirror Gallery", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "moraug"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 100},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": {"ref": "mountain"}},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"call": "attackWithAttackers", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "100 - 12 - 18 - 24"}}
+      ],
+      "skip": "Missing card definition: Mirror Gallery"
+    }
+  ],
+  "base": "public class MoraugFuryOfAkoumTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "moraug",
+      "type": "String",
+      "value": "Moraug, Fury of Akoum",
+      "declaration": "private static final String moraug = \"Moraug, Fury of Akoum\";"
+    },
+    {"lines": [16, 16], "name": "mountain", "type": "String", "value": "Mountain", "declaration": "private static final String mountain = \"Mountain\";"},
+    {"lines": [17, 17], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [18, 18], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "lines": [19, 19],
+      "name": "corpse",
+      "type": "String",
+      "value": "Walking Corpse",
+      "declaration": "private static final String corpse = \"Walking Corpse\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "azusa",
+      "type": "String",
+      "value": "Azusa, Lost but Seeking",
+      "declaration": "private static final String azusa = \"Azusa, Lost but Seeking\";"
+    },
+    {
+      "helper": "private void makeCombatCounter()",
+      "lines": [22, 29],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "Combat Counter",
+            {"player": "Alice"},
+            {"expression": "new BeginningOfCombatTriggeredAbility(\n                        new GainLifeEffect(1)\n                )"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void makeAttackers()",
+      "lines": [31, 35],
+      "steps": [
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "corpse"}, "to": "Alice", "in": "battlefield"}
+      ]
+    },
+    {
+      "helper": "private void attackWithAttackers()",
+      "lines": [37, 41],
+      "steps": [
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "lion"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "corpse"}}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.msc.UltronUnlimitedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/UltronUnlimitedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Attack_ConnivesAndPayForRobot",
+      "lines": [24, 44],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "ultron"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ultron"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ultron"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Robot Villain Token", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 1]}
+      ],
+      "skip": "Requires the scripted card binding ultron"
+    },
+    {
+      "name": "test_OtherCreatureConnives_DontPay",
+      "lines": [46, 70],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "ultron"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Echo Inspector", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echo Inspector"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Echo Inspector", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Robot Villain Token", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 4]}
+      ],
+      "skip": "Missing card definition: Echo Inspector"
+    }
+  ],
+  "base": "public class UltronUnlimitedTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "ultron",
+      "type": "String",
+      "value": "Ultron, Unlimited",
+      "declaration": "private static final String ultron = \"Ultron, Unlimited\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

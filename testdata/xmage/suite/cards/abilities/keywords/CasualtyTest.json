@@ -1,0 +1,105 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.CasualtyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/CasualtyTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCasualtySorceryInstant",
+      "lines": [30, 50],
+      "steps": [
+        {"give": {"ref": "aetherwindBasker"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "aLittleChat"}, "to": "Alice", "in": "hand"},
+        {"give": "Desert", "to": "Alice", "in": "library", "count": 4},
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aLittleChat"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "aetherwindBasker"}},
+        {"player": "Alice", "chooseTarget": "Desert"},
+        {"player": "Alice", "chooseTarget": "Desert"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Desert", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "aetherwindBasker"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Desert"
+    },
+    {
+      "name": "testCanOnlyPayCasualtyOnce",
+      "lines": [55, 78],
+      "steps": [
+        {"give": {"ref": "aetherwindBasker"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "aLittleChat"}, "to": "Alice", "in": "hand"},
+        {"give": "Desert", "to": "Alice", "in": "library", "count": 4},
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aLittleChat"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "aetherwindBasker"}},
+        {"player": "Alice", "chooseTarget": "Desert"},
+        {"player": "Alice", "chooseTarget": "Desert"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Desert", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "aetherwindBasker"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "aetherwindBasker"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Desert"
+    },
+    {
+      "name": "testVariableCasualtyOnCreature",
+      "lines": [84, 109],
+      "steps": [
+        {"give": {"ref": "aetherwindBasker"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "obNixilisTheAdversary"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "obNixilisTheAdversary"}},
+        {"player": "Alice", "choose": {"ref": "aetherwindBasker"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "aetherwindBasker"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "obNixilisTheAdversary"}, "equals": 2},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "-7:"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "obNixilisTheAdversary"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 7"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 7}
+      ],
+      "skip": "Requires the scripted card binding aetherwindBasker"
+    }
+  ],
+  "base": "public class CasualtyTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "aLittleChat",
+      "type": "String",
+      "value": "A Little Chat",
+      "declaration": "private static final String aLittleChat = \"A Little Chat\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "obNixilisTheAdversary",
+      "type": "String",
+      "value": "Ob Nixilis, the Adversary",
+      "declaration": "private static final String obNixilisTheAdversary = \"Ob Nixilis, the Adversary\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "aetherwindBasker",
+      "type": "String",
+      "value": "Aetherwind Basker",
+      "declaration": "private static final String aetherwindBasker = \"Aetherwind Basker\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

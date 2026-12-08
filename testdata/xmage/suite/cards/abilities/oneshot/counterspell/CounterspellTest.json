@@ -1,0 +1,108 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.counterspell.CounterspellTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/counterspell/CounterspellTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCounterSplitSpell",
+      "lines": [25, 49],
+      "steps": [
+        {"give": "Boom // Bust", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boom", "target": "Mountain^Island"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "target": "Boom"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Boom // Bust", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Island", "equals": 2},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Boom // Bust"
+    },
+    {
+      "name": "testCopyCounterToCounter",
+      "lines": [66, 98],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Twincast", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Memory Lapse", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Memory Lapse", "target": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twincast", "options": ["Memory Lapse", "Memory Lapse"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Memory Lapse"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Twincast", "equals": 1},
+        {"expectCount": "library", "player": "Bob", "card": "Memory Lapse", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ]
+    },
+    {
+      "name": "testCopyCounterToCounterGraveyard",
+      "lines": [100, 132],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Twincast", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "target": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twincast", "options": ["Counterspell", "Counterspell"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Counterspell"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Twincast", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ]
+    },
+    {
+      "name": "testCopyCounterToCounterExile",
+      "lines": [134, 166],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Twincast", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Dissipate", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Dissipate", "target": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twincast", "options": ["Dissipate", "Dissipate"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Dissipate"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Twincast", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Dissipate", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ]
+    }
+  ],
+  "base": "public class CounterspellTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

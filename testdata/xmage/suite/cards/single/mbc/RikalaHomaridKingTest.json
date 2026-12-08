@@ -1,0 +1,191 @@
+{
+  "class": "org.mage.test.cards.single.mbc.RikalaHomaridKingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mbc/RikalaHomaridKingTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Upkeep_TideCountersCycle",
+      "lines": [42, 56],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "first upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "Rikala, Homarid King",
+            {"expression": "CounterType.TIDE"},
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "second upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "Rikala, Homarid King",
+            {"expression": "CounterType.TIDE"},
+            2
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "third upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "Rikala, Homarid King",
+            {"expression": "CounterType.TIDE"},
+            3
+          ]
+        },
+        {
+          "turn": 7,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "fourth upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "Rikala, Homarid King",
+            {"expression": "CounterType.TIDE"},
+            0
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 9, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 1]}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_Boost_ScalesWithTideCounters",
+      "lines": [58, 74],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "one counter", "arguments": [{"player": "Alice"}, "Grizzly Bears", 3, 2]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "one counter, source", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", 1, 4]},
+        {"turn": 5, "at": "first main", "check": "checkPT", "label": "three counters", "arguments": [{"player": "Alice"}, "Grizzly Bears", 5, 2]},
+        {"turn": 5, "at": "first main", "check": "checkPT", "label": "three counters, source", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", 3, 4]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "first main"}},
+        {"run": true},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": "Rikala, Homarid King", "controller": "Alice", "power": 0, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_Boost_EndsWhenSourceLeavesBattlefield",
+      "lines": [90, 109],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "boosted", "arguments": [{"player": "Alice"}, "Grizzly Bears", 3, 2]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Rikala, Homarid King"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Doom Blade", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rikala, Homarid King", "equals": 1},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_ManaTrigger_TwoCountersAddNothing",
+      "lines": [111, 125],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 2]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.BLUE"}, 1]}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_ManaTrigger_ThreeCountersAddAdditionalBlue",
+      "lines": [127, 141],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 3]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.BLUE"}, 2]}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_ManaTrigger_FourCountersAddAdditionalBlue",
+      "lines": [143, 159],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 4]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.BLUE"}, 2]}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_ManaTrigger_OnlyIslandsCount",
+      "lines": [161, 175],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Azorius Guildgate", "to": "Alice", "in": "battlefield"},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 3]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.BLUE"}, 1]}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    },
+    {
+      "name": "test_ManaTrigger_OnlyYourIslandsCount",
+      "lines": [177, 193],
+      "steps": [
+        {"give": "Rikala, Homarid King", "to": "Alice", "in": "battlefield"},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"turn": 6, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {U}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 6, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rikala, Homarid King", {"expression": "CounterType.TIDE"}, 3]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Bob"}, {"expression": "ManaType.BLUE"}, 1]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.BLUE"}, 0]}
+      ],
+      "skip": "Missing card definition: Rikala, Homarid King"
+    }
+  ],
+  "base": "public class RikalaHomaridKingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

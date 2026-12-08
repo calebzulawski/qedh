@@ -1,0 +1,206 @@
+{
+  "class": "org.mage.test.cards.control.TakeControlWhileSearchingLibraryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/TakeControlWhileSearchingLibraryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SimpleSearchingLibrary_Normal",
+      "lines": [17, 47],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Buried Alive", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Buried Alive"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Kitesail Corsair"
+    },
+    {
+      "name": "test_SimpleSearchingLibrary_TakeControl",
+      "lines": [49, 92],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Buried Alive", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "control",
+            {"player": "Bob"},
+            {"expression": "new SimpleStaticAbility(\n                new YouControlYourOpponentsWhileSearchingReplacementEffect())"}
+          ]
+        },
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Buried Alive"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Balduvian Bears"},
+        {"player": "Bob", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Kitesail Corsair"
+    },
+    {
+      "name": "test_CastCardWhileSearchingLibrary_Normal",
+      "lines": [94, 133],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Panglacial Wurm", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Panglacial Wurm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Buried Alive", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Buried Alive"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Panglacial Wurm"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "must cast Panglacial Wurm",
+          "arguments": [
+            {"player": "Alice"},
+            "Panglacial Wurm",
+            2
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Kitesail Corsair"
+    },
+    {
+      "name": "test_CastCardWhileSearchingLibrary_TakeControl",
+      "lines": [135, 188],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Panglacial Wurm", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Panglacial Wurm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Buried Alive", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "before b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Buried Alive"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Panglacial Wurm"},
+        {"player": "Bob", "chooseTarget": "Balduvian Bears"},
+        {"player": "Bob", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after b", "arguments": [{"player": "Bob"}, "Kitesail Corsair", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "must cast Panglacial Wurm",
+          "arguments": [
+            {"player": "Alice"},
+            "Panglacial Wurm",
+            2
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_UnderControlMustUseTestCommandsCorrectrly",
+      "lines": [190, 214],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Mindslaver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}, {T}"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_OppositionAgent",
+      "lines": [216, 252],
+      "steps": [
+        {"give": "Opposition Agent", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Buried Alive", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before b", "arguments": [{"player": "Bob"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Buried Alive"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after grave a", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after grave b", "arguments": [{"player": "Bob"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Opposition Agent"
+    }
+  ],
+  "base": "public class TakeControlWhileSearchingLibraryTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

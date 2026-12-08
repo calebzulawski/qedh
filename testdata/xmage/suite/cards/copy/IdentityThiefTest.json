@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.copy.IdentityThiefTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/IdentityThiefTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyCreature",
+      "lines": [19, 48],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Molten Sentry", "to": "Alice", "in": "hand"},
+        {"give": "Identity Thief", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Molten Sentry"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 2, "player": "Bob", "attackWith": "Identity Thief"},
+        {"player": "Bob", "chooseTarget": "Molten Sentry"},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "card": "Molten Sentry", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Identity Thief", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Molten Sentry", "equals": 1}
+      ],
+      "skip": "Missing card definition: Molten Sentry"
+    },
+    {
+      "name": "testCopyPrimalClay",
+      "lines": [50, 78],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Primal Clay", "to": "Alice", "in": "hand"},
+        {"give": "Identity Thief", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Primal Clay"},
+        {"player": "Alice", "choose": "a 3/3 artifact creature"},
+        {"turn": 2, "player": "Bob", "attackWith": "Identity Thief"},
+        {"player": "Bob", "choose": "Yes"},
+        {"player": "Bob", "chooseTarget": "Primal Clay"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Primal Clay", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Identity Thief", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Primal Clay", "equals": 1},
+        {"expectStats": "Primal Clay", "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Identity Thief"
+    },
+    {
+      "name": "testShouldNotCopyP1P1Counters",
+      "lines": [84, 112],
+      "steps": [
+        {"give": "Sylvan Advocate", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Battlegrowth", "to": "Alice", "in": "hand"},
+        {"give": "Identity Thief", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Battlegrowth"},
+        {"player": "Alice", "chooseTarget": "Sylvan Advocate"},
+        {"turn": 2, "player": "Bob", "attackWith": "Identity Thief"},
+        {"player": "Bob", "chooseTarget": "Sylvan Advocate"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "card": "Sylvan Advocate", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Battlegrowth", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Identity Thief", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Sylvan Advocate", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Sylvan Advocate", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Sylvan Advocate", "controller": "Bob", "power": 2, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Sylvan Advocate"
+    }
+  ],
+  "base": "public class IdentityThiefTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

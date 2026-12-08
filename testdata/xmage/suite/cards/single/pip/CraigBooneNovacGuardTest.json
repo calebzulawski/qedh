@@ -1,0 +1,132 @@
+{
+  "class": "org.mage.test.cards.single.pip.CraigBooneNovacGuardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/pip/CraigBooneNovacGuardTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_Simple_DamageCreature",
+      "lines": [23, 44],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "craig"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Indomitable Ancients"},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", 2]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    },
+    {
+      "name": "test_Trigger_Simple_DamagePlayer",
+      "lines": [46, 67],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "craig"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Indomitable Ancients"},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", 0]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 2"}}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    },
+    {
+      "name": "test_Trigger_Simple_NoTarget_NoDamage",
+      "lines": [69, 90],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "craig"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", 0]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    },
+    {
+      "name": "test_Trigger_DiesBeforeResolve",
+      "lines": [92, 116],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "craig"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard", "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": "Doom Blade", "options": [{"ref": "craig"}]},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", 0]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "craig"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    },
+    {
+      "name": "test_Trigger_DiesBeforeReflexiveResolve",
+      "lines": [118, 144],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "craig"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Indomitable Ancients", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard", "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare attackers", "waitForStack": true, "options": [{"player": "Bob"}, true]},
+        {"player": "Alice", "chooseTarget": "Indomitable Ancients"},
+        {"player": "Bob", "choose": true},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": "Doom Blade", "options": [{"ref": "craig"}]},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Indomitable Ancients", 0]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "craig"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Indomitable Ancients"
+    }
+  ],
+  "base": "public class CraigBooneNovacGuardTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "craig",
+      "type": "String",
+      "value": "Craig Boone, Novac Guard",
+      "declaration": "private static final String craig = \"Craig Boone, Novac Guard\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

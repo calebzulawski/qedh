@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.single.afc.MantleOfTheAncientsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/afc/MantleOfTheAncientsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCardReturnsCorrectAttachments",
+      "lines": [24, 83],
+      "steps": [
+        {"let": "creature", "type": "String", "value": "Skylasher"},
+        {"give": "Mantle of the Ancients", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grim Guardian", "to": "Alice", "in": "battlefield"},
+        {"give": "Konda's Banner", "to": "Alice", "in": "graveyard"},
+        {"give": "Gate Smasher", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "O-Naginata", "to": "Alice", "in": "graveyard"},
+        {"give": "Aether Tunnel", "to": "Alice", "in": "graveyard"},
+        {"give": "Reprobation", "to": "Alice", "in": "graveyard"},
+        {"give": "Indestructibility", "to": "Alice", "in": "graveyard"},
+        {"give": "Abundant Growth", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mantle of the Ancients", "options": [{"ref": "creature"}]},
+        {"player": "Alice", "choose": "<i>Constellation"},
+        {"player": "Alice", "chooseTarget": "Konda's Banner^O-Naginata^Aether Tunnel^Reprobation^Indestructibility^Abundant Growth^Gate Smasher"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": "<i>Constellation"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "first Gate Smasher returned",
+          "arguments": [
+            {"player": "Alice"},
+            "Gate Smasher",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Aether Tunnel not returned",
+          "arguments": [
+            {"player": "Alice"},
+            "Aether Tunnel",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "pt check after first Mantle",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "creature"},
+            7,
+            5
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Mantle of the Ancients", "options": [{"ref": "creature"}]},
+        {"player": "Alice", "choose": "<i>Constellation</i>"},
+        {"player": "Alice", "chooseTarget": "Gate Smasher^Aether Tunnel"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"call": "showBattlefield", "arguments": ["after", 1, "end step", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Konda's Banner", {"ref": "creature"}, false]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Konda's Banner", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gate Smasher", "equals": 2},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Gate Smasher", {"ref": "creature"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "O-Naginata", {"ref": "creature"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Aether Tunnel", {"ref": "creature"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Reprobation", {"ref": "creature"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Indestructibility", {"ref": "creature"}, true]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Abundant Growth", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mantle of the Ancients", "equals": 2},
+        {"expectStats": {"ref": "creature"}, "controller": "Alice", "power": 21, "toughness": 15},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Missing card definition: Mantle of the Ancients"
+    }
+  ],
+  "base": "public class MantleOfTheAncientsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

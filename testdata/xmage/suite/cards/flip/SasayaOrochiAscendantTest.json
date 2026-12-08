@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.flip.SasayaOrochiAscendantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/flip/SasayaOrochiAscendantTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SasayasEssence_SimpleManaCalculation",
+      "lines": [18, 49],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sasaya, Orochi Ascendant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Fountain of Renewal", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before prepare", "arguments": [{"player": "Alice"}, "Sasaya's Essence", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Reveal your hand: If you have seven or more land cards in your hand, flip"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after prepare", "arguments": [{"player": "Alice"}, "Sasaya's Essence", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then mana options include", "arguments": [{"expression": "\"{G}{G}{G}\" + \"{G}{G}\" + \"{G}{G}\" + \"{G}{G}\""}, {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Sasaya, Orochi Ascendant"
+    },
+    {
+      "name": "testSasayasEssence",
+      "lines": [51, 83],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sasaya, Orochi Ascendant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Reveal your hand: If you have seven or more land cards in your hand, flip"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Upwelling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sasaya's Essence", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Upwelling", "equals": 1},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.GREEN"}, 2]},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Sasaya, Orochi Ascendant"
+    },
+    {
+      "name": "testSasayasEssence2",
+      "lines": [85, 120],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Brushland", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sasaya, Orochi Ascendant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Reveal your hand: If you have seven or more land cards in your hand, flip"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Upwelling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sasaya's Essence", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Upwelling", "equals": 1},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.GREEN"}, 2]},
+        {"expectLife": "Alice", "equals": 18},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 3, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{C}{C}{C}{G}{G}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}{W}{W}{W}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Brushland"
+    },
+    {
+      "name": "testSasayasEssence3",
+      "lines": [122, 159],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mossfire Valley", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Sasaya, Orochi Ascendant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Reveal your hand: If you have seven or more land cards in your hand, flip"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Upwelling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sasaya's Essence", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Upwelling", "equals": 1},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.GREEN"}, 2]},
+        {"expectLife": "Alice", "equals": 20},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 4, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{R}{R}{R}{R}{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{R}{R}{R}{G}{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{R}{R}{G}{G}{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{R}{G}{G}{G}{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Mossfire Valley"
+    }
+  ],
+  "base": "public class SasayaOrochiAscendantTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.utils.ManaOptionsTestUtils.assertManaOptions;"]
+}

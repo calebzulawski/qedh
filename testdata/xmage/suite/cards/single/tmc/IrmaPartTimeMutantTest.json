@@ -1,0 +1,84 @@
+{
+  "class": "org.mage.test.cards.single.tmc.IrmaPartTimeMutantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tmc/IrmaPartTimeMutantTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyCreatureKeepsAbility",
+      "lines": [16, 33],
+      "steps": [
+        {"give": {"ref": "irma"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Craw Wurm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "irma"}, "equals": 1},
+        {"expectStats": {"ref": "irma"}, "controller": "Alice", "power": {"expression": "6 + 2"}, "toughness": {"expression": "4 + 2"}},
+        {"assert": "assertSubtype", "arguments": [{"ref": "irma"}, {"expression": "SubType.WURM"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "irma"}, {"expression": "SubType.BEAR"}]}
+      ],
+      "skip": "Requires the scripted card binding irma"
+    },
+    {
+      "name": "testCopyCloneCopyingCreature",
+      "lines": [35, 57],
+      "steps": [
+        {"give": {"ref": "irma"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"player": "Alice", "chooseTarget": "Craw Wurm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "irma"}, "equals": 1},
+        {"expectStats": {"ref": "irma"}, "controller": "Alice", "power": {"expression": "6 + 1"}, "toughness": {"expression": "4 + 1"}},
+        {"assert": "assertSubtype", "arguments": [{"ref": "irma"}, {"expression": "SubType.WURM"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "irma"}, {"expression": "SubType.SHAPESHIFTER"}]}
+      ],
+      "skip": "Missing card definition: Clone"
+    },
+    {
+      "name": "testCopySynthInfiltratorCopyingCreature",
+      "lines": [59, 82],
+      "steps": [
+        {"give": {"ref": "irma"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Synth Infiltrator", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Synth Infiltrator"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"player": "Alice", "chooseTarget": "Craw Wurm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "irma"}, "equals": 1},
+        {"expectStats": {"ref": "irma"}, "controller": "Alice", "power": {"expression": "6 + 1"}, "toughness": {"expression": "4 + 1"}},
+        {"assert": "assertType", "arguments": [{"ref": "irma"}, {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.SYNTH"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "irma"}, {"expression": "SubType.WURM"}]}
+      ],
+      "skip": "Missing card definition: Synth Infiltrator"
+    }
+  ],
+  "base": "public class IrmaPartTimeMutantTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "irma",
+      "type": "String",
+      "value": "Irma, Part-Time Mutant",
+      "declaration": "private static final String irma = \"Irma, Part-Time Mutant\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

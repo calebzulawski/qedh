@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.multiplayer.ContinuousEffectsLastingAfterCreatorsDeathTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/ContinuousEffectsLastingAfterCreatorsDeathTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDontUntapNormal",
+      "lines": [16, 36],
+      "steps": [
+        {"give": "Vorinclex, Voice of Hunger", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Dana", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Dana", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 6, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Vorinclex, Voice of Hunger", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expect": {"read": "equals", "on": {"read": "getActivePlayerId", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"player": "Dana"}}]},
+          "equals": true,
+          "message": "Active player is player D"
+        },
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]}
+      ],
+      "skip": "Missing card definition: Vorinclex, Voice of Hunger"
+    },
+    {
+      "name": "testDontUntap",
+      "lines": [38, 76],
+      "steps": [
+        {"give": "Vorinclex, Voice of Hunger", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Dana", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Dana", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Silvercoat Lion"},
+        {"call": "concede", "arguments": [2, "second main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Vorinclex, Voice of Hunger", "equals": 0},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "expect": {"read": "equals", "on": {"read": "getActivePlayerId", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"player": "Dana"}}]},
+          "equals": true,
+          "message": "Active player is player D"
+        },
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]}
+      ],
+      "skip": "Missing card definition: Vorinclex, Voice of Hunger"
+    }
+  ],
+  "base": "public class ContinuousEffectsLastingAfterCreatorsDeathTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.single.msc.DoomsTimePlatformTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/DoomsTimePlatformTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileWithTwoTimeCounters",
+      "lines": [19, 34],
+      "steps": [
+        {"give": {"ref": "platform"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": ["Lightning Bolt", {"expression": "CounterType.TIME"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding platform"
+    },
+    {
+      "name": "test_GainedSuspend_CastWithoutPayingAndHaste",
+      "lines": [36, 56],
+      "steps": [
+        {"give": {"ref": "platform"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding platform"
+    },
+    {
+      "name": "test_NoNonlandCardInYourGraveyard_NoTarget",
+      "lines": [58, 75],
+      "steps": [
+        {"give": {"ref": "platform"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding platform"
+    }
+  ],
+  "base": "public class DoomsTimePlatformTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "platform",
+      "type": "String",
+      "value": "Doom's Time Platform",
+      "declaration": "private static final String platform = \"Doom's Time Platform\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

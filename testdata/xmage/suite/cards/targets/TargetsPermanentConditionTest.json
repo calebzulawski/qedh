@@ -1,0 +1,87 @@
+{
+  "class": "org.mage.test.cards.targets.TargetsPermanentConditionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/targets/TargetsPermanentConditionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testThisTownAintBigEnough1",
+      "lines": [26, 29],
+      "steps": [
+        {"call": "testThisTownAintBigEnoughBase", "arguments": [true]}
+      ],
+      "skip": "Requires upstream helper testThisTownAintBigEnoughBase"
+    },
+    {
+      "name": "testThisTownAintBigEnough2",
+      "lines": [31, 34],
+      "steps": [
+        {"call": "testThisTownAintBigEnoughBase", "arguments": [false]}
+      ],
+      "skip": "Requires upstream helper testThisTownAintBigEnoughBase"
+    },
+    {
+      "name": "testThisTownAintBigEnoughNoReduce",
+      "lines": [58, 77],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "town"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ghoul"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "wurm"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "town"}},
+        {"player": "Alice", "chooseTarget": {"expression": "ghoul + \"^\" + wurm"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "town"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 5]},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "ghoul"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "wurm"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding town"
+    }
+  ],
+  "base": "public class TargetsPermanentConditionTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "town",
+      "type": "String",
+      "value": "This Town Ain't Big Enough",
+      "declaration": "private static final String town = \"This Town Ain't Big Enough\";"
+    },
+    {"lines": [15, 15], "name": "piker", "type": "String", "value": "Goblin Piker", "declaration": "private static final String piker = \"Goblin Piker\";"},
+    {"lines": [16, 16], "name": "ghoul", "type": "String", "value": "Warpath Ghoul", "declaration": "private static final String ghoul = \"Warpath Ghoul\";"},
+    {"lines": [17, 17], "name": "wurm", "type": "String", "value": "Craw Wurm", "declaration": "private static final String wurm = \"Craw Wurm\";"},
+    {
+      "helper": "private void testThisTownAintBigEnoughBase(boolean targetOrder)",
+      "lines": [36, 56],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "town"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ghoul"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "town"}},
+        {
+          "control": "if",
+          "parts": [
+            "if (targetOrder)",
+            {"do": [{"player": "Alice", "chooseTarget": {"expression": "piker + \"^\" + ghoul"}}]},
+            "else",
+            {"do": [{"player": "Alice", "chooseTarget": {"expression": "ghoul + \"^\" + piker"}}]}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "town"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "piker"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "ghoul"}, "equals": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

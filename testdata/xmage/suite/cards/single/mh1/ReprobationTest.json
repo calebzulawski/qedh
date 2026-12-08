@@ -1,0 +1,31 @@
+{
+  "class": "org.mage.test.cards.single.mh1.ReprobationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh1/ReprobationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ArtifactCreatureLosesArtifactType",
+      "lines": [19, 36],
+      "steps": [
+        {"give": "Reprobation", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reprobation", "target": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Ornithopter", {"expression": "CardType.CREATURE"}, {"expression": "SubType.COWARD"}]},
+        {"assert": "assertNotType", "arguments": ["Ornithopter", {"expression": "CardType.ARTIFACT"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Ornithopter", {"expression": "SubType.THOPTER"}]},
+        {"expectStats": "Ornithopter", "controller": "Bob", "power": 0, "toughness": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Ornithopter", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, false]}
+      ],
+      "skip": "Missing card definition: Reprobation"
+    }
+  ],
+  "base": "public class ReprobationTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

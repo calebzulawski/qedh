@@ -1,0 +1,43 @@
+{
+  "class": "org.mage.test.cards.enchantments.LignifyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/LignifyTest.java"
+  },
+  "tests": [
+    {
+      "name": "LooseType",
+      "lines": [25, 50],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lignify", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Sliver Hivelord", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lignify", "target": "Sliver Hivelord"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lignify", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Sliver Hivelord", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            "Sliver Hivelord",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectStats": "Sliver Hivelord", "controller": "Bob", "power": 0, "toughness": 4},
+        {"let": "hivelord", "type": "Permanent", "value": {"permanent": "Sliver Hivelord", "controllerId": {"player": "Bob"}}},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "hivelord"}, "args": [{"expression": "SubType.SLIVER"}, {"ref": "currentGame"}]},
+          "equals": false,
+          "message": "Sliver Hivelord may not be of subtype Sliver"
+        }
+      ],
+      "skip": "Missing card definition: Lignify"
+    }
+  ],
+  "base": "public class LignifyTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

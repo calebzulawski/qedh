@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.cards.single.msc.AvengeMultiplayerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/AvengeMultiplayerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackerLeftGame_CostStillReducedBeforeTheirNextTurn",
+      "lines": [24, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "avenge"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 4, "player": "Bob", "attackWith": {"ref": "bear"}, "defender": {"player": "Alice"}},
+        {"call": "concede", "arguments": [4, "second main", {"player": "Bob"}]},
+        {"turn": 5, "at": "first main", "check": "checkPlayerInGame", "label": "B left", "arguments": [{"player": "Alice"}, {"player": "Bob"}, false]},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "avenge"}},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 + 1"}},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding avenge"
+    },
+    {
+      "name": "test_AttackerLeftGame_NoCostReductionAfterTheirNextTurnWouldHaveBegun",
+      "lines": [48, 65],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "avenge"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 4, "player": "Bob", "attackWith": {"ref": "bear"}, "defender": {"player": "Alice"}},
+        {"call": "concede", "arguments": [4, "second main", {"player": "Bob"}]},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before B's next turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + avenge"},
+            true
+          ]
+        },
+        {
+          "turn": 8,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after B's next turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + avenge"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 8, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding avenge"
+    }
+  ],
+  "base": "public class AvengeMultiplayerTest extends CardTestMultiPlayerBaseWithRangeAll",
+  "context": [
+    {"lines": [15, 15], "name": "avenge", "type": "String", "value": "Avenge", "declaration": "private static final String avenge = \"Avenge\";"},
+    {"lines": [17, 17], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [18, 18], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBaseWithRangeAll;"]
+}

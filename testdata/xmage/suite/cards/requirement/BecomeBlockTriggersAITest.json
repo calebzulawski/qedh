@@ -1,0 +1,85 @@
+{
+  "class": "org.mage.test.cards.requirement.BecomeBlockTriggersAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/requirement/BecomeBlockTriggersAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Manual_AutoBlock",
+      "lines": [14, 37],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "hand", "of": "Bob"},
+        {"give": "Nessian Boar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Nessian Boar"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nessian Boar"
+    },
+    {
+      "name": "test_Manual_CantBlockAgain",
+      "lines": [39, 63],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "hand", "of": "Bob"},
+        {"give": "Nessian Boar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Nessian Boar"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Nessian Boar", "with": "Balduvian Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["Expected exception, but not raise"]}]},
+            "catch (UnsupportedOperationException ue)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Balduvian Bears cannot block Nessian Boar it is already blocking the maximum amount of creatures.",
+                    {"read": "getMessage", "on": {"ref": "ue"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Nessian Boar"
+    },
+    {
+      "name": "test_AI_CantBlockAgain",
+      "lines": [65, 89],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "hand", "of": "Bob"},
+        {"give": "Nessian Boar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Nessian Boar"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nessian Boar"
+    }
+  ],
+  "base": "public class BecomeBlockTriggersAITest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

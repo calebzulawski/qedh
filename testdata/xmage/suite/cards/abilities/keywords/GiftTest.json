@@ -1,0 +1,434 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.GiftTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/GiftTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoGift",
+      "lines": [24, 39],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "truce"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "truce"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Plains", {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []}, true, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Plains",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false,
+            2
+          ]
+        },
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding truce"
+    },
+    {
+      "name": "testGift",
+      "lines": [41, 57],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "truce"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "truce"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Plains", {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []}, true, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Plains",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true,
+            2
+          ]
+        },
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding truce"
+    },
+    {
+      "name": "testPermanentNoGift",
+      "lines": [62, 80],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "kitnap"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kitnap"}, "options": [{"ref": "bear"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kitnap"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "bear"}, {"expression": "CounterType.STUN"}, 3]},
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testPermanentGift",
+      "lines": [82, 102],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "kitnap"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"player": "Alice", "choose": "When"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "kitnap"}, "options": [{"ref": "bear"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kitnap"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "bear"}, {"expression": "CounterType.STUN"}, 0]},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testNoGiftToken",
+      "lines": [106, 122],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hunger"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hunger"}, "options": [{"ref": "bear"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "hunger"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testGiftToken",
+      "lines": [124, 141],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hunger"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hunger"}, "options": [{"ref": "bear"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "hunger"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testNoGiftExtraTarget",
+      "lines": [145, 161],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rally"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rally"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 0"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bear"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testGiftExtraTarget",
+      "lines": [163, 181],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rally"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rally"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 0"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bear"},
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testGerbilNoGift",
+      "lines": [185, 202],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "gerbils"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "truce"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "truce"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Plains", {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []}, true, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Plains",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false,
+            2
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding gerbils"
+    },
+    {
+      "name": "testGerbilGift",
+      "lines": [204, 222],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "gerbils"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "truce"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "truce"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Plains", {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []}, true, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Plains",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true,
+            2
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding gerbils"
+    },
+    {
+      "name": "testLongRiversPull",
+      "lines": [225, 244],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ponder", "to": "Alice", "in": "hand"},
+        {"give": "Long River's Pull", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ponder"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Long River's Pull"},
+        {"player": "Alice", "chooseTarget": "Ponder"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ponder"
+    },
+    {
+      "name": "test_CastWithConvoke_PromisedGift",
+      "lines": [246, 275],
+      "steps": [
+        {"give": "Blooming Blast", "to": "Alice", "in": "hand"},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blooming Blast", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Runeclaw Bear"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectTapped": "Runeclaw Bear", "equals": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Treasure Token", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Blooming Blast"
+    },
+    {
+      "name": "test_CastWithConvoke_NotPromisedGift",
+      "lines": [277, 305],
+      "steps": [
+        {"give": "Blooming Blast", "to": "Alice", "in": "hand"},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blooming Blast", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": "Runeclaw Bear"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectTapped": "Runeclaw Bear", "equals": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Treasure Token", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Blooming Blast"
+    },
+    {
+      "name": "test_Rollback_MustNotLostGift_ManaAbilityCanceledWhilePaying",
+      "lines": [307, 336],
+      "steps": [
+        {"give": "Blooming Blast", "to": "Alice", "in": "hand"},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "canceled source",
+            {"player": "Alice"},
+            {"expression": "new SimpleManaAbility(Zone.BATTLEFIELD,\n                Mana.ColorlessMana(2), new CanceledCost())"},
+            {"expression": "null"},
+            {"expression": "CardType.LAND"},
+            "",
+            "battlefield"
+          ]
+        },
+        {"give": "Sol Ring", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blooming Blast", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectTapped": "Sol Ring", "equals": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Treasure Token", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Blooming Blast"
+    },
+    {
+      "name": "test_Rollback_MustNotLostGift_ManaAbilityFailedWhilePaying",
+      "lines": [338, 372],
+      "steps": [
+        {"give": "Blooming Blast", "to": "Alice", "in": "hand"},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Rakdos Signet", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blooming Blast", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Runeclaw Bear"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectTapped": "Runeclaw Bear", "equals": true},
+        {"expectTapped": "Rakdos Signet", "equals": false},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Treasure Token", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Blooming Blast"
+    },
+    {
+      "name": "test_Rollback_MustNotLostGift_PermanentManaAbilityFailedWhilePaying",
+      "lines": [374, 409],
+      "steps": [
+        {"give": "Scrapshooter", "to": "Alice", "in": "hand"},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Golgari Signet", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scrapshooter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Runeclaw Bear"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"player": "Alice", "choose": "When this permanent enters, if the gift was promised, they draw"},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Scrapshooter", "equals": 1},
+        {"expectTapped": "Runeclaw Bear", "equals": true},
+        {"expectTapped": "Golgari Signet", "equals": false},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ornithopter", "equals": 0}
+      ],
+      "skip": "Missing card definition: Scrapshooter"
+    }
+  ],
+  "base": "public class GiftTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [22, 22], "name": "truce", "type": "String", "value": "Dawn's Truce", "declaration": "private static final String truce = \"Dawn's Truce\";"},
+    {"lines": [59, 59], "name": "kitnap", "type": "String", "value": "Kitnap", "declaration": "private static final String kitnap = \"Kitnap\";"},
+    {"lines": [60, 60], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "lines": [104, 104],
+      "name": "hunger",
+      "type": "String",
+      "value": "Nocturnal Hunger",
+      "declaration": "private static final String hunger = \"Nocturnal Hunger\";"
+    },
+    {"lines": [143, 143], "name": "rally", "type": "String", "value": "Valley Rally", "declaration": "private static final String rally = \"Valley Rally\";"},
+    {
+      "lines": [183, 183],
+      "name": "gerbils",
+      "type": "String",
+      "value": "Jolly Gerbils",
+      "declaration": "private static final String gerbils = \"Jolly Gerbils\";"
+    }
+  ],
+  "imports": ["import org.mage.test.rollback.CanceledCost;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

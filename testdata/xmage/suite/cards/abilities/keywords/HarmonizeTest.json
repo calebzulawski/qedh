@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.HarmonizeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/HarmonizeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoTap",
+      "lines": [16, 33],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dragonfire"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Harmonize", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "bear"}, "equals": false},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "dragonfire"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 7]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testTap",
+      "lines": [35, 54],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dragonfire"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Harmonize", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "bear"}},
+        {"player": "Alice", "choose": {"ref": "bear"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "dragonfire"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 5]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    }
+  ],
+  "base": "public class HarmonizeTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "lines": [14, 14],
+      "name": "dragonfire",
+      "type": "String",
+      "value": "Channeled Dragonfire",
+      "declaration": "private static final String dragonfire = \"Channeled Dragonfire\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

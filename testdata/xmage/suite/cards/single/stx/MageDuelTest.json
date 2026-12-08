@@ -1,0 +1,162 @@
+{
+  "class": "org.mage.test.cards.single.stx.MageDuelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/stx/MageDuelTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCostReductionNotAlwaysOn",
+      "lines": [44, 62],
+      "steps": [
+        {"give": {"ref": "mageDuel"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "akroanJailer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast for {1}{G}",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast\" + mageDuel"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mageDuel"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "akroanJailer"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akroanJailer"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding mageDuel"
+    },
+    {
+      "name": "testDoesntDiscountItself",
+      "lines": [68, 85],
+      "steps": [
+        {"give": {"ref": "mageDuel"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "akroanJailer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mageDuel"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "akroanJailer"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akroanJailer"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.GREEN"}, 0]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 3]}
+      ],
+      "skip": "Requires the scripted card binding mageDuel"
+    },
+    {
+      "name": "testInstantCostReduction",
+      "lines": [90, 110],
+      "steps": [
+        {"give": {"ref": "mageDuel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "blossomingCalm"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "akroanJailer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "blossomingCalm"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mageDuel"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "akroanJailer"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akroanJailer"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding mageDuel"
+    },
+    {
+      "name": "testSorceryCostReduction",
+      "lines": [115, 135],
+      "steps": [
+        {"give": {"ref": "mageDuel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "festivalOfTrokin"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "akroanJailer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "festivalOfTrokin"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mageDuel"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "akroanJailer"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akroanJailer"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding mageDuel"
+    },
+    {
+      "name": "testCopiedCardCast",
+      "lines": [140, 173],
+      "steps": [
+        {"let": "isochronScpeter", "type": "String", "value": "Isochron Scepter"},
+        {"give": {"ref": "isochronScpeter"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mageDuel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "blossomingCalm"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2 + 2"}},
+        {"give": {"ref": "akroanJailer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "isochronScpeter"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "blossomingCalm"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Yes"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mageDuel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "akroanJailer"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "akroanJailer"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "akroanJailer"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Requires the scripted card binding isochronScpeter"
+    }
+  ],
+  "base": "public class MageDuelTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [24, 24], "name": "mageDuel", "type": "String", "value": "Mage Duel", "declaration": "private static final String mageDuel = \"Mage Duel\";"},
+    {
+      "lines": [28, 28],
+      "name": "blossomingCalm",
+      "type": "String",
+      "value": "Blossoming Calm",
+      "declaration": "private static final String blossomingCalm = \"Blossoming Calm\";"
+    },
+    {
+      "lines": [32, 32],
+      "name": "festivalOfTrokin",
+      "type": "String",
+      "value": "Festival of Trokin",
+      "declaration": "private static final String festivalOfTrokin = \"Festival of Trokin\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "akroanJailer",
+      "type": "String",
+      "value": "Akroan Jailer",
+      "declaration": "private static final String akroanJailer = \"Akroan Jailer\";"
+    },
+    {"lines": [39, 39], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

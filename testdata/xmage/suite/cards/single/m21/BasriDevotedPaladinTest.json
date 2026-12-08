@@ -1,0 +1,88 @@
+{
+  "class": "org.mage.test.cards.single.m21.BasriDevotedPaladinTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m21/BasriDevotedPaladinTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAddCounter",
+      "lines": [18, 34],
+      "steps": [
+        {"give": {"ref": "basriDevotedPaladin"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: "},
+        {"player": "Alice", "chooseTarget": "Savannah Lions"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Savannah Lions",
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Savannah Lions", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding basriDevotedPaladin"
+    },
+    {
+      "name": "testAttackTrigger",
+      "lines": [36, 52],
+      "steps": [
+        {"give": {"ref": "basriDevotedPaladin"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "-1: "},
+        {"turn": 3, "player": "Alice", "attackWith": "Savannah Lions"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Savannah Lions", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding basriDevotedPaladin"
+    },
+    {
+      "name": "testUltimate",
+      "lines": [54, 77],
+      "steps": [
+        {"give": {"ref": "basriDevotedPaladin"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: "},
+        {"player": "Alice", "chooseTarget": "Savannah Lions"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+1: "},
+        {"player": "Alice", "chooseTarget": "Savannah Lions"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "-6: "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Savannah Lions", "controller": "Alice", "power": 6, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Savannah Lions",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding basriDevotedPaladin"
+    }
+  ],
+  "base": "public class BasriDevotedPaladinTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "basriDevotedPaladin",
+      "type": "String",
+      "value": "Basri, Devoted Paladin",
+      "declaration": "private static final String basriDevotedPaladin = \"Basri, Devoted Paladin\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

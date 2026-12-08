@@ -1,0 +1,169 @@
+{
+  "class": "org.mage.test.cards.continuous.UntilYourNextUpkeep",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/UntilYourNextUpkeep.java"
+  },
+  "tests": [
+    {
+      "name": "testSameTurn",
+      "lines": [49, 52],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 1, "upkeep", 1, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testOppTurn",
+      "lines": [54, 57],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 1, "upkeep", 2, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTurnCycle",
+      "lines": [59, 62],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 1, "upkeep", 3, "first main", false]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testParadoxHazeOppSameTurn",
+      "lines": [72, 75],
+      "steps": [
+        {
+          "call": "doTest",
+          "arguments": [
+            {"parameters": "test", "do": [{"call": "initParadoxHaze", "arguments": [{"ref": "test"}]}]},
+            2,
+            "upkeep",
+            2,
+            "first main",
+            true
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testParadoxHazeSameTurn",
+      "lines": [78, 81],
+      "steps": [
+        {
+          "call": "doTest",
+          "arguments": [
+            {"parameters": "test", "do": [{"call": "initParadoxHaze", "arguments": [{"ref": "test"}]}]},
+            3,
+            "upkeep",
+            3,
+            "first main",
+            false
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testEonHubSameTurn",
+      "lines": [88, 91],
+      "steps": [
+        {
+          "call": "doTest",
+          "arguments": [
+            {"parameters": "test", "do": [{"call": "initEonHub", "arguments": [{"ref": "test"}]}]},
+            1,
+            "first main",
+            1,
+            "second main",
+            true
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testEonHubCycleTurn",
+      "lines": [93, 96],
+      "steps": [
+        {
+          "call": "doTest",
+          "arguments": [
+            {"parameters": "test", "do": [{"call": "initEonHub", "arguments": [{"ref": "test"}]}]},
+            1,
+            "first main",
+            3,
+            "second main",
+            true
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper doTest"
+    }
+  ],
+  "base": "public class UntilYourNextUpkeep extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "public void doTest(AdditionalSetup additionalSetup,\n                       int startTurnNum, PhaseStep startPhaseStep,\n                       int endTurnNum, PhaseStep endPhaseStep,\n                       boolean stillActive)",
+      "lines": [22, 47],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(new BoostSourceEffect(\n                        1, 1, Duration.UntilYourNextUpkeepStep\n                ), new ManaCostsImpl<>(\"{0}\"))"
+            },
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if(additionalSetup != null)",
+            {"do": [{"call": "init", "on": {"ref": "additionalSetup"}, "arguments": [{"expression": "this"}]}]}
+          ]
+        },
+        {"turn": {"ref": "startTurnNum"}, "at": {"ref": "startPhaseStep"}, "player": "Alice", "activate": "{0}"},
+        {"stopAt": {"turn": {"ref": "endTurnNum"}, "step": {"ref": "endPhaseStep"}}},
+        {"run": true},
+        {"let": "powerToughness", "type": "int", "value": {"expression": "stillActive ? 2 : 1"}},
+        {"expectStats": "tester", "controller": "Alice", "power": {"ref": "powerToughness"}, "toughness": {"ref": "powerToughness"}}
+      ]
+    },
+    {
+      "helper": "private static void initParadoxHaze(UntilYourNextUpkeep test)",
+      "lines": [64, 70],
+      "steps": [
+        {"call": "addCard", "on": {"ref": "test"}, "arguments": ["hand", {"expression": "test.playerA"}, "Paradox Haze"]},
+        {"call": "addCard", "on": {"ref": "test"}, "arguments": ["battlefield", {"expression": "test.playerA"}, "Island", 3]},
+        {
+          "call": "castSpell",
+          "on": {"ref": "test"},
+          "arguments": [
+            1,
+            "first main",
+            {"expression": "test.playerA"},
+            "Paradox Haze",
+            {"expression": "test.playerA"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private static void initEonHub(UntilYourNextUpkeep test)",
+      "lines": [83, 86],
+      "steps": [
+        {"call": "addCard", "on": {"ref": "test"}, "arguments": ["battlefield", {"expression": "test.playerA"}, "Eon Hub"]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

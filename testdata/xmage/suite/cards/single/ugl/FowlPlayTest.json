@@ -1,0 +1,32 @@
+{
+  "class": "org.mage.test.cards.single.ugl.FowlPlayTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ugl/FowlPlayTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ArtifactCreatureLosesArtifactType",
+      "lines": [21, 39],
+      "steps": [
+        {"give": "Fowl Play", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fowl Play", "target": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ornithopter", "equals": 1},
+        {"assert": "assertType", "arguments": ["Ornithopter", {"expression": "CardType.CREATURE"}, {"expression": "SubType.BIRD"}]},
+        {"assert": "assertNotType", "arguments": ["Ornithopter", {"expression": "CardType.ARTIFACT"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Ornithopter", {"expression": "SubType.THOPTER"}]},
+        {"expectStats": "Ornithopter", "controller": "Bob", "power": 1, "toughness": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Ornithopter", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, false]}
+      ],
+      "skip": "Missing card definition: Fowl Play"
+    }
+  ],
+  "base": "public class FowlPlayTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

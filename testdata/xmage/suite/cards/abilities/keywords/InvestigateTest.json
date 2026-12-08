@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.InvestigateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/InvestigateTest.java"
+  },
+  "tests": [
+    {
+      "name": "testInvestigatingBothPlayers",
+      "lines": [14, 53],
+      "steps": [
+        {"let": "wernog", "type": "String", "value": "Wernog, Rider's Chaplain"},
+        {"let": "absence", "type": "String", "value": "Fateful Absence"},
+        {"let": "clue", "type": "String", "value": "Clue Token"},
+        {"let": "erdwal", "type": "String", "value": "Erdwal Illuminator"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "wernog"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "absence"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "erdwal"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "erdwal"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "wernog"}},
+        {"player": "Bob", "choose": false},
+        {"player": "Alice", "choose": "Whenever you investigate for the "},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "lost 1 life", "arguments": [{"player": "Bob"}, 19]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "3 clues", "arguments": [{"player": "Alice"}, {"ref": "clue"}, 3]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "clue ability",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}, Sacrifice ",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "absence"}, "options": [{"ref": "wernog"}]},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "absence"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "wernog"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": {"expression": "3 + 1 + 2"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "clue"}, "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testBriarbridgePatrol",
+      "lines": [55, 83],
+      "steps": [
+        {"give": "Briarbridge Patrol", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Briarbridge Patrol"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Briarbridge Patrol", "with": "Pillarfield Ox"},
+        {"turn": 3, "player": "Alice", "attackWith": "Briarbridge Patrol"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Briarbridge Patrol", "with": "Pillarfield Ox"},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "{2},"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Briarbridge Patrol", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Briarbridge Patrol"
+    }
+  ],
+  "base": "public class InvestigateTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

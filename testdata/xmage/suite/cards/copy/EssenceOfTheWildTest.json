@@ -1,0 +1,209 @@
+{
+  "class": "org.mage.test.cards.copy.EssenceOfTheWildTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/EssenceOfTheWildTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyCreature",
+      "lines": [44, 64],
+      "steps": [
+        {"give": "Essence of the Wild", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Essence of the Wild", "equals": 2},
+        {"let": "copy", "type": "Permanent", "value": {"read": "findCopyPermanent", "args": [{"ref": "currentGame"}, 1]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "copy"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "copy"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Essence of the Wild"
+    },
+    {
+      "name": "test_CopyCreatureByCopied",
+      "lines": [66, 92],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Essence of the Wild", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Essence of the Wild", "equals": 3},
+        {"let": "copy1", "type": "Permanent", "value": {"read": "findCopyPermanent", "args": [{"ref": "currentGame"}, 1]}},
+        {"let": "copy2", "type": "Permanent", "value": {"read": "findCopyPermanent", "args": [{"ref": "currentGame"}, 2]}},
+        {"expect": {"read": "equals", "on": {"ref": "copy1"}, "args": [{"ref": "copy2"}]}, "equals": false, "message": "copy must be diffent"},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy 1 must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "copy1"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy 1 must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "copy1"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy 2 must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "copy2"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy 2 must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "copy2"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_CopyCreatureWithContinuusEffect",
+      "lines": [94, 123],
+      "steps": [
+        {"give": "Essence of the Wild", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Liliana, Death Wielder", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2:", "options": ["Essence of the Wild"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Essence of the Wild", "equals": 2},
+        {"let": "origin", "type": "Permanent", "value": {"read": "findOriginPermanent", "args": [{"ref": "currentGame"}, "Essence of the Wild"]}},
+        {"let": "copy", "type": "Permanent", "value": {"read": "findCopyPermanent", "args": [{"ref": "currentGame"}, 1]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "origin must have 5 p/t",
+            {"expression": "6 - 1"},
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "origin"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "origin must have 5 p/t",
+            {"expression": "6 - 1"},
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "origin"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "copy"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must have 6 p/t",
+            6,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "copy"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Essence of the Wild"
+    }
+  ],
+  "base": "public class EssenceOfTheWildTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private Permanent findCopyPermanent(Game game, int num)",
+      "lines": [20, 32],
+      "steps": [
+        {"let": "currentCopyNumber", "type": "int", "value": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent perm : game.getBattlefield().getAllActivePermanents())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (perm.isCopy())",
+                    {
+                      "do": [
+                        {"control": "if", "parts": ["if (currentCopyNumber == num)", {"do": [{"upstream": "return_statement", "source": "return perm;"}]}]},
+                        {"upstream": "update_expression", "source": "currentCopyNumber++"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"copy \" + num + \" must exist\""}]},
+        {"upstream": "return_statement", "source": "return null;"}
+      ]
+    },
+    {
+      "helper": "private Permanent findOriginPermanent(Game game, String permName)",
+      "lines": [34, 42],
+      "steps": [
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent perm : game.getBattlefield().getAllActivePermanents())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!perm.isCopy() && perm.getName().equals(permName))",
+                    {"do": [{"upstream": "return_statement", "source": "return perm;"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["can't find origin"]},
+        {"upstream": "return_statement", "source": "return null;"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

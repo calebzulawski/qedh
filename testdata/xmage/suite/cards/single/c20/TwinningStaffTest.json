@@ -1,0 +1,119 @@
+{
+  "class": "org.mage.test.cards.single.c20.TwinningStaffTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c20/TwinningStaffTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithZada",
+      "lines": [22, 43],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "staff"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "zada"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "growth"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "growth"}, "options": [{"ref": "zada"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "zada"}, "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": {"expression": "2 + 3 + 3"}, "toughness": {"expression": "2 + 3 + 3"}},
+        {"expectStats": {"ref": "lion"}, "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding staff"
+    },
+    {
+      "name": "testWithZadaTwice",
+      "lines": [45, 63],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "staff"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "zada"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "growth"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "chooseTarget": {"ref": "bear"}, "times": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "growth"}, "options": [{"ref": "zada"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "zada"}, "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": {"expression": "2 + 3 + 3 + 3"}, "toughness": {"expression": "2 + 3 + 3 + 3"}},
+        {"expectStats": {"ref": "lion"}, "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding staff"
+    },
+    {
+      "name": "testFork",
+      "lines": [65, 87],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "staff"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "elite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "disfigure"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "fork"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "disfigure"}, "options": [{"ref": "bear"}]},
+        {"player": "Alice", "choose": true, "times": 2},
+        {"player": "Alice", "chooseTarget": {"ref": "elite"}, "times": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fork"}, "options": [{"ref": "disfigure"}, {"ref": "disfigure"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "disfigure"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "fork"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "elite"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "testThousandYearStormZeroCopies",
+      "lines": [89, 104],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Thousand-Year Storm", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "staff"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "before", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"turn": 1, "at": "end of combat", "check": "checkLife", "label": "copy", "arguments": [{"player": "Bob"}, {"expression": "20 - 3 - 3 * 3"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Badlands"
+    }
+  ],
+  "base": "public class TwinningStaffTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "staff", "type": "String", "value": "Twinning Staff", "declaration": "private static final String staff = \"Twinning Staff\";"},
+    {
+      "lines": [14, 14],
+      "name": "zada",
+      "type": "String",
+      "value": "Zada, Hedron Grinder",
+      "declaration": "private static final String zada = \"Zada, Hedron Grinder\";"
+    },
+    {"lines": [15, 15], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {"lines": [16, 16], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [17, 17], "name": "growth", "type": "String", "value": "Giant Growth", "declaration": "private static final String growth = \"Giant Growth\";"},
+    {"lines": [18, 18], "name": "disfigure", "type": "String", "value": "Disfigure", "declaration": "private static final String disfigure = \"Disfigure\";"},
+    {"lines": [19, 19], "name": "fork", "type": "String", "value": "Fork", "declaration": "private static final String fork = \"Fork\";"},
+    {
+      "lines": [20, 20],
+      "name": "elite",
+      "type": "String",
+      "value": "Scalebane's Elite",
+      "declaration": "private static final String elite = \"Scalebane's Elite\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

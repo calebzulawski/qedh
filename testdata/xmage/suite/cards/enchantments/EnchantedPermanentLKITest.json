@@ -1,0 +1,205 @@
+{
+  "class": "org.mage.test.cards.enchantments.EnchantedPermanentLKITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/EnchantedPermanentLKITest.java"
+  },
+  "tests": [
+    {
+      "name": "testAuraRemoved",
+      "lines": [38, 58],
+      "steps": [
+        {"give": {"ref": "tundra"}, "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "skyrider"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rest"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "disperse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rest"}, "options": [{"ref": "skyrider"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Skyrider flying",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "skyrider"},
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "disperse"}, "options": [{"ref": "rest"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "disperse"}, "equals": 1},
+        {"expectTapped": {"ref": "skyrider"}, "equals": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "rest"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding tundra"
+    },
+    {
+      "name": "testAuraRemovedDamaging",
+      "lines": [60, 81],
+      "steps": [
+        {"give": {"ref": "tundra"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "skyrider"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bind"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "disperse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bind"}, "options": [{"ref": "skyrider"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Skyrider flying",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "skyrider"},
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "disperse"}, "options": [{"ref": "bind"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "disperse"}, "equals": 1},
+        {"expectTapped": {"ref": "skyrider"}, "equals": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "bind"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding tundra"
+    },
+    {
+      "name": "testAuraFlickered",
+      "lines": [83, 107],
+      "steps": [
+        {"give": {"ref": "tundra"}, "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "skyrider"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "golem"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "apathy"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "flicker"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "apathy"}, "options": [{"ref": "skyrider"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Skyrider flying",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "skyrider"},
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": {"ref": "apathyAbility"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": {"ref": "flicker"}, "options": [{"ref": "apathy"}]},
+        {"player": "Alice", "choose": {"ref": "golem"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "flicker"}, "equals": 1},
+        {"expectCount": "exile", "cardOrOwner": {"ref": "skyrider"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "golem"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding tundra"
+    },
+    {
+      "name": "testAuraMoved",
+      "lines": [109, 133],
+      "steps": [
+        {"give": {"ref": "tundra"}, "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "skyrider"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "golem"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "apathy"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "finesse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "apathy"}, "options": [{"ref": "skyrider"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Skyrider flying",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "skyrider"},
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": {"ref": "apathyAbility"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": {"ref": "finesse"}, "options": [{"ref": "apathy"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "golem"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "finesse"}, "equals": 1},
+        {"expectCount": "exile", "cardOrOwner": {"ref": "golem"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "skyrider"},
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding tundra"
+    }
+  ],
+  "base": "public class EnchantedPermanentLKITest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "skyrider",
+      "type": "String",
+      "value": "Skyrider Trainee",
+      "declaration": "private static final String skyrider = \"Skyrider Trainee\";"
+    },
+    {"lines": [19, 19], "name": "golem", "type": "String", "value": "Thran Golem", "declaration": "private static final String golem = \"Thran Golem\";"},
+    {"lines": [21, 21], "name": "rest", "type": "String", "value": "Winter's Rest", "declaration": "private static final String rest = \"Winter's Rest\";"},
+    {
+      "lines": [24, 24],
+      "name": "bind",
+      "type": "String",
+      "value": "Bind the Monster",
+      "declaration": "private static final String bind = \"Bind the Monster\";"
+    },
+    {"lines": [27, 27], "name": "disperse", "type": "String", "value": "Disperse", "declaration": "private static final String disperse = \"Disperse\";"},
+    {
+      "lines": [29, 29],
+      "name": "apathy",
+      "type": "String",
+      "value": "Dreadful Apathy",
+      "declaration": "private static final String apathy = \"Dreadful Apathy\";"
+    },
+    {
+      "lines": [31, 31],
+      "name": "apathyAbility",
+      "type": "String",
+      "value": "{2}{W}: Exile enchanted creature.",
+      "declaration": "private static final String apathyAbility = \"{2}{W}: Exile enchanted creature.\";"
+    },
+    {
+      "lines": [32, 32],
+      "name": "flicker",
+      "type": "String",
+      "value": "Flicker of Fate",
+      "declaration": "private static final String flicker = \"Flicker of Fate\";"
+    },
+    {"lines": [34, 34], "name": "finesse", "type": "String", "value": "Aura Finesse", "declaration": "private static final String finesse = \"Aura Finesse\";"},
+    {"lines": [36, 36], "name": "tundra", "type": "String", "value": "Tundra", "declaration": "private static final String tundra = \"Tundra\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

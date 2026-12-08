@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.combat.AttackingByEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/AttackingByEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReselectAttackedPlayer_Capricopian",
+      "lines": [48, 76],
+      "steps": [
+        {"give": "Capricopian", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Capricopian"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 4, "player": "Alice", "attackWith": "Capricopian", "defender": {"player": "Bob"}},
+        {"turn": 4, "at": "declare attackers", "player": "Bob", "activate": "{2}: Put a +1/+1 counter"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "PlayerC"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Capricopian", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectTapped": "Capricopian", "equals": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Capricopian"
+    },
+    {
+      "name": "test_GainControlAndAttacking_TahngarthFirstMate",
+      "lines": [78, 101],
+      "steps": [
+        {"give": "Tahngarth, First Mate", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Tahngarth, First Mate", "defender": {"player": "Charlie"}},
+        {"turn": 2, "player": "Charlie", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 5"}},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Tahngarth, First Mate"
+    }
+  ],
+  "base": "public class AttackingByEffectsTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

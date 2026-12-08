@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.tmt.DonatelloMutantMechanicTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tmt/DonatelloMutantMechanicTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ArtifactCreature_KeepsPowerToughness",
+      "lines": [26, 45],
+      "steps": [
+        {"give": {"ref": "DONATELLO"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Put three", "options": ["Ornithopter"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Ornithopter", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Ornithopter", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Ornithopter", {"expression": "SubType.THOPTER"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Ornithopter", {"expression": "SubType.ROBOT"}]},
+        {"expectStats": "Ornithopter", "controller": "Alice", "power": {"expression": "0 + 3"}, "toughness": {"expression": "2 + 3"}}
+      ],
+      "skip": "Missing card definition: Ornithopter"
+    },
+    {
+      "name": "test_NonCreatureArtifact_BecomesRobotCreature",
+      "lines": [47, 66],
+      "steps": [
+        {"give": {"ref": "DONATELLO"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Put three", "options": ["Sol Ring"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Sol Ring", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Sol Ring", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Sol Ring", {"expression": "SubType.ROBOT"}]},
+        {"expectStats": "Sol Ring", "controller": "Alice", "power": {"expression": "0 + 3"}, "toughness": {"expression": "0 + 3"}}
+      ],
+      "skip": "Missing card definition: Sol Ring"
+    }
+  ],
+  "base": "public class DonatelloMutantMechanicTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "DONATELLO",
+      "type": "String",
+      "value": "Donatello, Mutant Mechanic",
+      "declaration": "private static final String DONATELLO = \"Donatello, Mutant Mechanic\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,156 @@
+{
+  "class": "org.mage.test.cards.single.mh3.TamiyoInquisitiveStudentTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/TamiyoInquisitiveStudentTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_Attack",
+      "lines": [29, 42],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tamiyo"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tamiyo"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "tamiyo"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding tamiyo"
+    },
+    {
+      "name": "test_Trigger_Transform",
+      "lines": [44, 63],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tamiyo"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Divination", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Divination"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "1: Tamiyo didn't transform after draw 2",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "tamiyo"},
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Divination"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "tamiyo"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "tamiyoPW"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Divination"
+    },
+    {
+      "name": "test_PlusTwo",
+      "lines": [65, 88],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tamiyoPW"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard", "defender": {"ref": "tamiyoPW"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Centaur Courser", "defender": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Until"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - (3 - 1)"}},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "tamiyoPW"},
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "2 + 2 - (2 - 1)"}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding tamiyoPW"
+    },
+    {
+      "name": "test_Minus3_NonGreen",
+      "lines": [90, 106],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tamiyoPW"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "tamiyoPW"}, {"expression": "CounterType.LOYALTY"}, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3"},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "tamiyoPW"}, {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding tamiyoPW"
+    },
+    {
+      "name": "test_Minus3_Green",
+      "lines": [108, 129],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "tamiyoPW"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Regrowth", "to": "Alice", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "tamiyoPW"}, {"expression": "CounterType.LOYALTY"}, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3"},
+        {"player": "Alice", "chooseTarget": "Regrowth"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Regrowth", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "tamiyoPW"}, {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: Regrowth"
+    },
+    {
+      "name": "test_Minus7",
+      "lines": [131, 147],
+      "steps": [
+        {"strictChoices": true},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Taiga", "to": "Alice", "in": "library", "count": 45},
+        {"give": {"ref": "tamiyoPW"}, "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "tamiyoPW"}, {"expression": "CounterType.LOYALTY"}, 6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-7"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 23},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "tamiyoPW"}, {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: Taiga"
+    }
+  ],
+  "base": "public class TamiyoInquisitiveStudentTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [26, 26],
+      "name": "tamiyo",
+      "type": "String",
+      "value": "Tamiyo, Inquisitive Student",
+      "declaration": "private static final String tamiyo = \"Tamiyo, Inquisitive Student\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "tamiyoPW",
+      "type": "String",
+      "value": "Tamiyo, Seasoned Scholar",
+      "declaration": "private static final String tamiyoPW = \"Tamiyo, Seasoned Scholar\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

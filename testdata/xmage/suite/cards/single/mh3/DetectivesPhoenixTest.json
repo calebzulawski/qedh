@@ -1,0 +1,206 @@
+{
+  "class": "org.mage.test.cards.single.mh3.DetectivesPhoenixTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/DetectivesPhoenixTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Cast_FromHand_Normal",
+      "lines": [25, 42],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix + \" using bestow\""},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "phoenix"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]},
+        {"expectStats": {"ref": "phoenix"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding phoenix"
+    },
+    {
+      "name": "test_Cast_FromHand_Bestow",
+      "lines": [44, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "hand"},
+        {"give": "Grave Titan", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix + \" using bestow\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "phoenix + \" using bestow\""}, "target": "Memnite"},
+        {"player": "Alice", "choose": "Grave Titan"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"expectCount": "exile", "card": "Grave Titan", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}}
+      ],
+      "skip": "Missing card definition: Grave Titan"
+    },
+    {
+      "name": "test_Cast_FromGraveyard_Bestow",
+      "lines": [81, 101],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Grave Titan", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix + \" using bestow\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "phoenix + \" using bestow\""}, "target": "Memnite"},
+        {"player": "Alice", "choose": "Grave Titan"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"expectCount": "exile", "card": "Grave Titan", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}}
+      ],
+      "skip": "Missing card definition: Grave Titan"
+    },
+    {
+      "name": "test_Cast_FromGraveyard_BestowPossible_NotRegular",
+      "lines": [103, 125],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "phoenix"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Grave Titan", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast normal way",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + phoenix + \" using bestow\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "phoenix"}, "target": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["should have failed"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast \" + phoenix))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to cast the Phoenix, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Grave Titan"
+    }
+  ],
+  "base": "public class DetectivesPhoenixTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "phoenix",
+      "type": "String",
+      "value": "Detective's Phoenix",
+      "declaration": "private static final String phoenix = \"Detective's Phoenix\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

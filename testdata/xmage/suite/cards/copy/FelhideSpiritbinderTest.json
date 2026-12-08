@@ -1,0 +1,95 @@
+{
+  "class": "org.mage.test.cards.copy.FelhideSpiritbinderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/FelhideSpiritbinderTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTokenCopy",
+      "lines": [25, 48],
+      "steps": [
+        {"give": "Felhide Spiritbinder", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Felhide Spiritbinder"},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"let": "lion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Bob"}}},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Silvercoat Lion", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "token has to have card type enchantment",
+            true,
+            {
+              "read": "contains",
+              "on": {"read": "getCardType", "on": {"ref": "lion"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CardType.ENCHANTMENT"}
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Felhide Spiritbinder"
+    },
+    {
+      "name": "testTokenCopyExiled",
+      "lines": [50, 70],
+      "steps": [
+        {"give": "Felhide Spiritbinder", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Felhide Spiritbinder"},
+        {"stopAt": {"turn": 5, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Felhide Spiritbinder"
+    },
+    {
+      "name": "testCopyATokenCreature",
+      "lines": [72, 101],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Call of the Herd", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Felhide Spiritbinder", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Call of the Herd"},
+        {"turn": 2, "player": "Bob", "attackWith": "Felhide Spiritbinder"},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elephant Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elephant Token", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Elephant Token", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {"let": "copiedTokenElephant", "type": "Permanent", "value": {"permanent": "Elephant Token", "controllerId": {"player": "Bob"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Elephant has Enchantment card type",
+            true,
+            {
+              "read": "contains",
+              "on": {"read": "getCardType", "on": {"ref": "copiedTokenElephant"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CardType.ENCHANTMENT"}
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Call of the Herd"
+    }
+  ],
+  "base": "public class FelhideSpiritbinderTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,1126 @@
+{
+  "class": "org.mage.test.cards.continuous.SubTypeChangingEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/SubTypeChangingEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testConspiracyGiveType",
+      "lines": [18, 85],
+      "steps": [
+        {"give": "Conspiracy", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Conspiracy"},
+        {"player": "Alice", "choose": "Orc"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Conspiracy", "equals": 1},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": false},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": true},
+        {"upstream": "assignment_expression", "source": "silvercoatLion = getPermanent(\"Silvercoat Lion\", playerB)"},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Conspiracy"
+    },
+    {
+      "name": "testConspiracyIsRestCorrectly",
+      "lines": [91, 146],
+      "steps": [
+        {"give": "Conspiracy", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Disenchant", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Conspiracy"},
+        {"player": "Alice", "choose": "Orc"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Disenchant", "target": "Conspiracy"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Conspiracy", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disenchant", "equals": 1},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Conspiracy"
+    },
+    {
+      "name": "testArcaneAdaptationGiveType",
+      "lines": [148, 218],
+      "steps": [
+        {"give": "Arcane Adaptation", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcane Adaptation"},
+        {"player": "Alice", "choose": "Orc"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arcane Adaptation", "equals": 1},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": true},
+        {"upstream": "assignment_expression", "source": "silvercoatLion = getPermanent(\"Silvercoat Lion\", playerB)"},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have ORC type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should not have ORC type\""},
+                            false,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have ORC type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should not have ORC type\""},
+                            false,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have ORC type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should not have ORC type\""},
+                            false,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Arcane Adaptation"
+    },
+    {
+      "name": "testArcaneAdaptationIsRestCorrectly",
+      "lines": [224, 300],
+      "steps": [
+        {"give": "Arcane Adaptation", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Advent of the Wurm", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Beast Attack", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Disenchant", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Advent of the Wurm"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcane Adaptation"},
+        {"player": "Alice", "choose": "Orc"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Beast Attack"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Disenchant", "target": "Arcane Adaptation"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arcane Adaptation", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Advent of the Wurm", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Beast Attack", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disenchant", "equals": 1},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {"let": "beast", "type": "Permanent", "value": {"permanent": "Beast Token", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "beast"}, "args": [{"expression": "SubType.BEAST"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "beast"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {"let": "wurm", "type": "Permanent", "value": {"permanent": "Wurm Token", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "wurm"}, "args": [{"expression": "SubType.WURM"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "wurm"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should not have ORC type\""},
+                            false,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should not have ORC type\""},
+                            false,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should not have ORC type\""},
+                            false,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"expression": "card.getName() + \" should have CAT type\""},
+                            true,
+                            {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Arcane Adaptation"
+    },
+    {
+      "name": "testKeepOtherTypes",
+      "lines": [302, 322],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Gingerbrute", "to": "Alice", "in": "battlefield"},
+        {"give": "Dragonshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dragonshift", "target": "Gingerbrute"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Gingerbrute", {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.FOOD"}]},
+        {"assert": "assertType", "arguments": ["Gingerbrute", {"expression": "CardType.CREATURE"}, {"expression": "SubType.DRAGON"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Gingerbrute", {"expression": "SubType.GOLEM"}]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testKeepOtherTypes2",
+      "lines": [324, 344],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Gingerbrute", "to": "Alice", "in": "battlefield"},
+        {"give": "Dragonshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dragonshift with overload"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Gingerbrute", {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.FOOD"}]},
+        {"assert": "assertType", "arguments": ["Gingerbrute", {"expression": "CardType.CREATURE"}, {"expression": "SubType.DRAGON"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Gingerbrute", {"expression": "SubType.GOLEM"}]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testMaskwoodNexus",
+      "lines": [346, 408],
+      "steps": [
+        {"give": "Maskwood Nexus", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Maskwood Nexus"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Maskwood Nexus", "equals": 1},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": true},
+        {"upstream": "assignment_expression", "source": "silvercoatLion = getPermanent(\"Silvercoat Lion\", playerB)"},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Maskwood Nexus"
+    },
+    {
+      "name": "testMaskwoodNexus2",
+      "lines": [410, 474],
+      "steps": [
+        {"give": "Maskwood Nexus", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Shatter", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Maskwood Nexus"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Shatter", "target": "Maskwood Nexus"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Maskwood Nexus", "equals": 1},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {"upstream": "assignment_expression", "source": "silvercoatLion = getPermanent(\"Silvercoat Lion\", playerB)"},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]}, "equals": true},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "silvercoatLion"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]}, "equals": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getLibrary().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        },
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.CAT"}, {"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "card.getName() + \" should have CAT type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.isCreature(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "hasSubtype", "on": {"ref": "card"}, "args": [{"expression": "SubType.ORC"}, {"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": {"expression": "card.getName() + \" should not have ORC type\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Maskwood Nexus"
+    },
+    {
+      "name": "testMaskwoodNexus3",
+      "lines": [476, 490],
+      "steps": [
+        {"give": "Sarkhan the Masterless", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Maskwood Nexus", "to": "Bob", "in": "battlefield"},
+        {"give": "Bonebreaker Giant", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Bonebreaker Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Bonebreaker Giant", 3]}
+      ],
+      "skip": "Missing card definition: Sarkhan the Masterless"
+    }
+  ],
+  "base": "public class SubTypeChangingEffectsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

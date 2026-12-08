@@ -1,0 +1,134 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.counterspell.ForceOfWillTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/counterspell/ForceOfWillTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithBlueCardsInHand",
+      "lines": [22, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Thoughtseize", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Force of Will", "to": "Bob", "in": "hand"},
+        {"give": "Remand", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thoughtseize", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Force of Will", "target": "Thoughtseize"},
+        {"player": "Bob", "choose": "Cast with alternative cost: Pay 1 life, Exile a blue card from your hand (source: Force of Will"},
+        {"player": "Bob", "choose": "Remand"},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "card": "Remand", "equals": 1}
+      ],
+      "skip": "Missing card definition: Thoughtseize"
+    },
+    {
+      "name": "testWithRedCardsInHand",
+      "lines": [56, 85],
+      "steps": [
+        {"give": "Thoughtseize", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Force of Will", "to": "Bob", "in": "hand"},
+        {"give": "Fireball", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thoughtseize", "target": {"player": "Bob"}},
+        {"call": "addChoice", "on": {"player": "Alice"}, "arguments": ["Fireball"]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Force of Will", "target": "Thoughtseize"},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Force of Will$target=Thoughtseize\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"must throw error about not being able to cast Force of Will, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Thoughtseize"
+    },
+    {
+      "name": "testWithLavinia",
+      "lines": [88, 111],
+      "steps": [
+        {"give": "Lavinia, Azorius Renegade", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Force of Will", "to": "Bob", "in": "hand"},
+        {"give": "Remand", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Force of Will"},
+        {"player": "Bob", "chooseTarget": "Balduvian Bears"},
+        {"player": "Bob", "choose": "Cast with alternative cost: Pay 1 life, Exile a blue card from your hand (source: Force of Will"},
+        {"player": "Bob", "choose": "Remand"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Force of Will", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Remand", "equals": 1},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Lavinia, Azorius Renegade"
+    },
+    {
+      "name": "testWithBoromir",
+      "lines": [113, 136],
+      "steps": [
+        {"give": "Boromir, Warden of the Tower", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Force of Will", "to": "Bob", "in": "hand"},
+        {"give": "Remand", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Force of Will"},
+        {"player": "Bob", "chooseTarget": "Balduvian Bears"},
+        {"player": "Bob", "choose": "Cast with alternative cost: Pay 1 life, Exile a blue card from your hand (source: Force of Will"},
+        {"player": "Bob", "choose": "Remand"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Force of Will", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Remand", "equals": 1},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Boromir, Warden of the Tower"
+    }
+  ],
+  "base": "public class ForceOfWillTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

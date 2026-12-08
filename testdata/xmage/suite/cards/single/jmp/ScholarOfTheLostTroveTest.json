@@ -1,0 +1,152 @@
+{
+  "class": "org.mage.test.cards.single.jmp.ScholarOfTheLostTroveTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/jmp/ScholarOfTheLostTroveTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Target_Artifact",
+      "lines": [22, 38],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "scholar"}, "to": "Alice", "in": "hand"},
+        {"give": "Orzhov Signet", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scholar"}},
+        {"player": "Alice", "chooseTarget": "Orzhov Signet"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Orzhov Signet", "equals": 1}
+      ],
+      "skip": "Missing card definition: Orzhov Signet"
+    },
+    {
+      "name": "test_Target_Artifact_ChooseNotToCast",
+      "lines": [40, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "scholar"}, "to": "Alice", "in": "hand"},
+        {"give": "Orzhov Signet", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scholar"}},
+        {"player": "Alice", "chooseTarget": "Orzhov Signet"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Orzhov Signet", "equals": 1}
+      ],
+      "skip": "Missing card definition: Orzhov Signet"
+    },
+    {
+      "name": "test_Target_Sorcery",
+      "lines": [58, 75],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "scholar"}, "to": "Alice", "in": "hand"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scholar"}},
+        {"player": "Alice", "chooseTarget": "Divination"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Divination", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Divination"
+    },
+    {
+      "name": "test_Target_Split",
+      "lines": [77, 97],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "scholar"}, "to": "Alice", "in": "hand"},
+        {"give": "Fire // Ice", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scholar"}},
+        {"player": "Alice", "chooseTarget": "Fire // Ice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Ice"},
+        {"player": "Alice", "chooseTarget": {"ref": "scholar"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Fire // Ice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "scholar"}, true, 1]}
+      ],
+      "skip": "Missing card definition: Fire // Ice"
+    },
+    {
+      "name": "test_CastAdventureSide_TwiceUponATime",
+      "lines": [99, 131],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "scholar"}, "to": "Alice", "in": "hand"},
+        {"give": "Twice Upon a Time", "to": "Alice", "in": "graveyard"},
+        {"give": "The First Doctor", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scholar"}},
+        {"player": "Alice", "chooseTarget": "Twice Upon a Time"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Unlikely Meeting"},
+        {"player": "Alice", "chooseTarget": "The First Doctor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "scholar"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "The First Doctor", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Twice Upon a Time", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Twice Upon a Time", "equals": 0}
+      ],
+      "skip": "Missing card definition: Twice Upon a Time"
+    },
+    {
+      "name": "test_CastAdventureSideCountered_ExiledInsteadOfGraveyard",
+      "lines": [133, 163],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "scholar"}, "to": "Alice", "in": "hand"},
+        {"give": "Twice Upon a Time", "to": "Alice", "in": "graveyard"},
+        {"give": "The First Doctor", "to": "Alice", "in": "library"},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "scholar"}},
+        {"player": "Alice", "chooseTarget": "Twice Upon a Time"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Unlikely Meeting"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Counterspell",
+          "options": [
+            "Unlikely Meeting",
+            "Unlikely Meeting",
+            {"expression": "StackClause.WHILE_ON_STACK"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "scholar"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "The First Doctor", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Twice Upon a Time", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Twice Upon a Time", "equals": 0}
+      ],
+      "skip": "Missing card definition: Twice Upon a Time"
+    }
+  ],
+  "base": "public class ScholarOfTheLostTroveTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "scholar",
+      "type": "String",
+      "value": "Scholar of the Lost Trove",
+      "declaration": "private static final String scholar = \"Scholar of the Lost Trove\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

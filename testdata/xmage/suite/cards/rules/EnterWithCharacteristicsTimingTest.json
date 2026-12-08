@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.rules.EnterWithCharacteristicsTimingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/EnterWithCharacteristicsTimingTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EnterAs11Spirit_StormOfSouls",
+      "lines": [36, 56],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"give": "Storm of Souls", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Sigil Captain", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Storm of Souls"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Hill Giant", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertSubtype", "arguments": ["Hill Giant", {"expression": "SubType.SPIRIT"}]}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    },
+    {
+      "name": "test_EnterAs44Creature_DanceOfTheManse",
+      "lines": [58, 81],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"give": "Dance of the Manse", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Soul Warden", "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dance of the Manse"},
+        {"player": "Alice", "choose": "X=6"},
+        {"player": "Alice", "chooseTarget": "Sol Ring"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Sol Ring", {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": "Sol Ring", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    },
+    {
+      "name": "test_EnterAsEnchantment_ArbiterOfTheIdeal",
+      "lines": [83, 105],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Arbiter of the Ideal", "to": "Alice", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": "Eidolon of Blossoms", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    },
+    {
+      "name": "test_EnterAsSpiritReplacement_GhostVacuumAndMetallicMimic",
+      "lines": [107, 136],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Metallic Mimic", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Metallic Mimic"},
+        {"player": "Alice", "choose": "Spirit"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Hill Giant"]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertSubtype", "arguments": ["Hill Giant", {"expression": "SubType.SPIRIT"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Hill Giant", "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "1 + 1"}}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    }
+  ],
+  "base": "public class EnterWithCharacteristicsTimingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

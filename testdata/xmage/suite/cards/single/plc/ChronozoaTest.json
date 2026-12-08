@@ -1,0 +1,113 @@
+{
+  "class": "org.mage.test.cards.single.plc.ChronozoaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/plc/ChronozoaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testVanishing",
+      "lines": [29, 41],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chronozoa", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chronozoa"},
+        {"stopAt": {"turn": 5, "step": "draw"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Chronozoa", {"expression": "CounterType.TIME"}, 1]}
+      ],
+      "skip": "Missing card definition: Chronozoa"
+    },
+    {
+      "name": "testDuplicationEffect",
+      "lines": [46, 75],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chronozoa", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chronozoa"},
+        {"stopAt": {"turn": 9, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {
+          "let": "creatures",
+          "type": "final List<Permanent>",
+          "value": {
+            "read": "getAllActivePermanents",
+            "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"expression": "CardType.CREATURE"},
+              {"ref": "currentGame"}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": [2, {"read": "size", "on": {"ref": "creatures"}, "args": []}]},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (final Permanent creature : creatures)",
+            {
+              "do": [
+                {"assert": "Then equal", "arguments": ["Chronozoa", {"read": "getName", "on": {"ref": "creature"}, "args": []}]},
+                {"assert": "Then equal", "arguments": ["Chronozoa has to be a token", true, {"expression": "creature instanceof PermanentToken"}]},
+                {"let": "counters", "type": "final Counters", "value": {"read": "getCounters", "on": {"ref": "creature"}, "args": [{"ref": "currentGame"}]}},
+                {"assert": "Then equal", "arguments": [1, {"read": "size", "on": {"ref": "counters"}, "args": []}]},
+                {
+                  "control": "enhanced_for",
+                  "parts": [
+                    "for(final Counter counter : counters.values())",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"read": "getName", "on": {"expression": "CounterType.TIME"}, "args": []},
+                            {"read": "getName", "on": {"ref": "counter"}, "args": []}
+                          ]
+                        },
+                        {"assert": "Then equal", "arguments": [2, {"read": "getCount", "on": {"ref": "counter"}, "args": []}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Chronozoa"
+    },
+    {
+      "name": "testChronozoaDestroyedWithTimeCounters",
+      "lines": [77, 100],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chronozoa", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chronozoa"},
+        {"turn": 7, "at": "upkeep", "player": "Bob", "cast": "Lightning Bolt", "target": "Chronozoa"},
+        {"stopAt": {"turn": 7, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {
+          "let": "creatures",
+          "type": "final List<Permanent>",
+          "value": {
+            "read": "getAllActivePermanents",
+            "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"expression": "CardType.CREATURE"},
+              {"ref": "currentGame"}
+            ]
+          }
+        },
+        {"expect": {"read": "isEmpty", "on": {"ref": "creatures"}, "args": []}, "equals": true}
+      ],
+      "skip": "Missing card definition: Chronozoa"
+    }
+  ],
+  "base": "public class ChronozoaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

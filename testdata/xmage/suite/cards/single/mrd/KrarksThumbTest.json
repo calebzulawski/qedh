@@ -1,0 +1,94 @@
+{
+  "class": "org.mage.test.cards.single.mrd.KrarksThumbTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mrd/KrarksThumbTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoThumb",
+      "lines": [70, 88],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "runner"}, "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomCardWithAbility", "arguments": ["Test Trigger", {"player": "Alice"}, {"expression": "new KrarksThumbTestTriggeredAbility()"}]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "runner"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever you flip a coin, you gain 1 life", "times": 2},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding runner"
+    },
+    {
+      "name": "test_OneThumb",
+      "lines": [90, 118],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "runner"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "thumb"}, "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomCardWithAbility", "arguments": ["Test Trigger", {"player": "Alice"}, {"expression": "new KrarksThumbTestTriggeredAbility()"}]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "runner"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever you flip a coin, you gain 2 life", "times": 2},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3 * 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding runner"
+    },
+    {
+      "name": "test_TwoThumb",
+      "lines": [120, 155],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "runner"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mirror Box", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "thumb"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "addCustomCardWithAbility", "arguments": ["Test Trigger", {"player": "Alice"}, {"expression": "new KrarksThumbTestTriggeredAbility()"}]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": "Krark's Thumb"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"player": "Alice", "choose": "Krark's Thumb"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": "Krark's Thumb"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "runner"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever you flip a coin, you gain 3 life", "times": 2},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3 * 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mirror Box"
+    }
+  ],
+  "base": "public class KrarksThumbTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [23, 23], "name": "thumb", "type": "String", "value": "Krark's Thumb", "declaration": "private static final String thumb = \"Krark's Thumb\";"},
+    {
+      "lines": [30, 30],
+      "name": "runner",
+      "type": "String",
+      "value": "Goblin Traprunner",
+      "declaration": "private static final String runner = \"Goblin Traprunner\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,78 @@
+{
+  "class": "org.mage.test.cards.single.lci.ShipwreckSentryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/ShipwreckSentryTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCantAttack",
+      "lines": [25, 41],
+      "steps": [
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "relic"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "sentry"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {
+                    "read": "contains",
+                    "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []},
+                    "args": ["Can't find available command - attack:Shipwreck Sentry$defendingPlayer=PlayerB"]
+                  },
+                  "equals": true,
+                  "message": "No artifact entered"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding sentry"
+    },
+    {
+      "name": "testCanAttack",
+      "lines": [43, 59],
+      "steps": [
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "relic"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "relic"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "sentry"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "relic"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "sentry"}, true, 1]},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding sentry"
+    }
+  ],
+  "base": "public class ShipwreckSentryTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "sentry",
+      "type": "String",
+      "value": "Shipwreck Sentry",
+      "declaration": "private static final String sentry = \"Shipwreck Sentry\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "relic",
+      "type": "String",
+      "value": "Darksteel Relic",
+      "declaration": "private static final String relic = \"Darksteel Relic\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

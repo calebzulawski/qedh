@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.single.pcy.GlitteringLynxTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/pcy/GlitteringLynxTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TwoCopiesPreventDamageIndependently",
+      "lines": [13, 31],
+      "steps": [
+        {"give": "Glittering Lynx", "to": "Alice", "in": "battlefield"},
+        {"give": "Glittering Lynx", "to": "Bob", "in": "battlefield"},
+        {"give": "Pyroclasm", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pyroclasm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glittering Lynx", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Glittering Lynx", "equals": 1}
+      ],
+      "skip": "Missing card definition: Glittering Lynx"
+    },
+    {
+      "name": "test_OpponentActivatingRemovesPreventionUntilEndOfTurn",
+      "lines": [33, 51],
+      "steps": [
+        {"give": "Glittering Lynx", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{2}: Until end of turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Shock", "target": "Glittering Lynx"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Glittering Lynx", "equals": 1}
+      ],
+      "skip": "Missing card definition: Glittering Lynx"
+    },
+    {
+      "name": "test_PreventionRestoresOnNextTurn",
+      "lines": [53, 70],
+      "steps": [
+        {"give": "Glittering Lynx", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{2}: Until end of turn"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shock", "target": "Glittering Lynx"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glittering Lynx", "equals": 1}
+      ],
+      "skip": "Missing card definition: Glittering Lynx"
+    }
+  ],
+  "base": "public class GlitteringLynxTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

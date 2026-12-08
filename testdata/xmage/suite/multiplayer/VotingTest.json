@@ -1,0 +1,338 @@
+{
+  "class": "org.mage.test.multiplayer.VotingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/VotingTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_LieutenantsOfTheGuard_1",
+      "lines": [54, 68],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"call": "setChoices", "arguments": ["Yes"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding lieutenant"
+    },
+    {
+      "name": "test_LieutenantsOfTheGuard_2",
+      "lines": [70, 84],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"call": "setChoices", "arguments": ["No"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 4}
+      ],
+      "skip": "Requires the scripted card binding lieutenant"
+    },
+    {
+      "name": "test_LieutenantsOfTheGuard_3",
+      "lines": [86, 100],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"call": "setChoices", "arguments": ["Yes", "Yes", "No", "No"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding lieutenant"
+    },
+    {
+      "name": "test_TyrantsChoice_AI_Normal",
+      "lines": [102, 124],
+      "steps": [
+        {"give": {"ref": "tyrant"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "tyrant"}},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Bob"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Charlie"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Dana"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "tyrant"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Charlie", "equals": 20},
+        {"expectLife": "Dana", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding tyrant"
+    },
+    {
+      "name": "test_TyrantsChoice_AI_UnderControl",
+      "lines": [126, 157],
+      "steps": [
+        {"give": {"ref": "tyrant"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "illusion"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "illusion"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "prepare", "arguments": [{"player": "Alice"}, {"ref": "illusion"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "tyrant"}},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "before resolve", "arguments": [{"player": "Alice"}, 1]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Bob"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Charlie"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Dana"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "tyrant"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding tyrant"
+    },
+    {
+      "name": "test_BragosRepresentative",
+      "lines": [159, 175],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "rep"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"player": "Alice", "choose": true},
+        {"call": "setChoices", "arguments": ["Yes", "Yes", "No", "No"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding rep"
+    },
+    {
+      "name": "test_BallotBroker",
+      "lines": [177, 194],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "broker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"call": "setChoices", "arguments": ["Yes", "Yes", "No", "No"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 3}
+      ],
+      "skip": "Requires the scripted card binding broker"
+    },
+    {
+      "name": "test_IllusionOfChoice_Single",
+      "lines": [196, 212],
+      "steps": [
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "illusion"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "illusion"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"player": "Alice", "choose": true, "times": 4},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "test_IllusionOfChoice_WithBragosRepresentative",
+      "lines": [214, 231],
+      "steps": [
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "rep"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "illusion"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "illusion"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"player": "Alice", "choose": true, "times": 5},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 7, "toughness": 7},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "test_IllusionOfChoice_Double",
+      "lines": [233, 252],
+      "steps": [
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "illusion"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "illusion"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "illusion"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": {"ref": "illusion"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"player": "Bob", "choose": true, "times": 4},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "test_GrudgeKeeper_1",
+      "lines": [254, 275],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "keeper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rep"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"player": "Bob", "choose": true},
+        {"call": "setChoices", "arguments": ["Yes", "No", "No", "No"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 3},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding keeper"
+    },
+    {
+      "name": "test_GrudgeKeeper_2",
+      "lines": [277, 300],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "keeper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rep"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rep"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "lieutenant"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lieutenant"}},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": false},
+        {"call": "setChoices", "arguments": ["Yes"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "lieutenant"}, "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 2},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Charlie", "equals": 20},
+        {"expectLife": "Dana", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding keeper"
+    },
+    {
+      "name": "test_LieutenantsOfTheGuard_PlayerLostThisTurn",
+      "lines": [312, 340],
+      "steps": [
+        {"give": "Lieutenants of the Guard", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 20", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lieutenants of the Guard"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Dana", "choose": "Yes"},
+        {"player": "Charlie", "choose": "No"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Lieutenants of the Guard", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Lieutenants of the Guard"
+    }
+  ],
+  "base": "public class VotingTest extends CardTestCommander4PlayersWithAIHelps",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "lieutenant",
+      "type": "String",
+      "value": "Lieutenants of the Guard",
+      "declaration": "private static final String lieutenant = \"Lieutenants of the Guard\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "rep",
+      "type": "String",
+      "value": "Brago's Representative",
+      "declaration": "private static final String rep = \"Brago's Representative\";"
+    },
+    {"lines": [25, 25], "name": "broker", "type": "String", "value": "Ballot Broker", "declaration": "private static final String broker = \"Ballot Broker\";"},
+    {
+      "lines": [28, 28],
+      "name": "illusion",
+      "type": "String",
+      "value": "Illusion of Choice",
+      "declaration": "private static final String illusion = \"Illusion of Choice\";"
+    },
+    {"lines": [37, 37], "name": "keeper", "type": "String", "value": "Grudge Keeper", "declaration": "private static final String keeper = \"Grudge Keeper\";"},
+    {
+      "lines": [41, 41],
+      "name": "tyrant",
+      "type": "String",
+      "value": "Tyrant's Choice",
+      "declaration": "private static final String tyrant = \"Tyrant's Choice\";"
+    },
+    {
+      "helper": "private void setChoices(String choice)",
+      "lines": [43, 45],
+      "steps": [
+        {"call": "setChoices", "arguments": [{"ref": "choice"}, {"ref": "choice"}, {"ref": "choice"}, {"ref": "choice"}]}
+      ]
+    },
+    {
+      "helper": "private void setChoices(String choiceA, String choiceB, String choiceC, String choiceD)",
+      "lines": [47, 52],
+      "steps": [
+        {"player": "Alice", "choose": {"ref": "choiceA"}},
+        {"player": "Bob", "choose": {"ref": "choiceB"}},
+        {"player": "Charlie", "choose": {"ref": "choiceC"}},
+        {"player": "Dana", "choose": {"ref": "choiceD"}}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4PlayersWithAIHelps;"]
+}

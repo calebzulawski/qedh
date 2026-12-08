@@ -1,0 +1,194 @@
+{
+  "class": "org.mage.test.cards.single.mh3.IzzetGeneratoriumTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/IzzetGeneratoriumTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Pay_Energy",
+      "lines": [29, 60],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "generator"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Bristling Hydra", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bristling Hydra", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 4",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 4]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bristling Hydra", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 8",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 8]}]}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: condition not met before activing once",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Draw",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay {E}{E}{E}"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 5",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 5]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2: condition not met before activing twice",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Draw",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay {E}{E}{E}"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 2",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "3: condition met after activing twice",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Draw",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bristling Hydra"
+    },
+    {
+      "name": "test_Lose_Energy",
+      "lines": [62, 96],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "generator"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Bristling Hydra", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Final Act", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bristling Hydra", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 4",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 4]}]}
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "1: condition not met before losing counters",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Draw",
+            false
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Final Act"},
+        {"player": "Bob", "chooseMode": "5"},
+        {"player": "Bob", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 0",
+            2,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 0]}]}
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2: condition met after losing counters",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Draw",
+            true
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}: Draw"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bristling Hydra"
+    }
+  ],
+  "base": "public class IzzetGeneratoriumTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "generator",
+      "type": "String",
+      "value": "Izzet Generatorium",
+      "declaration": "private static final String generator = \"Izzet Generatorium\";"
+    },
+    {
+      "helper": "private static void checkEnergyCount(String message, Player player, int expected)",
+      "lines": [25, 27],
+      "steps": [
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "message"},
+            {"ref": "expected"},
+            {"read": "getCountersCount", "on": {"ref": "player"}, "args": [{"expression": "CounterType.ENERGY"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

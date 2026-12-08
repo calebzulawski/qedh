@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.single.fin.ZackFairTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fin/ZackFairTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoEquip",
+      "lines": [23, 37],
+      "steps": [
+        {"give": {"ref": "zack"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "zack"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}", "options": ["Squire"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Squire", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Squire"
+    },
+    {
+      "name": "test_OtherCountersToo",
+      "lines": [39, 63],
+      "steps": [
+        {"give": {"ref": "zack"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Splendor Mare", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "zack"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling "},
+        {"player": "Alice", "chooseTarget": {"ref": "zack"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}", "options": ["Squire"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Squire", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Squire", {"expression": "CounterType.LIFELINK"}, 1]}
+      ],
+      "skip": "Missing card definition: Squire"
+    },
+    {
+      "name": "test_OneEquip",
+      "lines": [65, 83],
+      "steps": [
+        {"give": {"ref": "zack"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Short Sword", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "zack"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": [{"ref": "zack"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, Sacrifice", "options": ["Squire"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Squire", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Short Sword", "Squire", true]}
+      ],
+      "skip": "Missing card definition: Squire"
+    },
+    {
+      "name": "test_TwoEquip",
+      "lines": [85, 109],
+      "steps": [
+        {"give": {"ref": "zack"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Short Sword", "to": "Alice", "in": "battlefield"},
+        {"give": "Golem-Skin Gauntlets", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "zack"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": [{"ref": "zack"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": [{"ref": "zack"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, Sacrifice", "options": ["Squire"]},
+        {"player": "Alice", "choose": "Short Sword"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Squire", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Short Sword", "Squire", true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Golem-Skin Gauntlets", "Squire", false]}
+      ],
+      "skip": "Missing card definition: Squire"
+    }
+  ],
+  "base": "public class ZackFairTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "zack", "type": "String", "value": "Zack Fair", "declaration": "private static final String zack = \"Zack Fair\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,118 @@
+{
+  "class": "org.mage.test.cards.single.cmr.AraumiOfTheDeadTideTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/cmr/AraumiOfTheDeadTideTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AllOpponentsAlive",
+      "lines": [30, 54],
+      "steps": [
+        {"give": "Araumi of the Dead Tide", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Exile cards"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Island^Island^Island"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Encore"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Island", "equals": 3},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 3}
+      ],
+      "skip": "Missing card definition: Araumi of the Dead Tide"
+    },
+    {
+      "name": "test_Cost_OpponentLostThisTurn",
+      "lines": [56, 89],
+      "steps": [
+        {"give": "Araumi of the Dead Tide", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Exile cards"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Island^Island"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must have encore", "arguments": [{"player": "Alice"}, "Encore", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Island", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Araumi of the Dead Tide"
+    },
+    {
+      "name": "test_Encore_OpponentLostThisTurn",
+      "lines": [91, 132],
+      "steps": [
+        {"give": "Araumi of the Dead Tide", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Exile cards"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Island^Island^Island"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Encore"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Araumi of the Dead Tide"
+    }
+  ],
+  "base": "public class AraumiOfTheDeadTideTest extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

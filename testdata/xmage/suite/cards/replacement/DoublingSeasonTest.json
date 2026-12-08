@@ -1,0 +1,320 @@
+{
+  "class": "org.mage.test.cards.replacement.DoublingSeasonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/DoublingSeasonTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Counters_ByTrigger",
+      "lines": [29, 44],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Pallid Mycoderm", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pallid Mycoderm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Pallid Mycoderm", {"expression": "CounterType.SPORE"}, 2]}
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "test_Tokens_ByActivate",
+      "lines": [50, 76],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Pallid Mycoderm", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pallid Mycoderm"},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "Remove three spore counters from {this}: Create"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Saproling Token", "equals": {"expression": "1 + 1"}},
+        {"assert": "assertCounterCount", "arguments": ["Pallid Mycoderm", {"expression": "CounterType.SPORE"}, {"expression": "2 + 2 - 3"}]}
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "test_Counters_ByPreventEffect",
+      "lines": [83, 110],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Test of Faith", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Helix", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Test of Faith", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Helix", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 23},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Silvercoat Lion", {"expression": "CounterType.P1P1"}, 6]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 8, "toughness": 8}
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "test_Tokens_ByPlaneswalkerActivate",
+      "lines": [112, 128],
+      "steps": [
+        {"give": "Liliana, Dreadhorde General", "to": "Alice", "in": "battlefield"},
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Liliana, Dreadhorde General"
+    },
+    {
+      "name": "test_RiteOfReplication_Tokens_ByMultipleEffects",
+      "lines": [141, 173],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Rite of Replication", "to": "Alice", "in": "hand"},
+        {"give": "Venerable Monk", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rite of Replication", "target": "Venerable Monk"},
+        {"player": "Alice", "choose": true},
+        {
+          "call": "forEach",
+          "on": {"read": "rangeClosed", "on": {"ref": "IntStream"}, "args": [1, 9]},
+          "arguments": [
+            {"parameters": "value", "do": [{"player": "Alice", "choose": "When {this} enters"}]}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 10 * 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Venerable Monk", "equals": 10}
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "test_RiteOfReplication_TokensFromController_CanAttack",
+      "lines": [178, 206],
+      "steps": [
+        {"give": "Rite of the Raging Storm", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rite of the Raging Storm"},
+        {"turn": 3, "player": "Alice", "attackWith": "Lightning Rager"},
+        {"turn": 3, "player": "Alice", "attackWith": "Lightning Rager"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rite of the Raging Storm", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lightning Rager", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Lightning Rager", true, 2]},
+        {"expectLife": "Bob", "equals": 10},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Rite of the Raging Storm"
+    },
+    {
+      "name": "test_RiteOfReplication_TokensFromOpponent_CanNotAttack",
+      "lines": [208, 241],
+      "steps": [
+        {"give": "Rite of the Raging Storm", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Doubling Season", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rite of the Raging Storm"},
+        {"turn": 2, "player": "Bob", "attackWith": "Lightning Rager"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find available command - attack:Lightning Rager\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"Should have thrown error about cannot attack, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rite of the Raging Storm", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Lightning Rager", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Lightning Rager", true, 0]}
+      ],
+      "skip": "Missing card definition: Rite of the Raging Storm"
+    },
+    {
+      "name": "test_LoyaltyCounters_DoubleSeason",
+      "lines": [274, 298],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Tibalt, the Fiend-Blooded", "to": "Alice", "in": "battlefield"},
+        {"let": "onEtbCount", "type": "int", "value": {"expression": "2 * 2"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "etb counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Tibalt, the Fiend-Blooded",
+            {"expression": "CounterType.LOYALTY"},
+            {"ref": "onEtbCount"}
+          ]
+        },
+        {"let": "onCostCount", "type": "int", "value": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Draw a card, then discard a card at random."},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            "Tibalt, the Fiend-Blooded",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "onEtbCount + onCostCount"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "test_LoyaltyCounters_Pir",
+      "lines": [300, 327],
+      "steps": [
+        {"give": "Pir, Imaginative Rascal", "to": "Alice", "in": "battlefield"},
+        {"give": "Tibalt, the Fiend-Blooded", "to": "Alice", "in": "battlefield"},
+        {"let": "onEtbCount", "type": "int", "value": {"expression": "2 + 1"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "etb counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Tibalt, the Fiend-Blooded",
+            {"expression": "CounterType.LOYALTY"},
+            {"ref": "onEtbCount"}
+          ]
+        },
+        {"let": "onCostCount", "type": "int", "value": {"expression": "1 + 1"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Draw a card, then discard a card at random."},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            "Tibalt, the Fiend-Blooded",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "onEtbCount + onCostCount"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Pir, Imaginative Rascal"
+    },
+    {
+      "name": "test_LoyaltyCounters_SeasonAndPir_SeasonFirst",
+      "lines": [334, 384],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Pir, Imaginative Rascal", "to": "Alice", "in": "battlefield"},
+        {"give": "Chandra, Fire Artisan", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Doubling Season"},
+        {"let": "onEtbCount", "type": "int", "value": {"expression": "4 * 2 + 1"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "etb counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Chandra, Fire Artisan",
+            {"expression": "CounterType.LOYALTY"},
+            {"ref": "onEtbCount"}
+          ]
+        },
+        {"let": "onCostCount", "type": "int", "value": {"expression": "(1 + 1) * 2"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Chandra, Fire Artisan",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "onEtbCount + onCostCount"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "test_LoyaltyCounters_SeasonAndPir_PirFirst",
+      "lines": [386, 414],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Pir, Imaginative Rascal", "to": "Alice", "in": "battlefield"},
+        {"give": "Chandra, Fire Artisan", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Pir, Imaginative Rascal"},
+        {"let": "onEtbCount", "type": "int", "value": {"expression": "(4 + 1) * 2"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "etb counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Chandra, Fire Artisan",
+            {"expression": "CounterType.LOYALTY"},
+            {"ref": "onEtbCount"}
+          ]
+        },
+        {"let": "onCostCount", "type": "int", "value": {"expression": "(1 + 1) * 2"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Chandra, Fire Artisan",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "onEtbCount + onCostCount"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    }
+  ],
+  "base": "public class DoublingSeasonTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,209 @@
+{
+  "class": "org.mage.test.cards.single.hob.ElrondMoonReaderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/hob/ElrondMoonReaderTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ActivateAbilityOfCreature_Draw",
+      "lines": [25, 41],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding elrond"
+    },
+    {
+      "name": "test_ManaAbilityOfCreature_Draw",
+      "lines": [43, 62],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Llanowar Elves", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding elrond"
+    },
+    {
+      "name": "test_OnlyOnceEachTurn",
+      "lines": [64, 86],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "end step", "check": "checkHandCardCount", "label": "one draw on turn 1", "arguments": [{"player": "Alice"}, "Island", 1]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": {"expression": "1 + 1 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding elrond"
+    },
+    {
+      "name": "test_LandAndNoncreatureAbilities_NoTrigger",
+      "lines": [88, 107],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mind Stone", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Forest", "equals": true},
+        {"expectTapped": "Mind Stone", "equals": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 0}
+      ],
+      "skip": "Missing card definition: Mind Stone"
+    },
+    {
+      "name": "test_OpponentActivates_NoTrigger",
+      "lines": [109, 125],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Prodigal Pyromancer", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{T}: {this} deals 1 damage", "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding elrond"
+    },
+    {
+      "name": "test_AbilityOfCreatureCardInHand_NoTrigger",
+      "lines": [127, 144],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Street Wraith", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Street Wraith", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 1}
+      ],
+      "skip": "Missing card definition: Street Wraith"
+    },
+    {
+      "name": "test_Flicker_ReturnNewObjects",
+      "lines": [146, 175],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Mind Stone", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{5}{U}{U}: Exile"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears^Mind Stone"},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "exiled", "arguments": [{"player": "Alice"}, "Grizzly Bears", 0]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "exiled", "arguments": [{"player": "Alice"}, "Mind Stone", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mind Stone", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mind Stone"
+    },
+    {
+      "name": "test_Flicker_TokenDoesNotReturn",
+      "lines": [177, 198],
+      "steps": [
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{5}{U}{U}: Exile"},
+        {"player": "Alice", "chooseTarget": "Soldier Token"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": {"expression": "2 - 1"}}
+      ],
+      "skip": "Missing card definition: Raise the Alarm"
+    },
+    {
+      "name": "test_Flicker_OnlyOtherPermanents",
+      "lines": [200, 217],
+      "steps": [
+        {"give": {"ref": "elrond"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{5}{U}{U}: Exile"},
+        {"player": "Alice", "chooseTarget": {"ref": "elrond"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "expect": {
+                    "read": "startsWith",
+                    "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []},
+                    "args": ["PlayerA - Targets list was setup by addTarget with [Elrond, Moon-Reader], but not used"]
+                  },
+                  "equals": true,
+                  "message": {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding elrond"
+    }
+  ],
+  "base": "public class ElrondMoonReaderTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "elrond",
+      "type": "String",
+      "value": "Elrond, Moon-Reader",
+      "declaration": "private static final String elrond = \"Elrond, Moon-Reader\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

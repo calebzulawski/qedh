@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.me2.GusthasScepterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/me2/GusthasScepterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEffect",
+      "lines": [20, 37],
+      "steps": [
+        {"give": {"ref": "LION"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "SCEPTER"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile"},
+        {"player": "Alice", "chooseTarget": {"ref": "LION"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Return"},
+        {"player": "Alice", "choose": {"ref": "LION"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": {"ref": "activePlayer"}, "card": {"ref": "LION"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding LION"
+    },
+    {
+      "name": "testLostControl",
+      "lines": [39, 61],
+      "steps": [
+        {"give": {"ref": "LION"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "OFFERING"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "SCEPTER"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile"},
+        {"player": "Alice", "chooseTarget": {"ref": "LION"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "OFFERING"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"ref": "SCEPTER"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "LION"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding LION"
+    }
+  ],
+  "base": "public class GusthasScepterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "SCEPTER",
+      "type": "String",
+      "value": "Gustha's Scepter",
+      "declaration": "private static final String SCEPTER = \"Gustha's Scepter\";"
+    },
+    {
+      "lines": [12, 12],
+      "name": "OFFERING",
+      "type": "String",
+      "value": "Harmless Offering",
+      "declaration": "private static final String OFFERING = \"Harmless Offering\";"
+    },
+    {"lines": [13, 13], "name": "LION", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String LION = \"Silvercoat Lion\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

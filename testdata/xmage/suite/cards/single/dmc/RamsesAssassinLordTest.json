@@ -1,0 +1,148 @@
+{
+  "class": "org.mage.test.cards.single.dmc.RamsesAssassinLordTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmc/RamsesAssassinLordTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_RamsesAttacks_DefenderLoses_Win",
+      "lines": [32, 50],
+      "steps": [
+        {"give": {"ref": "ramses"}, "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Dana", "amount": 4},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ramses"}, "defender": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Dana"}]},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Charlie"}]}
+      ],
+      "skip": "Requires the scripted card binding ramses"
+    },
+    {
+      "name": "test_OtherAssassinAttacks_DefenderLoses_Win",
+      "lines": [52, 72],
+      "steps": [
+        {"give": {"ref": "ramses"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "royalAssassin"}, "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Dana", "amount": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "royalAssassin"}, "defender": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Dana"}]},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Charlie"}]}
+      ],
+      "skip": "Requires the scripted card binding ramses"
+    },
+    {
+      "name": "test_NonAssassinAttacks_DefenderLoses_NoWin",
+      "lines": [74, 93],
+      "steps": [
+        {"give": {"ref": "ramses"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Dana", "amount": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "lion"}, "defender": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Dana"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"assert": "assertHasNotLostTheGame", "arguments": [{"player": "Charlie"}]}
+      ],
+      "skip": "Requires the scripted card binding ramses"
+    },
+    {
+      "name": "test_RamsesAttacks_DefenderLosesLaterToSpell_Win",
+      "lines": [95, 117],
+      "steps": [
+        {"give": {"ref": "ramses"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Dana", "amount": 7},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ramses"}, "defender": {"player": "Dana"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Dana"}]},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Charlie"}]}
+      ],
+      "skip": "Requires the scripted card binding ramses"
+    },
+    {
+      "name": "test_AttackingAssassinLeftBattlefield_DefenderLoses_Win",
+      "lines": [119, 146],
+      "steps": [
+        {"give": {"ref": "ramses"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "royalAssassin"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"startingLife": "Dana", "amount": 5},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "royalAssassin"}, "defender": {"player": "Dana"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "royalAssassin"}]},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "royalAssassin"}, "equals": 1},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Dana"}]},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Charlie"}]}
+      ],
+      "skip": "Requires the scripted card binding ramses"
+    },
+    {
+      "name": "test_PlayerNotAttackedLoses_NoWin",
+      "lines": [148, 171],
+      "steps": [
+        {"give": {"ref": "ramses"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"startingLife": "Charlie", "amount": 3},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ramses"}, "defender": {"player": "Dana"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Dana", "equals": 16},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Charlie"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"assert": "assertHasNotLostTheGame", "arguments": [{"player": "Dana"}]}
+      ],
+      "skip": "Requires the scripted card binding ramses"
+    }
+  ],
+  "base": "public class RamsesAssassinLordTest extends CardTestMultiPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "ramses",
+      "type": "String",
+      "value": "Ramses, Assassin Lord",
+      "declaration": "private static final String ramses = \"Ramses, Assassin Lord\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "royalAssassin",
+      "type": "String",
+      "value": "Royal Assassin",
+      "declaration": "private static final String royalAssassin = \"Royal Assassin\";"
+    },
+    {"lines": [18, 18], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [19, 19], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

@@ -1,0 +1,159 @@
+{
+  "class": "org.mage.test.cards.triggers.StateBaseTriggeredAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/StateBaseTriggeredAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_WithoutStack",
+      "lines": [47, 72],
+      "steps": [
+        {"call": "addCustomCardWithAbility", "arguments": ["test", {"player": "Alice"}, {"expression": "new CustomStateTriggeredAbility(false)"}]},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Soldier Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "on cast bolt", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "on cast bolt", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after SBA resolve", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 1}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_WithStack",
+      "lines": [74, 103],
+      "steps": [
+        {"call": "addCustomCardWithAbility", "arguments": ["test", {"player": "Alice"}, {"expression": "new CustomStateTriggeredAbility(true)"}]},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Soldier Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "on cast bolt", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "on cast bolt", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after bolt resolve - sba", "arguments": [{"player": "Alice"}, 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "after bolt resolve - sba",
+          "arguments": [
+            {"player": "Alice"},
+            "If no creates or enchantments",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after SBA resolve", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 1}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_GraspOfFate_DelayedTriggerMustResolveImmediately",
+      "lines": [105, 159],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"call": "addCustomCardWithAbility", "arguments": ["test", {"player": "Alice"}, {"expression": "new CustomStateTriggeredAbility(false)"}]},
+        {"give": "Grasp of Fate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Collective Effort", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Soldier Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grasp of Fate"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after exile",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Alice"},
+            "Soldier Token",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after exile",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Collective Effort"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": "Grasp of Fate"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after return",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Alice"},
+            "Soldier Token",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after return",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after sba",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Alice"},
+            "Soldier Token",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class StateBaseTriggeredAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

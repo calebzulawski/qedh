@@ -1,0 +1,211 @@
+{
+  "class": "org.mage.test.cards.single.tsp.PhantomWurmTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tsp/PhantomWurmTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DoubleBlocked",
+      "lines": [25, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Eager Cadet", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Memnite"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Eager Cadet"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Eager Cadet", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 1"}]}
+      ],
+      "skip": "Missing card definition: Eager Cadet"
+    },
+    {
+      "name": "test_BlockedByAnotherPhantom",
+      "lines": [47, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Phantom Nomad", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Phantom Nomad"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 1"}]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Phantom Nomad", 0]},
+        {"assert": "assertCounterCount", "arguments": ["Phantom Nomad", {"expression": "CounterType.P1P1"}, {"expression": "2 - 1"}]}
+      ],
+      "skip": "Missing card definition: Phantom Nomad"
+    },
+    {
+      "name": "test_BlockedByAnotherPhantom_ThenBolt",
+      "lines": [66, 87],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Phantom Nomad", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Phantom Nomad"},
+        {"turn": 1, "at": "combat damage", "player": "Bob", "cast": "Lightning Bolt", "options": [{"ref": "wurm"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 2"}]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Phantom Nomad", 0]},
+        {"assert": "assertCounterCount", "arguments": ["Phantom Nomad", {"expression": "CounterType.P1P1"}, {"expression": "2 - 1"}]}
+      ],
+      "skip": "Missing card definition: Phantom Nomad"
+    },
+    {
+      "name": "test_DoubleStrike",
+      "lines": [89, 105],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Adorned Pouncer", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Adorned Pouncer"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Adorned Pouncer", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 2"}]}
+      ],
+      "skip": "Missing card definition: Adorned Pouncer"
+    },
+    {
+      "name": "test_DoubleBlocked_OneFirstStrikeOneNormal",
+      "lines": [107, 127],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Striker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Memnite"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Goblin Striker"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Goblin Striker", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 2"}]}
+      ],
+      "skip": "Missing card definition: Goblin Striker"
+    },
+    {
+      "name": "test_DoubleBlocked_TwoFirstStrike",
+      "lines": [129, 149],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Boros Recruit", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Striker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Boros Recruit"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Goblin Striker"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boros Recruit", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Goblin Striker", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 1"}]}
+      ],
+      "skip": "Missing card definition: Boros Recruit"
+    },
+    {
+      "name": "test_Blocked_ThenBolt",
+      "lines": [151, 171],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Memnite"},
+        {"turn": 1, "at": "combat damage", "player": "Bob", "cast": "Lightning Bolt", "options": [{"ref": "wurm"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding wurm"
+    },
+    {
+      "name": "test_Blocked_FirstStrike_ThenBolt",
+      "lines": [173, 193],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Boros Recruit", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "wurm"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "wurm"}, "with": "Boros Recruit"},
+        {"turn": 1, "at": "first combat damage", "player": "Bob", "cast": "Lightning Bolt", "options": [{"ref": "wurm"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boros Recruit", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 2"}]}
+      ],
+      "skip": "Missing card definition: Boros Recruit"
+    },
+    {
+      "name": "test_Simultanous_NonCombat",
+      "lines": [195, 214],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Boros Recruit", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Band Together", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Band Together"},
+        {"player": "Alice", "chooseTarget": "Memnite^Boros Recruit"},
+        {"player": "Alice", "chooseTarget": {"ref": "wurm"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 1"}]}
+      ],
+      "skip": "Missing card definition: Boros Recruit"
+    },
+    {
+      "name": "test_Bolt_ThenBolt",
+      "lines": [216, 232],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "options": [{"ref": "wurm"}]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "options": [{"ref": "wurm"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wurm"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "wurm"}, {"expression": "CounterType.P1P1"}, {"expression": "4 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding wurm"
+    }
+  ],
+  "base": "public class PhantomWurmTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [23, 23], "name": "wurm", "type": "String", "value": "Phantom Wurm", "declaration": "private static final String wurm = \"Phantom Wurm\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

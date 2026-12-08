@@ -1,0 +1,120 @@
+{
+  "class": "org.mage.test.cards.single.arb.SenTripletsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/arb/SenTripletsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastSpell",
+      "lines": [40, 58],
+      "steps": [
+        {"call": "initTriplets", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "relic"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "triplets"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "relic"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "bolt"}, "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "relic"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "testCantActivate",
+      "lines": [63, 80],
+      "steps": [
+        {"call": "initTriplets", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: {T}\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about bad targets, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "testCantCast",
+      "lines": [85, 102],
+      "steps": [
+        {"call": "initTriplets", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Lightning Bolt$targetPlayer=PlayerA\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about bad targets, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Taiga"
+    }
+  ],
+  "base": "public class SenTripletsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "triplets",
+      "type": "String",
+      "value": "Sen Triplets",
+      "declaration": "private static final String triplets = \"Sen Triplets\";"
+    },
+    {"lines": [22, 22], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [23, 23],
+      "name": "relic",
+      "type": "String",
+      "value": "Darksteel Relic",
+      "declaration": "private static final String relic = \"Darksteel Relic\";"
+    },
+    {
+      "helper": "private void initTriplets()",
+      "lines": [25, 35],
+      "steps": [
+        {"give": {"ref": "triplets"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Taiga", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "relic"}, "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "hand"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

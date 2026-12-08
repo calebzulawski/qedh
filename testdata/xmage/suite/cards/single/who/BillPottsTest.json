@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.who.BillPottsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/BillPottsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SpellTargetsOnlyBill_Copy",
+      "lines": [23, 38],
+      "steps": [
+        {"give": {"ref": "bill"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "options": [{"ref": "bill"}]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "bill"}, "controller": "Alice", "power": {"expression": "2 + 3 + 3"}, "toughness": {"expression": "4 + 3 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding bill"
+    },
+    {
+      "name": "test_AbilityTargetsOnlyBill_Copy",
+      "lines": [40, 54],
+      "steps": [
+        {"give": {"ref": "bill"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"ref": "bill"}]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "bill"}, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Requires the scripted card binding bill"
+    },
+    {
+      "name": "test_AbilityTargetsOther_NoCopy",
+      "lines": [56, 70],
+      "steps": [
+        {"give": {"ref": "bill"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding bill"
+    }
+  ],
+  "base": "public class BillPottsTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "bill", "type": "String", "value": "Bill Potts", "declaration": "private static final String bill = \"Bill Potts\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

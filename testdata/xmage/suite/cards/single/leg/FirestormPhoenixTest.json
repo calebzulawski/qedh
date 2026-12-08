@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.single.leg.FirestormPhoenixTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/leg/FirestormPhoenixTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DiesOnYourTurn_CantPlayUntilYourNextTurn",
+      "lines": [13, 32],
+      "steps": [
+        {"give": "Firestorm Phoenix", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Firestorm Phoenix"},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "returned", "arguments": [{"player": "Alice"}, "Firestorm Phoenix", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "this turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Firestorm Phoenix",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Firestorm Phoenix",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Firestorm Phoenix"
+    },
+    {
+      "name": "test_DiesOnOpponentsTurn_CantPlayUntilYourNextTurn",
+      "lines": [34, 52],
+      "steps": [
+        {"give": "Firestorm Phoenix", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Firestorm Phoenix"},
+        {"turn": 2, "at": "second main", "check": "checkHandCardCount", "label": "returned", "arguments": [{"player": "Alice"}, "Firestorm Phoenix", 1]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Firestorm Phoenix",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Firestorm Phoenix"
+    }
+  ],
+  "base": "public class FirestormPhoenixTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

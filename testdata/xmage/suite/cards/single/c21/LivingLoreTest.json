@@ -1,0 +1,124 @@
+{
+  "class": "org.mage.test.cards.single.c21.LivingLoreTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c21/LivingLoreTest.java"
+  },
+  "tests": [
+    {
+      "name": "testZCC",
+      "lines": [38, 71],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "livingLore"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "unsummon"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cruelUltimatum"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 1 + 4"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "livingLore"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "cruelUltimatum"}},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "check 7/7", "arguments": [{"player": "Alice"}, {"ref": "livingLore"}, 7, 7]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "unsummon"}, "target": {"ref": "livingLore"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "livingLore"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "bolt"}},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "check 1/1", "arguments": [{"player": "Alice"}, {"ref": "livingLore"}, 1, 1]},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "livingLore"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "livingLore"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "cruelUltimatum"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding livingLore"
+    },
+    {
+      "name": "testPullFromEternity",
+      "lines": [73, 97],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "livingLore"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pullFromEternity"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cruelUltimatum"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "livingLore"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "cruelUltimatum"}},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "check 7/7", "arguments": [{"player": "Alice"}, {"ref": "livingLore"}, 7, 7]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pullFromEternity"}, "options": [{"ref": "cruelUltimatum"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "livingLore"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cruelUltimatum"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "pullFromEternity"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "testLivingLoreNotSharingExile",
+      "lines": [99, 128],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "livingLore"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "cruelUltimatum"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "chaplainsBlessing"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "livingLore"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "chaplainsBlessing"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "livingLore"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"ref": "cruelUltimatum"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "livingLore"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "livingLore"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "livingLore"}, "equals": 1},
+        {"expectStats": {"ref": "livingLore"}, "controller": "Alice", "power": 7, "toughness": 7},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 5"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "chaplainsBlessing"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "cruelUltimatum"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding livingLore"
+    }
+  ],
+  "base": "public class LivingLoreTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "livingLore",
+      "type": "String",
+      "value": "Living Lore",
+      "declaration": "private static final String livingLore = \"Living Lore\";"
+    },
+    {"lines": [22, 22], "name": "unsummon", "type": "String", "value": "Unsummon", "declaration": "private static final String unsummon = \"Unsummon\";"},
+    {
+      "lines": [23, 23],
+      "name": "cruelUltimatum",
+      "type": "String",
+      "value": "Cruel Ultimatum",
+      "declaration": "private static final String cruelUltimatum = \"Cruel Ultimatum\";"
+    },
+    {"lines": [24, 24], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [25, 25],
+      "name": "chaplainsBlessing",
+      "type": "String",
+      "value": "Chaplain's Blessing",
+      "declaration": "private static final String chaplainsBlessing = \"Chaplain's Blessing\";"
+    },
+    {
+      "lines": [33, 33],
+      "name": "pullFromEternity",
+      "type": "String",
+      "value": "Pull from Eternity",
+      "declaration": "private static final String pullFromEternity = \"Pull from Eternity\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

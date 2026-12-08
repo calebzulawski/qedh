@@ -1,0 +1,239 @@
+{
+  "class": "org.mage.test.cards.single._40k.TheRedTerrorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/_40k/TheRedTerrorTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTriggerCombatSimple",
+      "lines": [59, 71],
+      "steps": [
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "terror"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding terror"
+    },
+    {
+      "name": "testNoTriggerCombatNonRed",
+      "lines": [73, 86],
+      "steps": [
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "vanguard"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding terror"
+    },
+    {
+      "name": "testTriggerCombatRed",
+      "lines": [88, 101],
+      "steps": [
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "earthElemental"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding terror"
+    },
+    {
+      "name": "testDoubleTriggerCombatRed",
+      "lines": [103, 121],
+      "steps": [
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "terror"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "vanguard"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "earthElemental"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "<i>Advanced Species</i>"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 2 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding terror"
+    },
+    {
+      "name": "testNoTriggerNonRedBlockedByRed",
+      "lines": [123, 140],
+      "steps": [
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "vanguard"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "vanguard"}, "with": {"ref": "earthElemental"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "earthElemental"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding terror"
+    },
+    {
+      "name": "testTriggerRedBlockedByRed",
+      "lines": [142, 159],
+      "steps": [
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "earthElemental"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "earthElemental"}, "with": {"ref": "earthElemental"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "earthElemental"}, 4]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "earthElemental"}, 4]}
+      ],
+      "skip": "Requires the scripted card binding terror"
+    },
+    {
+      "name": "testTriggerPyroclasm",
+      "lines": [161, 181],
+      "steps": [
+        {"give": {"ref": "pyroclasm"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "vanguard"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pyroclasm"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "earthElemental"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "terror"}, 2]},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "vanguard"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "earthElemental"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding pyroclasm"
+    },
+    {
+      "name": "testTriggerBoltFace",
+      "lines": [183, 197],
+      "steps": [
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testTriggerBoltCreature",
+      "lines": [199, 214],
+      "steps": [
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "earthElemental"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "earthElemental"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "earthElemental"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testDoubleTriggerDuelTwoRed",
+      "lines": [216, 232],
+      "steps": [
+        {"give": {"ref": "duel"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "duel"}, "options": [{"expression": "terror + \"^\" + piker"}]},
+        {"player": "Alice", "choose": "<i>Advanced Species</i>"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding duel"
+    },
+    {
+      "name": "testTripleTriggerFieryConfluence",
+      "lines": [234, 253],
+      "steps": [
+        {"give": {"ref": "confluence"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "terror"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "confluence"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "choose": "<i>Advanced Species</i>", "times": 2},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "terror"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 3"}}
+      ],
+      "skip": "Requires the scripted card binding confluence"
+    }
+  ],
+  "base": "public class TheRedTerrorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "terror",
+      "type": "String",
+      "value": "The Red Terror",
+      "declaration": "private static final String terror = \"The Red Terror\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "vanguard",
+      "type": "String",
+      "value": "Elite Vanguard",
+      "declaration": "private static final String vanguard = \"Elite Vanguard\";"
+    },
+    {"lines": [29, 29], "name": "piker", "type": "String", "value": "Goblin Piker", "declaration": "private static final String piker = \"Goblin Piker\";"},
+    {
+      "lines": [33, 33],
+      "name": "earthElemental",
+      "type": "String",
+      "value": "Earth Elemental",
+      "declaration": "private static final String earthElemental = \"Earth Elemental\";"
+    },
+    {"lines": [38, 38], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {"lines": [44, 44], "name": "duel", "type": "String", "value": "Rivals' Duel", "declaration": "private static final String duel = \"Rivals' Duel\";"},
+    {"lines": [48, 48], "name": "pyroclasm", "type": "String", "value": "Pyroclasm", "declaration": "private static final String pyroclasm = \"Pyroclasm\";"},
+    {
+      "lines": [57, 57],
+      "name": "confluence",
+      "type": "String",
+      "value": "Fiery Confluence",
+      "declaration": "private static final String confluence = \"Fiery Confluence\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

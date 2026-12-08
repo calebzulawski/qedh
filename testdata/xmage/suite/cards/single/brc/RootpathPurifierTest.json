@@ -1,0 +1,171 @@
+{
+  "class": "org.mage.test.cards.single.brc.RootpathPurifierTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/brc/RootpathPurifierTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSearchToBattlefield",
+      "lines": [52, 69],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "purifier"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "growth"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tree"}, "to": "Alice", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"ref": "tree"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "growth"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "tree"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "purifier"}, "equals": 1},
+        {"check": "checkSupertypes", "arguments": []}
+      ],
+      "skip": "Requires the scripted card binding purifier"
+    },
+    {
+      "name": "testSearchToHand",
+      "lines": [71, 96],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "purifier"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lay"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tree"}, "to": "Alice", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"ref": "tree"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lay"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "tree"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "purifier"}, "equals": 1},
+        {"check": "checkSupertypes", "arguments": []},
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getCards", "on": {"read": "getHand", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+                "args": []
+              },
+              "args": [
+                {"parameters": "card", "do": [{"call": "equals", "on": {"ref": "tree"}, "arguments": [{"read": "getName", "on": {"ref": "card"}, "args": []}]}]}
+              ]
+            },
+            "args": [
+              {"parameters": "card", "do": [{"call": "isBasic", "on": {"ref": "card"}, "arguments": [{"ref": "currentGame"}]}]}
+            ]
+          },
+          "equals": true,
+          "message": {"expression": "tree + \" should not be basic in hand\""}
+        }
+      ],
+      "skip": "Requires the scripted card binding purifier"
+    },
+    {
+      "name": "testRemove",
+      "lines": [98, 122],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "purifier"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tree"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "purifier"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "purifier"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "purifier"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "murder"}, "equals": 1},
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getCards", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+                "args": []
+              },
+              "args": [
+                {"parameters": "card", "do": [{"call": "equals", "on": {"ref": "tree"}, "arguments": [{"read": "getName", "on": {"ref": "card"}, "args": []}]}]}
+              ]
+            },
+            "args": [
+              {"parameters": "card", "do": [{"call": "isBasic", "on": {"ref": "card"}, "arguments": [{"ref": "currentGame"}]}]}
+            ]
+          },
+          "equals": true,
+          "message": {"expression": "tree + \" should not be basic\""}
+        }
+      ],
+      "skip": "Requires the scripted card binding purifier"
+    }
+  ],
+  "base": "public class RootpathPurifierTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "purifier",
+      "type": "String",
+      "value": "Rootpath Purifier",
+      "declaration": "private static final String purifier = \"Rootpath Purifier\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "growth",
+      "type": "String",
+      "value": "Rampant Growth",
+      "declaration": "private static final String growth = \"Rampant Growth\";"
+    },
+    {"lines": [18, 18], "name": "lay", "type": "String", "value": "Lay of the Land", "declaration": "private static final String lay = \"Lay of the Land\";"},
+    {"lines": [19, 19], "name": "tree", "type": "String", "value": "Tree of Tales", "declaration": "private static final String tree = \"Tree of Tales\";"},
+    {"lines": [20, 20], "name": "murder", "type": "String", "value": "Murder", "declaration": "private static final String murder = \"Murder\";"},
+    {
+      "helper": "private void checkSupertypes()",
+      "lines": [22, 36],
+      "steps": [
+        {
+          "expect": {
+            "read": "allMatch",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getCards", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+                "args": []
+              },
+              "args": [
+                {"parameters": "card", "do": [{"call": "isLand", "on": {"ref": "card"}, "arguments": [{"ref": "currentGame"}]}]}
+              ]
+            },
+            "args": [
+              {"parameters": "card", "do": [{"call": "isBasic", "on": {"ref": "card"}, "arguments": [{"ref": "currentGame"}]}]}
+            ]
+          },
+          "equals": true,
+          "message": "All lands in library should be basic"
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getActivePermanents(\n                StaticFilters.FILTER_CONTROLLED_PERMANENT_LAND, playerA.getId(), currentGame\n        ))",
+            {
+              "do": [
+                {
+                  "expect": {"read": "isBasic", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]},
+                  "equals": true,
+                  "message": {"expression": "permanent.getName() + \" should be basic\""}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

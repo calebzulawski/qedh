@@ -1,0 +1,164 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.SpectacleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/SpectacleTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithoutSpectacleBasic",
+      "lines": [14, 33],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "1+4"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Spikewheel Acrobat", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast with Spectacle yet",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Spikewheel Acrobat with spectacle",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can cast with Spectacle",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Spikewheel Acrobat with spectacle",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spikewheel Acrobat"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spikewheel Acrobat", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "1+4"}]}
+      ],
+      "skip": "Missing card definition: Spikewheel Acrobat"
+    },
+    {
+      "name": "testWithoutSpectacleTriggerAfterDamage",
+      "lines": [35, 57],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Rafter Demon", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rafter Demon"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rafter Demon", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Badlands", true, 5]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "testWithSpectacle",
+      "lines": [59, 76],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Spikewheel Acrobat", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spikewheel Acrobat with spectacle"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spikewheel Acrobat", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 4]},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Spikewheel Acrobat"
+    },
+    {
+      "name": "testRafterDemonCopyClone",
+      "lines": [78, 117],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Rafter Demon", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Darksteel Relic", "to": "Bob", "in": "hand", "count": 5},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rafter Demon with spectacle"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major"},
+        {"player": "Alice", "chooseTarget": "Rafter Demon"},
+        {"player": "Bob", "chooseTarget": "Darksteel Relic", "times": 2},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "Discard x2", "arguments": [{"player": "Bob"}, "Darksteel Relic", 2]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "Rafter Demon x2", "arguments": [{"player": "Alice"}, "Rafter Demon", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Rafter Demon"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 2},
+        {"expectCount": "hand", "player": "Bob", "card": "Darksteel Relic", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rafter Demon", "equals": 3},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "SnapcasterMageWithSpectacle",
+      "lines": [119, 149],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3+2+2"}},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Skewer the Critics", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Pyretic Ritual", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Skewer the Critics", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Skewer the Critics"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "No flashback with Spectacle available",
+          "arguments": [
+            {"player": "Alice"},
+            "Flashback",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Pyretic Ritual", "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20-3-3"}},
+        {"assert": "assertTappedCount", "arguments": ["Volcanic Island", true, {"expression": "3+2+2"}]},
+        {"expectCount": "exile", "card": "Skewer the Critics", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    }
+  ],
+  "base": "public class SpectacleTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.restriction.CanBlockOnlyFlyingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/restriction/CanBlockOnlyFlyingTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCannotBlockCreatureWithoutFlying",
+      "lines": [28, 46],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Vaporkin", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Silvercoat Lion", "with": "Vaporkin"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vaporkin", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Vaporkin"
+    },
+    {
+      "name": "testCanBlockCreatureWithFlying",
+      "lines": [52, 70],
+      "steps": [
+        {"give": "Wingsteed Rider", "to": "Alice", "in": "battlefield"},
+        {"give": "Vaporkin", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Wingsteed Rider"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Wingsteed Rider", "with": "Vaporkin"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wingsteed Rider", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vaporkin", "equals": 0},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Wingsteed Rider"
+    },
+    {
+      "name": "testCantBlockFlyerAfterLosingFlying",
+      "lines": [76, 94],
+      "steps": [
+        {"give": "Archetype of Imagination", "to": "Alice", "in": "battlefield"},
+        {"give": "Vaporkin", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": "Archetype of Imagination"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Archetype of Imagination", "with": "Vaporkin"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Archetype of Imagination", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vaporkin", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Archetype of Imagination"
+    },
+    {
+      "name": "testCanBlockCreatureWhichGainedFlying",
+      "lines": [100, 122],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Jump", "to": "Bob", "in": "hand"},
+        {"give": "Vaporkin", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": "Jump", "target": "Silvercoat Lion"},
+        {"turn": 3, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Silvercoat Lion", "with": "Vaporkin"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vaporkin", "equals": 0}
+      ],
+      "skip": "Missing card definition: Jump"
+    }
+  ],
+  "base": "public class CanBlockOnlyFlyingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

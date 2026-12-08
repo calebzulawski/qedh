@@ -1,0 +1,157 @@
+{
+  "class": "org.mage.test.cards.single.frc.DackFaydenHelpingHandTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/frc/DackFaydenHelpingHandTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TwoCreatures_TwoOpponents",
+      "lines": [27, 53],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "dack"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dack"}},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": "PlayerC"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "dack"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding dack"
+    },
+    {
+      "name": "test_OneCreature_FewerThanOpponents",
+      "lines": [55, 78],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "dack"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dack"}},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "dack"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding dack"
+    },
+    {
+      "name": "test_Goaded_MustAttackOtherOpponent",
+      "lines": [80, 114],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "dack"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dack"}},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": "PlayerC"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "declare blockers"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Hill Giant", "equals": 1},
+        {"let": "hillGiant", "type": "Permanent", "value": {"permanent": "Hill Giant"}},
+        {
+          "expect": {"read": "contains", "on": {"read": "getGoadingPlayers", "on": {"ref": "hillGiant"}, "args": []}, "args": [{"idOf": {"player": "Alice"}}]},
+          "equals": true,
+          "message": "Hill Giant must be goaded by Player A"
+        },
+        {"expect": {"read": "isAttacking", "on": {"ref": "hillGiant"}, "args": []}, "equals": true, "message": "Hill Giant must be attacking"},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Hill Giant must attack Player B",
+            {"idOf": {"player": "Bob"}},
+            {"read": "getDefenderId", "on": {"read": "getCombat", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"ref": "hillGiant"}}]}
+          ]
+        },
+        {"let": "grizzlyBears", "type": "Permanent", "value": {"permanent": "Grizzly Bears"}},
+        {
+          "expect": {"read": "contains", "on": {"read": "getGoadingPlayers", "on": {"ref": "grizzlyBears"}, "args": []}, "args": [{"idOf": {"player": "Alice"}}]},
+          "equals": true,
+          "message": "Grizzly Bears must be goaded by Player A"
+        }
+      ],
+      "skip": "Requires the scripted card binding dack"
+    },
+    {
+      "name": "test_SameOpponentTwice_NotAllowed",
+      "lines": [116, 140],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "dack"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dack"}},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "expect": {
+                    "read": "startsWith",
+                    "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []},
+                    "args": ["Found wrong choice command (invalid target or miss skip command):\nPlayerB\n"]
+                  },
+                  "equals": true,
+                  "message": {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding dack"
+    }
+  ],
+  "base": "public class DackFaydenHelpingHandTest extends CardTestCommander3PlayersFFA",
+  "context": [
+    {
+      "lines": [25, 25],
+      "name": "dack",
+      "type": "String",
+      "value": "Dack Fayden, Helping Hand",
+      "declaration": "private static final String dack = \"Dack Fayden, Helping Hand\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander3PlayersFFA;"]
+}

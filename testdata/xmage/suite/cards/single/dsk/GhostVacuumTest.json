@@ -1,0 +1,176 @@
+{
+  "class": "org.mage.test.cards.single.dsk.GhostVacuumTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dsk/GhostVacuumTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReturnedCreature_TriggersWelcomingVampire",
+      "lines": [16, 41],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Welcoming Vampire", "to": "Alice", "in": "battlefield"},
+        {"give": "Spectral Snatcher", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Spectral Snatcher"]},
+        {"turn": 3, "at": "upkeep", "check": "checkHandCount", "label": "before returning Spectral Snatcher", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Spectral Snatcher", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Spectral Snatcher", {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertSubtype", "arguments": ["Spectral Snatcher", {"expression": "SubType.SPIRIT"}]},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    },
+    {
+      "name": "test_ReturnedMultipleCreaturesIncludingDoubleFaced_TriggersSigilCaptain",
+      "lines": [43, 76],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Sigil Captain", "to": "Alice", "in": "battlefield"},
+        {"give": "Spectral Snatcher", "to": "Bob", "in": "graveyard"},
+        {"give": "Bloodline Keeper", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Spectral Snatcher"]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Bloodline Keeper"]},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": "Whenever a creature you control enters"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Spectral Snatcher", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Spectral Snatcher", {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Spectral Snatcher", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertSubtype", "arguments": ["Spectral Snatcher", {"expression": "SubType.SPIRIT"}]},
+        {"expectStats": "Bloodline Keeper", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Bloodline Keeper", {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Bloodline Keeper", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertSubtype", "arguments": ["Bloodline Keeper", {"expression": "SubType.SPIRIT"}]},
+        {"assert": "assertSubtype", "arguments": ["Bloodline Keeper", {"expression": "SubType.VAMPIRE"}]}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    },
+    {
+      "name": "test_PreventedEntryByWormsOfTheEarth_LaterEntryIsNotSpirit",
+      "lines": [78, 121],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Disenchant", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Oblivion Sower", "to": "Alice", "in": "hand"},
+        {"give": "Worms of the Earth", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Dryad Arbor", "to": "Bob", "in": "graveyard"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Dryad Arbor"]},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Worms of the Earth"},
+        {"player": "Bob", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Worms of the Earth prevents Dryad Arbor from entering",
+          "arguments": [
+            {"player": "Alice"},
+            "Dryad Arbor",
+            0
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Disenchant", "target": "Worms of the Earth"},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Oblivion Sower"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Dryad Arbor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dryad Arbor", "equals": 1},
+        {"assert": "assertNotSubtype", "arguments": ["Dryad Arbor", {"expression": "SubType.SPIRIT"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Dryad Arbor", {"expression": "CounterType.FLYING"}, 0]}
+      ],
+      "skip": "Missing card definition: Ghost Vacuum"
+    },
+    {
+      "name": "test_ReturnedWithDevourAndLivingConundrumUnderFervor_GetsGhostVacuumBaseStats",
+      "lines": [123, 165],
+      "annotations": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "upstreamIgnore": ["@Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Fervor", "to": "Alice", "in": "battlefield"},
+        {"give": "Sigil Captain", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Gluttonous Slime", "to": "Bob", "in": "graveyard"},
+        {"give": "Living Conundrum", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Gluttonous Slime"]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Living Conundrum"]},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {
+          "turn": 5,
+          "at": "beginning of combat",
+          "check": "checkLibraryCount",
+          "label": "empty library enables Living Conundrum static ability",
+          "arguments": [
+            {"player": "Alice"},
+            "Mountain",
+            0
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Living Conundrum", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "1 + 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Living Conundrum", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Living Conundrum", {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertSubtype", "arguments": ["Living Conundrum", {"expression": "SubType.SPIRIT"}]},
+        {"expectStats": "Gluttonous Slime", "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "1 + 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Gluttonous Slime", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertSubtype", "arguments": ["Gluttonous Slime", {"expression": "SubType.SPIRIT"}]},
+        {"expectCount": "library", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"TODO: enable after blood moon problem fix, see #16899 and #4202\")"
+    },
+    {
+      "name": "test_BlinkedReturnedCreature_LosesSpiritAndBaseStats",
+      "lines": [167, 193],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hill Giant", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Hill Giant"]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"turn": 3, "at": "beginning of combat", "check": "checkPT", "label": "returned as 1/1", "arguments": [{"player": "Alice"}, "Hill Giant", 1, 1]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Hill Giant", "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertNotSubtype", "arguments": ["Hill Giant", {"expression": "SubType.SPIRIT"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.FLYING"}, 0]}
+      ],
+      "skip": "Missing card definition: Ghost Vacuum"
+    }
+  ],
+  "base": "public class GhostVacuumTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

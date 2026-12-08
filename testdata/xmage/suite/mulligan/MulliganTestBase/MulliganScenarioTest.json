@@ -1,0 +1,143 @@
+{
+  "class": "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/mulligan/MulliganTestBase.java"
+  },
+  "tests": [],
+  "base": "static class MulliganScenarioTest",
+  "context": [
+    {"lines": [37, 37], "name": "mulliganType", "type": "MulliganType", "declaration": "private final MulliganType mulliganType;"},
+    {"lines": [38, 38], "name": "freeMulligans", "type": "int", "declaration": "private final int freeMulligans;"},
+    {
+      "lines": [39, 39],
+      "name": "steps",
+      "type": "List<Step>",
+      "value": {"expression": "new ArrayList<>()"},
+      "declaration": "private final List<Step> steps = new ArrayList<>();"
+    },
+    {"lines": [41, 41], "name": "player1", "type": "MulliganStubPlayer", "declaration": "private MulliganStubPlayer player1;"},
+    {
+      "helper": "public MulliganScenarioTest(MulliganType mulliganType, int freeMulligans)",
+      "lines": [43, 46],
+      "steps": [
+        {"upstream": "assignment_expression", "source": "this.mulliganType = mulliganType"},
+        {"upstream": "assignment_expression", "source": "this.freeMulligans = freeMulligans"}
+      ]
+    },
+    {
+      "helper": "public void mulligan(MulliganStep step)",
+      "lines": [48, 50],
+      "steps": [
+        {"call": "add", "on": {"ref": "steps"}, "arguments": [{"ref": "step"}]}
+      ]
+    },
+    {"helper": "public void scry(ScryStep step)", "lines": [52, 54], "steps": [{"call": "add", "on": {"ref": "steps"}, "arguments": [{"ref": "step"}]}]},
+    {
+      "helper": "public void discardBottom(DiscardBottomStep step)",
+      "lines": [56, 58],
+      "steps": [
+        {"call": "add", "on": {"ref": "steps"}, "arguments": [{"ref": "step"}]}
+      ]
+    },
+    {
+      "helper": "public void run(Runnable callback)",
+      "lines": [60, 91],
+      "steps": [
+        {"let": "mulligan", "type": "Mulligan", "value": {"read": "getMulligan", "on": {"ref": "mulliganType"}, "args": [{"ref": "freeMulligans"}]}},
+        {
+          "let": "game",
+          "type": "Game",
+          "value": {
+            "expression": "new TwoPlayerDuel(LEFT, ONE, mulligan, 60, 20, 7) {\n                @Override\n                public void fireStatusEvent(String message, boolean withTime, boolean withTurnInfo) {\n                    super.fireStatusEvent(message, withTime, withTurnInfo);\n                }\n\n                @Override\n                protected void play(UUID nextPlayerId) {\n                }\n            }"
+          }
+        },
+        {"let": "options", "type": "GameOptions", "value": {"expression": "new GameOptions()"}},
+        {"upstream": "assignment_expression", "source": "options.skipInitShuffling = true"},
+        {"call": "setGameOptions", "on": {"ref": "game"}, "arguments": [{"ref": "options"}]},
+        {"upstream": "assignment_expression", "source": "this.player1 = new MulliganStubPlayer(\"p1\", ONE)"},
+        {"call": "setSteps", "on": {"ref": "player1"}, "arguments": [{"ref": "steps"}]},
+        {"let": "deck1", "type": "Deck", "value": {"read": "generateDeck", "args": [{"idOf": {"ref": "player1"}}, 40]}},
+        {"call": "loadCards", "on": {"ref": "game"}, "arguments": [{"read": "getCards", "on": {"ref": "deck1"}, "args": []}, {"idOf": {"ref": "player1"}}]},
+        {"call": "addPlayer", "on": {"ref": "game"}, "arguments": [{"ref": "player1"}, {"ref": "deck1"}]},
+        {"let": "player2", "type": "MulliganStubPlayer", "value": {"expression": "new MulliganStubPlayer(\"p2\", ONE)"}},
+        {"let": "deck2", "type": "Deck", "value": {"read": "generateDeck", "args": [{"idOf": {"ref": "player2"}}, 40]}},
+        {"call": "loadCards", "on": {"ref": "game"}, "arguments": [{"read": "getCards", "on": {"ref": "deck2"}, "args": []}, {"idOf": {"ref": "player2"}}]},
+        {"call": "addPlayer", "on": {"ref": "game"}, "arguments": [{"ref": "player2"}, {"ref": "deck2"}]},
+        {"call": "start", "on": {"ref": "game"}, "arguments": [{"idOf": {"ref": "player1"}}]},
+        {"call": "assertStepsComplete", "on": {"ref": "player1"}, "arguments": []},
+        {"call": "run", "on": {"ref": "callback"}, "arguments": []}
+      ]
+    },
+    {
+      "helper": "public Set<UUID> getHand()",
+      "lines": [93, 96],
+      "steps": [
+        {"check": "checkState", "arguments": [{"expression": "player1 != null"}]},
+        {"upstream": "return_statement", "source": "return unmodifiableSet(player1.getHand());"}
+      ]
+    },
+    {
+      "helper": "public List<UUID> getLibrary()",
+      "lines": [98, 101],
+      "steps": [
+        {"check": "checkState", "arguments": [{"expression": "player1 != null"}]},
+        {"upstream": "return_statement", "source": "return unmodifiableList(player1.getLibrary().getCardList());"}
+      ]
+    },
+    {
+      "helper": "public List<UUID> getNTopOfLibrary(int n)",
+      "lines": [103, 108],
+      "steps": [
+        {"check": "checkState", "arguments": [{"expression": "player1 != null"}]},
+        {"let": "library", "type": "List<UUID>", "value": {"read": "getLibrary", "args": []}},
+        {"check": "checkArgument", "arguments": [{"expression": "n <= library.size()"}]},
+        {"upstream": "return_statement", "source": "return unmodifiableList(library.subList(0, n));"}
+      ]
+    },
+    {
+      "helper": "public List<UUID> getNBottomOfLibrary(int n)",
+      "lines": [110, 115],
+      "steps": [
+        {"check": "checkState", "arguments": [{"expression": "player1 != null"}]},
+        {"let": "library", "type": "List<UUID>", "value": {"read": "getLibrary", "args": []}},
+        {"check": "checkArgument", "arguments": [{"expression": "n <= library.size()"}]},
+        {"upstream": "return_statement", "source": "return unmodifiableList(library.subList(library.size() - n, library.size()));"}
+      ]
+    },
+    {
+      "helper": "public List<UUID> getLibraryRangeSize(int start, int n)",
+      "lines": [118, 120],
+      "steps": [
+        {"upstream": "return_statement", "source": "return getLibraryRangeIndex(start, start + n);"}
+      ]
+    },
+    {
+      "helper": "public List<UUID> getLibraryRangeIndex(int start, int end)",
+      "lines": [122, 128],
+      "steps": [
+        {"check": "checkArgument", "arguments": [{"expression": "end >= start"}]},
+        {"check": "checkState", "arguments": [{"expression": "player1 != null"}]},
+        {"let": "library", "type": "List<UUID>", "value": {"read": "getLibrary", "args": []}},
+        {"check": "checkArgument", "arguments": [{"expression": "end <= library.size()"}]},
+        {"upstream": "return_statement", "source": "return unmodifiableList(library.subList(start, end));"}
+      ]
+    },
+    {
+      "helper": "public UUID getLibraryTopCard()",
+      "lines": [130, 132],
+      "steps": [
+        {"upstream": "return_statement", "source": "return getOnlyElement(getNTopOfLibrary(1));"}
+      ]
+    },
+    {
+      "helper": "public void assertSizes(int handSize, int librarySize)",
+      "lines": [134, 137],
+      "steps": [
+        {"assert": "assertEquals", "arguments": ["hand size", {"ref": "handSize"}, {"read": "size", "on": {"read": "getHand", "args": []}, "args": []}]},
+        {"assert": "assertEquals", "arguments": ["library size", {"ref": "librarySize"}, {"read": "size", "on": {"read": "getLibrary", "args": []}, "args": []}]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.HexproofTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/HexproofTest.java"
+  },
+  "tests": [
+    {
+      "name": "testOneTargetOneGainingHexproof",
+      "lines": [19, 41],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Elder of Laurels", "to": "Alice", "in": "battlefield"},
+        {"give": "Ranger's Guile", "to": "Alice", "in": "hand"},
+        {"give": "Into the Void", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Into the Void", "target": "Elder of Laurels"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Ranger's Guile", "target": "Elder of Laurels"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elder of Laurels", "equals": 1},
+        {"expectStats": "Elder of Laurels", "controller": "Alice", "power": 3, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Elder of Laurels",
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Elder of Laurels"
+    },
+    {
+      "name": "testTwoTargetsOneGainingHexproof",
+      "lines": [46, 69],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Elder of Laurels", "to": "Alice", "in": "battlefield"},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield"},
+        {"give": "Ranger's Guile", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Into the Void", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Into the Void", "target": "Elder of Laurels^Arbor Elf"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Ranger's Guile", "target": "Elder of Laurels"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elder of Laurels", "equals": 1},
+        {"expectStats": "Elder of Laurels", "controller": "Alice", "power": 3, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Elder of Laurels",
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arbor Elf", "equals": 0}
+      ],
+      "skip": "Missing card definition: Elder of Laurels"
+    },
+    {
+      "name": "testHexproofFromColorOpponentSpells",
+      "lines": [74, 92],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Murder", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Knight of Grace", "to": "Bob", "in": "battlefield"},
+        {"give": "Knight of Malice", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "target": "Knight of Malice"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "knight of grace", "arguments": [{"player": "Alice"}, "Cast Murder", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Knight of Grace", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Knight of Malice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Knight of Grace"
+    },
+    {
+      "name": "testHexproofFromColorOwnSpells",
+      "lines": [97, 109],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Knight of Grace", "to": "Alice", "in": "battlefield"},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "target": "Knight of Grace"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight of Grace", "equals": 0}
+      ],
+      "skip": "Missing card definition: Knight of Grace"
+    },
+    {
+      "name": "test_Human_CanTargetValid",
+      "lines": [111, 133],
+      "steps": [
+        {"give": "Liliana Vess", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Matter Reshaper", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Leyline of Sanctity", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Liliana Vess", {"expression": "CounterType.LOYALTY"}, {"expression": "5 + 1"}]}
+      ],
+      "skip": "Missing card definition: Liliana Vess"
+    },
+    {
+      "name": "test_Human_CantTargetInvalid",
+      "lines": [135, 162],
+      "steps": [
+        {"give": "Liliana Vess", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Matter Reshaper", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Leyline of Sanctity", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"setup good targets\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about bad targets, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Liliana Vess"
+    },
+    {
+      "name": "test_AI_MustTargetOnlyValid_1",
+      "lines": [164, 188],
+      "steps": [
+        {"give": "Liliana Vess", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Matter Reshaper", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Leyline of Sanctity", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Liliana Vess", {"expression": "CounterType.LOYALTY"}, {"expression": "5 - 2"}]}
+      ],
+      "skip": "Missing card definition: Liliana Vess"
+    },
+    {
+      "name": "test_AI_MustTargetOnlyValid_2",
+      "lines": [190, 218],
+      "steps": [
+        {"give": "Liliana Vess", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Matter Reshaper", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Veil of Summer", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Veil of Summer"},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Liliana Vess", {"expression": "CounterType.LOYALTY"}, {"expression": "5 - 2"}]}
+      ],
+      "skip": "Missing card definition: Liliana Vess"
+    },
+    {
+      "name": "test_AI_Logs",
+      "lines": [220, 232],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 * 3"}}
+      ],
+      "skip": "Requires upstream helper aiPlayStep"
+    },
+    {
+      "name": "test_RulesModificationForPlayers",
+      "lines": [234, 263],
+      "steps": [
+        {"give": "Peace Talks", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Peace Talks"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "after 1", "arguments": [{"player": "Bob"}, 20]},
+        {"call": "aiPlayStep", "arguments": [2, "first main", {"player": "Alice"}]},
+        {"turn": 2, "at": "second main", "check": "checkLife", "label": "after 2", "arguments": [{"player": "Bob"}, 20]},
+        {"call": "aiPlayStep", "arguments": [3, "first main", {"player": "Alice"}]},
+        {"turn": 3, "at": "second main", "check": "checkLife", "label": "after 3", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Peace Talks"
+    }
+  ],
+  "base": "public class HexproofTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

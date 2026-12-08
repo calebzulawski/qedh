@@ -1,0 +1,94 @@
+{
+  "class": "org.mage.test.cards.single.tmp.KnightOfDuskTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tmp/KnightOfDuskTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegular",
+      "lines": [17, 36],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "knight"}, "with": {"ref": "lion"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{B}{B}", "options": [{"ref": "lion"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "knight"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "lion"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "knight"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "testLeavesBattlefield",
+      "lines": [38, 59],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "knight"}, "with": {"ref": "lion"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{B}{B}", "options": [{"ref": "lion"}]},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "knight"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "knight"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "lion"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "knight"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding knight"
+    },
+    {
+      "name": "testLeavesBattlefieldReturns",
+      "lines": [61, 82],
+      "steps": [
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "knight"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "blink"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "knight"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "knight"}, "with": {"ref": "lion"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "{B}{B}", "options": [{"ref": "lion"}]},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": {"ref": "blink"}, "options": [{"ref": "knight"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "knight"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "lion"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "knight"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "lion"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Scrubland"
+    }
+  ],
+  "base": "public class KnightOfDuskTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [12, 12],
+      "name": "knight",
+      "type": "String",
+      "value": "Knight of Dusk",
+      "declaration": "private static final String knight = \"Knight of Dusk\";"
+    },
+    {"lines": [13, 13], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [14, 14], "name": "murder", "type": "String", "value": "Murder", "declaration": "private static final String murder = \"Murder\";"},
+    {
+      "lines": [15, 15],
+      "name": "blink",
+      "type": "String",
+      "value": "Momentary Blink",
+      "declaration": "private static final String blink = \"Momentary Blink\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,101 @@
+{
+  "class": "org.mage.test.commander.duel.CommanderReplaceEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/CommanderReplaceEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "castCommanderWithFlash",
+      "lines": [26, 50],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Phyrexian Rebirth", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daxos of Meletis"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phyrexian Rebirth"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Daxos of Meletis", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phyrexian Horror Token", "equals": 1},
+        {"expectStats": "Phyrexian Horror Token", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Phyrexian Rebirth"
+    },
+    {
+      "name": "saveCommanderWithGiftOfImmortality",
+      "lines": [52, 83],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Gift of Immortality", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Phyrexian Rebirth", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daxos of Meletis", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Immortality", "target": "Daxos of Meletis"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Phyrexian Rebirth"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phyrexian Horror Token", "equals": 1},
+        {"expectStats": "Phyrexian Horror Token", "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gift of Immortality", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gift of Immortality"
+    },
+    {
+      "name": "soulherderAndExiledCommanders",
+      "lines": [95, 125],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Soulherder", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daxos of Meletis"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Soulherder"},
+        {"player": "Alice", "chooseTarget": "Daxos of Meletis"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soulherder", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 1},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Daxos of Meletis", 0]},
+        {"expectStats": "Soulherder", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Soulherder"
+    },
+    {
+      "name": "soulherderAndDestroyedCommanders",
+      "lines": [127, 171],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Soulherder", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Farm // Market", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daxos of Meletis"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Soulherder"},
+        {"player": "Alice", "choose": false},
+        {"turn": 3, "player": "Alice", "attackWith": "Daxos of Meletis"},
+        {"turn": 3, "at": "declare blockers", "player": "Bob", "cast": "Farm", "target": "Daxos of Meletis"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 40},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soulherder", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Farm // Market", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Farm // Market", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 0},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Daxos of Meletis", 1]},
+        {"expectStats": "Soulherder", "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Soulherder"
+    }
+  ],
+  "base": "public class CommanderReplaceEffectTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

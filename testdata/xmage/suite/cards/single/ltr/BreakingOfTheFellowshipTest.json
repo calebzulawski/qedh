@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.single.ltr.BreakingOfTheFellowshipTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/BreakingOfTheFellowshipTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PossibleTargets",
+      "lines": [14, 42],
+      "steps": [
+        {"give": "Breaking of the Fellowship", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"give": "Spectral Bears", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": {"expression": "2 * 2"}},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no targets - can't cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Breaking of the Fellowship",
+            false
+          ]
+        },
+        {"turn": {"expression": "3 - 1"}, "at": "first main", "player": "Bob", "cast": "Grizzly Bears"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1 of 2 targets - can't cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Breaking of the Fellowship",
+            false
+          ]
+        },
+        {"turn": {"expression": "5 - 1"}, "at": "first main", "player": "Bob", "cast": "Spectral Bears"},
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2 of 2 targets - can cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Breaking of the Fellowship",
+            true
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Breaking of the Fellowship", "target": "Grizzly Bears^Spectral Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Spectral Bears", 2]}
+      ],
+      "skip": "Missing card definition: Breaking of the Fellowship"
+    },
+    {
+      "name": "test_Normal_AI",
+      "lines": [44, 61],
+      "steps": [
+        {"give": "Breaking of the Fellowship", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield"},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Breaking of the Fellowship"
+    },
+    {
+      "name": "test_Protection_AI",
+      "lines": [63, 82],
+      "steps": [
+        {"give": "Breaking of the Fellowship", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Lavinia of the Tenth", "to": "Bob", "in": "battlefield"},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Breaking of the Fellowship"
+    }
+  ],
+  "base": "public class BreakingOfTheFellowshipTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

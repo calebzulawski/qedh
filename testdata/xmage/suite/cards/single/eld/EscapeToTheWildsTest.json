@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.single.eld.EscapeToTheWildsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/eld/EscapeToTheWildsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MayPlayUntilEndOfYourNextTurn_AndAdditionalLand",
+      "lines": [13, 39],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Escape to the Wilds", "to": "Alice", "in": "hand"},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 1"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Escape to the Wilds"},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Forest"},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "opponent turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "end of your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "equals": 5}
+      ],
+      "skip": "Missing card definition: Escape to the Wilds"
+    }
+  ],
+  "base": "public class EscapeToTheWildsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

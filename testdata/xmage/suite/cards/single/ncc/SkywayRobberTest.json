@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.cards.single.ncc.SkywayRobberTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/SkywayRobberTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoOption",
+      "lines": [27, 41],
+      "steps": [
+        {"give": {"ref": "skywayRobber"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "graveyard", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"expression": "\"Cast \" + skywayRobber + \" with Escape\""}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "skywayRobber"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Mountain", "equals": 5},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding skywayRobber"
+    },
+    {
+      "name": "testCast",
+      "lines": [46, 62],
+      "steps": [
+        {"give": {"ref": "skywayRobber"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "graveyard", "count": 4},
+        {"give": "Sol Ring", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"expression": "\"Cast \" + skywayRobber + \" with Escape\""}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "skywayRobber"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Mountain", "equals": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Sol Ring"
+    }
+  ],
+  "base": "public class SkywayRobberTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "skywayRobber",
+      "type": "String",
+      "value": "Skyway Robber",
+      "declaration": "private static final String skywayRobber = \"Skyway Robber\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

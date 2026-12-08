@@ -1,0 +1,109 @@
+{
+  "class": "org.mage.test.cards.facedown.FaceDownDoubleFacedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/facedown/FaceDownDoubleFacedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TransformingDoubleFaced_StaysFaceUp",
+      "lines": [40, 52],
+      "steps": [
+        {"give": "Kessig Prowler", "to": "Alice", "in": "battlefield"},
+        {"call": "castIxidron", "arguments": [1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertOnlyBearFaceDown", "arguments": ["Kessig Prowler"]},
+        {"expectStats": "Kessig Prowler", "controller": "Alice", "power": 2, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Kessig Prowler"
+    },
+    {
+      "name": "test_ModalDoubleFaced_StaysFaceUp",
+      "lines": [54, 66],
+      "steps": [
+        {"give": "Kazandu Mammoth", "to": "Alice", "in": "battlefield"},
+        {"call": "castIxidron", "arguments": [1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertOnlyBearFaceDown", "arguments": ["Kazandu Mammoth"]},
+        {"expectStats": "Kazandu Mammoth", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Kazandu Mammoth"
+    },
+    {
+      "name": "test_Melded_StaysFaceUp",
+      "lines": [68, 82],
+      "steps": [
+        {"give": "Bruna, the Fading Light", "to": "Alice", "in": "battlefield"},
+        {"give": "Gisela, the Broken Blade", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Bruna, the Fading Light"},
+        {"call": "castIxidron", "arguments": [3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertOnlyBearFaceDown", "arguments": ["Brisela, Voice of Nightmares"]},
+        {"expectStats": "Brisela, Voice of Nightmares", "controller": "Alice", "power": 9, "toughness": 10}
+      ],
+      "skip": "Missing card definition: Bruna, the Fading Light"
+    },
+    {
+      "name": "test_MutatedOverDoubleFaced_StaysFaceUp",
+      "lines": [84, 102],
+      "steps": [
+        {"give": "Dreamtail Heron", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Kazandu Mammoth", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dreamtail Heron using Mutate", "target": "Kazandu Mammoth"},
+        {"player": "Alice", "choose": false},
+        {"call": "castIxidron", "arguments": [3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertOnlyBearFaceDown", "arguments": ["Dreamtail Heron"]},
+        {"expectStats": "Dreamtail Heron", "controller": "Alice", "power": 3, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Dreamtail Heron"
+    }
+  ],
+  "base": "public class FaceDownDoubleFacedTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "ixidron", "type": "String", "value": "Ixidron", "declaration": "private static final String ixidron = \"Ixidron\";"},
+    {"lines": [22, 22], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "helper": "private void castIxidron(int turn)",
+      "lines": [24, 30],
+      "steps": [
+        {"give": {"ref": "ixidron"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": {"ref": "turn"}, "at": "first main", "player": "Alice", "cast": {"ref": "ixidron"}}
+      ]
+    },
+    {
+      "helper": "private void assertOnlyBearFaceDown(String faceUpName)",
+      "lines": [32, 38],
+      "steps": [
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bear"}, "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "faceUpName"}, "equals": 1},
+        {"expectStats": {"ref": "ixidron"}, "controller": "Alice", "power": 1, "toughness": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

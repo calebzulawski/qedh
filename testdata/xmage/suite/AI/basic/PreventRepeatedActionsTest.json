@@ -1,0 +1,47 @@
+{
+  "class": "org.mage.test.AI.basic.PreventRepeatedActionsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/PreventRepeatedActionsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BasaltMonolith_1",
+      "lines": [53, 69],
+      "steps": [
+        {"give": "Phyrexian Vault", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Basalt Monolith", "to": "Alice", "in": "battlefield", "count": 1, "tapped": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Vault", "equals": 1},
+        {"expectTapped": "Basalt Monolith", "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Plains", false, 3]}
+      ],
+      "skip": "Missing card definition: Phyrexian Vault"
+    },
+    {
+      "name": "test_KiorasFollower",
+      "lines": [98, 118],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2, "tapped": true},
+        {"give": "Kiora's Follower", "to": "Alice", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": "Kiora's Follower", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"call": "blockSkip", "arguments": [2, {"player": "Alice"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kiora's Follower", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 2},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectTapped": "Kiora's Follower", "equals": false}
+      ],
+      "skip": "Missing card definition: Kiora's Follower"
+    }
+  ],
+  "base": "public class PreventRepeatedActionsTest extends CardTestPlayerBaseAI",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseAI;"]
+}

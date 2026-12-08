@@ -1,0 +1,288 @@
+{
+  "class": "org.mage.test.cards.triggers.ExpendTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/ExpendTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Expend4_OnPayingSingleSpell_4Mana_Trigger",
+      "lines": [33, 47],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Axebane Beast", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Axebane Beast"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Axebane Beast"
+    },
+    {
+      "name": "test_Expend4_OnPayingSingleSpell_5Mana_Trigger",
+      "lines": [49, 63],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Blanchwood Treefolk", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blanchwood Treefolk"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Blanchwood Treefolk"
+    },
+    {
+      "name": "test_Expend4_OnPayingSingleSpell_3Mana_NoTrigger",
+      "lines": [65, 79],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Alpine Grizzly", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alpine Grizzly"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding mentor"
+    },
+    {
+      "name": "test_CaresAboutYouSpendingMana",
+      "lines": [81, 95],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Cloaked Siren", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Cloaked Siren"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Cloaked Siren"
+    },
+    {
+      "name": "test_RememberManaSpentBefore_Trigger",
+      "lines": [97, 112],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "hand"},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mentor"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_RememberManaSpentBefore_NoTrigger",
+      "lines": [114, 130],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "hand"},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Axebane Beast", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Axebane Beast", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mentor"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Axebane Beast"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_ActivatedAbility_NoTrigger",
+      "lines": [132, 146],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Devkarin Dissident", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{G}: "},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Devkarin Dissident"
+    },
+    {
+      "name": "test_JustTappingForMana_NoTrigger",
+      "lines": [148, 161],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding mentor"
+    },
+    {
+      "name": "test_CastAdventure_Trigger",
+      "lines": [163, 178],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Flaxen Intruder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Welcome Home"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bear Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Flaxen Intruder"
+    },
+    {
+      "name": "test_Kick_Trigger",
+      "lines": [180, 196],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Gnarlid Colony", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gnarlid Colony"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Gnarlid Colony", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Gnarlid Colony"
+    },
+    {
+      "name": "test_Cycling_NoTrigger",
+      "lines": [198, 213],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Stir the Sands", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cycling {3}{B}"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Stir the Sands"
+    },
+    {
+      "name": "test_Expend4_XSpell_4_Trigger",
+      "lines": [215, 231],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Endless One", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Endless One"},
+        {"player": "Alice", "choose": "X=4"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Endless One", {"expression": "CounterType.P1P1"}, 4]}
+      ],
+      "skip": "Missing card definition: Endless One"
+    },
+    {
+      "name": "test_Expend4_XSpell_3_NoTrigger",
+      "lines": [233, 249],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Endless One", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Endless One"},
+        {"player": "Alice", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Endless One", {"expression": "CounterType.P1P1"}, 3]}
+      ],
+      "skip": "Missing card definition: Endless One"
+    },
+    {
+      "name": "test_OneTriggerEachTurn",
+      "lines": [251, 266],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Axebane Beast", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Axebane Beast"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Axebane Beast"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mentor"}, {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Axebane Beast"
+    },
+    {
+      "name": "test_Expend8_Cast8Drop_Trigger",
+      "lines": [268, 288],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "muerra"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Scaled Wurm", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "X=0"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scaled Wurm"},
+        {"player": "Alice", "choose": "Whenever you expend 8"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}}
+      ],
+      "skip": "Missing card definition: Scaled Wurm"
+    },
+    {
+      "name": "test_Expend8_Cast7Drop_NoTrigger",
+      "lines": [290, 308],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "muerra"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Axebane Beast", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "X=0"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Axebane Beast"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}}
+      ],
+      "skip": "Missing card definition: Axebane Beast"
+    }
+  ],
+  "base": "public class ExpendTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "mentor",
+      "type": "String",
+      "value": "Wandertale Mentor",
+      "declaration": "private static final String mentor = \"Wandertale Mentor\";"
+    },
+    {
+      "lines": [31, 31],
+      "name": "muerra",
+      "type": "String",
+      "value": "Muerra, Trash Tactician",
+      "declaration": "private static final String muerra = \"Muerra, Trash Tactician\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

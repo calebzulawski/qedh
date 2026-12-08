@@ -1,0 +1,136 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.OfferingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/OfferingTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OfferRatDecreaseCC",
+      "lines": [12, 31],
+      "steps": [
+        {"let": "kurosTaken", "type": "String", "value": "Kuro's Taken"},
+        {"give": {"ref": "nezumiPatron"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "kurosTaken"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nezumiPatron"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "kurosTaken"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "kurosTaken"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nezumiPatron"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 5]}
+      ],
+      "skip": "Requires the scripted card binding nezumiPatron"
+    },
+    {
+      "name": "test_DontOfferRatNotDecreaseCC",
+      "lines": [33, 52],
+      "steps": [
+        {"let": "kurosTaken", "type": "String", "value": "Kuro's Taken"},
+        {"give": {"ref": "nezumiPatron"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "kurosTaken"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nezumiPatron"}},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kurosTaken"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nezumiPatron"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 7]}
+      ],
+      "skip": "Requires the scripted card binding nezumiPatron"
+    },
+    {
+      "name": "test_CastWithMinimalMana",
+      "lines": [54, 75],
+      "steps": [
+        {"let": "patron", "type": "String", "value": "Patron of the Akki"},
+        {"give": {"ref": "patron"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Akki Drillmaster", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "patron"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Akki Drillmaster"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "patron"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Akki Drillmaster", "equals": 1}
+      ],
+      "skip": "Missing card definition: Akki Drillmaster"
+    },
+    {
+      "name": "test_CastWithBorosRecruit",
+      "lines": [78, 101],
+      "steps": [
+        {"let": "patron", "type": "String", "value": "Patron of the Akki"},
+        {"give": {"ref": "patron"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Boros Recruit", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "patron"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Boros Recruit"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "patron"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Boros Recruit", "equals": 1}
+      ],
+      "skip": "Missing card definition: Boros Recruit"
+    },
+    {
+      "name": "test_CastWithMultipleOptions",
+      "lines": [103, 128],
+      "steps": [
+        {"let": "patron", "type": "String", "value": "Patron of the Akki"},
+        {"give": {"ref": "patron"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Boros Recruit", "to": "Alice", "in": "battlefield"},
+        {"give": "Akki Drillmaster", "to": "Alice", "in": "battlefield"},
+        {"give": "Boggart Ram-Gang", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "patron"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Boggart Ram-Gang"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "patron"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Boggart Ram-Gang", "equals": 1}
+      ],
+      "skip": "Missing card definition: Boros Recruit"
+    },
+    {
+      "name": "test_SacrificeLand",
+      "lines": [130, 148],
+      "steps": [
+        {"give": "Blast-Furnace Hellkite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Ancient Den", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blast-Furnace Hellkite"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Ancient Den"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Blast-Furnace Hellkite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Blast-Furnace Hellkite"
+    }
+  ],
+  "base": "public class OfferingTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [10, 10],
+      "name": "nezumiPatron",
+      "type": "String",
+      "value": "Patron of the Nezumi",
+      "declaration": "private static final String nezumiPatron = \"Patron of the Nezumi\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

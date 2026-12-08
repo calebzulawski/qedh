@@ -1,0 +1,52 @@
+{
+  "class": "org.mage.test.cards.single.msc.MarvelBoyNohVarrTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/MarvelBoyNohVarrTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PowerUpActivated_Counter",
+      "lines": [22, 38],
+      "steps": [
+        {"give": {"ref": "marvelBoy"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Brave Brawler", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Power-up &mdash; {4}{W}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "marvelBoy"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Brave Brawler", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Brave Brawler"
+    },
+    {
+      "name": "test_OtherAbilityActivated_NoCounter",
+      "lines": [40, 54],
+      "steps": [
+        {"give": {"ref": "marvelBoy"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "marvelBoy"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding marvelBoy"
+    }
+  ],
+  "base": "public class MarvelBoyNohVarrTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "marvelBoy",
+      "type": "String",
+      "value": "Marvel Boy, Noh-Varr",
+      "declaration": "private static final String marvelBoy = \"Marvel Boy, Noh-Varr\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

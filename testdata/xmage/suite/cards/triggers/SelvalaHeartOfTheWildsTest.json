@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.triggers.SelvalaHeartOfTheWildsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/SelvalaHeartOfTheWildsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoTriggerOnLowerPower",
+      "lines": [18, 42],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Selvala, Heart of the Wilds", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {"give": "Shivan Dragon", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blinking Spirit", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Nightmare", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Selvala, Heart of the Wilds"
+    },
+    {
+      "name": "test_TriggerOnBigBoosted",
+      "lines": [48, 89],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Selvala, Heart of the Wilds", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {"give": "Shivan Dragon", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blinking Spirit", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Nightmare", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "must have etb", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "must have etb", "arguments": [{"player": "Alice"}, "Whenever another creature", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "options": ["Memnite", "Whenever another creature"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "options": ["Memnite", "Whenever another creature"]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "must have etb + boost spells", "arguments": [{"player": "Alice"}, 3]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 7, "toughness": 7},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 1}
+      ],
+      "skip": "Missing card definition: Selvala, Heart of the Wilds"
+    }
+  ],
+  "base": "public class SelvalaHeartOfTheWildsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

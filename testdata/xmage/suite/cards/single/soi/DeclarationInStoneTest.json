@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.soi.DeclarationInStoneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/soi/DeclarationInStoneTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileNonToken_NameShared_ExilesMultiple",
+      "lines": [14, 45],
+      "steps": [
+        {"let": "dStone", "type": "String", "value": "Declaration in Stone"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"let": "hGiant", "type": "String", "value": "Hill Giant"},
+        {"let": "erdwal", "type": "String", "value": "Erdwal Illuminator"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "hGiant"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "erdwal"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "erdwal"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dStone"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dStone"}, "options": [{"ref": "memnite"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "dStone"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "hGiant"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "memnite"}, "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "memnite"}, "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Clue Token", "equals": {"expression": "3 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding memnite"
+    },
+    {
+      "name": "testExileToken_NameShared_ExilesMultipleNoCluesFromTokensExiled",
+      "lines": [47, 79],
+      "steps": [
+        {"let": "dStone", "type": "String", "value": "Declaration in Stone"},
+        {"let": "gTitan", "type": "String", "value": "Grave Titan"},
+        {"give": {"ref": "gTitan"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "dStone"}, "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "gTitan"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "dStone"}, "target": "Zombie Token"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "dStone"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "gTitan"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding gTitan"
+    }
+  ],
+  "base": "public class DeclarationInStoneTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

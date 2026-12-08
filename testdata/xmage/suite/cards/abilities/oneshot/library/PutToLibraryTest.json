@@ -1,0 +1,64 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.library.PutToLibraryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/library/PutToLibraryTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPutSecondFromTop",
+      "lines": [48, 73],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Oust", "to": "Alice", "in": "hand"},
+        {"give": "Dread Wanderer", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Oust", "target": "Dread Wanderer"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Oust", "equals": 1},
+        {"expectCount": "library", "player": "Bob", "card": "Dread Wanderer", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 23},
+        {"let": "cardArray", "type": "ArrayList<Card>", "value": {"expression": "new ArrayList<>(playerB.getLibrary().getCards(currentGame))"}},
+        {"expect": {"expression": "cardArray.size() > 1"}, "equals": true, "message": "Library has no cards but should have"},
+        {"let": "secondCard", "type": "Card", "value": {"read": "get", "on": {"ref": "cardArray"}, "args": [1]}},
+        {
+          "expect": {"expression": "secondCard != null && secondCard.getName().equals(\"Dread Wanderer\")"},
+          "equals": true,
+          "message": "Second card from top should be Dread Wanderer, but it isn't"
+        }
+      ],
+      "skip": "Missing card definition: Oust"
+    },
+    {
+      "name": "testUnexpectedlyAbsent",
+      "lines": [76, 105],
+      "steps": [
+        {"give": "Skyrider Patrol", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Unexpectedly Absent", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Unexpectedly Absent", "target": "Skyrider Patrol"},
+        {"player": "Bob", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unexpectedly Absent", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Skyrider Patrol", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "card": "Skyrider Patrol", "equals": 1},
+        {"let": "cardArray", "type": "ArrayList<Card>", "value": {"expression": "new ArrayList<>(playerA.getLibrary().getCards(currentGame))"}},
+        {"expect": {"expression": "cardArray.size() > 3"}, "equals": true, "message": "Library has no cards but should have"},
+        {"let": "fourthCard", "type": "Card", "value": {"read": "get", "on": {"ref": "cardArray"}, "args": [3]}},
+        {
+          "expect": {"expression": "fourthCard != null && fourthCard.getName().equals(\"Skyrider Patrol\")"},
+          "equals": true,
+          "message": "Fourth card from top should be Skyrider Patrol, but it isn't"
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Skyrider Patrol"
+    }
+  ],
+  "base": "public class PutToLibraryTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

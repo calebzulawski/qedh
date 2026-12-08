@@ -1,0 +1,608 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DisguiseTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DisguiseTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NormalPlay_ClientData_CostRulesVisible",
+      "lines": [29, 171],
+      "steps": [
+        {"let": "FACE_DOWN_SPELL", "type": "String", "value": "with no text, no name, no subtypes"},
+        {"let": "FACE_DOWN_TRIGGER", "type": "String", "value": "When "},
+        {"let": "FACE_DOWN_FACE_UP", "type": "String", "value": "Turn it face up any time"},
+        {"let": "FACE_DOWN_WARD", "type": "String", "value": "counter it unless"},
+        {"give": "Dog Walker@dog", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 2"}},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Dog Walker", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dog Walker using Disguise"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "face up on stack",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "stack, server - can't find spell",
+                    1,
+                    {"read": "size", "on": {"read": "getStack", "on": {"ref": "currentGame"}, "args": []}, "args": []}
+                  ]
+                },
+                {"let": "spellAbility", "type": "SpellAbility", "value": {"expression": "(SpellAbility) currentGame.getStack().getFirstOrNull().getStackAbility()"}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "stack, server - can't find spell",
+                    "Cast Dog Walker using Disguise",
+                    {"read": "getName", "on": {"ref": "spellAbility"}, "args": []}
+                  ]
+                },
+                {
+                  "let": "spellView",
+                  "type": "CardView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "stream",
+                        "on": {"read": "values", "on": {"read": "getStack", "on": {"read": "getGameView", "args": [{"player": "Alice"}]}, "args": []}, "args": []},
+                        "args": []
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["stack, client: can't find spell", {"ref": "spellView"}]},
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, stack: face down spell - show",
+                    {"read": "getRules", "on": {"ref": "spellView"}, "args": []},
+                    {"ref": "FACE_DOWN_SPELL"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, stack: face up - hide",
+                    {"read": "getRules", "on": {"ref": "spellView"}, "args": []},
+                    {"ref": "FACE_DOWN_FACE_UP"},
+                    false
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, stack: ward - hide",
+                    {"read": "getRules", "on": {"ref": "spellView"}, "args": []},
+                    {"ref": "FACE_DOWN_WARD"},
+                    false
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, stack: triggered ability - hide",
+                    {"read": "getRules", "on": {"ref": "spellView"}, "args": []},
+                    {"ref": "FACE_DOWN_TRIGGER"},
+                    false
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after face down", "arguments": [{"player": "Alice"}, "Dog Walker", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            1
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "after face down",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "permanent",
+                  "type": "Permanent",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"expression": "Permanent::isDisguised"}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["server side: can't find disguised permanent", {"ref": "permanent"}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong name",
+                    {"read": "getObjectName", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+                    {"read": "getName", "on": {"ref": "permanent"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong color",
+                    "",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong power",
+                    "2",
+                    {"read": "toString", "on": {"read": "getPower", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong toughness",
+                    "2",
+                    {"read": "toString", "on": {"read": "getToughness", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "let": "ability",
+                  "type": "Ability",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                        "args": [
+                          {"parameters": "a", "do": [{"upstream": "instanceof_expression", "source": "a instanceof TurnedFaceUpSourceTriggeredAbility"}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["server side: must have face up triggered ability", {"ref": "ability"}]},
+                {
+                  "expect": {"read": "getRuleVisible", "on": {"ref": "ability"}, "args": []},
+                  "equals": false,
+                  "message": "server side: face up triggered ability must be hidden"
+                },
+                {
+                  "upstream": "assignment_expression",
+                  "source": "ability = permanent.getAbilities(currentGame).stream().filter(a -> a instanceof TurnFaceUpAbility).findFirst().orElse(null)"
+                },
+                {"assert": "Then non-null", "arguments": ["server side: must have turn face up ability", {"ref": "ability"}]},
+                {
+                  "let": "foundRule",
+                  "type": "String",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getRules", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                        "args": [
+                          {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["{R/W}"]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {
+                  "upstream": "assignment_expression",
+                  "source": "ability = permanent.getAbilities(currentGame).stream().filter(a -> a instanceof WardAbility).findFirst().orElse(null)"
+                },
+                {"assert": "Then non-null", "arguments": ["server side: must have ward ability", {"ref": "ability"}]},
+                {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+                {
+                  "let": "permanentView",
+                  "type": "PermanentView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {
+                          "read": "stream",
+                          "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"read": "getMyPlayer", "on": {"ref": "gameView"}, "args": []}, "args": []}, "args": []},
+                          "args": []
+                        },
+                        "args": [
+                          {"expression": "PermanentView::isDisguised"}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["client side - controller: can't find disguised permanent", {"ref": "permanentView"}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "client side - controller: wrong name",
+                    "Disguise: Dog Walker",
+                    {"read": "getName", "on": {"ref": "permanentView"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "client side - controller: wrong color",
+                    "",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanentView"}, "args": []}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": ["client side - controller: wrong power", "2", {"read": "getPower", "on": {"ref": "permanentView"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "client side - controller: wrong toughness",
+                    "2",
+                    {"read": "getToughness", "on": {"ref": "permanentView"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, controller: face down spell - show",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_SPELL"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, controller: face up - show",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_FACE_UP"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, controller: ward - show",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_WARD"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, controller: triggered ability - hide",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_TRIGGER"},
+                    false
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, controller: {R/W} cost hide",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    "{R/W}",
+                    false
+                  ]
+                },
+                {"upstream": "assignment_expression", "source": "gameView = getGameView(playerB)"},
+                {
+                  "let": "playerView",
+                  "type": "PlayerView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getPlayers", "on": {"ref": "gameView"}, "args": []}, "args": []},
+                        "args": [
+                          {
+                            "parameters": "p",
+                            "do": [
+                              {"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"read": "getName", "on": {"player": "Alice"}, "args": []}]}
+                            ]
+                          }
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "playerView"}]},
+                {
+                  "upstream": "assignment_expression",
+                  "source": "permanentView = playerView.getBattlefield().values()\n                    .stream()\n                    .filter(PermanentView::isDisguised)\n                    .findFirst()\n                    .orElse(null)"
+                },
+                {"assert": "Then non-null", "arguments": ["client side - opponent: can't find disguised permanent", {"ref": "permanentView"}]},
+                {"assert": "Then equal", "arguments": ["client side - opponent: wrong name", "Disguise", {"read": "getName", "on": {"ref": "permanentView"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "client side - opponent: wrong color",
+                    "",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanentView"}, "args": []}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": ["client side - opponent: wrong power", "2", {"read": "getPower", "on": {"ref": "permanentView"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "client side - opponent: wrong toughness",
+                    "2",
+                    {"read": "getToughness", "on": {"ref": "permanentView"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, opponent: face down spell - show",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_SPELL"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, opponent: face up - show",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_FACE_UP"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, opponent: ward - show",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_WARD"},
+                    true
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, opponent: triggered ability - hide",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    {"ref": "FACE_DOWN_TRIGGER"},
+                    false
+                  ]
+                },
+                {
+                  "assert": "assertRuleExist",
+                  "arguments": [
+                    "client side, opponent: {R/W} cost hide",
+                    {"read": "getRules", "on": {"ref": "permanentView"}, "args": []},
+                    "{R/W}",
+                    false
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Lightning Bolt"},
+        {"player": "Bob", "chooseTarget": "@dog"},
+        {"player": "Bob", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{R/W}{R/W}: Turn"},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "after face up", "arguments": [{"player": "Alice"}, "Dog Walker", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "after face up",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            0
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "after face up", "arguments": [{"player": "Alice"}, "Dog Token", 2]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "after face up",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "permanent",
+                  "type": "Permanent",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Dog Walker"]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": ["server side: can't find normal permanent", {"ref": "permanent"}]},
+                {"assert": "Then equal", "arguments": ["server side: wrong name", "Dog Walker", {"read": "getName", "on": {"ref": "permanent"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong color",
+                    "WR",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong power",
+                    "3",
+                    {"read": "toString", "on": {"read": "getPower", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server side: wrong toughness",
+                    "1",
+                    {"read": "toString", "on": {"read": "getToughness", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Dog Walker@dog"
+    },
+    {
+      "name": "testCostReduction",
+      "lines": [182, 203],
+      "steps": [
+        {"let": "chisel", "type": "String", "value": "Dream Chisel"},
+        {"let": "nightdrinker", "type": "String", "value": "Nightdrinker Moroii"},
+        {"give": {"ref": "chisel"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "nightdrinker"}, "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "nightdrinker + \" using Disguise\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testCostAdjuster",
+      "lines": [205, 226],
+      "steps": [
+        {"let": "codebreaker", "type": "String", "value": "Fugitive Codebreaker"},
+        {"give": {"ref": "codebreaker"}, "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 3"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "codebreaker + \" using Disguise\""}, "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{5}{R}:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 3}
+      ],
+      "skip": "Requires the scripted card binding codebreaker"
+    }
+  ],
+  "base": "public class DisguiseTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void assertRuleExist(String info, List<String> rules, String searchPart, boolean mustExists)",
+      "lines": [173, 180],
+      "steps": [
+        {
+          "let": "foundAbility",
+          "type": "String",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+                "args": [
+                  {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": [{"ref": "searchPart"}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (mustExists)",
+            {"do": [{"expect": {"expression": "foundAbility != null"}, "equals": true, "message": {"ref": "info"}}]},
+            "else",
+            {"do": [{"expect": {"expression": "foundAbility != null"}, "equals": false, "message": {"ref": "info"}}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,143 @@
+{
+  "class": "org.mage.test.cards.cost.additional.DefilersTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/additional/DefilersTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegularAccept",
+      "lines": [19, 36],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "greenDefiler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bear"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "greenDefiler"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Requires the scripted card binding greenDefiler"
+    },
+    {
+      "name": "testRegularDecline",
+      "lines": [38, 55],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "greenDefiler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bear"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "greenDefiler"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]}
+      ],
+      "skip": "Requires the scripted card binding greenDefiler"
+    },
+    {
+      "name": "testDoubleReduceOne",
+      "lines": [57, 76],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "greenDefiler"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bear"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Whenever you cast a green permanent spell"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "greenDefiler"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Requires the scripted card binding greenDefiler"
+    },
+    {
+      "name": "testDoubleReduceBoth",
+      "lines": [78, 95],
+      "steps": [
+        {"give": {"ref": "greenDefiler"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "tusker"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "tusker"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Whenever you cast a green permanent spell"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "tusker"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "greenDefiler"}, {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding greenDefiler"
+    },
+    {
+      "name": "testTwoColors",
+      "lines": [97, 117],
+      "steps": [
+        {"give": {"ref": "greenDefiler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "redDefiler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "goblin"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "goblin"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Whenever you cast a green permanent spell"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "goblin"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "greenDefiler"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding greenDefiler"
+    }
+  ],
+  "base": "public class DefilersTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "greenDefiler",
+      "type": "String",
+      "value": "Defiler of Vigor",
+      "declaration": "private static final String greenDefiler = \"Defiler of Vigor\";"
+    },
+    {
+      "lines": [14, 14],
+      "name": "redDefiler",
+      "type": "String",
+      "value": "Defiler of Instinct",
+      "declaration": "private static final String redDefiler = \"Defiler of Instinct\";"
+    },
+    {"lines": [15, 15], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {
+      "lines": [16, 16],
+      "name": "tusker",
+      "type": "String",
+      "value": "Kalonian Tusker",
+      "declaration": "private static final String tusker = \"Kalonian Tusker\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "goblin",
+      "type": "String",
+      "value": "Scarwood Goblins",
+      "declaration": "private static final String goblin = \"Scarwood Goblins\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

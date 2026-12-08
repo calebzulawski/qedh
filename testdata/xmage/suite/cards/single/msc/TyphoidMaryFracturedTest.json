@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.single.msc.TyphoidMaryFracturedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/TyphoidMaryFracturedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Discarded_ChooseMode",
+      "lines": [21, 48],
+      "steps": [
+        {"give": "Typhoid Mary, Fractured", "to": "Alice", "in": "battlefield"},
+        {"give": "Tormenting Voice", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tormenting Voice"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Typhoid Mary, Fractured"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure", "equals": 0}
+      ],
+      "skip": "Missing card definition: Typhoid Mary, Fractured"
+    },
+    {
+      "name": "test_NotDiscarded_RandomMode",
+      "lines": [50, 66],
+      "steps": [
+        {"give": "Typhoid Mary, Fractured", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Typhoid Mary, Fractured"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertOneRandomMode", "arguments": [0]}
+      ],
+      "skip": "Missing card definition: Typhoid Mary, Fractured"
+    },
+    {
+      "name": "test_DiscardedInResponse_StillRandomMode",
+      "lines": [68, 93],
+      "steps": [
+        {"give": "Typhoid Mary, Fractured", "to": "Alice", "in": "battlefield"},
+        {"give": "Thrill of Possibility", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Typhoid Mary, Fractured"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Thrill of Possibility"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "declare attackers", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertOneRandomMode", "arguments": [2]}
+      ],
+      "skip": "Missing card definition: Typhoid Mary, Fractured"
+    }
+  ],
+  "base": "public class TyphoidMaryFracturedTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void assertOneRandomMode(int otherDraws)",
+      "lines": [95, 104],
+      "steps": [
+        {
+          "let": "treasureMode",
+          "type": "int",
+          "value": {
+            "read": "count",
+            "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"expression": "new FilterControlledPermanent(SubType.TREASURE, \"Treasure\")"},
+              {"idOf": {"player": "Alice"}},
+              {"expression": "null"},
+              {"ref": "currentGame"}
+            ]
+          }
+        },
+        {"let": "drawMode", "type": "int", "value": {"expression": "playerA.getHand().size() - otherDraws"}},
+        {"let": "lifeMode", "type": "int", "value": {"expression": "playerA.getLife() == 20 + 2 ? 1 : 0"}},
+        {"assert": "Then equal", "arguments": ["must apply exactly one random mode", 1, {"expression": "treasureMode + drawMode + lifeMode"}]},
+        {"assert": "Then equal", "arguments": ["opponent life", {"expression": "20 - 3 - 2 * lifeMode"}, {"read": "getLife", "on": {"player": "Bob"}, "args": []}]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

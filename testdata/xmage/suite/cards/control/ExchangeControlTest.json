@@ -1,0 +1,244 @@
+{
+  "class": "org.mage.test.cards.control.ExchangeControlTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/ExchangeControlTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleExchange",
+      "lines": [20, 36],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Switcheroo", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Switcheroo", "target": "Llanowar Elves^Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Switcheroo"
+    },
+    {
+      "name": "testOneSideExchange",
+      "lines": [44, 63],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Switcheroo", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Switcheroo", "target": "Llanowar Elves^Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Switcheroo", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Switcheroo"
+    },
+    {
+      "name": "testOneTargetBecomesIllegal",
+      "lines": [71, 92],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Switcheroo", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Switcheroo", "target": "Llanowar Elves^Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Switcheroo"
+    },
+    {
+      "name": "testOneTargetBecomesIllegal2",
+      "lines": [100, 121],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Switcheroo", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Switcheroo", "target": "Llanowar Elves^Elite Vanguard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Llanowar Elves"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Switcheroo"
+    },
+    {
+      "name": "testInteractionWithOtherChangeControlEffect",
+      "lines": [129, 157],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Switcheroo", "to": "Alice", "in": "hand"},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Elite Vanguard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Switcheroo", "target": "Llanowar Elves^Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Switcheroo"
+    },
+    {
+      "name": "testRestrictionEffect",
+      "lines": [162, 193],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Switcheroo", "to": "Alice", "in": "hand"},
+        {"give": "War Falcon", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Switcheroo", "target": "War Falcon^Llanowar Elves"},
+        {"turn": 2, "player": "Bob", "attackWith": "War Falcon"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerB must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Needed error about PlayerB having too many actions, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "War Falcon", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Switcheroo"
+    },
+    {
+      "name": "testExchangeAnCopyEffect",
+      "lines": [201, 247],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Gilded Drake", "to": "Alice", "in": "hand"},
+        {"give": "Polymorphous Rush", "to": "Alice", "in": "hand"},
+        {"give": "Manta Riders", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gilded Drake"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Polymorphous Rush", "target": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Manta Riders"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{U}: {this} gains flying until end of turn."},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gilded Drake", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Polymorphous Rush", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Manta Riders", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Manta Riders", "equals": 1},
+        {"let": "controlledMantas", "type": "Permanent", "value": {"permanent": "Manta Riders", "controlledBy": "Alice"}},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "controlledMantas"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}
+            ]
+          },
+          "equals": true,
+          "message": "Manta Riders should have flying ability"
+        }
+      ],
+      "skip": "Missing card definition: Gilded Drake"
+    },
+    {
+      "name": "testDrakeSacrificedIfNoExchangeHappens",
+      "lines": [253, 280],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Gilded Drake", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gilded Drake"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "options": ["Silvercoat Lion", "When"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gilded Drake", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gilded Drake"
+    },
+    {
+      "name": "testGildedDrakeCopyExchange",
+      "lines": [290, 330],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Kiki-Jiki, Mirror Breaker", "to": "Alice", "in": "battlefield"},
+        {"give": "Gilded Drake", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Dwarven Trader", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gilded Drake"},
+        {"player": "Alice", "chooseTarget": "Dwarven Trader"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}", "options": ["Gilded Drake", "When {this}"]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Gilded Drake"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Gilded Drake"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kiki-Jiki, Mirror Breaker", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dwarven Trader", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gilded Drake", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gilded Drake", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class ExchangeControlTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

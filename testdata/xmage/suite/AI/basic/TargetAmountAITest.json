@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.AI.basic.TargetAmountAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/TargetAmountAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AI_ChooseTargets",
+      "lines": [13, 30],
+      "steps": [
+        {"give": "Blessings of Nature", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blessings of Nature"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": false},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 4"}, "toughness": {"expression": "2 + 4"}}
+      ],
+      "skip": "Missing card definition: Blessings of Nature"
+    },
+    {
+      "name": "test_AI_SimulateTargets",
+      "lines": [32, 52],
+      "steps": [
+        {"give": "Blessings of Nature", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 4},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectStats": "Balduvian Bears", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Blessings of Nature"
+    },
+    {
+      "name": "test_AI_TriggersTargets",
+      "lines": [54, 69],
+      "steps": [
+        {"give": "Roaming Throne", "to": "Bob", "in": "battlefield"},
+        {"give": "Acidic Slime", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"player": "Bob", "choose": "Bear"},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Roaming Throne", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Acidic Slime", "equals": 1}
+      ],
+      "skip": "Missing card definition: Roaming Throne"
+    }
+  ],
+  "base": "public class TargetAmountAITest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

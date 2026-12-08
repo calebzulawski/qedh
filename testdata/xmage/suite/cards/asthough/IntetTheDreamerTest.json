@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.asthough.IntetTheDreamerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/asthough/IntetTheDreamerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SplitCard",
+      "lines": [16, 50],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Intet, the Dreamer", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Wax // Wane", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Intet, the Dreamer"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "combat damage", "waitForStack": true},
+        {"turn": 1, "at": "combat damage", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Alice"}, "Wax // Wane", 1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "after exile",
+            1,
+            "combat damage",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "must have 1 card in exile",
+                    1,
+                    {"read": "size", "on": {"read": "getAllCards", "on": {"read": "getExile", "on": {"ref": "game"}, "args": []}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {
+                  "let": "card",
+                  "type": "Card",
+                  "value": {"read": "get", "on": {"read": "getAllCards", "on": {"read": "getExile", "on": {"ref": "game"}, "args": []}, "args": [{"ref": "game"}]}, "args": [0]}
+                },
+                {"expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "game"}]}, "equals": true, "message": "must be face down in exile"}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "combat damage", "player": "Alice", "cast": "Wax", "target": "Intet, the Dreamer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Intet, the Dreamer", "controller": "Alice", "power": {"expression": "6 + 2"}, "toughness": {"expression": "6 + 2"}}
+      ],
+      "skip": "Missing card definition: Intet, the Dreamer"
+    }
+  ],
+  "base": "public class IntetTheDreamerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

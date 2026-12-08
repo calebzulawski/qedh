@@ -1,0 +1,68 @@
+{
+  "class": "org.mage.test.cards.single.khc.HeroOfBretagardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/khc/HeroOfBretagardTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CardExiledFromHand",
+      "lines": [14, 34],
+      "steps": [
+        {"give": "Hero of Bretagard", "to": "Alice", "in": "battlefield"},
+        {"give": "Psychic Theft", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Psychic Theft", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hero of Bretagard", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Hero of Bretagard"
+    },
+    {
+      "name": "test_TwoPermanentsExiledByOwnSpell_ThatManyCounters",
+      "lines": [36, 61],
+      "steps": [
+        {"give": "Hero of Bretagard", "to": "Alice", "in": "battlefield"},
+        {"give": "Merciless Eviction", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Merciless Eviction"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Ornithopter", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hero of Bretagard", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Hero of Bretagard"
+    },
+    {
+      "name": "test_PermanentExiledByOpponentSpell_NoTrigger",
+      "lines": [63, 86],
+      "steps": [
+        {"give": "Hero of Bretagard", "to": "Alice", "in": "battlefield"},
+        {"give": "Merciless Eviction", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Merciless Eviction"},
+        {"player": "Bob", "chooseMode": "1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Ornithopter", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hero of Bretagard", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Hero of Bretagard"
+    }
+  ],
+  "base": "public class HeroOfBretagardTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

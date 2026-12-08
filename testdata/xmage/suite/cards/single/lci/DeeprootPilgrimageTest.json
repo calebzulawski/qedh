@@ -1,0 +1,95 @@
+{
+  "class": "org.mage.test.cards.single.lci.DeeprootPilgrimageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/DeeprootPilgrimageTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_batch_tapped",
+      "lines": [28, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "pilgrimage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sleep"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sleep", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "commando"}, true, 4]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Merfolk Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding pilgrimage"
+    },
+    {
+      "name": "test_triggering_on_attack",
+      "lines": [47, 61],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "pilgrimage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "commando"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "commando"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "declare blockers"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "commando"}, true, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Merfolk Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding pilgrimage"
+    },
+    {
+      "name": "test_not_triggering_on_non_merfolk",
+      "lines": [63, 81],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "pilgrimage"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sleep"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sleep", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Grizzly Bears", true, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Merfolk Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding pilgrimage"
+    },
+    {
+      "name": "test_not_triggering_on_opp_merfolks",
+      "lines": [83, 101],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "pilgrimage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "commando"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "sleep"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sleep", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": [{"ref": "commando"}, true, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Merfolk Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding pilgrimage"
+    }
+  ],
+  "base": "public class DeeprootPilgrimageTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "pilgrimage",
+      "type": "String",
+      "value": "Deeproot Pilgrimage",
+      "declaration": "private static final String pilgrimage = \"Deeproot Pilgrimage\";"
+    },
+    {"lines": [23, 23], "name": "sleep", "type": "String", "value": "Sleep", "declaration": "private static final String sleep = \"Sleep\";"},
+    {
+      "lines": [26, 26],
+      "name": "commando",
+      "type": "String",
+      "value": "Coral Commando",
+      "declaration": "private static final String commando = \"Coral Commando\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

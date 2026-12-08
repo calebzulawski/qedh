@@ -1,0 +1,105 @@
+{
+  "class": "org.mage.test.cards.single.lci.TheSkullsporeNexusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/TheSkullsporeNexusTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_trigger",
+      "lines": [23, 49],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nexus"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Butcher Ghoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Grave Titan", "to": "Alice", "in": "hand"},
+        {"give": "Damnation", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "6 + 4 * 2"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grave Titan", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Damnation", "waitForResolution": true},
+        {"player": "Alice", "choose": "Whenever one or more nontoken creatures you control die"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "after first damnation", "arguments": [{"player": "Alice"}, "Fungus Dinosaur Token", 7, 7]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Damnation", "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Fungus Dinosaur Token", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Butcher Ghoul"
+    },
+    {
+      "name": "test_activation",
+      "lines": [51, 67],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nexus"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}: Double", "options": ["Grizzly Bears"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 4, "toughness": 2},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 2]},
+        {"expectTapped": {"ref": "nexus"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding nexus"
+    },
+    {
+      "name": "test_costreduction_opp_card",
+      "lines": [72, 103],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "nexus"}, "to": "Bob", "in": "library"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 2"}},
+        {"give": "Underground Sea", "to": "Alice", "in": "hand"},
+        {"give": "Siphon Insight", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Siphon Insight", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "nexus"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't cast with 5 mana",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nexus"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Underground Sea"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast with 6 mana",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nexus"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nexus"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Underground Sea", true, 8]}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class TheSkullsporeNexusTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "nexus",
+      "type": "String",
+      "value": "The Skullspore Nexus",
+      "declaration": "private static final String nexus = \"The Skullspore Nexus\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

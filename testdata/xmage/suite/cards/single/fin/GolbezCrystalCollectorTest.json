@@ -1,0 +1,249 @@
+{
+  "class": "org.mage.test.cards.single.fin.GolbezCrystalCollectorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fin/GolbezCrystalCollectorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ArtifactEnters_Surveil",
+      "lines": [13, 32],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Darksteel Relic"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Darksteel Relic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_NonArtifactEnters_DoesNotSurveil",
+      "lines": [34, 55],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no surveil trigger for nonartifact", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 0}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_OpponentArtifactEnters_DoesNotSurveil",
+      "lines": [57, 77],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Darksteel Relic", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Darksteel Relic"},
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 2, "at": "first main", "check": "checkStackSize", "label": "no surveil trigger for opponent's artifact", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Darksteel Relic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_OpponentsEndStep_DoesNotTrigger",
+      "lines": [100, 123],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Hill Giant"},
+        {"turn": 2, "at": "end step", "check": "checkStackSize", "label": "no trigger on opponent's end step", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_FourArtifacts_ReturnsCreatureWithoutLifeLoss",
+      "lines": [125, 144],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_SevenArtifacts_ReturnsCreatureWithoutLifeLoss",
+      "lines": [146, 165],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_EightArtifacts_ReturnsCreatureAndOpponentLosesLife",
+      "lines": [167, 187],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_ArtifactDestroyedInResponse_BelowFour_DoesNotResolve",
+      "lines": [189, 221],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"give": "Shatter", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Shatter", "target": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_ArtifactDestroyedInResponse_BelowEight_ReturnsCreatureWithoutLifeLoss",
+      "lines": [223, 248],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"give": "Shatter", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Shatter", "target": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_TargetExiledInResponse_WithEightArtifacts_NoLifeLoss",
+      "lines": [250, 279],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"give": "Cremate", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Cremate", "target": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    },
+    {
+      "name": "test_EndStep_CopyWithStrionicResonator",
+      "lines": [281, 319],
+      "steps": [
+        {"give": "Golbez, Crystal Collector", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Strionic Resonator", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Hill Giant", "to": "Alice", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {
+          "turn": 1,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "Strionic Resonator playable on Golbez end step trigger",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}, {T}: Copy target triggered ability",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "end step",
+          "player": "Alice",
+          "activate": "{2}, {T}: Copy target triggered ability",
+          "options": ["stack ability (At the beginning of your end step"]
+        },
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectTapped": "Strionic Resonator", "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 2"}},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Golbez, Crystal Collector"
+    }
+  ],
+  "base": "public class GolbezCrystalCollectorTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

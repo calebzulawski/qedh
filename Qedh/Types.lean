@@ -1,0 +1,486 @@
+import Std
+import Qedh.Rules.CR205SubtypeNames
+
+namespace Qedh
+
+/-- A structurally recursive stable sort keeps closed examples reducible by
+the Lean kernel, including proofs by `decide`. -/
+private def insertBy (before : β → β → Bool) (x : β) : List β → List β
+  | [] => [x]
+  | y :: ys => if before x y then x :: y :: ys else y :: insertBy before x ys
+
+def orderedBy (before : β → β → Bool) (xs : List β) : List β :=
+  xs.foldr (insertBy before) []
+
+/-- Sorting retains every occurrence, independently of the comparison used. -/
+theorem orderedBy_perm (before : β → β → Bool) (xs : List β) : (orderedBy before xs).Perm xs := by
+  have insert_perm (x : β) (ys : List β) : (insertBy before x ys).Perm (x :: ys) := by
+    induction ys with
+    | nil => exact .refl _
+    | cons y ys ih =>
+      simp only [insertBy]
+      split
+      · exact .refl _
+      · exact (List.Perm.cons y ih).trans (.swap _ _ _)
+  induction xs with
+  | nil => exact .refl _
+  | cons x xs ih => exact (insert_perm x (orderedBy before xs)).trans (.cons x ih)
+
+inductive Player | one | two
+  deriving DecidableEq, Repr
+
+def Player.opponent : Player → Player | .one => .two | .two => .one
+
+/-- The two entries are stored explicitly in a snapshot. -/
+structure PerPlayer (α : Type) where
+  one : α
+  two : α
+  deriving DecidableEq, Repr
+
+def PerPlayer.both (x : α) : PerPlayer α := ⟨x, x⟩
+
+def PerPlayer.get (xs : PerPlayer α) : Player → α
+  | .one => xs.one
+  | .two => xs.two
+
+instance : CoeFun (PerPlayer α) (fun _ => Player → α) := ⟨PerPlayer.get⟩
+
+def PerPlayer.set (xs : PerPlayer α) (p : Player) (x : α) : PerPlayer α :=
+  match p with | .one => { xs with one := x } | .two => { xs with two := x }
+
+inductive RelativePlayers | controller | opponents | everyone
+  deriving DecidableEq, Repr
+
+def RelativePlayers.includes (controller p : Player) : RelativePlayers → Bool
+  | .controller => p == controller
+  | .opponents => p == controller.opponent
+  | .everyone => true
+
+inductive Color | white | blue | black | red | green
+  deriving DecidableEq, Repr
+
+inductive Mana | colored (color : Color) | colorless
+  deriving DecidableEq, Repr
+
+inductive ManaComponent | unit (type : Mana) | generic (amount : Nat)
+  deriving DecidableEq, Repr
+
+inductive ManaSymbol
+  | single (part : ManaComponent) | hybrid (left right : ManaComponent)
+  | phyrexian (color : Color) | hybridPhyrexian (left right : Color) | snow | variable
+  deriving DecidableEq, Repr
+
+structure Cost where
+  exact : List Mana := []
+  generic : Nat := 0
+  deriving DecidableEq, Repr
+
+/-- The fixed portion is a shorthand for ordinary symbols. The ordered symbols
+retain every variable, hybrid and Phyrexian occurrence on the printed face. -/
+structure PrintedManaCost extends Cost where
+  symbols : List ManaSymbol := []
+  deriving DecidableEq, Repr
+
+instance : Coe Cost PrintedManaCost := ⟨fun c => {toCost := c}⟩
+
+inductive SymbolPayment | mana (part : ManaComponent) | life
+  deriving DecidableEq, Repr
+
+/-- Colored and specifically colorless symbols reserve matching units. Every
+remaining unit can pay one generic symbol. Only required kinds need checking. -/
+abbrev Payable (pool : List Mana) (cost : Cost) : Prop :=
+  cost.exact.length + cost.generic ≤ pool.length ∧
+  ∀ m ∈ cost.exact, cost.exact.count m ≤ pool.count m
+
+inductive CardType
+  | artifact | battle | conspiracy | creature | dungeon | enchantment | instant
+  | kindred | land | phenomenon | plane | planeswalker | scheme | sorcery | vanguard
+  deriving DecidableEq, Repr
+
+inductive Supertype | basic | legendary | ongoing | snow | world
+  deriving DecidableEq, Repr
+
+/-- The family disambiguates identical English words on different type lines.
+Unrecognized spellings from custom data or older snapshots remain inspectable. -/
+inductive Subtype
+  | classified (family : SubtypeFamily) (name : String)
+  | unclassified (name : String)
+  deriving DecidableEq, Repr
+
+def Subtype.englishName : Subtype → String
+  | .classified _ n | .unclassified n => n
+
+def Subtype.family? : Subtype → Option SubtypeFamily
+  | .classified f _ => some f | .unclassified _ => none
+
+def EnglishName.canonicalSpelling (s : String) : String :=
+  String.mk (s.toList.map fun c => if c == '’' then Char.ofNat 39 else c)
+
+abbrev Subtype.canonicalSpelling := EnglishName.canonicalSpelling
+
+def SubtypeFamily.choose? (family : SubtypeFamily) (spelling : String) : Option Subtype :=
+  let n := Subtype.canonicalSpelling spelling
+  if family.names.contains n then some (.classified family n) else none
+
+def Subtype.named (spelling : String) : Subtype :=
+  match SubtypeFamily.all.filterMap (·.choose? spelling) with
+  | [t] => t | _ => .unclassified spelling
+
+abbrev Subtype.plains := Subtype.classified .land "Plains"
+abbrev Subtype.island := Subtype.classified .land "Island"
+abbrev Subtype.swamp := Subtype.classified .land "Swamp"
+abbrev Subtype.mountain := Subtype.classified .land "Mountain"
+abbrev Subtype.forest := Subtype.classified .land "Forest"
+
+def CardType.subtypeFamily? : CardType → Option SubtypeFamily
+  | .artifact => some .artifact | .enchantment => some .enchantment | .land => some .land
+  | .planeswalker => some .planeswalker | .instant | .sorcery => some .spell
+  | .creature | .kindred => some .creature | .plane => some .plane
+  | .dungeon => some .dungeon | .battle => some .battle
+  | .conspiracy | .phenomenon | .scheme | .vanguard => none
+
+structure TypeLine where
+  supertypes : List Supertype := []
+  types : List CardType := []
+  subtypes : List Subtype := []
+  deriving DecidableEq, Repr
+
+inductive TypeLineChange
+  | setTypes (types : List CardType) | addTypes (types : List CardType) | removeTypes (types : List CardType)
+  | setSubtypes (family : SubtypeFamily) (subtypes : List Subtype)
+  | addSubtypes (subtypes : List Subtype) | removeSubtypes (subtypes : List Subtype)
+  | addSupertypes (types : List Supertype) | removeSupertypes (types : List Supertype)
+  deriving DecidableEq, Repr
+
+/-- Characteristics of a face, used for card-name choices and qualified land types. -/
+inductive FaceCriterion
+  | any | hasType (value : CardType) | hasSubtype (value : Subtype) | hasSupertype (value : Supertype)
+  | hasColor (value : Color) | manaValue (amount : Nat)
+  | neg (test : FaceCriterion) | both (left right : FaceCriterion) | either (left right : FaceCriterion)
+  deriving DecidableEq, Repr
+
+structure CardNameChoice where
+  spelling : String
+  canonical : String
+  deriving DecidableEq, Repr
+
+inductive BasicLandType | plains | island | swamp | mountain | forest
+  deriving DecidableEq, Repr
+
+def BasicLandType.subtype : BasicLandType → Subtype
+  | .plains => .plains | .island => .island | .swamp => .swamp | .mountain => .mountain | .forest => .forest
+
+/-- CR 205.3i. Other subtype families continue to use the shared Subtype data. -/
+inductive LandType | basic (type : BasicLandType) | cave | desert | gate | lair | locus | mine
+  | planet | powerPlant | sphere | tower | town | urzas
+  deriving DecidableEq, Repr
+
+def LandType.subtype : LandType → Subtype
+  | .basic t => t.subtype
+  | .cave => .classified .land "Cave" | .desert => .classified .land "Desert" | .gate => .classified .land "Gate" | .lair => .classified .land "Lair"
+  | .locus => .classified .land "Locus" | .mine => .classified .land "Mine" | .planet => .classified .land "Planet"
+  | .powerPlant => .classified .land "Power-Plant" | .sphere => .classified .land "Sphere" | .tower => .classified .land "Tower"
+  | .town => .classified .land "Town" | .urzas => .classified .land "Urza's"
+
+def LandType.all : List LandType :=
+  [.basic .plains,.basic .island,.basic .swamp,.basic .mountain,.basic .forest,
+   .cave,.desert,.gate,.lair,.locus,.mine,.planet,.powerPlant,.sphere,.tower,.town,.urzas]
+
+def Subtype.isLandType (t : Subtype) := t.family? == some .land
+
+inductive LandTypeChange
+  | setBasic (first : BasicLandType) (more : List BasicLandType := [])
+  | add (types : List LandType)
+  deriving DecidableEq, Repr
+
+/-- CR 509.1h. An attacker has neither status until blockers are declared. -/
+inductive BlockStatus | undetermined | blocked | unblocked
+  deriving DecidableEq, Repr
+
+inductive Keyword | shroud | hexproof | firstStrike | doubleStrike | flash | haste | indestructible | trample | flying | reach | vigilance | defender
+  | persist | undying
+  | landwalk (quality : FaceCriterion) | afflict (amount : Nat) | bushido (amount : Nat)
+  | decayed | exalted | menace | shadow | hexproofFromColor (color : Color)
+  | deathtouch | infect | wither | lifelink | toxic (value : Nat)
+  deriving DecidableEq, Repr
+
+inductive StatAxis | power | toughness
+  deriving DecidableEq, Repr
+
+inductive StatView | current | base
+  deriving DecidableEq, Repr
+
+structure Stats where
+  power : Int
+  toughness : Int
+  deriving DecidableEq, Repr
+
+/-- Characteristics specified by an effect that creates a simple token (CR 111). -/
+structure TokenSpec where
+  name : Option String := none
+  types : List CardType := [.creature]
+  subtypes : List Subtype := []
+  supertypes : List Supertype := []
+  colors : List Color := []
+  stats : Option Stats := none
+  keywords : List Keyword := []
+  deriving DecidableEq, Repr
+
+/-- What represents a game object (CR 108.2, 111, 112 and 707). -/
+inductive ObjectKind | card | token | spellCopy | cardCopy | emblem
+  deriving DecidableEq, Repr
+
+inductive Phase | beginning | precombatMain | combat | postcombatMain | ending
+  deriving DecidableEq, Repr
+
+inductive TurnStep
+  | untap | upkeep | draw | precombatMain | beginCombat | attackers | blockers | firstDamage | damage
+  | endCombat | postcombatMain | endStep | cleanup
+  deriving DecidableEq, Repr
+
+def TurnStep.phase : TurnStep → Phase
+  | .untap | .upkeep | .draw => .beginning
+  | .precombatMain => .precombatMain
+  | .postcombatMain => .postcombatMain
+  | .endStep | .cleanup => .ending
+  | _ => .combat
+
+/-- Phase and step beginnings are simultaneous at the first step of a phase.
+Both combat damage steps are actual combat damage steps. -/
+inductive TurnBoundary | phase (phase : Phase) | step (step : TurnStep)
+  deriving DecidableEq, Repr
+
+def TurnBoundary.matches (atStep : TurnStep) : TurnBoundary → Bool
+  | .step .damage => atStep == .firstDamage || atStep == .damage
+  | .step wanted => atStep == wanted
+  | .phase wanted => atStep.phase == wanted &&
+      [.untap, .precombatMain, .beginCombat, .postcombatMain, .endStep].contains atStep
+
+inductive Zone
+  | library (owner : Player) | hand (owner : Player) | graveyard (owner : Player)
+  | battlefield | stack | exile | command | ante
+  deriving DecidableEq, Repr
+
+/-- CR 400.1. Private zones share a kind, even when they belong to different players. -/
+inductive ZoneKind | library | hand | graveyard | battlefield | stack | exile | command | ante
+  deriving DecidableEq, Repr
+
+def Zone.kind : Zone → ZoneKind
+  | .library _ => .library
+  | .hand _ => .hand
+  | .graveyard _ => .graveyard
+  | .battlefield => .battlefield
+  | .stack => .stack
+  | .exile => .exile
+  | .command => .command
+  | .ante => .ante
+
+def Zone.isPublic : Zone → Bool
+  | .hand _ | .library _ => false
+  | _ => true
+
+inductive StickerKind | name | ability | powerToughness | art
+  deriving DecidableEq, Repr
+
+/-- The sheet and sticker fields are positions in the owner's chosen materials.
+Identical printed stickers, including those on duplicate Limited sheets, stay distinct. -/
+structure StickerId where
+  owner : Player
+  sheet : Nat
+  index : Nat
+  deriving DecidableEq, Repr
+
+structure Ref where
+  slot : Nat
+  generation : Nat := 0
+  deriving DecidableEq, Repr
+
+def Ref.next (r : Ref) : Ref := {r with generation := r.generation + 1}
+
+structure StickerTask where
+  player : Player
+  destination : Ref
+  fromObject : Option Ref := none
+  kind : Option StickerKind := none
+  optional : Bool := false
+  deriving DecidableEq, Repr
+
+inductive StackId | spell (object : Ref) | ability (id : Nat)
+  deriving DecidableEq, Repr
+
+/-- CR 701.3. A link follows the individual object generation or the chosen player. -/
+inductive AttachmentTarget | object (ref : Ref) | player (who : Player)
+  deriving DecidableEq, Repr
+
+def AttachmentTarget.ref? : AttachmentTarget → Option Ref
+  | .object ref => some ref | .player _ => none
+
+inductive AttachmentEvent | attached | unattached
+  deriving DecidableEq, Repr
+
+structure Attachment where
+  target : AttachmentTarget
+  /-- The type-changing effect created by CR 702.151b lasts for this attachment. -/
+  reconfigured : Bool := false
+  deriving DecidableEq, Repr
+
+/-- An explicitly specified but missing recipient differs from an instruction that lets the controller choose. -/
+inductive EntryAttachment | choose | specified (target : Option AttachmentTarget)
+  deriving DecidableEq, Repr
+
+inductive EntryBlock | choose | specified (attacker : Option Ref)
+  deriving DecidableEq, Repr
+
+/-- Instructions that accompany a batch through token replacements and as-entry choices. -/
+structure TokenEntryPlan where
+  attachment : EntryAttachment := .choose
+  blocking : Option EntryBlock := none
+  deriving DecidableEq, Repr
+
+inductive Target | player (p : Player) | object (r : Ref) | ability (id : Nat)
+  deriving DecidableEq, Repr
+
+inductive PrivateZone | library | hand | graveyard
+  deriving DecidableEq, Repr
+
+def PrivateZone.ofPlayer (zone : PrivateZone) (p : Player) : Zone :=
+  match zone with | .library => .library p | .hand => .hand p | .graveyard => .graveyard p
+
+/-- Private destinations are relative to the owner, so an object cannot be in
+another player's hand, library, or graveyard (CR 400.3). -/
+inductive Place
+  | library | hand | graveyard | battlefield (controller : Player)
+  | stack (controller : Player) (targets : List Target := []) | exile | command | ante
+  | copyOrigin (zone : PrivateZone) (holder : Player)
+  deriving DecidableEq, Repr
+
+def Place.zone (owner : Player) : Place → Zone
+  | .library => .library owner
+  | .hand => .hand owner
+  | .graveyard => .graveyard owner
+  | .battlefield _ => .battlefield
+  | .stack _ _ => .stack
+  | .exile => .exile
+  | .command => .command
+  | .ante => .ante
+  | .copyOrigin zone holder => zone.ofPlayer holder
+
+def Place.controller : Place → Option Player
+  | .battlefield p | .stack p _ => some p
+  | _ => none
+
+/-- CR 122.1b. The keyword counter vocabulary is narrower than the set of abilities. -/
+inductive CounterKeyword
+  | flying | firstStrike | doubleStrike | deathtouch | decayed | exalted | haste | hexproof
+  | indestructible | lifelink | menace | reach | shadow | trample | vigilance | hexproofFromColor (color : Color)
+  deriving DecidableEq, Repr
+
+def CounterKeyword.grants : CounterKeyword → Keyword
+  | .flying => .flying | .firstStrike => .firstStrike | .doubleStrike => .doubleStrike
+  | .deathtouch => .deathtouch | .decayed => .decayed | .exalted => .exalted | .haste => .haste
+  | .hexproof => .hexproof | .indestructible => .indestructible | .lifelink => .lifelink
+  | .menace => .menace | .reach => .reach | .shadow => .shadow | .trample => .trample
+  | .vigilance => .vigilance | .hexproofFromColor c => .hexproofFromColor c
+
+inductive CounterKind | energy | ticket | poison | loyalty | defense | time | shield | stun | finality | rad | hone
+  | powerToughness (power toughness : Int) | keyword (which : CounterKeyword) | named (name : String)
+  deriving DecidableEq, Repr
+
+@[match_pattern] abbrev CounterKind.plusOne := CounterKind.powerToughness 1 1
+@[match_pattern] abbrev CounterKind.minusOne := CounterKind.powerToughness (-1) (-1)
+
+inductive CounterHolder | object (ref : Ref) | player (player : Player)
+  deriving DecidableEq, Repr
+
+inductive CounterSelection | all | kind (kind : CounterKind) (maximum : Option Nat := none)
+  deriving DecidableEq, Repr
+
+def CounterSelection.select (selection : CounterSelection) (counters : List CounterKind) : List CounterKind :=
+  match selection with
+  | .all => counters
+  | .kind k maximum =>
+    let matching := counters.filter (· == k)
+    maximum.elim matching (fun n => matching.take n)
+
+/-- CR 307.5a. Classify the moment immediately before a spell was announced. -/
+inductive CastWindow | sorceryTime | outsideSorceryTime
+  deriving DecidableEq, Repr
+
+structure CastRecord where
+  caster : Player
+  window : CastWindow
+  deriving DecidableEq, Repr
+
+/-- Selectors read the derived board at the point where the rule is applied. -/
+inductive ObjectFilter
+  | colorless | hasColor (color : Color) | goaded | attachedTo (host : ObjectFilter)
+  | hasCounter (kind : CounterKind)
+  | castDuring (window : CastWindow)
+  | manaValue (value : Nat) | manaValueAtMost (maximum : Nat) | evenManaValue
+  | hasName (english : String) | nameIn (englishNames : List String) | sharesNameWith (object : Ref) | subtypeChosenBy (source : Ref) | namedBy (object : Ref)
+  | stickered (kind : Option StickerKind := none)
+  | any | tapped | isToken | isCard | ofKind (kind : ObjectKind) | ref (r : Ref) | refs (objects : List Ref) | inZone (z : Zone) | hasType (t : CardType) | hasSupertype (s : Supertype) | hasStats
+  | statAtMost (axis : StatAxis) (view : StatView) (bound : Int)
+  | toughnessAtMost (bound : Int) | damageAtLeastToughness | hasKeyword (keyword : Keyword)
+  | neg (condition : ObjectFilter)
+  | both (left right : ObjectFilter)
+  | either (left right : ObjectFilter) | subtype (value : Subtype)
+  | existsOnBoard (condition : ObjectFilter)
+  deriving DecidableEq, Repr
+
+/-- CR 611.2b. Conditions read current characteristics, relative to the
+controller of the spell or ability that creates the effect. -/
+inductive DurationCondition
+  | source (test : ObjectFilter) (controlledBy : Option RelativePlayers := none)
+  | existsObject (test : ObjectFilter) (controlledBy : Option RelativePlayers := none)
+  deriving DecidableEq, Repr
+
+inductive Duration | indefinite | untilEndOfTurn | asLongAs (condition : DurationCondition)
+  deriving DecidableEq, Repr
+
+/-- Each pending stack object has its own history, even copies from the same source. -/
+structure DurationWatch where
+  item : StackId
+  source : Ref
+  controller : Player
+  condition : DurationCondition
+  held : Bool
+  ended : Bool := false
+  resolving : Bool := false
+  deriving DecidableEq, Repr
+
+/-- The two characteristics whose battlefield value is a count of counters. -/
+inductive CounterCharacteristic | loyalty | defense
+  deriving DecidableEq, Repr
+
+def CounterCharacteristic.cardType : CounterCharacteristic → CardType
+  | .loyalty => .planeswalker | .defense => .battle
+
+def CounterCharacteristic.counter : CounterCharacteristic → CounterKind
+  | .loyalty => .loyalty | .defense => .defense
+
+def signedDecimal : Int → String
+  | .ofNat 0 => "0"
+  | .ofNat (n+1) => "+" ++ toString (n+1)
+  | .negSucc n => "-" ++ toString (n+1)
+
+/-- Shares in the order in which this occurrence's targets were chosen. -/
+abbrev TargetDivision := List Nat
+
+/-- CR 601.2d. Choosing no targets leaves nothing to distribute. -/
+def TargetDivision.Valid (shares : TargetDivision) (count total : Nat) : Prop :=
+  shares.length = count ∧ (∀ n ∈ shares, 0 < n) ∧ (count = 0 ∨ shares.sum = total)
+
+instance (shares : TargetDivision) (count total : Nat) : Decidable (shares.Valid count total) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+
+inductive StartingNumber | fixed (n : Nat) | variable
+  deriving DecidableEq, Repr
+
+instance (n : Nat) : OfNat StartingNumber n := ⟨.fixed n⟩
+instance : Coe Nat StartingNumber := ⟨.fixed⟩
+
+def StartingNumber.eval (x : Nat) : StartingNumber → Nat
+  | .fixed n => n | .variable => x
+
+end Qedh

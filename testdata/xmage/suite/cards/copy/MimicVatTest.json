@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.copy.MimicVatTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/MimicVatTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestClone",
+      "lines": [31, 66],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mimic Vat", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Phyrexian Vault", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}, Sacrifice a creature"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Create a token"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Clone", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mimic Vat"
+    },
+    {
+      "name": "TestPhyrexianMetamorph",
+      "lines": [68, 103],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mimic Vat", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Phyrexian Vault", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Phyrexian Metamorph", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phyrexian Metamorph", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}, Sacrifice a creature"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Create a token that's a copy of a card exiled with "},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Phyrexian Metamorph", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mimic Vat"
+    },
+    {
+      "name": "TestExileFails",
+      "lines": [111, 143],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mimic Vat", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Shred Memory", "to": "Bob", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": "Yes"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Shred Memory", "options": ["Silvercoat Lion", "Whenever a nontoken creature dies"]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Create a token that's a copy of a card exiled with "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Shred Memory", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Mimic Vat"
+    }
+  ],
+  "base": "public class MimicVatTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

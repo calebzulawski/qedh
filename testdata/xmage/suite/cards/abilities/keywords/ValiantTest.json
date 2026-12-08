@@ -1,0 +1,246 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ValiantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ValiantTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ControllersFirstSpell_Triggers",
+      "lines": [17, 34],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_ControllersSecondSpell_DoesNotTrigger",
+      "lines": [36, 58],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_OpponentsSpell_DoesNotTrigger",
+      "lines": [60, 77],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Growth", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_OpponentsSpellBeforeControllersSpell_Triggers",
+      "lines": [79, 102],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Growth", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_OpponentsAbilityBeforeControllersSpell_Triggers",
+      "lines": [104, 127],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Icy Manipulator", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{1}, {T}: Tap target", "options": ["Heartfire Hero"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Heartfire Hero", "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_NextTurn_TriggersAgain",
+      "lines": [129, 150],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_PreviousControllersTargeting_StillTriggersForNewController",
+      "lines": [152, 182],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Insurrection", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [8]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Insurrection"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Heartfire Hero", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Growth", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, {"expression": "1 + 1"}]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_NewControllerTargetedEarlierBeforeGainingControl_DoesNotTrigger",
+      "lines": [184, 213],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Insurrection", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [8]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Insurrection"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Heartfire Hero", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_WithKiraGreatGlassSpinner_OpponentUsesKiraControllerTriggersValiant",
+      "lines": [215, 242],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Kira, Great Glass-Spinner", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Heartfire Hero", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Heartfire Hero", "controller": "Alice", "power": {"expression": "1 + 1 + 3"}, "toughness": {"expression": "1 + 1 + 3"}}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_BlinkedAfterTriggering_TriggersAgain",
+      "lines": [244, 267],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    },
+    {
+      "name": "test_TargetedWhileLosingAbilities_DoesNotTriggerAfterRegaining",
+      "lines": [269, 302],
+      "steps": [
+        {"give": "Heartfire Hero", "to": "Alice", "in": "battlefield"},
+        {"give": "Dress Down", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Disenchant", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disenchant", "target": "Dress Down"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Giant Growth", "target": "Heartfire Hero"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Dress Down", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Heartfire Hero", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Heartfire Hero"
+    }
+  ],
+  "base": "public class ValiantTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

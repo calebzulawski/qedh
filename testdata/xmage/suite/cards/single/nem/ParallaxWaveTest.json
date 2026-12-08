@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.cards.single.nem.ParallaxWaveTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/nem/ParallaxWaveTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstExileHandlingOfItself",
+      "lines": [35, 57],
+      "steps": [
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Parallax Wave", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Parallax Wave", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Remove a fade counter from {this}: Exile target creature", "options": ["Silvercoat Lion"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Remove a fade counter from {this}: Exile target creature", "options": ["Parallax Wave"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Parallax Wave", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Parallax Wave", {"expression": "CounterType.FADE"}, 5]},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Opalescence"
+    },
+    {
+      "name": "testFirstAndSecondExileHandlingOfItself",
+      "lines": [59, 84],
+      "steps": [
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Parallax Wave", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Parallax Wave", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Remove a fade counter from {this}: Exile target creature", "options": ["Silvercoat Lion"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Remove a fade counter from {this}: Exile target creature", "options": ["Parallax Wave"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Remove a fade counter from {this}: Exile target creature", "options": ["Pillarfield Ox"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Remove a fade counter from {this}: Exile target creature", "options": ["Parallax Wave"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Parallax Wave", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Parallax Wave", {"expression": "CounterType.FADE"}, 5]},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "card": "Pillarfield Ox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Opalescence"
+    }
+  ],
+  "base": "public class ParallaxWaveTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

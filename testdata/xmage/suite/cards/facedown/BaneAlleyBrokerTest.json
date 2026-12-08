@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.facedown.BaneAlleyBrokerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/facedown/BaneAlleyBrokerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBaneAlleyBroker",
+      "lines": [22, 48],
+      "steps": [
+        {"give": "Bane Alley Broker", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "hand"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}"},
+        {"player": "Alice", "chooseTarget": "Goblin Roughrider"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "card": "Sejiri Merfolk", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Goblin Roughrider", "equals": 0},
+        {"expectCount": "exile", "card": "Goblin Roughrider", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Goblin Roughrider\"))",
+                    {
+                      "do": [
+                        {"expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "Exiled card is not face down"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Bane Alley Broker"
+    },
+    {
+      "name": "testBaneAlleyBrokerReturn",
+      "lines": [50, 73],
+      "steps": [
+        {"give": "Bane Alley Broker", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "hand"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}"},
+        {"player": "Alice", "chooseTarget": "Goblin Roughrider"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{U}{B}"},
+        {"player": "Alice", "chooseTarget": "Goblin Roughrider"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "card": "Sejiri Merfolk", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Goblin Roughrider", "equals": 1},
+        {"expectCount": "exile", "card": "Goblin Roughrider", "equals": 0}
+      ],
+      "skip": "Missing card definition: Bane Alley Broker"
+    }
+  ],
+  "base": "public class BaneAlleyBrokerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

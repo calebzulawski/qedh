@@ -1,0 +1,146 @@
+{
+  "class": "org.mage.test.cards.planeswalker.EmpowerJaceEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/planeswalker/EmpowerJaceEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "empowerJaceCreatesTokenAndAddsLoyaltyCounters",
+      "lines": [16, 32],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "No Admittance", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace", {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: No Admittance"
+    },
+    {
+      "name": "empowerJaceEmpowersExistingJaceWhenCastingTwoNoAdmittances",
+      "lines": [34, 51],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "No Admittance", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace", {"expression": "CounterType.LOYALTY"}, 2]}
+      ],
+      "skip": "Missing card definition: No Admittance"
+    },
+    {
+      "name": "empowerJaceWithDoublingSeasonCreatesTwoTokensAndOnlyOneSurvives",
+      "lines": [53, 72],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "No Admittance", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "Jace"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace", {"expression": "CounterType.LOYALTY"}, 2]}
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "empowerJaceWithDoublingSeasonAndOathOfGideonCreatesMultipleTokensWithExtraStartingLoyalty",
+      "lines": [74, 100],
+      "steps": [
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield"},
+        {"give": "Oath of Gideon", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "No Admittance", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "Jace"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 2},
+        {
+          "let": "jaces",
+          "type": "List<Permanent>",
+          "value": {
+            "read": "collect",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                "args": []
+              },
+              "args": [
+                {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Jace"]}]}
+              ]
+            },
+            "args": [
+              {"read": "toList", "on": {"ref": "Collectors"}, "args": []}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": [2, {"read": "size", "on": {"ref": "jaces"}, "args": []}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            6,
+            {
+              "read": "sum",
+              "on": {
+                "read": "mapToInt",
+                "on": {"read": "stream", "on": {"ref": "jaces"}, "args": []},
+                "args": [
+                  {
+                    "parameters": "p",
+                    "do": [
+                      {
+                        "call": "getCount",
+                        "on": {"read": "getCounters", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]},
+                        "arguments": [
+                          {"read": "getName", "on": {"expression": "CounterType.LOYALTY"}, "args": []}
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Doubling Season"
+    },
+    {
+      "name": "empowerJaceFizzlesIfCraftyCutpurseRedirectsTokenCreationToOpponent",
+      "lines": [102, 122],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "No Admittance", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Crafty Cutpurse", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Crafty Cutpurse", "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Jace", "equals": 0}
+      ],
+      "skip": "Missing card definition: No Admittance"
+    }
+  ],
+  "base": "public class EmpowerJaceEffectTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

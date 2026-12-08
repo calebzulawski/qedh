@@ -1,0 +1,115 @@
+{
+  "class": "org.mage.test.cards.single.trk.DeepSpace9Test",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/DeepSpace9Test.java"
+  },
+  "tests": [
+    {
+      "name": "test_EntersTrigger_PutPermanentCardsOntoBattlefield",
+      "lines": [15, 42],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Deep Space 9", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Divination", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deep Space 9"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Divination", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Deep Space 9"
+    },
+    {
+      "name": "test_UpkeepTrigger_YourUpkeepOnly",
+      "lines": [44, 86],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Deep Space 9", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "library"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Divination", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Shock", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Plains", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Shock", 1]},
+        {"turn": 2, "at": "end step", "check": "checkLibraryCount", "label": "turn 2", "arguments": [{"player": "Alice"}, "Hill Giant", 1]},
+        {"turn": 2, "at": "end step", "check": "checkLibraryCount", "label": "turn 2", "arguments": [{"player": "Alice"}, "Divination", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Divination", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": {"expression": "2 + 1"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Swamp", "equals": 1}
+      ],
+      "skip": "Missing card definition: Deep Space 9"
+    },
+    {
+      "name": "test_Station9_CreaturesYouControlGetBoost",
+      "lines": [88, 120],
+      "steps": [
+        {"give": "Deep Space 9", "to": "Alice", "in": "battlefield"},
+        {"give": "Quilled Slagwurm", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Quilled Slagwurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "8 counters", "arguments": [{"player": "Alice"}, "Grizzly Bears", 2, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Deep Space 9", {"expression": "CounterType.CHARGE"}, {"expression": "8 + 1"}]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}},
+        {"expectStats": "Quilled Slagwurm", "controller": "Alice", "power": {"expression": "8 + 3"}, "toughness": {"expression": "8 + 3"}},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2},
+        {"assert": "assertType", "arguments": ["Deep Space 9", {"expression": "CardType.CREATURE"}, false]}
+      ],
+      "skip": "Missing card definition: Deep Space 9"
+    },
+    {
+      "name": "test_EntersTrigger_ExileHappensBeforePermanentsEnter",
+      "lines": [122, 148],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Deep Space 9", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Stonebinder's Familiar", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Divination", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deep Space 9"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stonebinder's Familiar", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Stonebinder's Familiar", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Deep Space 9"
+    }
+  ],
+  "base": "public class DeepSpace9Test extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

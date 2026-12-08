@@ -1,0 +1,64 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.SyrCarahTheBoldTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/SyrCarahTheBoldTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Damage",
+      "lines": [13, 51],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Syr Carah, the Bold", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 5},
+        {"give": "Aeolipile", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "damage 1", "arguments": [{"player": "Bob"}, {"expression": "20 - 1"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "damage 2", "arguments": [{"player": "Bob"}, {"expression": "20 - 1 - 3"}]},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}, {T}, Sacrifice", "options": [{"player": "Alice"}]},
+        {"turn": 2, "at": "beginning of combat", "check": "checkLife", "label": "damage 3", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 3, "player": "Alice", "attackWith": "Syr Carah, the Bold", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "second main", "check": "checkLife", "label": "damage 4", "arguments": [{"player": "Bob"}, {"expression": "20 - 1 - 3 - 3"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Syr Carah, the Bold"
+    },
+    {
+      "name": "test_DamageWithCopyAbility",
+      "lines": [53, 83],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Syr Carah, the Bold", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Illusionist's Bracers", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Syr Carah, the Bold"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "before", "arguments": [{"player": "Alice"}, "Balduvian Bears", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "damage 2", "arguments": [{"player": "Bob"}, {"expression": "20 - 1 - 1"}]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after", "arguments": [{"player": "Alice"}, "Balduvian Bears", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Syr Carah, the Bold"
+    }
+  ],
+  "base": "public class SyrCarahTheBoldTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

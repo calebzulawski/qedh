@@ -1,0 +1,88 @@
+{
+  "class": "org.mage.test.cards.single.mh3.VolatileStormdrakeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/VolatileStormdrakeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Hexproof_From_Triggered",
+      "lines": [22, 38],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "drake"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Ravenous Chupacabra", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ravenous Chupacabra"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "drake"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ravenous Chupacabra", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ravenous Chupacabra"
+    },
+    {
+      "name": "test_Hexproof_From_Activated",
+      "lines": [40, 58],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "drake"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Alluring Siren", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not activate Siren",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Target creature an opponent controls attacks you this turn if able.",
+            false
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Memnite"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not activate Siren",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: Target creature an opponent controls attacks you this turn if able.",
+            true
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Alluring Siren"
+    },
+    {
+      "name": "test_CanBeTargetted_BySpell",
+      "lines": [60, 74],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "drake"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "options": [{"ref": "drake"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "drake"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding drake"
+    }
+  ],
+  "base": "public class VolatileStormdrakeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "drake",
+      "type": "String",
+      "value": "Volatile Stormdrake",
+      "declaration": "private static final String drake = \"Volatile Stormdrake\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

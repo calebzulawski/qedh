@@ -1,0 +1,261 @@
+{
+  "class": "org.mage.test.cards.replacement.ZoneChangeReplacementTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/ZoneChangeReplacementTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFromLibraryZoneChange",
+      "lines": [18, 34],
+      "steps": [
+        {"give": "Darksteel Colossus", "to": "Alice", "in": "library"},
+        {"give": "Tome Scour", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tome Scour", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Darksteel Colossus", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 5}
+      ],
+      "skip": "Missing card definition: Darksteel Colossus"
+    },
+    {
+      "name": "testFromHandZoneChange",
+      "lines": [36, 54],
+      "steps": [
+        {"give": "Progenitus", "to": "Alice", "in": "hand"},
+        {"give": "Distress", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Distress", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Progenitus"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Progenitus", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Progenitus", "equals": 0}
+      ],
+      "skip": "Missing card definition: Progenitus"
+    },
+    {
+      "name": "checkBridgeDoesWork",
+      "lines": [56, 77],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Diabolic Edict", "to": "Alice", "in": "hand"},
+        {"give": "Bridge from Below", "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Diabolic Edict", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Diabolic Edict"
+    },
+    {
+      "name": "testDoesntTriggerDiesTriggeredAbilities",
+      "lines": [79, 103],
+      "steps": [
+        {"give": "Progenitus", "to": "Alice", "in": "battlefield"},
+        {"give": "Diabolic Edict", "to": "Alice", "in": "hand"},
+        {"give": "Bridge from Below", "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Diabolic Edict", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Progenitus", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "card": "Progenitus", "equals": 1}
+      ],
+      "skip": "Missing card definition: Progenitus"
+    },
+    {
+      "name": "testHumilityDeactivatesReplacementEffectAbilities",
+      "lines": [107, 130],
+      "steps": [
+        {"give": "Progenitus", "to": "Alice", "in": "battlefield"},
+        {"give": "Humility", "to": "Alice", "in": "battlefield"},
+        {"give": "Diabolic Edict", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Diabolic Edict", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Progenitus", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Progenitus", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Progenitus"
+    },
+    {
+      "name": "testHumilityAndKumano",
+      "lines": [132, 168],
+      "steps": [
+        {"give": "Humility", "to": "Alice", "in": "battlefield"},
+        {"give": "Kumano's Pupils", "to": "Alice", "in": "battlefield"},
+        {"give": "Aggressive Urge", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Aggressive Urge", "target": "Kumano's Pupils"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Silvercoat Lion", "with": "Kumano's Pupils"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Aggressive Urge", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kumano's Pupils", "equals": 1},
+        {"expectStats": "Kumano's Pupils", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Humility"
+    },
+    {
+      "name": "testCreatureGetsExiledByKumano",
+      "lines": [172, 202],
+      "steps": [
+        {"give": "Kumano's Pupils", "to": "Alice", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Terminate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Pillarfield Ox"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Pillarfield Ox", "with": "Kumano's Pupils"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Terminate", "target": "Pillarfield Ox"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Terminate", "equals": 1},
+        {"expectCount": "exile", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 0}
+      ],
+      "skip": "Missing card definition: Kumano's Pupils"
+    },
+    {
+      "name": "testPermanentNewInstanceAndKumano",
+      "lines": [207, 248],
+      "steps": [
+        {"give": "Kumano's Pupils", "to": "Alice", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Unsummon", "to": "Alice", "in": "hand"},
+        {"give": "Terminate", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 2, "player": "Bob", "attackWith": "Pillarfield Ox"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Pillarfield Ox", "with": "Kumano's Pupils"},
+        {"turn": 2, "at": "combat damage", "player": "Alice", "cast": "Unsummon", "target": "Pillarfield Ox"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Pillarfield Ox"},
+        {"turn": 2, "at": "second main", "waitForStack": true},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Terminate", "target": "Pillarfield Ox"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kumano's Pupils", "equals": 1},
+        {"expectStats": "Kumano's Pupils", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Unsummon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Terminate", "equals": 1},
+        {"expectCount": "exile", "card": "Pillarfield Ox", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kumano's Pupils"
+    },
+    {
+      "name": "testCounterAndMoveToLibrary",
+      "lines": [254, 284],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Legacy Weapon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Mana Drain", "to": "Bob", "in": "hand"},
+        {"give": "Legacy Weapon", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Legacy Weapon"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Mana Drain", "target": "Legacy Weapon"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Legacy Weapon"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Legacy Weapon", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Legacy Weapon", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Legacy Weapon", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mana Drain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Legacy Weapon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Legacy Weapon"
+    },
+    {
+      "name": "testWhipOfErebos",
+      "lines": [290, 315],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Terror", "to": "Alice", "in": "hand"},
+        {"give": "Whip of Erebos", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "graveyard"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{2}{B}{B}, {T}: Return target creature", "options": ["Silvercoat Lion"]},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Terror", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Terror", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Terror"
+    },
+    {
+      "name": "testWhipOfErebosTransformPlaneswalker",
+      "lines": [324, 350],
+      "steps": [
+        {"give": "Whip of Erebos", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Bob", "in": "graveyard", "count": 5},
+        {"give": "Jace, Vryn's Prodigy", "to": "Bob", "in": "graveyard"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{2}{B}{B}, {T}: Return target creature", "options": ["Jace, Vryn's Prodigy"]},
+        {"turn": 2, "at": "beginning of combat", "player": "Bob", "activate": "{T}:"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "+1: Up to one target creature gets -2/-0 until your next turn"},
+        {"stopAt": {"turn": 3, "step": "untap"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Jace, Vryn's Prodigy", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Jace, Telepath Unbound", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Jace, Telepath Unbound", {"expression": "CounterType.LOYALTY"}, 6]}
+      ],
+      "skip": "Missing card definition: Whip of Erebos"
+    },
+    {
+      "name": "testAnafenzaExileInCombat",
+      "lines": [364, 385],
+      "steps": [
+        {"give": "Anafenza, the Foremost", "to": "Alice", "in": "battlefield"},
+        {"give": "Skyraker Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Skyraker Giant"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Skyraker Giant", "with": "Anafenza, the Foremost"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "card": "Skyraker Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Anafenza, the Foremost", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Anafenza, the Foremost", "equals": 1}
+      ],
+      "skip": "Missing card definition: Anafenza, the Foremost"
+    }
+  ],
+  "base": "public class ZoneChangeReplacementTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

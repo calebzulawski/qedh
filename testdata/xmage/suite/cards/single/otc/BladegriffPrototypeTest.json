@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.single.otc.BladegriffPrototypeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/otc/BladegriffPrototypeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CanTargetOwn",
+      "lines": [11, 25],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Squire", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "griff"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "griff"}},
+        {"player": "Bob", "chooseTarget": "Squire"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Squire", "equals": 1}
+      ],
+      "skip": "Missing card definition: Squire"
+    },
+    {
+      "name": "test_CantTargetYours",
+      "lines": [27, 39],
+      "annotations": ["@Test(expected=AssertionError.class)"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Squire", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "griff"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "griff"}},
+        {"player": "Bob", "chooseTarget": {"ref": "griff"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true}
+      ],
+      "skip": "XMage exception or timeout contract"
+    }
+  ],
+  "base": "public class BladegriffPrototypeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [9, 9],
+      "name": "griff",
+      "type": "String",
+      "value": "Bladegriff Prototype",
+      "declaration": "private static final String griff = \"Bladegriff Prototype\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,89 @@
+{
+  "class": "org.mage.test.cards.triggers.dies.SeerOfStolenSightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/dies/SeerOfStolenSightTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SingleDie",
+      "lines": [15, 35],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Seer of Stolen Sight", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1}
+      ],
+      "skip": "Missing card definition: Seer of Stolen Sight"
+    },
+    {
+      "name": "test_MultipleDies",
+      "lines": [37, 58],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}, 2]},
+        {"give": "Seer of Stolen Sight", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears^Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1}
+      ],
+      "skip": "Missing card definition: Seer of Stolen Sight"
+    },
+    {
+      "name": "test_OwnDie",
+      "lines": [60, 81],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Seer of Stolen Sight", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Seer of Stolen Sight"]},
+        {"player": "Alice", "chooseTarget": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Seer of Stolen Sight", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1}
+      ],
+      "skip": "Missing card definition: Seer of Stolen Sight"
+    },
+    {
+      "name": "test_TokenDies",
+      "lines": [83, 106],
+      "steps": [
+        {"give": "Seer of Stolen Sight", "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Soldier Token"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Seer of Stolen Sight"
+    }
+  ],
+  "base": "public class SeerOfStolenSightTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

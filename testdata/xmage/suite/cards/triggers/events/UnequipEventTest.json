@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.triggers.events.UnequipEventTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/events/UnequipEventTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGraftedExoskeletonEvent",
+      "lines": [16, 51],
+      "steps": [
+        {"give": "Nazahn, Revered Bladesmith", "to": "Alice", "in": "hand"},
+        {"give": "Hammer of Nazahn", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grafted Exoskeleton", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nazahn, Revered Bladesmith"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Equip {2}"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nazahn, Revered Bladesmith", "equals": 1},
+        {"expectStats": "Nazahn, Revered Bladesmith", "controller": "Alice", "power": 9, "toughness": 6},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Nazahn, Revered Bladesmith",
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Nazahn, Revered Bladesmith",
+            {"read": "getInstance", "on": {"ref": "InfectAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hammer of Nazahn", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nazahn, Revered Bladesmith"
+    },
+    {
+      "name": "testGraftedExoskeletonAndBeastWithinEvent",
+      "lines": [60, 104],
+      "steps": [
+        {"give": "Nazahn, Revered Bladesmith", "to": "Alice", "in": "hand"},
+        {"give": "Hammer of Nazahn", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Beast Within", "to": "Alice", "in": "hand"},
+        {"give": "Grafted Exoskeleton", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nazahn, Revered Bladesmith"},
+        {"player": "Alice", "chooseTarget": "Hammer of Nazahn"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Nazahn, Revered Bladesmith"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Grafted Exoskeleton"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Nazahn, Revered Bladesmith"},
+        {"turn": 3, "at": "beginning of combat", "player": "Alice", "cast": "Beast Within", "target": "Grafted Exoskeleton"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hammer of Nazahn", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Beast Within", "equals": 1},
+        {"expectStats": "Beast Token", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grafted Exoskeleton", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Nazahn, Revered Bladesmith", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nazahn, Revered Bladesmith"
+    }
+  ],
+  "base": "public class UnequipEventTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

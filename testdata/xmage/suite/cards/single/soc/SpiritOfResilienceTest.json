@@ -1,0 +1,72 @@
+{
+  "class": "org.mage.test.cards.single.soc.SpiritOfResilienceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/soc/SpiritOfResilienceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CardsLeaveGraveyard_CounterOnly",
+      "lines": [14, 38],
+      "steps": [
+        {"give": "Spirit of Resilience", "to": "Alice", "in": "battlefield"},
+        {"give": "Morbid Plunder", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Morbid Plunder"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears^Ornithopter"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Spirit of Resilience", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Spirit of Resilience"
+    },
+    {
+      "name": "test_CardsLeaveGraveyard_BecomeCopy",
+      "lines": [40, 64],
+      "steps": [
+        {"give": "Spirit of Resilience", "to": "Alice", "in": "battlefield"},
+        {"give": "Morbid Plunder", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Morbid Plunder"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears^Ornithopter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spirit of Resilience", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}}
+      ],
+      "skip": "Missing card definition: Spirit of Resilience"
+    },
+    {
+      "name": "test_OpponentCardsLeaveGraveyard_NoTrigger",
+      "lines": [66, 85],
+      "steps": [
+        {"give": "Spirit of Resilience", "to": "Alice", "in": "battlefield"},
+        {"give": "Bojuka Bog", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Spirit of Resilience", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Spirit of Resilience"
+    }
+  ],
+  "base": "public class SpiritOfResilienceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

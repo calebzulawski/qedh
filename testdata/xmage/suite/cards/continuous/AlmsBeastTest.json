@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.continuous.AlmsBeastTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/AlmsBeastTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLifelink",
+      "lines": [15, 31],
+      "steps": [
+        {"give": "Alms Beast", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Silvercoat Lion", "with": "Alms Beast"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Bob", "equals": 22}
+      ],
+      "skip": "Missing card definition: Alms Beast"
+    },
+    {
+      "name": "testNoLifelinkAfterCombat",
+      "lines": [33, 59],
+      "steps": [
+        {"give": "Rootwater Hunter", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Shielded Passage", "to": "Alice", "in": "hand"},
+        {"give": "Alms Beast", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Alms Beast"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Alms Beast", "with": "Rootwater Hunter"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": "Shielded Passage", "target": "Rootwater Hunter"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "{T}: ", "options": [{"player": "Bob"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shielded Passage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rootwater Hunter", "equals": 1},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Rootwater Hunter"
+    }
+  ],
+  "base": "public class AlmsBeastTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

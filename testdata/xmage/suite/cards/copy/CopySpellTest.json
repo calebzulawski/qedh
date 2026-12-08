@@ -1,0 +1,831 @@
+{
+  "class": "org.mage.test.cards.copy.CopySpellTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/CopySpellTest.java"
+  },
+  "tests": [
+    {
+      "name": "copyChainOfVapor",
+      "lines": [39, 74],
+      "steps": [
+        {"give": "Chain of Vapor", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 10},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chain of Vapor", "target": "Pillarfield Ox"},
+        {"player": "Bob", "chooseTarget": "Island"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Pillarfield Ox"},
+        {"player": "Bob", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Pillarfield Ox", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": {"expression": "10 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": {"expression": "10 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Island", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chain of Vapor"
+    },
+    {
+      "name": "ZadaHedronGrinderBoost",
+      "lines": [76, 107],
+      "steps": [
+        {"give": "Angelic Blessing", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Zada, Hedron Grinder", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angelic Blessing", "target": "Zada, Hedron Grinder"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Angelic Blessing", "equals": 1},
+        {"expectStats": "Zada, Hedron Grinder", "controller": "Alice", "power": {"expression": "3 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Zada, Hedron Grinder",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": "Pillarfield Ox", "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "4 + 3"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Pillarfield Ox",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Angelic Blessing"
+    },
+    {
+      "name": "BonecrusherGiantChangeTargets_BoneTargetBoth",
+      "lines": [109, 137],
+      "steps": [
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Barkshell Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Barkshell Blessing"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Bonecrusher Giant"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Savannah Lions"},
+        {"player": "Alice", "choose": "When you pay"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectStats": "Bonecrusher Giant", "controller": "Alice", "power": {"expression": "4 + 2 * 2"}, "toughness": {"expression": "3 + 2 * 2"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": "Savannah Lions", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 * 2"}}
+      ],
+      "skip": "Missing card definition: Bonecrusher Giant"
+    },
+    {
+      "name": "BonecrusherGiantChangeTargets_BoneTargetFirst",
+      "lines": [139, 168],
+      "steps": [
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Barkshell Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Barkshell Blessing"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Bonecrusher Giant"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Savannah Lions"},
+        {"player": "Alice", "choose": "When you pay"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectStats": "Bonecrusher Giant", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": {"expression": "3 + 2"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectStats": "Savannah Lions", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Bonecrusher Giant"
+    },
+    {
+      "name": "BonecrusherGiantChangeTargets_BoneTargetSecond",
+      "lines": [170, 199],
+      "steps": [
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Barkshell Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Barkshell Blessing"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Savannah Lions"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Bonecrusher Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectStats": "Bonecrusher Giant", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": {"expression": "3 + 2"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectStats": "Savannah Lions", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Bonecrusher Giant"
+    },
+    {
+      "name": "ZadaHedronGrinderBoostWithCharm",
+      "lines": [236, 265],
+      "steps": [
+        {"give": "Cryptic Command", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Zada, Hedron Grinder", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cryptic Command", "target": "mode=2Zada, Hedron Grinder"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "4"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cryptic Command", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zada, Hedron Grinder", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pillarfield Ox", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 4}
+      ],
+      "skip": "Missing card definition: Cryptic Command"
+    },
+    {
+      "name": "ZadaHedronGrinderAndSplicedSpell",
+      "lines": [292, 318],
+      "steps": [
+        {"give": "Evermind", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Into the Fray", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Zada, Hedron Grinder", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Into the Fray", "target": "Zada, Hedron Grinder"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Into the Fray", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Evermind", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 3}
+      ],
+      "skip": "Missing card definition: Evermind"
+    },
+    {
+      "name": "testCurseOfEchoes",
+      "lines": [329, 350],
+      "steps": [
+        {"give": "Curse of Echoes", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Echoes"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Curse of Echoes"
+    },
+    {
+      "name": "testOnlyCopyFizzles",
+      "lines": [362, 405],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Atraxa, Praetors' Voice", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Walking Ballista", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Flame Slash", "to": "Bob", "in": "hand"},
+        {"give": "Dualcaster Mage", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Walking Ballista"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "Walking Ballista"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Flame Slash", "target": "Atraxa, Praetors' Voice"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Dualcaster Mage"},
+        {"player": "Bob", "chooseTarget": "Flame Slash"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Walking Ballista"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "Remove a",
+          "options": [
+            "Silvercoat Lion",
+            "Flame Slash",
+            {"expression": "StackClause.WHILE_COPY_ON_STACK"}
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "Remove a",
+          "options": [
+            "Silvercoat Lion",
+            "Flame Slash",
+            {"expression": "StackClause.WHILE_COPY_ON_STACK"}
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dualcaster Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Atraxa, Praetors' Voice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Walking Ballista", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Flame Slash", "equals": 1}
+      ],
+      "skip": "Missing card definition: Atraxa, Praetors' Voice"
+    },
+    {
+      "name": "testSevinnesReclamation",
+      "lines": [411, 433],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sevinne's Reclamation", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sevinne's Reclamation"
+    },
+    {
+      "name": "test_AllowsMultipleInstancesOfGainedTriggers",
+      "lines": [435, 490],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Imoti, Celebrant of Bounty", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Alpha Tyrranax", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Imoti, Celebrant of Bounty"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after copy", "arguments": [{"player": "Alice"}, "Imoti, Celebrant of Bounty", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alpha Tyrranax"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "afer big spell", "arguments": [{"player": "Alice"}, 3]},
+        {"player": "Alice", "choose": "cascade"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 * 2"}}
+      ],
+      "skip": "Missing card definition: Imoti, Celebrant of Bounty"
+    },
+    {
+      "name": "test_CopiedSpellsMustUseIndependentCards",
+      "lines": [492, 530],
+      "steps": [
+        {"give": "Seasons Past", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 5},
+        {"give": "Fork", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Seasons Past"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fork", "options": ["Seasons Past", "Cast Seasons Past"]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy cast", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy resolve", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after copy resolve", "arguments": [{"player": "Alice"}, "Cast Seasons Past", 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copied resolve", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after original resolve", "arguments": [{"player": "Alice"}, 0]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Seasons Past"
+    },
+    {
+      "name": "test_CopiedSpellsAndX_1",
+      "lines": [532, 582],
+      "steps": [
+        {"give": "Riku of Two Reflections", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Banefire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Capricopian", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Banefire", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "after spell copy", "arguments": [{"player": "Bob"}, {"expression": "20 - 2 * 2"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Capricopian"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after creature copy", "arguments": [{"player": "Alice"}, "Capricopian", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Riku of Two Reflections"
+    },
+    {
+      "name": "test_CopiedSpellsETBCounters",
+      "lines": [584, 658],
+      "steps": [
+        {"give": "Capricopian", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grenzo, Dungeon Warden", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Double Major", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Capricopian"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": ["Capricopian", "Capricopian"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grenzo, Dungeon Warden"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": ["Grenzo, Dungeon Warden", "Grenzo, Dungeon Warden"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Capricopian", 2]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Grenzo, Dungeon Warden", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "let": "originalCounters",
+          "type": "int",
+          "value": {
+            "read": "sum",
+            "on": {
+              "read": "mapToInt",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "filter",
+                  "on": {
+                    "read": "stream",
+                    "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                    "args": []
+                  },
+                  "args": [
+                    {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Grenzo, Dungeon Warden"]}]}
+                  ]
+                },
+                "args": [
+                  {"parameters": "p", "do": [{"upstream": "instanceof_expression", "source": "p instanceof PermanentCard"}]}
+                ]
+              },
+              "args": [
+                {
+                  "parameters": "p",
+                  "do": [
+                    {
+                      "call": "getCount",
+                      "on": {"read": "getCounters", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]},
+                      "arguments": [
+                        {"expression": "CounterType.P1P1"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "args": []
+          }
+        },
+        {
+          "let": "copyCounters",
+          "type": "int",
+          "value": {
+            "read": "sum",
+            "on": {
+              "read": "mapToInt",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "filter",
+                  "on": {
+                    "read": "stream",
+                    "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                    "args": []
+                  },
+                  "args": [
+                    {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Grenzo, Dungeon Warden"]}]}
+                  ]
+                },
+                "args": [
+                  {"parameters": "p", "do": [{"upstream": "instanceof_expression", "source": "p instanceof PermanentToken"}]}
+                ]
+              },
+              "args": [
+                {
+                  "parameters": "p",
+                  "do": [
+                    {
+                      "call": "getCount",
+                      "on": {"read": "getCounters", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]},
+                      "arguments": [
+                        {"expression": "CounterType.P1P1"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "args": []
+          }
+        },
+        {"assert": "Then equal", "arguments": ["original grenzo must have 2x counters", 2, {"ref": "originalCounters"}]},
+        {"assert": "Then equal", "arguments": ["copied grenzo must have 2x counters", 2, {"ref": "copyCounters"}]}
+      ],
+      "skip": "Missing card definition: Capricopian"
+    },
+    {
+      "name": "copySpellWithKicker",
+      "lines": [759, 788],
+      "steps": [
+        {"give": "Thieving Skydiver", "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Expedition Map", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thieving Skydiver"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": ["Thieving Skydiver", "Thieving Skydiver"]},
+        {"player": "Alice", "chooseTarget": "Sol Ring"},
+        {"player": "Alice", "chooseTarget": "Expedition Map"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Expedition Map", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Sol Ring", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Expedition Map", "equals": 0}
+      ],
+      "skip": "Missing card definition: Thieving Skydiver"
+    },
+    {
+      "name": "test_CopyNeverwinterHydra",
+      "lines": [794, 828],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 2"}},
+        {"give": "Magus Lucea Kane", "to": "Alice", "in": "battlefield"},
+        {"give": "Neverwinter Hydra", "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "<i>Psychic"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Neverwinter Hydra"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "target": "Neverwinter Hydra"},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 3]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 4]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 6]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 6]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 1]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 1]},
+        {"strictChoices": true},
+        {"player": "Alice", "chooseTarget": "Magus Lucea Kane"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Neverwinter Hydra", "equals": 3}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "test_CopyHydradoodle",
+      "lines": [834, 856],
+      "steps": [
+        {"let": "hydradoodle", "type": "String", "value": "Hydradoodle"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 2"}},
+        {"give": {"ref": "hydradoodle"}, "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hydradoodle"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": [{"ref": "hydradoodle"}]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 5]},
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hydradoodle"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    },
+    {
+      "name": "test_CopyApocalypseHydra",
+      "lines": [862, 883],
+      "steps": [
+        {"let": "apocalypseHydra", "type": "String", "value": "Apocalypse Hydra"},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Magus Lucea Kane", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "apocalypseHydra"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "<i>Psychic"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "apocalypseHydra"}},
+        {"player": "Alice", "choose": "X=5"},
+        {"strictChoices": true},
+        {"player": "Alice", "chooseTarget": "Magus Lucea Kane"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "apocalypseHydra"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_LKI",
+      "lines": [922, 969],
+      "steps": [
+        {"give": "Swan Song", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bonus Round", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Augmenting Automaton", "to": "Bob", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Alice"},
+            "Bird Token",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Augmenting Automaton",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bonus Round"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Augmenting Automaton"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "on copy", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Swan Song",
+          "options": [
+            "Lightning Bolt[only copy]",
+            "Lightning Bolt",
+            {"expression": "StackClause.WHILE_COPY_ON_STACK"}
+          ]
+        },
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, {"player": "Alice"}, "Bird Token", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Augmenting Automaton",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Swan Song"
+    },
+    {
+      "name": "testAbilityCantBeCopied",
+      "lines": [973, 988],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "activator",
+            {"player": "Alice"},
+            {"read": "withCanBeCopied", "on": {"expression": "new SimpleActivatedAbility(new GainLifeEffect(1), new TapSourceCost())"}, "args": [false]}
+          ]
+        },
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "engine"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}", "options": ["stack ability ({T"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "engine"}, "equals": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testCopyOnStack",
+      "lines": [990, 1006],
+      "steps": [
+        {"give": "Silverquill, the Disputant", "to": "Alice", "in": "battlefield"},
+        {"give": "Transpose", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Transpose"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wizard Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Silverquill, the Disputant"
+    },
+    {
+      "name": "test_CopyForEachItCouldTarget_MustBeLegalForEachTarget",
+      "lines": [1008, 1033],
+      "steps": [
+        {"give": "Ink-Treader Nephilim", "to": "Alice", "in": "battlefield"},
+        {"give": "Soul's Fire", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul's Fire"},
+        {"player": "Alice", "chooseTarget": "Ink-Treader Nephilim"},
+        {"player": "Alice", "chooseTarget": "Ink-Treader Nephilim"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ink-Treader Nephilim", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ink-Treader Nephilim"
+    },
+    {
+      "name": "test_CopyForEachItCouldTarget_MustBeLegalForEachTargetWord",
+      "lines": [1035, 1068],
+      "steps": [
+        {"give": "Ink-Treader Nephilim", "to": "Alice", "in": "battlefield"},
+        {"give": "Explosive Entry", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Explosive Entry"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Ink-Treader Nephilim"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ink-Treader Nephilim", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Silvercoat Lion", {"expression": "CounterType.P1P1"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Ink-Treader Nephilim"
+    },
+    {
+      "name": "test_CopyForEachItCouldTarget_LegalForOriginalSpellController",
+      "lines": [1070, 1107],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Ink-Treader Nephilim", "to": "Alice", "in": "battlefield"},
+        {"give": "Feed the Swarm", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Feed the Swarm", "target": "Ink-Treader Nephilim"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ink-Treader Nephilim", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class CopySpellTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [971, 971],
+      "name": "engine",
+      "type": "String",
+      "value": "Lithoform Engine",
+      "declaration": "private static final String engine = \"Lithoform Engine\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

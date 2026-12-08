@@ -1,0 +1,58 @@
+{
+  "class": "org.mage.test.cards.single.ltr.StormOfSarumanTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/StormOfSarumanTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopiesNonLegendary",
+      "lines": [13, 44],
+      "steps": [
+        {"let": "hound", "type": "String", "value": "Isamaru, Hound of Konda"},
+        {"let": "bolt", "type": "String", "value": "Lightning Bolt"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "hound"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "storm"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "Bolt check",
+          "arguments": [
+            {"player": "Alice"},
+            "Whenever you cast your second spell each turn",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hound"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "Hound check",
+          "arguments": [
+            {"player": "Alice"},
+            "Whenever you cast your second spell each turn",
+            1
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hound"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: mountain"
+    }
+  ],
+  "base": "public class StormOfSarumanTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [11, 11], "name": "storm", "type": "String", "value": "Storm of Saruman", "declaration": "static final String storm = \"Storm of Saruman\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

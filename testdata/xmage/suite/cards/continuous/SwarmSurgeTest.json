@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.continuous.SwarmSurgeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/SwarmSurgeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSwarmSurge",
+      "lines": [22, 52],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Birthing Hulk", "to": "Alice", "in": "hand"},
+        {"give": "Swarm Surge", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Birthing Hulk", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Swarm Surge"},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swarm Surge", "equals": 1},
+        {"expectStats": "Birthing Hulk", "controller": "Alice", "power": 7, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Birthing Hulk",
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": "Eldrazi Scion Token", "controller": "Alice", "power": 3, "toughness": 1, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Eldrazi Scion Token",
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            true,
+            2
+          ]
+        },
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 4, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "FirstStrikeAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16}
+      ],
+      "skip": "Missing card definition: Birthing Hulk"
+    }
+  ],
+  "base": "public class SwarmSurgeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

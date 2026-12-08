@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.SurgeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/SurgeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWithoutSurge",
+      "lines": [18, 36],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Crush of Tentacles", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crush of Tentacles"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Crush of Tentacles", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 6}
+      ],
+      "skip": "Missing card definition: Crush of Tentacles"
+    },
+    {
+      "name": "testWithSurge",
+      "lines": [38, 73],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Crush of Tentacles", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Cackling Counterpart", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Cackling Counterpart", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crush of Tentacles with surge"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cackling Counterpart", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Crush of Tentacles", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Octopus Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 7},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Crush of Tentacles"
+    },
+    {
+      "name": "testTyrantOfValakut",
+      "lines": [75, 96],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Tyrant of Valakut", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tyrant of Valakut with surge"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tyrant of Valakut", "equals": 1},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Tyrant of Valakut"
+    },
+    {
+      "name": "testContainmentMembrane",
+      "lines": [98, 123],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Containment Membrane", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1, "tapped": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Containment Membrane with surge", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Containment Membrane", "equals": 1},
+        {"expectTapped": "Silvercoat Lion", "equals": true}
+      ],
+      "skip": "Missing card definition: Containment Membrane"
+    }
+  ],
+  "base": "public class SurgeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

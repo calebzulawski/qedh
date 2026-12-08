@@ -1,0 +1,176 @@
+{
+  "class": "org.mage.test.cards.single.who.ThijarianWitnessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/ThijarianWitnessTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttackingAloneAfterKill",
+      "lines": [27, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny2"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Badlands", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": {"ref": "kill"}, "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tiny"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tiny2"}},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "kill"}, "target": {"ref": "tiny"}, "waitForResolution": true},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "kill"}, "target": {"ref": "tiny2"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "test_BlockingAloneAfterKill",
+      "lines": [47, 69],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "big"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "kill"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "tiny"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "tiny2"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "big"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "big"}, "with": {"ref": "tiny"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "big"}, "with": {"ref": "tiny2"}},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": {"ref": "kill"}, "options": [{"ref": "tiny2"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "tiny"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "big"}, "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "test_DoubleBlocked",
+      "lines": [70, 91],
+      "steps": [
+        {"strictChoices": false},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "big"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "tiny2"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "big"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "big"}, "with": {"ref": "tiny"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "big"}, "with": {"ref": "tiny2"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "tiny"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "big"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding witness"
+    },
+    {
+      "name": "test_DoubleBlocker",
+      "lines": [92, 112],
+      "steps": [
+        {"strictChoices": false},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny2"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Night Market Guard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tiny"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tiny2"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tiny"}, "with": "Night Market Guard"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tiny2"}, "with": "Night Market Guard"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Night Market Guard"
+    },
+    {
+      "name": "test_AttackAndBlock",
+      "lines": [113, 130],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tiny"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tiny"}, "with": {"ref": "tiny"}},
+        {"player": "Alice", "choose": "<i>Bear Witness</i>"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding witness"
+    },
+    {
+      "name": "test_AttackMakesToken",
+      "lines": [131, 150],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Skyknight Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "kill"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "kill"}, "to": "Bob", "in": "hand"},
+        {"give": "Badlands", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "player": "Alice", "attackWith": "Skyknight Vanguard"},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "kill"}, "target": "Skyknight Vanguard"},
+        {"turn": 1, "at": "declare attackers", "waitForStack": true},
+        {"turn": 1, "at": "declare attackers", "player": "Bob", "cast": {"ref": "kill"}, "target": "Soldier Token"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Skyknight Vanguard"
+    },
+    {
+      "name": "test_multipleWitness",
+      "lines": [151, 171],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witness"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "witness"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tiny"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "tiny"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "tiny"}, "with": {"ref": "tiny"}},
+        {"player": "Alice", "choose": "<i>Bear Witness</i>"},
+        {"player": "Bob", "choose": "<i>Bear Witness</i>"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "clue"}, "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "clue"}, "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding witness"
+    }
+  ],
+  "base": "public class ThijarianWitnessTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "witness",
+      "type": "String",
+      "value": "Thijarian Witness",
+      "declaration": "private static final String witness = \"Thijarian Witness\";"
+    },
+    {"lines": [21, 21], "name": "clue", "type": "String", "value": "Clue Token", "declaration": "private static final String clue = \"Clue Token\";"},
+    {"lines": [22, 22], "name": "tiny", "type": "String", "value": "Raging Goblin", "declaration": "private static final String tiny = \"Raging Goblin\";"},
+    {"lines": [23, 23], "name": "tiny2", "type": "String", "value": "Memnite", "declaration": "private static final String tiny2 = \"Memnite\";"},
+    {"lines": [24, 24], "name": "big", "type": "String", "value": "Alpine Grizzly", "declaration": "private static final String big = \"Alpine Grizzly\";"},
+    {"lines": [25, 25], "name": "kill", "type": "String", "value": "Infernal Grasp", "declaration": "private static final String kill = \"Infernal Grasp\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,89 @@
+{
+  "class": "org.mage.test.cards.single.mh3.SpringheartNantukoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/SpringheartNantukoTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NotBestowed",
+      "lines": [21, 35],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nantuko"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Insect Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nantuko"
+    },
+    {
+      "name": "test_Bestow_Dontpay",
+      "lines": [37, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nantuko"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": {"expression": "nantuko + \" using bestow\""},
+          "target": "Grizzly Bears",
+          "waitForResolution": true
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Insect Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nantuko"
+    },
+    {
+      "name": "test_Bestow_Pay",
+      "lines": [57, 76],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nantuko"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": {"expression": "nantuko + \" using bestow\""},
+          "target": "Grizzly Bears",
+          "waitForResolution": true
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Insect Token", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 4]}
+      ],
+      "skip": "Requires the scripted card binding nantuko"
+    }
+  ],
+  "base": "public class SpringheartNantukoTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "nantuko",
+      "type": "String",
+      "value": "Springheart Nantuko",
+      "declaration": "private static final String nantuko = \"Springheart Nantuko\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,336 @@
+{
+  "class": "org.mage.test.cards.copy.SparkDoubleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/SparkDoubleTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyCreatureAndGetOneCounter",
+      "lines": [35, 58],
+      "steps": [
+        {"give": "Abbey Griffin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Abbey Griffin"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Abbey Griffin", "equals": 2},
+        {"let": "spark", "type": "Permanent", "value": {"read": "findDoubleSparkPermanent", "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must add 1 counter",
+            1,
+            {"read": "getCount", "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CounterType.P1P1"}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must copy p/t",
+            3,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "spark"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must copy p/t",
+            3,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "spark"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "spark"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []}
+            ]
+          },
+          "equals": true,
+          "message": "must copy ability"
+        }
+      ],
+      "skip": "Missing card definition: Abbey Griffin"
+    },
+    {
+      "name": "test_CopyPlaneswalkerWithoutLegendaryWithOneCounter",
+      "lines": [60, 79],
+      "steps": [
+        {"give": "Ajani, the Greathearted", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Ajani, the Greathearted"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ajani, the Greathearted", "equals": 2},
+        {"let": "spark", "type": "Permanent", "value": {"read": "findDoubleSparkPermanent", "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must add 1 loyalty",
+            {"expression": "5 + 1"},
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LOYALTY"}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Ajani, the Greathearted"
+    },
+    {
+      "name": "test_CopyCreatureAndGetDoubleCounter",
+      "lines": [81, 101],
+      "steps": [
+        {"give": "Abbey Griffin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Abbey Griffin"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Abbey Griffin", "equals": 2},
+        {"let": "spark", "type": "Permanent", "value": {"read": "findDoubleSparkPermanent", "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must add 2 counter",
+            2,
+            {"read": "getCount", "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CounterType.P1P1"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Abbey Griffin"
+    },
+    {
+      "name": "test_CopyPlaneswalkerWithCreatureActivated",
+      "lines": [103, 129],
+      "steps": [
+        {"give": "Gideon, Ally of Zendikar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "turn": 1,
+          "at": "upkeep",
+          "check": "checkType",
+          "label": "planeswalker not creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Gideon, Ally of Zendikar",
+            {"expression": "CardType.CREATURE"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1:"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkType",
+          "label": "planeswalker is creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Gideon, Ally of Zendikar",
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Gideon, Ally of Zendikar"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gideon, Ally of Zendikar", "equals": 2},
+        {"let": "spark", "type": "Permanent", "value": {"read": "findDoubleSparkPermanent", "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must add 1 loyalty",
+            {"expression": "4 + 1"},
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LOYALTY"}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must not add creature counter",
+            0,
+            {"read": "getCount", "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CounterType.P1P1"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Gideon, Ally of Zendikar"
+    },
+    {
+      "name": "test_CopyPlaneswalkerWithCreatureTypeChangedEffect",
+      "lines": [131, 156],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Gideon Blackblade", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "turn": 1,
+          "at": "upkeep",
+          "check": "checkType",
+          "label": "planeswalker is creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Gideon Blackblade",
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Gideon Blackblade"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gideon Blackblade", "equals": 2},
+        {"let": "spark", "type": "Permanent", "value": {"read": "findDoubleSparkPermanent", "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must add 1 loyalty",
+            {"expression": "4 + 1"},
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LOYALTY"}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must add 1 creature counter",
+            1,
+            {"read": "getCount", "on": {"read": "getCounters", "on": {"ref": "spark"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CounterType.P1P1"}]}
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_CopyOfSparksCopy_BySpell",
+      "lines": [158, 200],
+      "steps": [
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Akroma, Angel of Wrath", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Eyes in the Skies", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Quasiduplicate", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Akroma, Angel of Wrath"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "must have copy", "arguments": [{"player": "Alice"}, "Akroma, Angel of Wrath", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Quasiduplicate"},
+        {"player": "Alice", "chooseTarget": "Akroma, Angel of Wrath[only copy]"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "must have copy", "arguments": [{"player": "Alice"}, "Akroma, Angel of Wrath", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Spark Double"
+    },
+    {
+      "name": "test_CopyOfSparksCopy_ByAbility",
+      "lines": [202, 236],
+      "steps": [
+        {"let": "ability", "type": "Ability", "value": {"expression": "new SimpleActivatedAbility(new CreateTokenCopyTargetEffect(), new ManaCostsImpl<>(\"\"))"}},
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetPermanent()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["copy", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Spark Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Akroma, Angel of Wrath", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Eyes in the Skies", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Akroma, Angel of Wrath"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "must have copy", "arguments": [{"player": "Alice"}, "Akroma, Angel of Wrath", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "create a token that"},
+        {"player": "Alice", "chooseTarget": "Akroma, Angel of Wrath[only copy]"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "must have copy", "arguments": [{"player": "Alice"}, "Akroma, Angel of Wrath", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Spark Double"
+    },
+    {
+      "name": "test_SparkCopyEachOther",
+      "lines": [238, 277],
+      "steps": [
+        {"give": "Spark Double", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "4 * 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after 1", "arguments": [{"player": "Alice"}, "Grizzly Bears", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spark Double"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears[only copy]"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after 2", "arguments": [{"player": "Alice"}, "Grizzly Bears", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Spark Double"
+    }
+  ],
+  "base": "public class SparkDoubleTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private Permanent findDoubleSparkPermanent(Game game)",
+      "lines": [25, 33],
+      "steps": [
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent perm : game.getBattlefield().getAllActivePermanents())",
+            {"do": [{"control": "if", "parts": ["if (perm.isCopy())", {"do": [{"upstream": "return_statement", "source": "return perm;"}]}]}]}
+          ]
+        },
+        {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["spark must exist"]},
+        {"upstream": "return_statement", "source": "return null;"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,152 @@
+{
+  "class": "org.mage.test.cards.single.m12.AegisAngelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m12/AegisAngelTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainsAbility",
+      "lines": [18, 32],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "angel"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "angel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "testKeepsAbility",
+      "lines": [34, 48],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "angel"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "angel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "testAngelDiesBeforeETBResolves",
+      "lines": [50, 69],
+      "steps": [
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "angel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "angel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "angel"}, "When "]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "angel"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "murder"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testAngelDiesAfterEntering",
+      "lines": [71, 90],
+      "steps": [
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "angel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "angel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "angel"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "angel"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "murder"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Scrubland"
+    },
+    {
+      "name": "testAngelLoseControl",
+      "lines": [92, 112],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "angel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "act"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "angel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "lion"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "act"}, "options": [{"ref": "angel"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "act"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "angel"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding lion"
+    }
+  ],
+  "base": "public class AegisAngelTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "angel", "type": "String", "value": "Aegis Angel", "declaration": "private static final String angel = \"Aegis Angel\";"},
+    {"lines": [14, 14], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [15, 15], "name": "murder", "type": "String", "value": "Murder", "declaration": "private static final String murder = \"Murder\";"},
+    {"lines": [16, 16], "name": "act", "type": "String", "value": "Act of Treason", "declaration": "private static final String act = \"Act of Treason\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

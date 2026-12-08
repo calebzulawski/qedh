@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.battle.BattleMultiplayerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/battle/BattleMultiplayerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegularCastAndTrigger",
+      "lines": [35, 49],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Charlie"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Charlie"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding belenon"
+    },
+    {
+      "name": "testAttackBattle",
+      "lines": [51, 71],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Charlie"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"ref": "belenon"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Charlie"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectTapped": {"ref": "bear"}, "equals": true},
+        {"expectLife": "Charlie", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, {"expression": "5 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    },
+    {
+      "name": "testAttackBattleBlock",
+      "lines": [73, 98],
+      "uses": ["org.mage.test.cards.battle.BattleBaseTest"],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Charlie", "in": "battlefield"},
+        {"give": {"ref": "belenon"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Charlie"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "belenon"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"ref": "belenon"}},
+        {"turn": 1, "player": "Charlie", "attemptToBlock": {"ref": "bear"}, "with": {"ref": "bear"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"assert": "assertBattle", "arguments": [{"player": "Alice"}, {"player": "Charlie"}, {"ref": "belenon"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": {"ref": "bear"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Charlie", "card": {"ref": "bear"}, "equals": 1},
+        {"expectLife": "Charlie", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "belenon"}, {"expression": "CounterType.DEFENSE"}, 5]}
+      ],
+      "skip": "Requires the scripted card binding bear"
+    }
+  ],
+  "base": "public class BattleMultiplayerTest extends BattleBaseTest"
+}

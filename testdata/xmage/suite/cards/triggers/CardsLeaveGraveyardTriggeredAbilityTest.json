@@ -1,0 +1,124 @@
+{
+  "class": "org.mage.test.cards.triggers.CardsLeaveGraveyardTriggeredAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/CardsLeaveGraveyardTriggeredAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TwoCardsReturnToHand_OneTrigger",
+      "lines": [16, 36],
+      "steps": [
+        {"give": "Willow Geist", "to": "Alice", "in": "battlefield"},
+        {"give": "Morbid Plunder", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Morbid Plunder"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears^Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Willow Geist", {"expression": "CounterType.P1P1"}, 1]}
+      ]
+    },
+    {
+      "name": "test_CastFromGraveyard",
+      "lines": [38, 57],
+      "steps": [
+        {"give": "Willow Geist", "to": "Alice", "in": "battlefield"},
+        {"give": "Think Twice", "to": "Alice", "in": "graveyard"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Think Twice", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Willow Geist", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Think Twice"
+    },
+    {
+      "name": "test_OpponentGraveyard_NoTrigger",
+      "lines": [59, 77],
+      "steps": [
+        {"give": "Willow Geist", "to": "Alice", "in": "battlefield"},
+        {"give": "Bojuka Bog", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Willow Geist", {"expression": "CounterType.P1P1"}, 0]}
+      ]
+    },
+    {
+      "name": "test_Filter_CreatureCards",
+      "lines": [79, 110],
+      "steps": [
+        {"give": "Desecrated Tomb", "to": "Alice", "in": "battlefield"},
+        {"give": "Bojuka Bog", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkExileCount", "label": "forest", "arguments": [{"player": "Alice"}, "Forest", 2]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "no bat", "arguments": [{"player": "Alice"}, "Bat Token", 0]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Grizzly Bears"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bat Token", "equals": 1}
+      ]
+    },
+    {
+      "name": "test_DuringYourTurn",
+      "lines": [112, 145],
+      "steps": [
+        {"give": "Kheru Goldkeeper", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Bojuka Bog", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Bojuka Bog", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "playLand": "Bojuka Bog"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "beginning of combat", "check": "checkExileCount", "label": "on opponent turn", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {
+          "turn": 2,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "on opponent turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Treasure Token",
+            0
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Ornithopter"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kheru Goldkeeper"
+    }
+  ],
+  "base": "public class CardsLeaveGraveyardTriggeredAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

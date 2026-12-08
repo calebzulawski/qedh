@@ -1,0 +1,312 @@
+{
+  "class": "org.mage.test.cards.single.msc.KangDynastyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/KangDynastyTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ChapterI_TapGoadAndDraw",
+      "lines": [35, 58],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentTapped",
+          "label": "tapped by chapter I",
+          "arguments": [
+            {"player": "Bob"},
+            "Grizzly Bears",
+            true,
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Grizzly Bears", "controllerId": {"player": "Bob"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": true,
+          "message": "must be goaded by playerA"
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_DrawEndsOnYourNextTurn",
+      "lines": [60, 87],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 4, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Grizzly Bears", "controllerId": {"player": "Bob"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": false,
+          "message": "goad must end on playerA's next turn"
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_DrawOnlyForThoseCreatures",
+      "lines": [89, 111],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_NoDrawForCombatDamageToCreature",
+      "lines": [113, 137],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Grizzly Bears", "with": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_NoDrawForNoncombatDamage",
+      "lines": [139, 161],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Prodigal Pyromancer", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Prodigal Pyromancer"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{T}: ", "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_DoubleStrike_DrawTwice",
+      "lines": [163, 183],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Fencing Ace", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Fencing Ace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1 - 1"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_SagaLeftBattlefield_StillDraw",
+      "lines": [185, 210],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Kang Dynasty"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kang Dynasty", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterI_CreatureLeftAndReturned_NoDraw",
+      "lines": [212, 242],
+      "steps": [
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target blink", "options": ["Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {
+          "expect": {"read": "isEmpty", "on": {"read": "getGoadingPlayers", "on": {"permanent": "Grizzly Bears", "controllerId": {"player": "Alice"}}, "args": []}, "args": []},
+          "equals": true,
+          "message": "new object must not be goaded"
+        },
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterII_TapGoadAndDraw",
+      "lines": [244, 275],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPermanentTapped",
+          "label": "tapped by chapter II",
+          "arguments": [
+            {"player": "Bob"},
+            "Silvercoat Lion",
+            true,
+            1
+          ]
+        },
+        {"turn": 4, "player": "Bob", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Bob"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": true,
+          "message": "lion must be goaded by chapter II"
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Grizzly Bears", "controllerId": {"player": "Bob"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": false,
+          "message": "bear's goad from chapter I must end on turn 3"
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1 + 1"}}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterIAndII_SameCreatureInOneTurn_DrawTwice",
+      "lines": [277, 310],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Volt Charge", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Volt Charge", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Until your next turn"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Kang Dynasty", {"expression": "CounterType.LORE"}, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    },
+    {
+      "name": "test_ChapterIII_BoostLockedInAndCantBeBlocked",
+      "lines": [312, 344],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Ornithopter", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 5, "at": "first main", "waitForStack": true},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Ornithopter"},
+        {"turn": 5, "player": "Alice", "attackWith": "Silvercoat Lion", "defender": {"player": "Bob"}},
+        {"turn": 5, "player": "Bob", "attemptToBlock": "Silvercoat Lion", "with": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - (2 + 3)"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kang Dynasty", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    }
+  ],
+  "base": "public class KangDynastyTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

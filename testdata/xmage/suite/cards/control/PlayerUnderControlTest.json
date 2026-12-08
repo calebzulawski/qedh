@@ -1,0 +1,160 @@
+{
+  "class": "org.mage.test.cards.control.PlayerUnderControlTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/PlayerUnderControlTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ClientSideDataMustBeHidden",
+      "lines": [17, 41],
+      "steps": [
+        {"give": "Emrakul, the Promised End", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 13},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Emrakul, the Promised End"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkUnderControl", "label": "turn 1 - A, B normal", "arguments": [false]},
+        {"turn": 2, "at": "first main", "check": "checkUnderControl", "label": "turn 2 - B under A", "arguments": [true]},
+        {"turn": 3, "at": "first main", "check": "checkUnderControl", "label": "turn 3 - A, B normal", "arguments": [false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Emrakul, the Promised End"
+    }
+  ],
+  "base": "public class PlayerUnderControlTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void checkUnderControl(String info, int turnNum, PhaseStep step, boolean mustHaveControl)",
+      "lines": [43, 82],
+      "steps": [
+        {
+          "call": "runCode",
+          "arguments": [
+            {"ref": "info"},
+            {"ref": "turnNum"},
+            {"ref": "step"},
+            {"player": "Alice"},
+            {
+              "parameters": "(info1, player, game)",
+              "do": [
+                {"let": "viewA", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+                {"let": "viewB", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Bob"}]}},
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (mustHaveControl)",
+                    {
+                      "do": [
+                        {"expect": {"read": "isGameUnderControl", "on": {"player": "Alice"}, "args": []}, "equals": true, "message": {"ref": "info"}},
+                        {"expect": {"read": "isGameUnderControl", "on": {"player": "Bob"}, "args": []}, "equals": false, "message": {"ref": "info"}},
+                        {
+                          "expect": {"read": "contains", "on": {"read": "getPlayersUnderYourControl", "on": {"player": "Alice"}, "args": []}, "args": [{"idOf": {"player": "Bob"}}]},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getPlayersUnderYourControl", "on": {"player": "Bob"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getTurnControllers", "on": {"player": "Alice"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "contains", "on": {"read": "getTurnControllers", "on": {"player": "Bob"}, "args": []}, "args": [{"idOf": {"player": "Alice"}}]},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"ref": "info"},
+                            {"read": "getTurnControlledBy", "on": {"player": "Alice"}, "args": []},
+                            {"idOf": {"player": "Alice"}}
+                          ]
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"ref": "info"},
+                            {"read": "getTurnControlledBy", "on": {"player": "Bob"}, "args": []},
+                            {"idOf": {"player": "Alice"}}
+                          ]
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getOpponentHands", "on": {"ref": "viewA"}, "args": []}, "args": []},
+                          "equals": false,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getOpponentHands", "on": {"ref": "viewB"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        }
+                      ]
+                    },
+                    "else",
+                    {
+                      "do": [
+                        {"expect": {"read": "isGameUnderControl", "on": {"player": "Alice"}, "args": []}, "equals": true, "message": {"ref": "info"}},
+                        {"expect": {"read": "isGameUnderControl", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": {"ref": "info"}},
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getPlayersUnderYourControl", "on": {"player": "Alice"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getPlayersUnderYourControl", "on": {"player": "Bob"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getTurnControllers", "on": {"player": "Alice"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getTurnControllers", "on": {"player": "Bob"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            {"ref": "info"},
+                            {"read": "getTurnControlledBy", "on": {"player": "Alice"}, "args": []},
+                            {"idOf": {"player": "Alice"}}
+                          ]
+                        },
+                        {"assert": "Then equal", "arguments": [{"ref": "info"}, {"read": "getTurnControlledBy", "on": {"player": "Bob"}, "args": []}, {"idOf": {"player": "Bob"}}]},
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getOpponentHands", "on": {"ref": "viewA"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        },
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getOpponentHands", "on": {"ref": "viewB"}, "args": []}, "args": []},
+                          "equals": true,
+                          "message": {"ref": "info"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

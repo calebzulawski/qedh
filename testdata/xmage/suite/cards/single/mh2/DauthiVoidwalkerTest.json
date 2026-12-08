@@ -1,0 +1,78 @@
+{
+  "class": "org.mage.test.cards.single.mh2.DauthiVoidwalkerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh2/DauthiVoidwalkerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_FromBattlefield",
+      "lines": [13, 40],
+      "steps": [
+        {"give": "Dauthi Voidwalker", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice"},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after play", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Dauthi Voidwalker"
+    },
+    {
+      "name": "test_FromStack",
+      "lines": [42, 75],
+      "steps": [
+        {"give": "Dauthi Voidwalker", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Cancel", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cancel", "options": ["Lightning Bolt", "Lightning Bolt"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Bob"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}, Sacrifice"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Dauthi Voidwalker"
+    },
+    {
+      "name": "test_MakeSureNoTriggerInWrongZones",
+      "lines": [77, 99],
+      "steps": [
+        {"give": "Dauthi Voidwalker", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after kill", "arguments": [{"player": "Bob"}, "Balduvian Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Dauthi Voidwalker"
+    }
+  ],
+  "base": "public class DauthiVoidwalkerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

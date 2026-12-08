@@ -1,0 +1,129 @@
+{
+  "class": "org.mage.test.cards.single.dmc.VerrakWarpedSengirTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmc/VerrakWarpedSengirTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyOnPayLife_DirectCost",
+      "lines": [17, 39],
+      "steps": [
+        {"give": "Verrak, Warped Sengir", "to": "Alice", "in": "battlefield"},
+        {"give": "Arguel's Blood Fast", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "before", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{B}, Pay 2 life"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 - 2"}}
+      ],
+      "skip": "Missing card definition: Verrak, Warped Sengir"
+    },
+    {
+      "name": "test_CopyOnPayLife_VariableCost",
+      "lines": [41, 62],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "test",
+            {"player": "Alice"},
+            {"expression": "new SimpleActivatedAbility(\n                new GainLifeEffect(10), new PayVariableLifeCost()\n        )"}
+          ]
+        },
+        {"give": "Verrak, Warped Sengir", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay X life: You gain 10 life"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 * 3 + 2 * 10"}}
+      ],
+      "skip": "Missing card definition: Verrak, Warped Sengir"
+    },
+    {
+      "name": "test_CopyOnPayLife_PhyrexianCost",
+      "lines": [64, 89],
+      "steps": [
+        {"give": "Verrak, Warped Sengir", "to": "Alice", "in": "battlefield"},
+        {"give": "Pestilent Souleater", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Pestilent Souleater",
+            {"expression": "InfectAbility.class"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B/P}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Pestilent Souleater",
+            {"expression": "InfectAbility.class"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 * 2"}}
+      ],
+      "skip": "Missing card definition: Verrak, Warped Sengir"
+    },
+    {
+      "name": "test_CopyOnPayLife_PaymentModification",
+      "lines": [91, 118],
+      "steps": [
+        {"give": "Verrak, Warped Sengir", "to": "Alice", "in": "battlefield"},
+        {"give": "K'rrik, Son of Yawgmoth", "to": "Alice", "in": "battlefield"},
+        {"give": "Kami of Jealous Thirst", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{B}: Each opponent"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 * 2 + 2 * 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 2"}}
+      ],
+      "skip": "Missing card definition: Verrak, Warped Sengir"
+    },
+    {
+      "name": "test_MustNotTriggerOnDiscardCost",
+      "lines": [120, 139],
+      "steps": [
+        {"give": "Verrak, Warped Sengir", "to": "Alice", "in": "battlefield"},
+        {"give": "Razaketh, the Foulblooded", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay 2 life, Sacrifice"},
+        {"player": "Alice", "choose": "Verrak, Warped Sengir"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Verrak, Warped Sengir"
+    }
+  ],
+  "base": "public class VerrakWarpedSengirTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

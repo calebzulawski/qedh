@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.cost.modification.MizzixOfTheIzmagnusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modification/MizzixOfTheIzmagnusTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellsFixedCost",
+      "lines": [16, 39],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mizzix of the Izmagnus", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Incinerate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Incinerate", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Incinerate", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.EXPERIENCE"}, 2]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Mizzix of the Izmagnus"
+    },
+    {
+      "name": "testSpellsVariableCost",
+      "lines": [44, 68],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mizzix of the Izmagnus", "to": "Alice", "in": "battlefield"},
+        {"give": "Blaze", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blaze", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.EXPERIENCE"}, 2]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Mizzix of the Izmagnus"
+    },
+    {
+      "name": "testSpellsBuybackCost",
+      "lines": [73, 99],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mizzix of the Izmagnus", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Seething Anger", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Seething Anger", "target": "Mizzix of the Izmagnus"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Seething Anger", "equals": 1},
+        {"expectStats": "Mizzix of the Izmagnus", "controller": "Alice", "power": 5, "toughness": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.EXPERIENCE"}, 1]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Mizzix of the Izmagnus"
+    },
+    {
+      "name": "testReduceFlashbackCosts",
+      "lines": [104, 132],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mizzix of the Izmagnus", "to": "Alice", "in": "battlefield"},
+        {"give": "Engulfing Flames", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Engulfing Flames", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Engulfing Flames", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Engulfing Flames", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.EXPERIENCE"}, 1]}
+      ],
+      "skip": "Missing card definition: Mizzix of the Izmagnus"
+    }
+  ],
+  "base": "public class MizzixOfTheIzmagnusTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.woe.DecadentDragonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/DecadentDragonTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MDFC_And_Split",
+      "lines": [25, 54],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 4"}},
+        {"give": "Pain // Suffering", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Blackbloom Rogue", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Abandon Hope", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Expensive Taste", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can cast Pain", "arguments": [{"player": "Alice"}, "Cast Pain", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can not cast Suffering",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Suffering",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast Blackbloom Rogue",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Blackbloom Rogue",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play Blackbloom Bog",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Blackbloom Bog",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Blackbloom Bog"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pain", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pain // Suffering", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Abandon Hope", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Blackbloom Bog", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 4]}
+      ],
+      "skip": "Missing card definition: Pain // Suffering"
+    }
+  ],
+  "base": "public class DecadentDragonTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "dragon",
+      "type": "String",
+      "value": "Decadent Dragon",
+      "declaration": "private static final String dragon = \"Decadent Dragon\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

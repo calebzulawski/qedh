@@ -1,0 +1,157 @@
+{
+  "class": "org.mage.test.cards.single.hob.BolgOfTheNorthTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/hob/BolgOfTheNorthTest.java"
+  },
+  "tests": [
+    {
+      "name": "sacrificeCreatesReflexiveTriggerAndAmassesExcess",
+      "lines": [43, 54],
+      "steps": [
+        {"call": "prepare", "arguments": [{"ref": "elemental"}, {"ref": "bears"}]},
+        {"call": "castBolgAndSacrifice", "arguments": [{"ref": "elemental"}, {"ref": "bears"}]},
+        {"call": "finish", "arguments": []},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bolg"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "elemental"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires upstream helper prepare"
+    },
+    {
+      "name": "usesSacrificedCreaturesBoostedPower",
+      "lines": [56, 69],
+      "steps": [
+        {"call": "prepare", "arguments": [{"ref": "elemental"}, {"ref": "bears"}]},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": {"ref": "elemental"}, "waitForResolution": true},
+        {"call": "castBolgAndSacrifice", "arguments": [{"ref": "elemental"}, {"ref": "bears"}]},
+        {"call": "finish", "arguments": []},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "elemental"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Alice", "power": 6, "toughness": 6}
+      ],
+      "skip": "Requires upstream helper prepare"
+    },
+    {
+      "name": "dealsFullDamageToIndestructibleCreature",
+      "lines": [71, 83],
+      "steps": [
+        {"let": "myr", "type": "String", "value": "Darksteel Myr"},
+        {"call": "prepare", "arguments": [{"ref": "elemental"}, {"ref": "myr"}]},
+        {"call": "castBolgAndSacrifice", "arguments": [{"ref": "elemental"}, {"ref": "myr"}]},
+        {"call": "finish", "arguments": []},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "elemental"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "myr"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "myr"}, 5]},
+        {"expectStats": {"ref": "army"}, "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Requires upstream helper prepare"
+    },
+    {
+      "name": "preventedDamageDoesNotAmass",
+      "lines": [85, 97],
+      "steps": [
+        {"let": "choManno", "type": "String", "value": "Cho-Manno, Revolutionary"},
+        {"call": "prepare", "arguments": [{"ref": "elemental"}, {"ref": "choManno"}]},
+        {"call": "castBolgAndSacrifice", "arguments": [{"ref": "elemental"}, {"ref": "choManno"}]},
+        {"call": "finish", "arguments": []},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "elemental"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "choManno"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "choManno"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0}
+      ],
+      "skip": "Requires upstream helper prepare"
+    },
+    {
+      "name": "lethalDamageWithoutExcessDoesNotAmass",
+      "lines": [99, 110],
+      "steps": [
+        {"let": "lion", "type": "String", "value": "Silvercoat Lion"},
+        {"call": "prepare", "arguments": [{"ref": "lion"}, {"ref": "bears"}]},
+        {"call": "castBolgAndSacrifice", "arguments": [{"ref": "lion"}, {"ref": "bears"}]},
+        {"call": "finish", "arguments": []},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0}
+      ],
+      "skip": "Requires upstream helper prepare"
+    },
+    {
+      "name": "decliningSacrificeDoesNotCreateReflexiveTrigger",
+      "lines": [112, 124],
+      "steps": [
+        {"call": "prepare", "arguments": [{"ref": "elemental"}, {"ref": "bears"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolg"}},
+        {"player": "Alice", "choose": false},
+        {"call": "finish", "arguments": []},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bolg"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "elemental"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "bears"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0}
+      ],
+      "skip": "Requires upstream helper prepare"
+    }
+  ],
+  "base": "public class BolgOfTheNorthTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "bolg",
+      "type": "String",
+      "value": "Bolg of the North",
+      "declaration": "private static final String bolg = \"Bolg of the North\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "elemental",
+      "type": "String",
+      "value": "Fire Elemental",
+      "declaration": "private static final String elemental = \"Fire Elemental\";"
+    },
+    {"lines": [18, 18], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {
+      "lines": [20, 20],
+      "name": "army",
+      "type": "String",
+      "value": "Goblin Army Token",
+      "declaration": "private static final String army = \"Goblin Army Token\";"
+    },
+    {
+      "helper": "private void prepare(String sacrifice, String target)",
+      "lines": [22, 28],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sacrifice"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolg"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "target"}, "to": "Bob", "in": "battlefield"}
+      ]
+    },
+    {
+      "helper": "private void castBolgAndSacrifice(String sacrifice, String target)",
+      "lines": [30, 35],
+      "steps": [
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolg"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "sacrifice"}},
+        {"player": "Alice", "chooseTarget": {"ref": "target"}}
+      ]
+    },
+    {
+      "helper": "private void finish()",
+      "lines": [37, 41],
+      "steps": [
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

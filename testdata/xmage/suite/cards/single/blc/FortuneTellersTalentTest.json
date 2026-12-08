@@ -1,0 +1,105 @@
+{
+  "class": "org.mage.test.cards.single.blc.FortuneTellersTalentTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/blc/FortuneTellersTalentTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayFromLibrary",
+      "lines": [35, 86],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 14},
+        {"give": "Aetherize", "to": "Alice", "in": "library", "count": 4},
+        {"give": {"ref": "fortuneTeller"}, "to": "Alice", "in": "hand"},
+        {"let": "islandsUsed", "type": "int", "value": 0},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fortuneTeller"}, "waitForResolution": true},
+        {"upstream": "update_expression", "source": "islandsUsed++"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}{U}"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"upstream": "assignment_expression", "source": "islandsUsed += 4"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentTapped",
+          "label": {"expression": "\"Used \" + islandsUsed + \" Islands\""},
+          "arguments": [
+            {"player": "Alice"},
+            "Island",
+            true,
+            {"ref": "islandsUsed"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, "Aetherize", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "from library", "arguments": [{"player": "Alice"}, "Cast Aetherize", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aetherize", "waitForResolution": true},
+        {"upstream": "assignment_expression", "source": "islandsUsed += 4"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentTapped",
+          "label": {"expression": "\"Used \" + islandsUsed + \" Islands\""},
+          "arguments": [
+            {"player": "Alice"},
+            "Island",
+            true,
+            {"ref": "islandsUsed"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U}"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"upstream": "assignment_expression", "source": "islandsUsed += 3"},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "not in hand", "arguments": [{"player": "Alice"}, "Aetherize", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "from library", "arguments": [{"player": "Alice"}, "Cast Aetherize", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aetherize", "waitForResolution": true},
+        {"upstream": "assignment_expression", "source": "islandsUsed += 2"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentTapped",
+          "label": {"expression": "\"Used \" + islandsUsed + \" Islands\""},
+          "arguments": [
+            {"player": "Alice"},
+            "Island",
+            true,
+            {"ref": "islandsUsed"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertClassLevel", "arguments": [{"ref": "fortuneTeller"}, 3]},
+        {"expectCount": "library", "player": "Alice", "card": "Aetherize", "equals": 2}
+      ],
+      "skip": "Missing card definition: Aetherize"
+    }
+  ],
+  "base": "public class FortuneTellersTalentTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "fortuneTeller",
+      "type": "String",
+      "value": "Fortune Teller's Talent",
+      "declaration": "private static final String fortuneTeller = \"Fortune Teller's Talent\";"
+    },
+    {
+      "helper": "private void assertClassLevel(String cardName, int level)",
+      "lines": [26, 33],
+      "steps": [
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "cardName"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "cardName + \" should be level \" + level +\n                        \" but was level \" + permanent.getClassLevel()"},
+            {"ref": "level"},
+            {"read": "getClassLevel", "on": {"ref": "permanent"}, "args": []}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

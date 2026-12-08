@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.triggers.SacredGroundTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/SacredGroundTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellDestroyLandReturnsToBattlefield",
+      "lines": [23, 48],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Molten Rain", "to": "Alice", "in": "hand"},
+        {"give": "Kabira Crossroads", "to": "Bob", "in": "hand"},
+        {"give": "Sacred Ground", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "second main", "player": "Bob", "playLand": "Kabira Crossroads"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Molten Rain", "target": "Kabira Crossroads"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Molten Rain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kabira Crossroads", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 22}
+      ],
+      "skip": "Missing card definition: Molten Rain"
+    },
+    {
+      "name": "testSpellSacrificeLandReturnsToBattlefield",
+      "lines": [58, 82],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Smallpox", "to": "Alice", "in": "hand"},
+        {"give": "Kabira Crossroads", "to": "Bob", "in": "hand"},
+        {"give": "Sacred Ground", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "second main", "player": "Bob", "playLand": "Kabira Crossroads"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Smallpox"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Smallpox", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kabira Crossroads", "equals": 1},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 23}
+      ],
+      "skip": "Missing card definition: Smallpox"
+    },
+    {
+      "name": "testTriggeredAbilityReturnedToBattlefield",
+      "lines": [92, 115],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Faultgrinder", "to": "Alice", "in": "hand"},
+        {"give": "Kabira Crossroads", "to": "Bob", "in": "hand"},
+        {"give": "Sacred Ground", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "second main", "player": "Bob", "playLand": "Kabira Crossroads"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Faultgrinder"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kabira Crossroads", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 24}
+      ],
+      "skip": "Missing card definition: Faultgrinder"
+    },
+    {
+      "name": "testWithSurgicalExtraction",
+      "lines": [123, 159],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Molten Rain", "to": "Alice", "in": "hand"},
+        {"give": "Surgical Extraction", "to": "Alice", "in": "hand"},
+        {"give": "Caves of Koilos", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Sacred Ground", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Molten Rain", "target": "Caves of Koilos"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Surgical Extraction", "target": "Caves of Koilos"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Molten Rain", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Surgical Extraction", "equals": 1},
+        {"expectCount": "exile", "card": "Caves of Koilos", "equals": 1},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Molten Rain"
+    }
+  ],
+  "base": "public class SacredGroundTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

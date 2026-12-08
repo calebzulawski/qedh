@@ -1,0 +1,187 @@
+{
+  "class": "org.mage.test.cards.single.ltr.GoldberryRiverDaughterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/GoldberryRiverDaughterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testHappyPath",
+      "lines": [15, 52],
+      "steps": [
+        {"let": "counter1", "type": "CounterType", "value": {"expression": "CounterType.ACORN"}},
+        {"let": "counter2", "type": "CounterType", "value": {"expression": "CounterType.AEGIS"}},
+        {"let": "island", "type": "String", "value": "Island"},
+        {"give": {"ref": "goldberry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "island"}, {"ref": "counter1"}, 2]},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "island"}, {"ref": "counter2"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ability1"}, "options": [{"ref": "island"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "First Ability",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "island"},
+            {"ref": "counter1"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "First Ability",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "island"},
+            {"ref": "counter2"},
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "First Ability",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "goldberry"},
+            {"ref": "counter1"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "First Ability",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "goldberry"},
+            {"ref": "counter2"},
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": {"ref": "ability2"}, "options": [{"ref": "island"}]},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "island"}, {"ref": "counter1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "island"}, {"ref": "counter2"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "goldberry"}, {"ref": "counter1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "goldberry"}, {"ref": "counter2"}, 0]},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding goldberry"
+    },
+    {
+      "name": "testCounterAlreadyOnGoldberry",
+      "lines": [54, 78],
+      "steps": [
+        {"let": "counter", "type": "CounterType", "value": {"expression": "CounterType.ACORN"}},
+        {"let": "island", "type": "String", "value": "Island"},
+        {"give": {"ref": "goldberry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "island"}, {"ref": "counter"}, 2]},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "goldberry"}, {"ref": "counter"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ability1"}, "options": [{"ref": "island"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "island"}, {"ref": "counter"}, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "goldberry"}, {"ref": "counter"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding goldberry"
+    },
+    {
+      "name": "testNotMovingCounter",
+      "lines": [80, 104],
+      "annotations": ["@Test(expected = AssertionError.class)"],
+      "steps": [
+        {"let": "counter", "type": "CounterType", "value": {"expression": "CounterType.ACORN"}},
+        {"let": "island", "type": "String", "value": "Island"},
+        {"give": {"ref": "goldberry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "goldberry"}, {"ref": "counter"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ability2"}, "options": [{"ref": "island"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "goldberry"}, {"ref": "counter"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "island"}, {"ref": "counter"}, 1]},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "XMage exception or timeout contract"
+    },
+    {
+      "name": "testNoCounters",
+      "lines": [106, 123],
+      "steps": [
+        {"let": "island", "type": "String", "value": "Island"},
+        {"give": {"ref": "goldberry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ability2"}, "options": [{"ref": "island"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding goldberry"
+    },
+    {
+      "name": "testM1M1Counters",
+      "lines": [125, 146],
+      "steps": [
+        {"let": "counter", "type": "CounterType", "value": {"expression": "CounterType.M1M1"}},
+        {"let": "island", "type": "String", "value": "Island"},
+        {"give": {"ref": "goldberry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "island"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "island"}, {"ref": "counter"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ability1"}, "options": [{"ref": "island"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "goldberry"}, {"ref": "counter"}, 1]},
+        {"expectStats": {"ref": "goldberry"}, "controller": "Alice", "power": 0, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding goldberry"
+    }
+  ],
+  "base": "public class GoldberryRiverDaughterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "goldberry",
+      "type": "String",
+      "value": "Goldberry, River-Daughter",
+      "declaration": "static final String goldberry = \"Goldberry, River-Daughter\";"
+    },
+    {
+      "lines": [12, 12],
+      "name": "ability1",
+      "type": "String",
+      "value": "{T}: Move a counter of each kind not on {this} from another target permanent you control onto {this}.",
+      "declaration": "static final String ability1 = \"{T}: Move a counter of each kind not on {this} from another target permanent you control onto {this}.\";"
+    },
+    {
+      "lines": [13, 13],
+      "name": "ability2",
+      "type": "String",
+      "value": "{U}, {T}: Move one or more counters from {this} onto another target permanent you control. If you do, draw a card.",
+      "declaration": "static final String ability2 = \"{U}, {T}: Move one or more counters from {this} onto another target permanent you control. If you do, draw a card.\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

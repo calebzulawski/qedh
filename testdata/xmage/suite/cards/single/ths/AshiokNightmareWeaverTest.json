@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.single.ths.AshiokNightmareWeaverTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ths/AshiokNightmareWeaverTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstAbility",
+      "lines": [22, 37],
+      "steps": [
+        {"give": "Ashiok, Nightmare Weaver", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "+2: Exile the top three cards of target opponent's library.",
+          "options": [
+            {"player": "Bob"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Bob", "equals": 3},
+        {"assert": "assertCounterCount", "arguments": ["Ashiok, Nightmare Weaver", {"expression": "CounterType.LOYALTY"}, 5]}
+      ],
+      "skip": "Missing card definition: Ashiok, Nightmare Weaver"
+    },
+    {
+      "name": "testSecondAbility",
+      "lines": [39, 69],
+      "steps": [
+        {"give": "Ashiok, Nightmare Weaver", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Prophet of Kruphix", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "+2: Exile the top three cards of target opponent's library.",
+          "options": [
+            {"player": "Bob"}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "-X: Put a creature card with mana value X exiled with {this} onto the battlefield under your control. That creature is a Nightmare in addition to its other types."
+        },
+        {"player": "Alice", "choose": "X=5"},
+        {"player": "Alice", "chooseTarget": "Prophet of Kruphix"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Prophet of Kruphix", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ashiok, Nightmare Weaver", "equals": 1},
+        {"expectTapped": "Mountain", "equals": false}
+      ],
+      "skip": "Missing card definition: Ashiok, Nightmare Weaver"
+    }
+  ],
+  "base": "public class AshiokNightmareWeaverTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

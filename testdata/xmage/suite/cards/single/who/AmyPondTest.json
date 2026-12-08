@@ -1,0 +1,41 @@
+{
+  "class": "org.mage.test.cards.single.who.AmyPondTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/AmyPondTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRemovesTimeCountersEqualToTheDamage",
+      "lines": [17, 34],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "amy"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "kraken"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Suspend"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "amy"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "kraken"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "exile", "cardOrOwner": {"ref": "kraken"}, "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": [{"ref": "kraken"}, {"expression": "CounterType.TIME"}, {"expression": "9 - 2"}]}
+      ],
+      "skip": "Requires the scripted card binding amy"
+    }
+  ],
+  "base": "public class AmyPondTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [14, 14], "name": "amy", "type": "String", "value": "Amy Pond", "declaration": "private static final String amy = \"Amy Pond\";"},
+    {
+      "lines": [15, 15],
+      "name": "kraken",
+      "type": "String",
+      "value": "Deep-Sea Kraken",
+      "declaration": "private static final String kraken = \"Deep-Sea Kraken\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,95 @@
+{
+  "class": "org.mage.test.cards.single.vis.BroodOfCockroachesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/vis/BroodOfCockroachesTest.java"
+  },
+  "tests": [
+    {
+      "name": "should_reduce_life_of_playerA_by_1_at_the_beginning_of_the_next_end_step",
+      "lines": [17, 29],
+      "steps": [
+        {"startingLife": "Alice", "amount": {"ref": "ANY_LIFE_TOTAL"}},
+        {"call": "playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase", "arguments": []},
+        {"call": "brood_of_cockroaches_diesat_precombat_main_phase", "arguments": []},
+        {"stopAt": {"turn": {"ref": "TURN_1"}, "step": {"ref": "END_TURN"}}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "ANY_LIFE_TOTAL - 1"}}
+      ],
+      "skip": "Requires upstream helper playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase"
+    },
+    {
+      "name": "should_not_reduce_life_of_playerA_by_1_at_post_combat_main_step",
+      "lines": [31, 43],
+      "steps": [
+        {"startingLife": "Alice", "amount": {"ref": "ANY_LIFE_TOTAL"}},
+        {"call": "playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase", "arguments": []},
+        {"call": "brood_of_cockroaches_diesat_precombat_main_phase", "arguments": []},
+        {"stopAt": {"turn": {"ref": "TURN_1"}, "step": {"ref": "PRECOMBAT_MAIN"}}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"ref": "ANY_LIFE_TOTAL"}}
+      ],
+      "skip": "Requires upstream helper playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase"
+    },
+    {
+      "name": "should_return_Brood_of_Cockroaches_to_playerA_hand_end_of_turn",
+      "lines": [45, 57],
+      "steps": [
+        {"startingLife": "Alice", "amount": {"ref": "ANY_LIFE_TOTAL"}},
+        {"call": "playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase", "arguments": []},
+        {"call": "brood_of_cockroaches_diesat_precombat_main_phase", "arguments": []},
+        {"stopAt": {"turn": {"ref": "TURN_1"}, "step": {"ref": "END_TURN"}}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "BROOD_OF_COCKROACHES"}, "equals": 1}
+      ],
+      "skip": "Requires upstream helper playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase"
+    },
+    {
+      "name": "should_not_return_Brood_of_Cockroaches_to_playerA_at_post_combat_step",
+      "lines": [59, 71],
+      "steps": [
+        {"startingLife": "Alice", "amount": {"ref": "ANY_LIFE_TOTAL"}},
+        {"call": "playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase", "arguments": []},
+        {"call": "brood_of_cockroaches_diesat_precombat_main_phase", "arguments": []},
+        {"stopAt": {"turn": {"ref": "TURN_1"}, "step": {"ref": "POSTCOMBAT_MAIN"}}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "BROOD_OF_COCKROACHES"}, "equals": 0}
+      ],
+      "skip": "Requires upstream helper playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase"
+    }
+  ],
+  "base": "public class BroodOfCockroachesTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [12, 12], "name": "TURN_1", "type": "int", "value": 1, "declaration": "private static final int TURN_1 = 1;"},
+    {"lines": [13, 13], "name": "ANY_LIFE_TOTAL", "type": "int", "value": 17, "declaration": "private static final int ANY_LIFE_TOTAL = 17;"},
+    {
+      "lines": [14, 14],
+      "name": "BROOD_OF_COCKROACHES",
+      "type": "String",
+      "value": "Brood of Cockroaches",
+      "declaration": "private static final String BROOD_OF_COCKROACHES = \"Brood of Cockroaches\";"
+    },
+    {"lines": [15, 15], "name": "SHOCK", "type": "String", "value": "Shock", "declaration": "private static final String SHOCK = \"Shock\";"},
+    {
+      "helper": "private void brood_of_cockroaches_diesat_precombat_main_phase()",
+      "lines": [73, 78],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": {"ref": "BATTLEFIELD"}, "count": 1},
+        {"give": {"ref": "SHOCK"}, "to": "Bob", "in": {"ref": "HAND"}, "count": 1},
+        {"turn": 1, "at": {"ref": "PRECOMBAT_MAIN"}, "waitForStack": true},
+        {"turn": {"ref": "TURN_1"}, "at": {"ref": "PRECOMBAT_MAIN"}, "player": "Bob", "cast": {"ref": "SHOCK"}, "options": [{"ref": "BROOD_OF_COCKROACHES"}]}
+      ]
+    },
+    {
+      "helper": "private void playerA_casts_Brood_of_Cockroaches_at_precombat_main_phase()",
+      "lines": [80, 84],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": {"ref": "BATTLEFIELD"}, "count": 2},
+        {"give": {"ref": "BROOD_OF_COCKROACHES"}, "to": "Alice", "in": {"ref": "HAND"}, "count": 1},
+        {"turn": {"ref": "TURN_1"}, "at": {"ref": "PRECOMBAT_MAIN"}, "player": "Alice", "cast": {"ref": "BROOD_OF_COCKROACHES"}}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

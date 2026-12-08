@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.single.pip.InfestingRadroachTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/pip/InfestingRadroachTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MillSelf",
+      "lines": [25, 43],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "radroach"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Stitcher's Supplier", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Piker", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Taiga", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stitcher's Supplier"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 4}
+      ],
+      "skip": "Missing card definition: Stitcher's Supplier"
+    },
+    {
+      "name": "test_MillOpponent",
+      "lines": [45, 65],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "radroach"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Piker", "to": "Bob", "in": "library", "count": 2},
+        {"give": "Taiga", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Stitcher's Supplier", "to": "Bob", "in": "library"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Stitcher's Supplier"},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 3},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "radroach"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_Damage",
+      "lines": [67, 79],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "radroach"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "radroach"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.RAD"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding radroach"
+    }
+  ],
+  "base": "public class InfestingRadroachTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "radroach",
+      "type": "String",
+      "value": "Infesting Radroach",
+      "declaration": "private static final String radroach = \"Infesting Radroach\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

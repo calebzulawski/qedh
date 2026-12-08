@@ -1,0 +1,150 @@
+{
+  "class": "org.mage.test.cards.single.msh.BaronHelmutZemoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msh/BaronHelmutZemoTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Connivies",
+      "lines": [20, 46],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Baron Helmut Zemo", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Taste of Blood", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Taste of Blood"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 19},
+        {"assert": "assertCounterCount", "arguments": ["Baron Helmut Zemo", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Baron Helmut Zemo"
+    },
+    {
+      "name": "test_Boast_FirstTime",
+      "lines": [48, 90],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Baron Helmut Zemo", "to": "Alice", "in": "battlefield"},
+        {"give": "Abomination", "to": "Alice", "in": "graveyard", "count": 10},
+        {"give": "Taste of Blood", "to": "Alice", "in": "graveyard", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before attack must not have boast",
+          "arguments": [
+            {"player": "Alice"},
+            "Boast",
+            false
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Baron Helmut Zemo"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "after attack must have boast",
+          "arguments": [
+            {"player": "Alice"},
+            "Boast",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Boast"},
+        {"player": "Alice", "choose": "Abomination", "times": {"expression": "10 - 2"}},
+        {"player": "Alice", "choose": "Taste of Blood", "times": 3},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": "Taste of Blood"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Taste of Blood"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Taste of Blood"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}}
+      ],
+      "skip": "Missing card definition: Baron Helmut Zemo"
+    },
+    {
+      "name": "test_Boast_SecondTime",
+      "lines": [92, 136],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Baron Helmut Zemo", "to": "Alice", "in": "battlefield"},
+        {"give": "Abomination", "to": "Alice", "in": "graveyard", "count": 10},
+        {"give": "Alpharael, Stonechosen", "to": "Alice", "in": "graveyard", "count": 10},
+        {"turn": 1, "player": "Alice", "attackWith": "Baron Helmut Zemo"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Boast"},
+        {"player": "Alice", "choose": "Abomination", "times": 10},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 3, "player": "Alice", "attackWith": "Baron Helmut Zemo"},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "Boast"},
+        {"player": "Alice", "choose": "Alpharael, Stonechosen", "times": 10},
+        {"player": "Alice", "choose": "Alpharael, Stonechosen"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Abomination"},
+        {"strictChoices": true},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"stopAt": {"turn": 3, "step": "end step"}}, {"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "expect": {"expression": "e.getMessage().contains(\"Found wrong choice command\") && e.getMessage().contains(\"Abomination\")"},
+                  "equals": true,
+                  "message": {"expression": "\"catch wrong exception: \" + e.getMessage()"}
+                },
+                {"upstream": "return_statement", "source": "return;"}
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "arguments": ["Was able to pick [[Abomination]] but it must be unavailable on second boast"]}
+      ],
+      "skip": "Missing card definition: Baron Helmut Zemo"
+    },
+    {
+      "name": "test_Boast_CastWithEtb",
+      "lines": [138, 171],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Baron Helmut Zemo", "to": "Alice", "in": "battlefield"},
+        {"give": "Doomsday Excruciator", "to": "Alice", "in": "graveyard", "count": 5},
+        {"turn": 1, "player": "Alice", "attackWith": "Baron Helmut Zemo"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Boast"},
+        {"player": "Alice", "choose": "Doomsday Excruciator", "times": 3},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": "Doomsday Excruciator"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Alice", "equals": 6},
+        {"expectCount": "library", "player": "Bob", "equals": 6}
+      ],
+      "skip": "Missing card definition: Baron Helmut Zemo"
+    }
+  ],
+  "base": "public class BaronHelmutZemoTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

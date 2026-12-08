@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.single.gtc.SpellRuptureTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/gtc/SpellRuptureTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_no_creature",
+      "lines": [20, 39],
+      "steps": [
+        {"give": {"ref": "rupture"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Merfolk of the Pearl Trident", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rupture"}, "target": "Lightning Bolt"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"assert": "assertTappedCount", "arguments": ["Volcanic Island", true, {"expression": "2 + 1"}]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "test_4_power",
+      "lines": [41, 72],
+      "steps": [
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "rupture"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Borderland Minotaur", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Merfolk of the Pearl Trident", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}.", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}.", "options": [2]},
+        {"player": "Alice", "choose": "Red", "times": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Blue", "times": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rupture"}, "target": "Lightning Bolt"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Red", "times": 4},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"assert": "assertTappedCount", "arguments": ["Volcanic Island", true, {"expression": "2 + 1 + 4"}]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    }
+  ],
+  "base": "public class SpellRuptureTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "rupture",
+      "type": "String",
+      "value": "Spell Rupture",
+      "declaration": "private static final String rupture = \"Spell Rupture\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.targets.TargetMultiAmountTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/targets/TargetMultiAmountTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Mana_Manamorphose_Manual",
+      "lines": [193, 223],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Manamorphose", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 * 2"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Manamorphose"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 2]},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after first cast", "arguments": [{"player": "Alice"}, "B", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Manamorphose"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 0, 0, 1, 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after second cast", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after second cast", "arguments": [{"player": "Alice"}, "G", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Manamorphose"
+    },
+    {
+      "name": "test_Mana_Manamorphose_AI",
+      "lines": [225, 244],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Manamorphose", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Manamorphose"},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after ai cast", "arguments": [{"player": "Alice"}, "W", 1]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after ai cast", "arguments": [{"player": "Alice"}, "U", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Manamorphose"
+    },
+    {
+      "name": "test_Damage_Boulderfall_Manual",
+      "lines": [246, 266],
+      "steps": [
+        {"give": "Boulderfall", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Kitesail Corsair@bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boulderfall"},
+        {"player": "Alice", "assignTo": "@bear.1", "amount": 4},
+        {"player": "Alice", "assignTo": "@bear.2", "amount": 1},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "@bear.1", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "@bear.2", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "@bear.3", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Boulderfall"
+    },
+    {
+      "name": "test_Damage_Boulderfall_AI",
+      "lines": [268, 286],
+      "steps": [
+        {"give": "Boulderfall", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "battlefield", "count": 6},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Kitesail Corsair", "equals": 5}
+      ],
+      "skip": "Missing card definition: Boulderfall"
+    }
+  ],
+  "base": "public class TargetMultiAmountTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

@@ -1,0 +1,182 @@
+{
+  "class": "org.mage.test.cards.triggers.BlocksAllTriggeredAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/BlocksAllTriggeredAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TargetPlayer_BattleStrain",
+      "lines": [17, 33],
+      "steps": [
+        {"give": "Battle Strain", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Battle Strain"
+    },
+    {
+      "name": "test_TargetPlayer_CarnageGladiator",
+      "lines": [35, 50],
+      "steps": [
+        {"give": "Carnage Gladiator", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Carnage Gladiator"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Carnage Gladiator", "with": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Carnage Gladiator"
+    },
+    {
+      "name": "test_TargetPermanent",
+      "lines": [52, 69],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Bob"},
+            {
+              "expression": "new BlocksAllTriggeredAbility(\n                new BoostTargetEffect(1, 1), false, StaticFilters.FILTER_PERMANENT_CREATURE, SetTargetPointer.PERMANENT\n        )"
+            }
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 3, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_TargetPermanent_TwoBlockers",
+      "lines": [71, 95],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Bob"},
+            {
+              "expression": "new BlocksAllTriggeredAbility(\n                new BoostTargetEffect(1, 1), false, StaticFilters.FILTER_PERMANENT_CREATURE, SetTargetPointer.PERMANENT\n        )"
+            }
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Runeclaw Bear", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Llanowar Elves"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Silvercoat Lion"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Llanowar Elves", "with": "Runeclaw Bear"},
+        {"player": "Bob", "choose": "Whenever a creature blocks"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 3, "toughness": 3},
+        {"expectStats": "Runeclaw Bear", "controller": "Bob", "power": 3, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Requires upstream helper addCustomCardWithAbility"
+    },
+    {
+      "name": "test_Filter_NobleStand",
+      "lines": [97, 118],
+      "steps": [
+        {"give": "Noble Stand", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Noble Stand", "to": "Bob", "in": "battlefield"},
+        {"give": "Palace Guard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Palace Guard"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 2"}}
+      ]
+    },
+    {
+      "name": "test_BlocksMultipleCreatures_TriggersOnce",
+      "lines": [120, 140],
+      "steps": [
+        {"give": "Noble Stand", "to": "Bob", "in": "battlefield"},
+        {"give": "Palace Guard", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Llanowar Elves"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Palace Guard"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Llanowar Elves", "with": "Palace Guard"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Bob"}, 1, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 2"}}
+      ]
+    },
+    {
+      "name": "test_Filter_PerimeterCaptain",
+      "lines": [142, 161],
+      "steps": [
+        {"give": "Perimeter Captain", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Llanowar Elves"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Perimeter Captain"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Llanowar Elves", "with": "Silvercoat Lion"},
+        {"player": "Bob", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Perimeter Captain"
+    },
+    {
+      "name": "test_FilterAndTargetPlayer_TetsukoUmezawaPursuer",
+      "lines": [163, 183],
+      "steps": [
+        {"give": "Tetsuko Umezawa, Pursuer", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Tetsuko Umezawa, Pursuer"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Tetsuko Umezawa, Pursuer", "with": "Llanowar Elves"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Tetsuko Umezawa, Pursuer"
+    }
+  ],
+  "base": "public class BlocksAllTriggeredAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

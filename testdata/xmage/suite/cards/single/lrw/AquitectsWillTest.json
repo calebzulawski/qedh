@@ -1,0 +1,96 @@
+{
+  "class": "org.mage.test.cards.single.lrw.AquitectsWillTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lrw/AquitectsWillTest.java"
+  },
+  "tests": [
+    {
+      "name": "testProduceBlueDuringCast",
+      "lines": [20, 41],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "will"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "recall"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "will"}, "options": [{"ref": "mountain"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "recall"}, "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "will"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "recall"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mountain"}, {"expression": "CounterType.FLOOD"}, 1]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mountain"}, {"expression": "SubType.MOUNTAIN"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mountain"}, {"expression": "SubType.ISLAND"}]}
+      ],
+      "skip": "Requires the scripted card binding mountain"
+    },
+    {
+      "name": "testProduceBlueOutsideCast",
+      "lines": [43, 65],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "will"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "recall"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "will"}, "options": [{"ref": "mountain"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add {U}"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "recall"}, "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "will"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "recall"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mountain"}, {"expression": "CounterType.FLOOD"}, 1]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mountain"}, {"expression": "SubType.MOUNTAIN"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mountain"}, {"expression": "SubType.ISLAND"}]}
+      ],
+      "skip": "Requires the scripted card binding mountain"
+    },
+    {
+      "name": "testEffectTiedToCounter",
+      "lines": [67, 87],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "hexmage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "will"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "will"}, "options": [{"ref": "mountain"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Sacrifice", "options": [{"ref": "mountain"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "will"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "hexmage"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mountain"}, {"expression": "CounterType.FLOOD"}, 0]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mountain"}, {"expression": "SubType.MOUNTAIN"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "mountain"}, {"expression": "SubType.ISLAND"}]}
+      ],
+      "skip": "Requires the scripted card binding mountain"
+    }
+  ],
+  "base": "public class AquitectsWillTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [15, 15], "name": "mountain", "type": "String", "value": "Mountain", "declaration": "private static final String mountain = \"Mountain\";"},
+    {"lines": [16, 16], "name": "will", "type": "String", "value": "Aquitect's Will", "declaration": "private static final String will = \"Aquitect's Will\";"},
+    {
+      "lines": [17, 17],
+      "name": "recall",
+      "type": "String",
+      "value": "Ancestral Recall",
+      "declaration": "private static final String recall = \"Ancestral Recall\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "hexmage",
+      "type": "String",
+      "value": "Vampire Hexmage",
+      "declaration": "private static final String hexmage = \"Vampire Hexmage\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

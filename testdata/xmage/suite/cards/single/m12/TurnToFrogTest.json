@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.single.m12.TurnToFrogTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m12/TurnToFrogTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCard",
+      "lines": [18, 40],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Raging Ravine", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Turn to Frog", "to": "Bob", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}{R}{G}: Until end of turn, {this} becomes a 3/3 red and green Elemental creature with \"Whenever this creature attacks, put a +1/+1 counter on it.\" It's still a land."
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Turn to Frog", "target": "Raging Ravine"},
+        {"turn": 1, "player": "Alice", "attackWith": "Raging Ravine"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectStats": "Raging Ravine", "controller": "Alice", "power": 1, "toughness": 1, "options": [{"expression": "Filter.ComparisonScope.Any"}]},
+        {"assert": "assertCounterCount", "arguments": ["Raging Ravine", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Raging Ravine"
+    },
+    {
+      "name": "testCard2",
+      "lines": [42, 64],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Raging Ravine", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Turn to Frog", "to": "Bob", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}{R}{G}: Until end of turn, {this} becomes a 3/3 red and green Elemental creature with \"Whenever this creature attacks, put a +1/+1 counter on it.\" It's still a land."
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Turn to Frog", "target": "Raging Ravine"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}{R}{G}: Until end of turn, {this} becomes a 3/3 red and green Elemental creature with \"Whenever this creature attacks, put a +1/+1 counter on it.\" It's still a land."
+        },
+        {"turn": 3, "player": "Alice", "attackWith": "Raging Ravine"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectStats": "Raging Ravine", "controller": "Alice", "power": 4, "toughness": 4, "options": [{"expression": "Filter.ComparisonScope.Any"}]},
+        {"assert": "assertCounterCount", "arguments": ["Raging Ravine", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Raging Ravine"
+    },
+    {
+      "name": "testCard3",
+      "lines": [66, 86],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Public Execution", "to": "Alice", "in": "hand"},
+        {"give": "Turn to Frog", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Public Execution", "target": "Llanowar Elves"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Turn to Frog", "target": "Craw Wurm"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Llanowar Elves", "equals": 0},
+        {"expectStats": "Craw Wurm", "controller": "Bob", "power": {"expression": "-1"}, "toughness": 1}
+      ]
+    }
+  ],
+  "base": "public class TurnToFrogTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

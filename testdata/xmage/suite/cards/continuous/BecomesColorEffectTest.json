@@ -1,0 +1,110 @@
+{
+  "class": "org.mage.test.cards.continuous.BecomesColorEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/BecomesColorEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBecomesColorSource",
+      "lines": [30, 44],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "kavu"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkColor", "label": "Ancient Kavu is red", "arguments": [{"player": "Alice"}, {"ref": "kavu"}, "R", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: {this}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkColor",
+          "label": "Ancient Kavu is colorless",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kavu"},
+            "C",
+            true
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkColor",
+          "label": "Ancient Kavu is red again",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kavu"},
+            "R",
+            true
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding kavu"
+    },
+    {
+      "name": "testBecomesColorTarget",
+      "lines": [46, 68],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "kavu"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "alchorsTomb"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkColor", "label": "Ancient Kavu is red", "arguments": [{"player": "Alice"}, {"ref": "kavu"}, "R", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}: Target permanent", "options": [{"ref": "kavu"}]},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkColor", "label": "Ancient Kavu is green", "arguments": [{"player": "Alice"}, {"ref": "kavu"}, "G", true]},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkColor",
+          "label": "Ancient Kavu is still green the following turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kavu"},
+            "G",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}: {this}"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkColor",
+          "label": "Ancient Kavu is colorless",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kavu"},
+            "C",
+            true
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkColor",
+          "label": "Ancient Kavu is green again",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "kavu"},
+            "G",
+            true
+          ]
+        },
+        {"stopAt": {"turn": 4, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding kavu"
+    }
+  ],
+  "base": "public class BecomesColorEffectTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [18, 18], "name": "kavu", "type": "String", "value": "Ancient Kavu", "declaration": "String kavu = \"Ancient Kavu\";"},
+    {"lines": [25, 25], "name": "alchorsTomb", "type": "String", "value": "Alchor's Tomb", "declaration": "String alchorsTomb = \"Alchor's Tomb\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

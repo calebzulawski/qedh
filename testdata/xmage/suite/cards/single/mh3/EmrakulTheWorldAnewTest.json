@@ -1,0 +1,214 @@
+{
+  "class": "org.mage.test.cards.single.mh3.EmrakulTheWorldAnewTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/EmrakulTheWorldAnewTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Madness_And_Triggers",
+      "lines": [25, 52],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "emrakul"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "One with Nothing", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Diabolic Edict", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "One with Nothing", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "Has gained control of Memnites",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            2
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Diabolic Edict", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": {"ref": "emrakul"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 2}
+      ],
+      "skip": "Missing card definition: One with Nothing"
+    },
+    {
+      "name": "test_Protection_Spells",
+      "lines": [54, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "emrakul"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"give": "Pyroclasm", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Protected from Murder",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Murder",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Pyroclasm can be cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Pyroclasm",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pyroclasm"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "emrakul"}, 0]}
+      ],
+      "skip": "Missing card definition: Pyroclasm"
+    },
+    {
+      "name": "test_Protection_Pacifism",
+      "lines": [79, 98],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "emrakul"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Pacifism", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Protected from Pacifism",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Pacifism",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pacifism", "options": [{"ref": "emrakul"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["should have failed on casting Pacifism"]}]},
+            "catch (AssertionError error)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Can't find ability to activate command: Cast Pacifism$target=Emrakul, the World Anew",
+                    {"read": "getMessage", "on": {"ref": "error"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Pacifism"
+    },
+    {
+      "name": "test_Protection_CastThisTurn",
+      "lines": [100, 120],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "emrakul"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chandra, Torch of Defiance", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chandra, Torch of Defiance", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Protected from Chandra the turn it was cast",
+          "arguments": [
+            {"player": "Alice"},
+            "-3",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "No longer protected the turn after",
+          "arguments": [
+            {"player": "Alice"},
+            "-3",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "-3", "options": [{"ref": "emrakul"}]},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "emrakul"}, 4]}
+      ],
+      "skip": "Missing card definition: Chandra, Torch of Defiance"
+    },
+    {
+      "name": "test_NoProtection_IfNotCast",
+      "lines": [122, 142],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "emrakul"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Flametongue Kavu", "to": "Alice", "in": "hand"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flametongue Kavu", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Flametongue Kavu"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Flametongue Kavu"},
+        {"player": "Alice", "chooseTarget": {"ref": "emrakul"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "emrakul"}, 4]}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "test_CanBeBlockedByTokens",
+      "lines": [144, 162],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "emrakul"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Midnight Haunting", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Midnight Haunting"},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "emrakul"}, "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": {"ref": "emrakul"}, "with": "Spirit Token"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "emrakul"}, 1]},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Midnight Haunting"
+    }
+  ],
+  "base": "public class EmrakulTheWorldAnewTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "emrakul",
+      "type": "String",
+      "value": "Emrakul, the World Anew",
+      "declaration": "private static final String emrakul = \"Emrakul, the World Anew\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

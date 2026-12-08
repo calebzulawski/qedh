@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.ktk.MeanderingTowershellTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ktk/MeanderingTowershellTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [22, 39],
+      "steps": [
+        {"give": {"ref": "towershell"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "towershell"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "T3 First Main: no Towershell",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Alice"},
+            "Meandering Powershell",
+            0
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "T3 First Main: playerB at 20 life", "arguments": [{"player": "Bob"}, 20]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "towershell"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Requires the scripted card binding towershell"
+    },
+    {
+      "name": "test_TimeStop",
+      "lines": [41, 63],
+      "steps": [
+        {"give": {"ref": "towershell"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Time Stop", "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "towershell"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "T3 First Main: no Towershell",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Alice"},
+            "Meandering Powershell",
+            0
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "T3 First Main: playerB at 20 life", "arguments": [{"player": "Bob"}, 20]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Time Stop"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 6, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "towershell"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "towershell"}, "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Time Stop"
+    }
+  ],
+  "base": "public class MeanderingTowershellTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "towershell",
+      "type": "String",
+      "value": "Meandering Towershell",
+      "declaration": "private static final String towershell = \"Meandering Towershell\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

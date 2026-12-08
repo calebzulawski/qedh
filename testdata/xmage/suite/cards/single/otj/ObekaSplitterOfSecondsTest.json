@@ -1,0 +1,108 @@
+{
+  "class": "org.mage.test.cards.single.otj.ObekaSplitterOfSecondsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/otj/ObekaSplitterOfSecondsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExtraUpkeep",
+      "lines": [22, 39],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "obeka"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Fountain of Renewal", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "obeka"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "end of combat",
+          "check": "checkLife",
+          "label": "Extra upkeeps are in extra phases after combat",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "20 + 1"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1 + 2"}},
+        {"expectTapped": {"ref": "obeka"}, "equals": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Fountain of Renewal"
+    },
+    {
+      "name": "test_ExtraUpkeep_TapAbility",
+      "lines": [42, 66],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "obeka"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Fountain of Renewal", "to": "Alice", "in": "battlefield"},
+        {"give": "Soulmender", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soulmender", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Soulmender summoning sick pre-combat",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: You gain 1 life",
+            false
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "obeka"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "end of combat",
+          "check": "checkLife",
+          "label": "Extra upkeeps are in extra phases after combat",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "20 + 1"}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Soulmender summoning sick after extra upkeep",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: You gain 1 life",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "Soulmender no longer summoning sick turn 3",
+          "arguments": [
+            {"player": "Alice"},
+            "{T}: You gain 1 life",
+            true
+          ]
+        },
+        {"turn": 3, "at": "upkeep", "player": "Alice", "activate": "{T}: You gain 1 life"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2 + 2 + 1"}}
+      ],
+      "skip": "Missing card definition: Fountain of Renewal"
+    }
+  ],
+  "base": "public class ObekaSplitterOfSecondsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "obeka",
+      "type": "String",
+      "value": "Obeka, Splitter of Seconds",
+      "declaration": "private static final String obeka = \"Obeka, Splitter of Seconds\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

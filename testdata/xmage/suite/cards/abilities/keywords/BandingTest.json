@@ -1,0 +1,95 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.BandingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/BandingTest.java"
+  },
+  "tests": [
+    {
+      "name": "BandingAttackSimple",
+      "lines": [13, 38],
+      "steps": [
+        {"give": "Squire", "to": "Alice", "in": "battlefield"},
+        {"give": "Benalish Infantry", "to": "Alice", "in": "battlefield"},
+        {"give": "Eager Cadet", "to": "Alice", "in": "battlefield"},
+        {"give": "Naga Eternal", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Squire"},
+        {"turn": 1, "player": "Alice", "attackWith": "Benalish Infantry"},
+        {"turn": 1, "player": "Alice", "attackWith": "Eager Cadet"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Squire"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Squire", "with": "Naga Eternal"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Squire", 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Benalish Infantry", 2]},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Squire"
+    },
+    {
+      "name": "BandingBlockSimple",
+      "lines": [40, 64],
+      "steps": [
+        {"give": "Alpine Grizzly", "to": "Alice", "in": "battlefield"},
+        {"give": "Squire", "to": "Bob", "in": "battlefield"},
+        {"give": "Sanctuary Cat", "to": "Bob", "in": "battlefield"},
+        {"give": "Benalish Infantry", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Alpine Grizzly"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Alpine Grizzly", "with": "Squire"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Alpine Grizzly", "with": "Sanctuary Cat"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Alpine Grizzly", "with": "Benalish Infantry"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Bob"}, 1, 1, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Squire", 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Sanctuary Cat", 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Benalish Infantry", 2]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Squire"
+    },
+    {
+      "name": "DoubleBanding",
+      "lines": [66, 102],
+      "steps": [
+        {"give": "Benalish Infantry", "to": "Alice", "in": "battlefield"},
+        {"give": "Fortress Crab", "to": "Alice", "in": "battlefield"},
+        {"give": "Eager Cadet", "to": "Alice", "in": "battlefield"},
+        {"give": "Catacomb Slug", "to": "Bob", "in": "battlefield"},
+        {"give": "War Elephant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Benalish Infantry"},
+        {"turn": 1, "player": "Alice", "attackWith": "Fortress Crab"},
+        {"turn": 1, "player": "Alice", "attackWith": "Eager Cadet"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Fortress Crab"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Benalish Infantry", "with": "Catacomb Slug"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Benalish Infantry", "with": "War Elephant"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Bob"}, 0, 1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Bob"}, 0, 1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1, 1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Benalish Infantry", 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Fortress Crab", 3]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "War Elephant", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Catacomb Slug", 0]},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Benalish Infantry"
+    }
+  ],
+  "base": "public class BandingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

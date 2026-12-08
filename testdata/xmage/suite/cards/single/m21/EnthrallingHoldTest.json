@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.m21.EnthrallingHoldTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m21/EnthrallingHoldTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTappedTarget_untapped_doesNotFizzle",
+      "lines": [10, 50],
+      "steps": [
+        {"give": "Traxos, Scourge of Kroog", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Enthralling Hold", "to": "Alice", "in": "hand"},
+        {"give": "Twiddle", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enthralling Hold"},
+        {"player": "Alice", "chooseTarget": "Traxos, Scourge of Kroog"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twiddle"},
+        {"player": "Alice", "chooseTarget": "Traxos, Scourge of Kroog"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Traxos, Scourge of Kroog", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Traxos, Scourge of Kroog", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Enthralling Hold", "equals": 1}
+      ],
+      "skip": "Missing card definition: Traxos, Scourge of Kroog"
+    },
+    {
+      "name": "testTappedTarget_becomesIllegal_fizzles",
+      "lines": [52, 85],
+      "steps": [
+        {"give": "Traxos, Scourge of Kroog", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Enthralling Hold", "to": "Alice", "in": "hand"},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enthralling Hold", "target": "Traxos, Scourge of Kroog"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade", "target": "Traxos, Scourge of Kroog"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Traxos, Scourge of Kroog", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Traxos, Scourge of Kroog", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Traxos, Scourge of Kroog", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Enthralling Hold", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Doom Blade", "equals": 1}
+      ],
+      "skip": "Missing card definition: Traxos, Scourge of Kroog"
+    }
+  ],
+  "base": "public class EnthrallingHoldTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

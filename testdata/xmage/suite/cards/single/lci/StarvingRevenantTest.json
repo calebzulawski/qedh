@@ -1,0 +1,82 @@
+{
+  "class": "org.mage.test.cards.single.lci.StarvingRevenantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/StarvingRevenantTest.java"
+  },
+  "tests": [
+    {
+      "name": "surveil_both_graveyard",
+      "lines": [24, 43],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "revenant"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "revenant"}},
+        {"player": "Alice", "chooseTarget": "Plains^Island"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding revenant"
+    },
+    {
+      "name": "surveil_one_on_top",
+      "lines": [45, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "revenant"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "revenant"}},
+        {"player": "Alice", "chooseTarget": "Plains"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding revenant"
+    },
+    {
+      "name": "surveil_both_on_top",
+      "lines": [66, 86],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "revenant"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "revenant"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": "Plains"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 * 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding revenant"
+    }
+  ],
+  "base": "public class StarvingRevenantTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "revenant",
+      "type": "String",
+      "value": "Starving Revenant",
+      "declaration": "private static final String revenant = \"Starving Revenant\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

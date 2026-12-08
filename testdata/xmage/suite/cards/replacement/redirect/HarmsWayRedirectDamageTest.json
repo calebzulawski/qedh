@@ -1,0 +1,123 @@
+{
+  "class": "org.mage.test.cards.replacement.redirect.HarmsWayRedirectDamageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/redirect/HarmsWayRedirectDamageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRedirectTwoDamage",
+      "lines": [20, 44],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Harm's Way", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Harm's Way", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Harm's Way", "equals": 1},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Harm's Way"
+    },
+    {
+      "name": "testRedirectCombatDamage",
+      "lines": [49, 69],
+      "steps": [
+        {"give": "Harm's Way", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Craw Wurm"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": "Harm's Way", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Harm's Way"
+    },
+    {
+      "name": "testRedirectTriggeredAbilityDamage",
+      "lines": [74, 102],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Harm's Way", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Magma Phoenix", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Harm's Way", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Magma Phoenix"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Magma Phoenix"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Missing card definition: Harm's Way"
+    },
+    {
+      "name": "testRedirectNotPreventableDamage",
+      "lines": [107, 137],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Wild Slash", "to": "Alice", "in": "hand"},
+        {"give": "Serra Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Harm's Way", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"give": "Birds of Paradise", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wild Slash", "target": "Birds of Paradise"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Harm's Way", "options": ["Silvercoat Lion", "Wild Slash"]},
+        {"player": "Bob", "choose": "Wild Slash"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wild Slash", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Harm's Way", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Birds of Paradise", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Wild Slash"
+    },
+    {
+      "name": "testNoRedirectLavaBurst",
+      "lines": [142, 167],
+      "steps": [
+        {"give": "Harm's Way", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Lava Burst", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Aegis Turtle", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lava Burst", "target": "Aegis Turtle"},
+        {"player": "Alice", "choose": "X=4"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Harm's Way", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "Lava Burst"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lava Burst", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Harm's Way", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": "Lava Burst"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 19},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Aegis Turtle", 4]}
+      ],
+      "skip": "Missing card definition: Harm's Way"
+    }
+  ],
+  "base": "public class HarmsWayRedirectDamageTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

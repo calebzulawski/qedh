@@ -1,0 +1,141 @@
+{
+  "class": "org.mage.test.cards.single.stx.BalefulMasteryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/stx/BalefulMasteryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BalefulMastery_NormalCost",
+      "lines": [14, 35],
+      "steps": [
+        {"give": "Baleful Mastery", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield"},
+        {"give": "Witchbane Orb", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Goblin Piker"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Goblin Piker", "equals": 1}
+      ],
+      "skip": "Missing card definition: Baleful Mastery"
+    },
+    {
+      "name": "test_BalefulMastery_AlternativeCost",
+      "lines": [37, 59],
+      "steps": [
+        {"give": "Baleful Mastery", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield"},
+        {"give": "Witchbane Orb", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Goblin Piker"},
+        {"player": "Alice", "choose": "Cast with alternative cost: {1}{B}"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Goblin Piker", "equals": 1}
+      ],
+      "skip": "Missing card definition: Baleful Mastery"
+    },
+    {
+      "name": "test_BalefulMastery_DoubleCast",
+      "lines": [61, 89],
+      "steps": [
+        {"give": "Baleful Mastery", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 4"}},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Goblin Piker"},
+        {"player": "Alice", "choose": "Cast with alternative cost: {1}{B}"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Goblin Piker", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Baleful Mastery"
+    },
+    {
+      "name": "test_BalefulMastery_BlinkMustResetAlternativeCost",
+      "lines": [91, 135],
+      "steps": [
+        {"call": "addCustomEffect_ReturnFromAnyToHand", "arguments": [{"player": "Alice"}]},
+        {"give": "Baleful Mastery", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 4"}},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Goblin Piker"},
+        {"player": "Alice", "choose": "Cast with alternative cost: {1}{B}"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after cast 1", "arguments": [{"player": "Alice"}, "Baleful Mastery", 1]},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "after cast 1", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "after cast 1", "arguments": [{"player": "Bob"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after cast 1", "arguments": [{"player": "Alice"}, "Goblin Piker", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after cast 1", "arguments": [{"player": "Alice"}, "Grizzly Bears", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "return from graveyard"},
+        {"player": "Alice", "chooseTarget": "Baleful Mastery"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "after return", "arguments": [{"player": "Alice"}, "Baleful Mastery", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after cast 2", "arguments": [{"player": "Alice"}, "Baleful Mastery", 1]},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "after cast 2", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "after cast 2", "arguments": [{"player": "Bob"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after cast 2", "arguments": [{"player": "Alice"}, "Goblin Piker", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after cast 2", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Baleful Mastery"
+    },
+    {
+      "name": "test_BalefulMastery_CopyMustKeepAlternativeCost",
+      "lines": [137, 177],
+      "steps": [
+        {"give": "Baleful Mastery", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Twincast", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Baleful Mastery", "target": "Goblin Piker"},
+        {"player": "Alice", "choose": "Cast with alternative cost: {1}{B}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twincast", "options": ["Cast Baleful Mastery", "Cast Baleful Mastery"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "before copy", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy resolve", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after original resolve", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Baleful Mastery"
+    }
+  ],
+  "base": "public class BalefulMasteryTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

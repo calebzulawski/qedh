@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.cards.mana.CryptGhastTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/CryptGhastTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestNormal",
+      "lines": [15, 35],
+      "steps": [
+        {"give": "Crypt Ghast", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Erebos's Titan", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Erebos's Titan"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Erebos's Titan", "equals": 1}
+      ],
+      "skip": "Missing card definition: Crypt Ghast"
+    },
+    {
+      "name": "TestExiled",
+      "lines": [43, 76],
+      "steps": [
+        {"give": "Crypt Ghast", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mimic Vat", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Erebos's Titan", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Nin, the Pain Artist", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{X}{U}{R}, {T}: {this} deals X damage to target creature", "options": ["Crypt Ghast"]},
+        {"player": "Bob", "choose": "X=2"},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "Not enough mana", "arguments": [{"player": "Alice"}, "Cast Erebos's", false]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectTapped": "Nin, the Pain Artist", "equals": true},
+        {"expectCount": "exile", "card": "Crypt Ghast", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 2 + 1"}}
+      ],
+      "skip": "Missing card definition: Crypt Ghast"
+    }
+  ],
+  "base": "public class CryptGhastTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,128 @@
+{
+  "class": "org.mage.test.cards.single.mkm.AKillerAmongUsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/AKillerAmongUsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TargetChosenCreatureType",
+      "lines": [12, 37],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "A Killer Among Us", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "A Killer Among Us"},
+        {"player": "Alice", "choose": "Merfolk"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "human token", "arguments": [{"player": "Alice"}, "Human Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "merfolk token", "arguments": [{"player": "Alice"}, "Merfolk Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "goblin token", "arguments": [{"player": "Alice"}, "Goblin Token", 1]},
+        {"turn": 3, "player": "Alice", "attackWith": "Merfolk Token"},
+        {"turn": 3, "at": "declare blockers", "player": "Alice", "activate": "Sacrifice", "options": ["Merfolk Token"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "A Killer Among Us", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Merfolk Token", {"expression": "CounterType.P1P1"}, 3]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Merfolk Token",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: A Killer Among Us"
+    },
+    {
+      "name": "test_TargetNotChosenCreatureType",
+      "lines": [39, 61],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "A Killer Among Us", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "A Killer Among Us"},
+        {"player": "Alice", "choose": "Merfolk"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "human token", "arguments": [{"player": "Alice"}, "Human Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "merfolk token", "arguments": [{"player": "Alice"}, "Merfolk Token", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "goblin token", "arguments": [{"player": "Alice"}, "Goblin Token", 1]},
+        {"turn": 3, "player": "Alice", "attackWith": "Human Token"},
+        {"turn": 3, "at": "declare blockers", "player": "Alice", "activate": "Sacrifice", "options": ["Human Token"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Human Token", {"expression": "CounterType.P1P1"}, 0]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Human Token",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: A Killer Among Us"
+    },
+    {
+      "name": "test_CopyTrigger_TargetLastChosenCreatureType",
+      "lines": [65, 91],
+      "steps": [
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 2"}},
+        {"give": "Lithoform Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "A Killer Among Us", "to": "Alice", "in": "hand"},
+        {"give": "Tremor", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "A Killer Among Us"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}", "options": ["stack ability (When"]},
+        {"player": "Alice", "choose": "Human"},
+        {"player": "Alice", "choose": "Merfolk"},
+        {"turn": 3, "player": "Alice", "attackWith": "Merfolk Token"},
+        {"turn": 3, "at": "declare blockers", "player": "Alice", "activate": "Sacrifice", "options": ["Merfolk Token"]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Tremor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Merfolk Token", {"expression": "CounterType.P1P1"}, 3]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Merfolk Token",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_CopyTrigger_TargetNotLastChosenCreatureType",
+      "lines": [93, 118],
+      "steps": [
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 2"}},
+        {"give": "Lithoform Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "A Killer Among Us", "to": "Alice", "in": "hand"},
+        {"give": "Tremor", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "A Killer Among Us"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}", "options": ["stack ability (When"]},
+        {"player": "Alice", "choose": "Human"},
+        {"player": "Alice", "choose": "Merfolk"},
+        {"turn": 3, "player": "Alice", "attackWith": "Human Token"},
+        {"turn": 3, "at": "declare blockers", "player": "Alice", "activate": "Sacrifice", "options": ["Human Token"]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Tremor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Human Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Taiga"
+    }
+  ],
+  "base": "public class AKillerAmongUsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,146 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.LandfallTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/LandfallTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalUse",
+      "lines": [14, 40],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"give": "Rest for the Weary", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rest for the Weary"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Rest for the Weary"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 4},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rest for the Weary", "equals": 2},
+        {"expectLife": "Alice", "equals": 32},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Rest for the Weary"
+    },
+    {
+      "name": "testHiveMind",
+      "lines": [47, 70],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hive Mind", "to": "Bob", "in": "battlefield"},
+        {"give": "Rest for the Weary", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rest for the Weary", "target": {"player": "Alice"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rest for the Weary", "equals": 1},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 24}
+      ],
+      "skip": "Missing card definition: Hive Mind"
+    },
+    {
+      "name": "testSurrakarMarauder",
+      "lines": [72, 91],
+      "steps": [
+        {"give": "Surrakar Marauder", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Surrakar Marauder",
+            {"read": "getInstance", "on": {"ref": "IntimidateAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Surrakar Marauder"
+    },
+    {
+      "name": "testSearingBlaze",
+      "lines": [99, 128],
+      "steps": [
+        {"give": "Searing Blaze", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Searing Blaze"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Searing Blaze", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Searing Blaze"
+    },
+    {
+      "name": "testGroundswellWithoutLandfall",
+      "lines": [130, 154],
+      "steps": [
+        {"give": "Groundswell", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "declare attackers", "player": "Bob", "cast": "Groundswell", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Forest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Groundswell", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 4, "toughness": 4},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Groundswell"
+    },
+    {
+      "name": "testGroundswellWithLandfall",
+      "lines": [172, 201],
+      "steps": [
+        {"give": "Groundswell", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Twilight Mire", "to": "Bob", "in": "hand"},
+        {"give": "Wild Defiance", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "playLand": "Twilight Mire"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "at": "declare attackers", "player": "Bob", "cast": "Groundswell", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Twilight Mire", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Groundswell", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 9, "toughness": 9},
+        {"expectLife": "Alice", "equals": 11},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Groundswell"
+    }
+  ],
+  "base": "public class LandfallTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

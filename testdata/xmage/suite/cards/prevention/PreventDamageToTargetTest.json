@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.prevention.PreventDamageToTargetTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/prevention/PreventDamageToTargetTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDamagePreventedBothTargets",
+      "lines": [24, 46],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "hatchling"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "turtle"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "golem"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "pyroclasm"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "redeem"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pyroclasm"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "redeem"}, "options": [{"expression": "turtle + \"^\" + crab"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "hatchling"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "turtle"}, 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "golem"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding hatchling"
+    }
+  ],
+  "base": "public class PreventDamageToTargetTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "redeem", "type": "String", "value": "Redeem", "declaration": "private static final String redeem = \"Redeem\";"},
+    {"lines": [16, 16], "name": "pyroclasm", "type": "String", "value": "Pyroclasm", "declaration": "private static final String pyroclasm = \"Pyroclasm\";"},
+    {
+      "lines": [19, 19],
+      "name": "hatchling",
+      "type": "String",
+      "value": "Kraken Hatchling",
+      "declaration": "private static final String hatchling = \"Kraken Hatchling\";"
+    },
+    {"lines": [20, 20], "name": "turtle", "type": "String", "value": "Aegis Turtle", "declaration": "private static final String turtle = \"Aegis Turtle\";"},
+    {"lines": [21, 21], "name": "crab", "type": "String", "value": "Fortress Crab", "declaration": "private static final String crab = \"Fortress Crab\";"},
+    {"lines": [22, 22], "name": "golem", "type": "String", "value": "Hexplate Golem", "declaration": "private static final String golem = \"Hexplate Golem\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

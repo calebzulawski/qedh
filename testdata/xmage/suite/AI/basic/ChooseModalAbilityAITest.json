@@ -1,0 +1,173 @@
+{
+  "class": "org.mage.test.AI.basic.ChooseModalAbilityAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/ChooseModalAbilityAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SingleModal_Manual",
+      "lines": [38, 52],
+      "steps": [
+        {"call": "setupSingleMode", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "It's Clobberin' Time!"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": "Manalith"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "It's Clobberin' Time!", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Manalith", "equals": 0}
+      ],
+      "skip": "Missing card definition: It's Clobberin' Time!"
+    },
+    {
+      "name": "test_SingleModal_AI",
+      "lines": [54, 67],
+      "steps": [
+        {"call": "setupSingleMode", "arguments": []},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "It's Clobberin' Time!", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Manalith", "equals": 0}
+      ],
+      "skip": "Missing card definition: It's Clobberin' Time!"
+    },
+    {
+      "name": "test_MultiModal_Manual",
+      "lines": [82, 98],
+      "steps": [
+        {"call": "setupMultiMode", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fiery Confluence"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Confluence", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 3"}}
+      ],
+      "skip": "Missing card definition: Fiery Confluence"
+    },
+    {
+      "name": "test_MultiModal_AI",
+      "lines": [100, 113],
+      "steps": [
+        {"call": "setupMultiMode", "arguments": []},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fiery Confluence", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 * 3"}}
+      ],
+      "skip": "Missing card definition: Fiery Confluence"
+    },
+    {
+      "name": "test_ChooseTwoModal_Manual",
+      "lines": [129, 145],
+      "steps": [
+        {"call": "setupChooseTwoMode", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kolaghan's Command"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseMode": "4"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kolaghan's Command", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Kolaghan's Command"
+    },
+    {
+      "name": "test_ChooseTwoModal_AI",
+      "lines": [147, 160],
+      "steps": [
+        {"call": "setupChooseTwoMode", "arguments": []},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Kolaghan's Command", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kolaghan's Command"
+    },
+    {
+      "name": "test_LimitedUsageModes_AndNoModes_AI",
+      "lines": [162, 186],
+      "steps": [
+        {"call": "addCustomCardWithAbility", "arguments": [{"ref": "ACTIVATE_ABILITY"}, {"player": "Alice"}, {"expression": "null"}]},
+        {"give": "Galadriel, Light of Valinor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "hand", "count": 4},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Galadriel, Light of Valinor", "equals": 1}
+      ],
+      "skip": "Missing card definition: Galadriel, Light of Valinor"
+    },
+    {
+      "name": "test_PartialPawPrintSelection_AI",
+      "lines": [189, 219],
+      "steps": [
+        {"let": "ability", "type": "Ability", "value": {"expression": "new SimpleActivatedAbility(new LoseLifeSourceControllerEffect(3), new TapSourceCost())"}},
+        {"call": "setMinModes", "on": {"read": "getModes", "on": {"ref": "ability"}, "args": []}, "arguments": [0]},
+        {"call": "setMaxModes", "on": {"read": "getModes", "on": {"ref": "ability"}, "args": []}, "arguments": [5]},
+        {"call": "setMaxPawPrints", "on": {"read": "getModes", "on": {"ref": "ability"}, "args": []}, "arguments": [5]},
+        {"call": "setMayChooseSameModeMoreThanOnce", "on": {"read": "getModes", "on": {"ref": "ability"}, "args": []}, "arguments": [true]},
+        {"call": "withPawPrintValue", "on": {"read": "getMode", "on": {"read": "getModes", "on": {"ref": "ability"}, "args": []}, "args": []}, "arguments": [1]},
+        {"let": "mode2", "type": "Mode", "value": {"expression": "new Mode(new LoseLifeOpponentsEffect(4))"}},
+        {"call": "withPawPrintValue", "on": {"ref": "mode2"}, "arguments": [4]},
+        {"call": "addMode", "on": {"ref": "ability"}, "arguments": [{"ref": "mode2"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["War Totem", {"player": "Alice"}, {"ref": "ability"}]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires upstream helper setMinModes"
+    }
+  ],
+  "base": "public class ChooseModalAbilityAITest extends CardTestPlayerBaseWithAIHelps",
+  "context": [
+    {
+      "helper": "private void setupSingleMode()",
+      "lines": [21, 36],
+      "steps": [
+        {"give": "It's Clobberin' Time!", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Raging Goblin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Manalith", "to": "Bob", "in": "battlefield", "count": 1}
+      ]
+    },
+    {
+      "helper": "private void setupMultiMode()",
+      "lines": [69, 80],
+      "steps": [
+        {"give": "Fiery Confluence", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4}
+      ]
+    },
+    {
+      "helper": "private void setupChooseTwoMode()",
+      "lines": [115, 127],
+      "steps": [
+        {"give": "Kolaghan's Command", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

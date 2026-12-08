@@ -1,0 +1,583 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.BestowTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/BestowTest.java"
+  },
+  "tests": [
+    {
+      "name": "bestowEnchantmentToCreature",
+      "lines": [48, 69],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silent Artisan", "to": "Alice", "in": "battlefield"},
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand"},
+        {"give": "Gods Willing", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Silent Artisan"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Gods Willing", "target": "Silent Artisan"},
+        {"player": "Alice", "choose": "White"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silent Artisan", "equals": 1},
+        {"expectStats": "Silent Artisan", "controller": "Alice", "power": 3, "toughness": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 1},
+        {"expectStats": "Hopeful Eidolon", "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Silent Artisan"
+    },
+    {
+      "name": "bestowStaysEnchantment",
+      "lines": [71, 91],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silent Artisan", "to": "Alice", "in": "battlefield"},
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Silent Artisan"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silent Artisan", "equals": 1},
+        {"expectStats": "Silent Artisan", "controller": "Alice", "power": 4, "toughness": 6},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silent Artisan",
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 1},
+        {"assert": "assertSubtype", "arguments": ["Hopeful Eidolon", {"expression": "SubType.AURA"}]},
+        {"assert": "assertType", "arguments": ["Hopeful Eidolon", {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertType", "arguments": ["Hopeful Eidolon", {"expression": "CardType.CREATURE"}, false]},
+        {"assert": "assertNotSubtype", "arguments": ["Hopeful Eidolon", {"expression": "SubType.SPIRIT"}]}
+      ],
+      "skip": "Missing card definition: Silent Artisan"
+    },
+    {
+      "name": "bestowEnchantmentDoesNotTriggerEvolve",
+      "lines": [96, 122],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Silent Artisan", "to": "Alice", "in": "battlefield"},
+        {"give": "Experiment One", "to": "Alice", "in": "hand"},
+        {"give": "Boon Satyr", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Experiment One"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Boon Satyr using bestow", "target": "Silent Artisan"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Boon Satyr", "equals": 1},
+        {"let": "boonSatyr", "type": "Permanent", "value": {"permanent": "Boon Satyr", "controllerId": {"player": "Alice"}}},
+        {"expect": {"expression": "!boonSatyr.isCreature(currentGame)"}, "equals": true, "message": "Boon Satyr may not be a creature"},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silent Artisan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Experiment One", "equals": 1},
+        {"expectStats": "Experiment One", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectStats": "Silent Artisan", "controller": "Alice", "power": 7, "toughness": 7}
+      ],
+      "skip": "Missing card definition: Silent Artisan"
+    },
+    {
+      "name": "bestowEnchantmentBecomesCreature",
+      "lines": [128, 155],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Safehold Elite", "to": "Alice", "in": "battlefield"},
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Safehold Elite"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Safehold Elite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Safehold Elite", "equals": 1},
+        {"expectStats": "Safehold Elite", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 1},
+        {"expectStats": "Hopeful Eidolon", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertType", "arguments": ["Hopeful Eidolon", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Hopeful Eidolon", {"expression": "SubType.SPIRIT"}]},
+        {"assert": "assertType", "arguments": ["Hopeful Eidolon", {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertNotSubtype", "arguments": ["Hopeful Eidolon", {"expression": "SubType.AURA"}]}
+      ],
+      "skip": "Missing card definition: Safehold Elite"
+    },
+    {
+      "name": "bestowEnchantmentWillNotBeTapped",
+      "lines": [161, 189],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Silent Artisan", "to": "Alice", "in": "battlefield"},
+        {"give": "Boon Satyr", "to": "Alice", "in": "hand"},
+        {"give": "Leafcrown Dryad", "to": "Alice", "in": "hand"},
+        {"give": "Imposing Sovereign", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boon Satyr using bestow", "target": "Silent Artisan"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Boon Satyr attached", "arguments": [{"player": "Alice"}, "Silent Artisan", 7, 7]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Leafcrown Dryad using bestow", "target": "Silent Artisan"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "target destroy", "options": ["Silent Artisan"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Boon Satyr", "equals": false},
+        {"expectTapped": "Leafcrown Dryad", "equals": true}
+      ],
+      "skip": "Missing card definition: Silent Artisan"
+    },
+    {
+      "name": "bestowWithFusedSpell",
+      "lines": [200, 244],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Cyclops of One-Eyed Pass", "to": "Alice", "in": "battlefield"},
+        {"give": "Nyxborn Rollicker", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Far // Away", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nyxborn Rollicker using bestow", "target": "Cyclops of One-Eyed Pass"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "fused Far // Away"},
+        {"player": "Bob", "chooseTarget": "Cyclops of One-Eyed Pass"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Nyxborn Rollicker"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Cyclops of One-Eyed Pass", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Far // Away", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nyxborn Rollicker", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Nyxborn Rollicker", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cyclops of One-Eyed Pass"
+    },
+    {
+      "name": "bestowCheckForCorrectCMC",
+      "lines": [251, 287],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Hypnotic Siren", "to": "Alice", "in": "hand"},
+        {"give": "Disdainful Stroke", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hypnotic Siren using bestow", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after", "arguments": [{"player": "Bob"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Bob"}, "Cast Disdainful Stroke", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Hypnotic Siren", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hypnotic Siren", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Disdainful Stroke", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hypnotic Siren", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Hypnotic Siren"
+    },
+    {
+      "name": "bestowMogissWarhound",
+      "lines": [292, 321],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mogis's Warhound", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Chandra's Outrage", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Mogis's Warhound using bestow", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Chandra's Outrage", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "hand", "player": "Alice", "card": "Mogis's Warhound", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mogis's Warhound", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mogis's Warhound"
+    },
+    {
+      "name": "bestowNighthowlerTest",
+      "lines": [340, 382],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chandra's Outrage", "to": "Alice", "in": "hand"},
+        {"give": "Nighthowler", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Alesha, Who Smiles at Death", "to": "Bob", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "graveyard"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Nighthowler using bestow", "target": "Alesha, Who Smiles at Death"},
+        {"turn": 2, "player": "Bob", "attackWith": "Alesha, Who Smiles at Death"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Pillarfield Ox"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Chandra's Outrage", "target": "Alesha, Who Smiles at Death"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectLife": "Alice", "equals": 16},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Chandra's Outrage", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Alesha, Who Smiles at Death", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Nighthowler", "equals": 1},
+        {"expectStats": "Nighthowler", "controller": "Bob", "power": 2, "toughness": 2},
+        {"let": "nighthowler", "type": "Permanent", "value": {"permanent": "Nighthowler", "controllerId": {"player": "Bob"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Nighthowler has to be a creature",
+            true,
+            {"read": "isCreature", "on": {"ref": "nighthowler"}, "args": [{"ref": "currentGame"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Chandra's Outrage"
+    },
+    {
+      "name": "testSightlessBrawlerCantAttackAloneEnforced",
+      "lines": [384, 402],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sightless Brawler", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sightless Brawler"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Sightless Brawler", "equals": false}
+      ],
+      "skip": "Missing card definition: Sightless Brawler"
+    },
+    {
+      "name": "testSightlessBrawlerAttacksWithOthers",
+      "lines": [404, 424],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sightless Brawler", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Sightless Brawler"},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectTapped": "Sightless Brawler", "equals": true}
+      ],
+      "skip": "Missing card definition: Sightless Brawler"
+    },
+    {
+      "name": "testSightlessBrawlerBestowedCantAttackAloneEnforced",
+      "lines": [426, 448],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sightless Brawler", "to": "Alice", "in": "hand"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sightless Brawler using bestow", "target": "Elite Vanguard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Sightless Brawler", "equals": 0},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Elite Vanguard", "equals": false},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 5, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Sightless Brawler"
+    },
+    {
+      "name": "testSightlessBrawlerBestowedAttacksWithOthers",
+      "lines": [450, 474],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sightless Brawler", "to": "Alice", "in": "hand"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sightless Brawler using bestow", "target": "Elite Vanguard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Elite Vanguard"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Sightless Brawler", "equals": 0},
+        {"expectLife": "Bob", "equals": 14},
+        {"expectTapped": "Elite Vanguard", "equals": true},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 5, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Sightless Brawler"
+    },
+    {
+      "name": "testEnchantedChangedWithSongOfTheDryads",
+      "lines": [481, 519],
+      "steps": [
+        {"give": "Nighthowler", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "graveyard"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "graveyard"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Song of the Dryads", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nighthowler using bestow", "target": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Song of the Dryads", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Song of the Dryads", "equals": 1},
+        {"let": "options", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Player should be able to create 1 green mana",
+            "{G}",
+            {"read": "toString", "on": {"read": "getAtIndex", "on": {"ref": "options"}, "args": [0]}, "args": []}
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nighthowler", "equals": 1},
+        {"expectStats": "Nighthowler", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertType", "arguments": ["Nighthowler", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": ["Nighthowler", {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"let": "nighthowler", "type": "Permanent", "value": {"permanent": "Nighthowler"}},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "nighthowler"}, "args": [{"expression": "SubType.AURA"}, {"ref": "currentGame"}]},
+          "equals": false,
+          "message": "The unattached Nighthowler may not have the aura subtype."
+        }
+      ],
+      "skip": "Missing card definition: Nighthowler"
+    },
+    {
+      "name": "testCastBestowWithCostReduction",
+      "lines": [521, 543],
+      "steps": [
+        {"give": "Nylea's Emissary", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Transcendent Envoy", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nylea's Emissary using bestow", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nylea's Emissary", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 5, "toughness": 5},
+        {"assert": "assertType", "arguments": ["Nylea's Emissary", {"expression": "CardType.CREATURE"}, false]},
+        {"assert": "assertType", "arguments": ["Nylea's Emissary", {"expression": "CardType.ENCHANTMENT"}, {"expression": "SubType.AURA"}]}
+      ],
+      "skip": "Missing card definition: Nylea's Emissary"
+    },
+    {
+      "name": "testCastBestowFlash",
+      "lines": [545, 562],
+      "steps": [
+        {"give": "Nylea's Emissary", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Sigarda's Aid", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Nylea's Emissary using bestow", "target": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nylea's Emissary", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertType", "arguments": ["Nylea's Emissary", {"expression": "CardType.CREATURE"}, false]},
+        {"assert": "assertType", "arguments": ["Nylea's Emissary", {"expression": "CardType.ENCHANTMENT"}, {"expression": "SubType.AURA"}]}
+      ],
+      "skip": "Missing card definition: Nylea's Emissary"
+    },
+    {
+      "name": "testCastBestowFlashRootwaterShaman",
+      "lines": [564, 581],
+      "steps": [
+        {"give": "Nylea's Emissary", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Rootwater Shaman", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Nylea's Emissary using bestow", "target": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nylea's Emissary", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertType", "arguments": ["Nylea's Emissary", {"expression": "CardType.CREATURE"}, false]},
+        {"assert": "assertType", "arguments": ["Nylea's Emissary", {"expression": "CardType.ENCHANTMENT"}, {"expression": "SubType.AURA"}]}
+      ],
+      "skip": "Missing card definition: Nylea's Emissary"
+    },
+    {
+      "name": "bestowCopiesTest",
+      "lines": [586, 635],
+      "steps": [
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 18},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Overloaded Mage-Ring", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Copy Enchantment", "to": "Alice", "in": "hand"},
+        {"give": "Mythos of Illuna", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Lightning Blast", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, {T}, Sacrifice", "options": ["Hopeful Eidolon"]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mythos of Illuna", "target": "Hopeful Eidolon"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Copy Enchantment"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Hopeful Eidolon"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Lion with 2x Hopeful Eidolon attached",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            4,
+            4
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Four Hopeful Eidolons resolved",
+          "arguments": [
+            {"player": "Alice"},
+            "Hopeful Eidolon",
+            4
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, {T}, Sacrifice", "options": ["Hopeful Eidolon"]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Blast", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 6},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, "Hopeful Eidolon", 2]},
+        {"let": "filter", "type": "FilterPermanent", "value": {"expression": "new FilterPermanent()"}},
+        {"call": "add", "on": {"ref": "filter"}, "arguments": [{"expression": "new NamePredicate(\"Hopeful Eidolon\")"}]},
+        {
+          "let": "eidolons",
+          "type": "List<Permanent>",
+          "value": {
+            "read": "getAllActivePermanents",
+            "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"ref": "filter"},
+              {"ref": "currentGame"}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": ["Six Eidolons found with filter", 6, {"read": "size", "on": {"ref": "eidolons"}, "args": []}]},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent p : eidolons)",
+            {
+              "do": [
+                {
+                  "expect": {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.ENCHANTMENT"}]},
+                  "equals": true,
+                  "message": "Is Enchantment"
+                },
+                {
+                  "expect": {"read": "contains", "on": {"read": "getSubtype", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "SubType.AURA"}]},
+                  "equals": false,
+                  "message": "Is not Aura"
+                },
+                {
+                  "expect": {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.CREATURE"}]},
+                  "equals": true,
+                  "message": "Is Creature"
+                },
+                {
+                  "expect": {"read": "contains", "on": {"read": "getSubtype", "on": {"ref": "p"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "SubType.SPIRIT"}]},
+                  "equals": true,
+                  "message": "Is Spirit"
+                },
+                {"assert": "Then equal", "arguments": ["Is 1 power", 1, {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "p"}, "args": []}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Is 1 toughness",
+                    1,
+                    {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "p"}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "testBestowSubtype",
+      "lines": [637, 658],
+      "steps": [
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Waxmane Baku", "to": "Alice", "in": "battlefield"},
+        {"give": "Drogskol Cavalry", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Waxmane Baku"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "Not a Spirit, no KI counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Waxmane Baku",
+            {"expression": "CounterType.KI"},
+            0
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "Not a Spirit, no lifegain", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Hopeful Eidolon"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 2},
+        {"expectStats": "Waxmane Baku", "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Waxmane Baku", {"expression": "CounterType.KI"}, 1]},
+        {"expectLife": "Alice", "equals": 22}
+      ],
+      "skip": "Missing card definition: Hopeful Eidolon"
+    },
+    {
+      "name": "testBestowSBATiming",
+      "lines": [660, 684],
+      "steps": [
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Pyroclasm", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Crusader of Odric", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Eager Cadet", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Memnite", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Eager Cadet"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Memnite P/T", "arguments": [{"player": "Alice"}, "Memnite", 2, 2]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Eager Cadet P/T", "arguments": [{"player": "Alice"}, "Eager Cadet", 2, 2]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Crusader P/T", "arguments": [{"player": "Alice"}, "Crusader of Odric", 3, 3]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Pyroclasm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Crusader of Odric", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Crusader of Odric", 2]},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 3}
+      ],
+      "skip": "Missing card definition: Hopeful Eidolon"
+    }
+  ],
+  "base": "public class BestowTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

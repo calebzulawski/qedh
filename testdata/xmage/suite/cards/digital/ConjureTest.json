@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.digital.ConjureTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/digital/ConjureTest.java"
+  },
+  "tests": [
+    {
+      "name": "testConjureToHand",
+      "lines": [19, 32],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "trainer"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "trainer"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "trainer"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "pegasus"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding trainer"
+    },
+    {
+      "name": "testConjureToHandAndCast",
+      "lines": [34, 48],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "trainer"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "trainer"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pegasus"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "trainer"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pegasus"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding trainer"
+    },
+    {
+      "name": "testAberration",
+      "lines": [50, 68],
+      "steps": [
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "aberration"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "aberration"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}{B}:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "skeleton"}, "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "murder"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "aberration"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "skeleton"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding murder"
+    }
+  ],
+  "base": "public class ConjureTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "trainer",
+      "type": "String",
+      "value": "Wingsteed Trainer",
+      "declaration": "private static final String trainer = \"Wingsteed Trainer\";"
+    },
+    {
+      "lines": [14, 14],
+      "name": "pegasus",
+      "type": "String",
+      "value": "Stormfront Pegasus",
+      "declaration": "private static final String pegasus = \"Stormfront Pegasus\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "aberration",
+      "type": "String",
+      "value": "Boneyard Aberration",
+      "declaration": "private static final String aberration = \"Boneyard Aberration\";"
+    },
+    {"lines": [16, 16], "name": "murder", "type": "String", "value": "Murder", "declaration": "private static final String murder = \"Murder\";"},
+    {
+      "lines": [17, 17],
+      "name": "skeleton",
+      "type": "String",
+      "value": "Reassembling Skeleton",
+      "declaration": "private static final String skeleton = \"Reassembling Skeleton\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

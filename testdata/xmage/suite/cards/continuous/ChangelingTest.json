@@ -1,0 +1,152 @@
+{
+  "class": "org.mage.test.cards.continuous.ChangelingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/ChangelingTest.java"
+  },
+  "tests": [
+    {
+      "name": "coatOfArmsTest",
+      "lines": [27, 68],
+      "steps": [
+        {"give": {"ref": "ultimus"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "coatOfArms"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lordOfAtlantis"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lordOfUnreal"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mutavault"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "copter"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "woodlandChangeling"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}:"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew"},
+        {"player": "Alice", "choose": {"ref": "ultimus"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "ultimus"}, "controller": "Alice", "power": 10, "toughness": 10},
+        {"expectStats": {"ref": "lordOfAtlantis"}, "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectStats": {"ref": "mutavault"}, "controller": "Alice", "power": 9, "toughness": 9},
+        {"assert": "assertType", "arguments": [{"ref": "copter"}, {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": {"ref": "copter"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding ultimus"
+    },
+    {
+      "name": "testMetallicMimicChangelingTrigger",
+      "lines": [72, 90],
+      "steps": [
+        {"give": {"ref": "mimic"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "woodlandChangeling"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mimic"}, "waitForResolution": true},
+        {"player": "Alice", "choose": "Sliver"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "woodlandChangeling"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "woodlandChangeling"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding mimic"
+    },
+    {
+      "name": "testTokensHaveTypesAsTheyEnter",
+      "lines": [95, 109],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cohort"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cohort"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "cohort"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Shapeshifter Token", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding paragon"
+    },
+    {
+      "name": "testTokensCanLoseTypes",
+      "lines": [113, 128],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Wizened Cenn", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "amoeboid"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cohort"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cohort"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}: Target creature loses", "options": ["Shapeshifter Token"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"ref": "amoeboid"}, "equals": true},
+        {"expectStats": "Shapeshifter Token", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Wizened Cenn"
+    }
+  ],
+  "base": "public class ChangelingTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "ultimus",
+      "type": "String",
+      "value": "Mistform Ultimus",
+      "declaration": "private static final String ultimus = \"Mistform Ultimus\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "coatOfArms",
+      "type": "String",
+      "value": "Coat of Arms",
+      "declaration": "private static final String coatOfArms = \"Coat of Arms\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "lordOfAtlantis",
+      "type": "String",
+      "value": "Lord of Atlantis",
+      "declaration": "private static final String lordOfAtlantis = \"Lord of Atlantis\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "lordOfUnreal",
+      "type": "String",
+      "value": "Lord of the Unreal",
+      "declaration": "private static final String lordOfUnreal = \"Lord of the Unreal\";"
+    },
+    {"lines": [21, 21], "name": "mutavault", "type": "String", "value": "Mutavault", "declaration": "private static final String mutavault = \"Mutavault\";"},
+    {
+      "lines": [23, 23],
+      "name": "copter",
+      "type": "String",
+      "value": "Smuggler's Copter",
+      "declaration": "private static final String copter = \"Smuggler's Copter\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "woodlandChangeling",
+      "type": "String",
+      "value": "Woodland Changeling",
+      "declaration": "private static final String woodlandChangeling = \"Woodland Changeling\";"
+    },
+    {"lines": [70, 70], "name": "mimic", "type": "String", "value": "Metallic Mimic", "declaration": "private static final String mimic = \"Metallic Mimic\";"},
+    {
+      "lines": [92, 92],
+      "name": "paragon",
+      "type": "String",
+      "value": "Bramblewood Paragon",
+      "declaration": "private static final String paragon = \"Bramblewood Paragon\";"
+    },
+    {
+      "lines": [93, 93],
+      "name": "cohort",
+      "type": "String",
+      "value": "Irregular Cohort",
+      "declaration": "private static final String cohort = \"Irregular Cohort\";"
+    },
+    {
+      "lines": [111, 111],
+      "name": "amoeboid",
+      "type": "String",
+      "value": "Amoeboid Changeling",
+      "declaration": "private static final String amoeboid = \"Amoeboid Changeling\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

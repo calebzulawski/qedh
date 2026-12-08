@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.triggers.dies.BrainMaggotTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/dies/BrainMaggotTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCardFromHandWillBeExiled",
+      "lines": [18, 34],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Brain Maggot", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Bloodflow Connoisseur", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Brain Maggot"},
+        {"player": "Alice", "choose": "Bloodflow Connoisseur"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Brain Maggot", "equals": 1},
+        {"expectCount": "exile", "card": "Bloodflow Connoisseur", "equals": 1}
+      ],
+      "skip": "Missing card definition: Brain Maggot"
+    },
+    {
+      "name": "testCardFromHandWillBeExiledAndReturn",
+      "lines": [36, 66],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Brain Maggot", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Bloodflow Connoisseur", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Brain Maggot"},
+        {"player": "Alice", "choose": "Bloodflow Connoisseur"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkExileCount",
+          "label": "blood must be in exile",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            1
+          ]
+        },
+        {"turn": 1, "at": "end of combat", "player": "Bob", "cast": "Lightning Bolt", "target": "Brain Maggot"},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "brain must die", "arguments": [{"player": "Alice"}, "Brain Maggot", 0]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "blood must return from exile",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkHandCardCount",
+          "label": "blood must be in hand",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            1
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Brain Maggot", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Bloodflow Connoisseur", "equals": 1},
+        {"expectCount": "exile", "card": "Bloodflow Connoisseur", "equals": 0}
+      ],
+      "skip": "Missing card definition: Brain Maggot"
+    },
+    {
+      "name": "testCardFromHandWillBeExiledAndReturnMesmericFiend",
+      "lines": [68, 90],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mesmeric Fiend", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Bloodflow Connoisseur", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mesmeric Fiend"},
+        {"player": "Alice", "choose": "Bloodflow Connoisseur"},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Lightning Bolt", "target": "Mesmeric Fiend"},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mesmeric Fiend", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Bloodflow Connoisseur", "equals": 1},
+        {"expectCount": "exile", "card": "Bloodflow Connoisseur", "equals": 0}
+      ],
+      "skip": "Missing card definition: Mesmeric Fiend"
+    }
+  ],
+  "base": "public class BrainMaggotTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

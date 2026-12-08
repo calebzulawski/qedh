@@ -1,0 +1,141 @@
+{
+  "class": "org.mage.test.cards.continuous.ConditionalCostModificationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/ConditionalCostModificationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoModification",
+      "lines": [28, 42],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dagger of the Worthy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Balduvian Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 0]}
+      ],
+      "skip": "Missing card definition: Dagger of the Worthy"
+    },
+    {
+      "name": "test_ModificationNormal",
+      "lines": [44, 63],
+      "steps": [
+        {"let": "filterEquip", "type": "FilterAbility", "value": {"expression": "new FilterAbility(\"equip\")"}},
+        {"call": "add", "on": {"ref": "filterEquip"}, "arguments": [{"expression": "new AbilityClassPredicate(EquipAbility.class)"}]},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "mod",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new AbilitiesCostReductionControllerEffect(filterEquip))"}
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dagger of the Worthy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Balduvian Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 1]}
+      ],
+      "skip": "Missing card definition: Dagger of the Worthy"
+    },
+    {
+      "name": "test_ModificationConditionalActive",
+      "lines": [65, 90],
+      "steps": [
+        {"let": "filterEquip", "type": "FilterAbility", "value": {"expression": "new FilterAbility(\"equip\")"}},
+        {"call": "add", "on": {"ref": "filterEquip"}, "arguments": [{"expression": "new AbilityClassPredicate(EquipAbility.class)"}]},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "mod",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new ConditionalCostModificationEffect(\n                        new AbilitiesCostReductionControllerEffect(filterEquip),\n                        MyTurnCondition.instance,\n                        \"\"\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dagger of the Worthy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Balduvian Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 1]}
+      ],
+      "skip": "Missing card definition: Dagger of the Worthy"
+    },
+    {
+      "name": "test_ModificationConditionalNotActive",
+      "lines": [92, 117],
+      "steps": [
+        {"let": "filterEquip", "type": "FilterAbility", "value": {"expression": "new FilterAbility(\"equip\")"}},
+        {"call": "add", "on": {"ref": "filterEquip"}, "arguments": [{"expression": "new AbilityClassPredicate(EquipAbility.class)"}]},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "mod",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new ConditionalCostModificationEffect(\n                        new AbilitiesCostReductionControllerEffect(filterEquip),\n                        NotMyTurnCondition.instance,\n                        \"\"\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dagger of the Worthy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Balduvian Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 0]}
+      ],
+      "skip": "Missing card definition: Dagger of the Worthy"
+    },
+    {
+      "name": "test_ModificationConditionalNotActiveWithOtherEffect",
+      "lines": [119, 148],
+      "steps": [
+        {"let": "filterEquip", "type": "FilterAbility", "value": {"expression": "new FilterAbility(\"equip\")"}},
+        {"call": "add", "on": {"ref": "filterEquip"}, "arguments": [{"expression": "new AbilityClassPredicate(EquipAbility.class)"}]},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "mod",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new ConditionalCostModificationEffect(\n                        new AbilitiesCostReductionControllerEffect(filterEquip),\n                        NotMyTurnCondition.instance,\n                        new SpellsCostIncreasingAllEffect(1, new FilterCard(), TargetController.ANY),\n                        \"\"\n                )\n        )"
+            }
+          ]
+        },
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dagger of the Worthy", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Balduvian Bears"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", false, 0]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Dagger of the Worthy"
+    }
+  ],
+  "base": "public class ConditionalCostModificationTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

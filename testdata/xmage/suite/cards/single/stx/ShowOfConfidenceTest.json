@@ -1,0 +1,107 @@
+{
+  "class": "org.mage.test.cards.single.stx.ShowOfConfidenceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/stx/ShowOfConfidenceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SpellsCastWatcher",
+      "lines": [17, 71],
+      "steps": [
+        {"give": "Show of Confidence", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Past in Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "call": "runCode",
+          "arguments": [
+            "prepare watcher's NPE",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "watcher",
+                  "type": "SpellsCastWatcher",
+                  "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": [{"expression": "SpellsCastWatcher.class"}]}
+                },
+                {"call": "getSpellsCastThisTurn", "on": {"ref": "watcher"}, "arguments": [{"idOf": {"ref": "player"}}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Past in Flames"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback {R}", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Show of Confidence", "target": "Balduvian Bears"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "test watcher's copy",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "watcher",
+                  "type": "SpellsCastWatcher",
+                  "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": [{"expression": "SpellsCastWatcher.class"}]}
+                },
+                {"let": "copiedWatcher", "type": "SpellsCastWatcher", "value": {"read": "copy", "on": {"ref": "watcher"}, "args": []}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "original watcher must see 4 spells",
+                    4,
+                    {"read": "size", "on": {"read": "getSpellsCastThisTurn", "on": {"ref": "watcher"}, "args": [{"idOf": {"ref": "player"}}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "copied watcher must see 4 spells",
+                    4,
+                    {"read": "size", "on": {"read": "getSpellsCastThisTurn", "on": {"ref": "copiedWatcher"}, "args": [{"idOf": {"ref": "player"}}]}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Balduvian Bears", {"expression": "CounterType.P1P1"}, 4]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Balduvian Bears",
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Show of Confidence"
+    }
+  ],
+  "base": "public class ShowOfConfidenceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

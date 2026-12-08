@@ -1,0 +1,123 @@
+{
+  "class": "org.mage.test.cards.replacement.WinLoseEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/WinLoseEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPlatinumAngelAndLaboratoryManiac",
+      "lines": [22, 40],
+      "steps": [
+        {"give": "Platinum Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Laboratory Maniac", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Thought Reflection", "to": "Alice", "in": "battlefield", "count": 4},
+        {"stopAt": {"turn": 40, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Player A library is empty",
+            0,
+            {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Platinum Angel"
+    },
+    {
+      "name": "testPlatinumAngelBouncedWithEmptyLibrary",
+      "lines": [46, 71],
+      "steps": [
+        {"give": "Platinum Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Set Adrift", "to": "Bob", "in": "hand", "count": 1},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 6},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Set Adrift"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Set Adrift", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Platinum Angel", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Platinum Angel", "equals": 1},
+        {"assert": "assertHasNotLostTheGame", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Missing card definition: Platinum Angel"
+    },
+    {
+      "name": "testAngelsGrace",
+      "lines": [77, 103],
+      "steps": [
+        {"give": "Angel's Grace", "to": "Alice", "in": "hand"},
+        {"give": "Bandage", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Laboratory Maniac", "to": "Alice", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel's Grace"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Bandage"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Player A library is empty",
+            0,
+            {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Angel's Grace"
+    },
+    {
+      "name": "testAngelsGrace2",
+      "lines": [105, 154],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Angel's Grace", "to": "Alice", "in": "hand"},
+        {"give": "Ad Nauseam", "to": "Alice", "in": "hand"},
+        {"give": "Laboratory Maniac", "to": "Alice", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Serum Visions", "to": "Alice", "in": "library"},
+        {"give": "Bogardan Hellkite", "to": "Alice", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel's Grace"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ad Nauseam"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Serum Visions"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Angel's Grace", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ad Nauseam", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Serum Visions", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Player A library is empty",
+            0,
+            {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expectLife": "Alice", "equals": {"expression": "-5"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Missing card definition: Angel's Grace"
+    }
+  ],
+  "base": "public class WinLoseEffectsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

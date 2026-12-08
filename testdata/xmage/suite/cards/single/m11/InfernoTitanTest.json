@@ -1,0 +1,87 @@
+{
+  "class": "org.mage.test.cards.single.m11.InfernoTitanTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m11/InfernoTitanTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MustAbleToTargetPlaneswalkers",
+      "lines": [14, 37],
+      "steps": [
+        {"give": "Inferno Titan", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Chandra, Acolyte of Flame", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inferno Titan"},
+        {"player": "Alice", "assignTo": "Grizzly Bears", "amount": 2},
+        {"player": "Alice", "assignTo": "Chandra, Acolyte of Flame", "amount": 1},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Inferno Titan", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Alice"},
+            "Chandra, Acolyte of Flame",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 - 1"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Inferno Titan"
+    },
+    {
+      "name": "test_AI_MustPlayWithoutFreeze",
+      "lines": [39, 63],
+      "steps": [
+        {"give": "Inferno Titan", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Inferno Titan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Inferno Titan"
+    },
+    {
+      "name": "test_AI_MustAttackPlaneswalkerInsteadPlayer",
+      "lines": [65, 90],
+      "steps": [
+        {"give": "Inferno Titan", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Chandra, Acolyte of Flame", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Inferno Titan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {
+          "assert": "assertCounterCount",
+          "arguments": [
+            {"player": "Bob"},
+            "Chandra, Acolyte of Flame",
+            {"expression": "CounterType.LOYALTY"},
+            {"expression": "4 - 1"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Inferno Titan"
+    }
+  ],
+  "base": "public class InfernoTitanTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

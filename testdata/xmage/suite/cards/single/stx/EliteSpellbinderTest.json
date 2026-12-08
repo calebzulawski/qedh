@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.cards.single.stx.EliteSpellbinderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/stx/EliteSpellbinderTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCostIncreaseDoesntAffectCascade",
+      "lines": [22, 48],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "spellbinder"}, "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield", "count": 10},
+        {"give": {"ref": "cascader"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "library"},
+        {"give": "Shock", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spellbinder"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "cascader"}},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "cascader", "arguments": [{"player": "Bob"}, {"ref": "cascader"}, 1]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "cascader"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 10]},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class EliteSpellbinderTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "spellbinder",
+      "type": "String",
+      "value": "Elite Spellbinder",
+      "declaration": "private static final String spellbinder = \"Elite Spellbinder\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "cascader",
+      "type": "String",
+      "value": "Maelstrom Colossus",
+      "declaration": "private static final String cascader = \"Maelstrom Colossus\";"
+    },
+    {"lines": [20, 20], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

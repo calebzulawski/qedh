@@ -1,0 +1,68 @@
+{
+  "class": "org.mage.test.cards.single.lci.AbuelosAwakeningTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/AbuelosAwakeningTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAbuelosAwakening",
+      "lines": [37, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "talisman"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "abuelosAwakening"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "abuelosAwakening"}, "options": [{"ref": "talisman"}]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 2]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "talisman"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertType", "arguments": [{"ref": "talisman"}, {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "talisman"}, {"expression": "SubType.SPIRIT"}]},
+        {"assert": "assertBasePowerToughness", "arguments": [{"player": "Alice"}, {"ref": "talisman"}, 1, 1]}
+      ],
+      "skip": "Requires the scripted card binding talisman"
+    },
+    {
+      "name": "testAbuelosAwakeningDies",
+      "lines": [57, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "talisman"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "abuelosAwakening"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "abuelosAwakening"}, "options": [{"ref": "talisman"}]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "options": [{"ref": "talisman"}]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "talisman"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "talisman"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding talisman"
+    }
+  ],
+  "base": "public class AbuelosAwakeningTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "abuelosAwakening",
+      "type": "String",
+      "value": "Abuelo's Awakening",
+      "declaration": "public static final String abuelosAwakening = \"Abuelo's Awakening\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "talisman",
+      "type": "String",
+      "value": "Talisman of Progress",
+      "declaration": "public static final String talisman = \"Talisman of Progress\";"
+    },
+    {"lines": [35, 35], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "public static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

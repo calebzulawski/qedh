@@ -1,0 +1,250 @@
+{
+  "class": "org.mage.test.cards.abilities.activated.LevelUpAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/activated/LevelUpAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstLevelWithOneCounter",
+      "lines": [41, 58],
+      "steps": [
+        {"give": "Transcendent Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 15},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Level up {1}"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"let": "master", "type": "Permanent", "value": {"permanent": "Transcendent Master", "controlledBy": "Alice"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            1,
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "master"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LEVEL"}
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": [3, {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "master"}, "args": []}, "args": []}]},
+        {"assert": "Then equal", "arguments": [3, {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "master"}, "args": []}, "args": []}]},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+            ]
+          },
+          "equals": false
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []}
+            ]
+          },
+          "equals": false
+        }
+      ],
+      "skip": "Missing card definition: Transcendent Master"
+    },
+    {
+      "name": "testSecondLevel",
+      "lines": [63, 85],
+      "steps": [
+        {"give": "Transcendent Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 15},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 6; i++)",
+            {"do": [{"turn": 1, "at": "first main", "player": "Alice", "activate": "Level up {1}"}, {"turn": 1, "at": "first main", "waitForStack": true}]}
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"let": "master", "type": "Permanent", "value": {"permanent": "Transcendent Master", "controlledBy": "Alice"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            6,
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "master"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LEVEL"}
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": [6, {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "master"}, "args": []}, "args": []}]},
+        {"assert": "Then equal", "arguments": [6, {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "master"}, "args": []}, "args": []}]},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []}
+            ]
+          },
+          "equals": false
+        }
+      ],
+      "skip": "Missing card definition: Transcendent Master"
+    },
+    {
+      "name": "testThirdLevel",
+      "lines": [90, 110],
+      "steps": [
+        {"give": "Transcendent Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 15},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 12; i++)",
+            {"do": [{"turn": 1, "at": "first main", "player": "Alice", "activate": "Level up {1}"}, {"turn": 1, "at": "first main", "waitForStack": true}]}
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"let": "master", "type": "Permanent", "value": {"permanent": "Transcendent Master", "controlledBy": "Alice"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            12,
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "master"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LEVEL"}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Power different",
+            9,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "master"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Toughness different",
+            9,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "master"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "containsRule",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []}
+            ]
+          },
+          "equals": true
+        }
+      ],
+      "skip": "Missing card definition: Transcendent Master"
+    },
+    {
+      "name": "testExtraCounters",
+      "lines": [115, 135],
+      "steps": [
+        {"give": "Transcendent Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 15},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 15; i++)",
+            {"do": [{"turn": 1, "at": "first main", "player": "Alice", "activate": "Level up {1}"}, {"turn": 1, "at": "first main", "waitForStack": true}]}
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"let": "master", "type": "Permanent", "value": {"permanent": "Transcendent Master", "controlledBy": "Alice"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            15,
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "master"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.LEVEL"}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Power different",
+            9,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "master"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Toughness different",
+            9,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "master"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "containsRule",
+            "on": {"read": "getAbilities", "on": {"ref": "master"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []}
+            ]
+          },
+          "equals": true
+        }
+      ],
+      "skip": "Missing card definition: Transcendent Master"
+    }
+  ],
+  "base": "public class LevelUpAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

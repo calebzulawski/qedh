@@ -1,0 +1,408 @@
+{
+  "class": "org.mage.test.cards.single.trc.ShoreLeavePlanetTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/ShoreLeavePlanetTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Copy_Creature",
+      "lines": [28, 57],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "upkeep",
+          "check": "checkSubType",
+          "label": "planet before copy",
+          "arguments": [
+            {"player": "Alice"},
+            "Shore Leave Planet",
+            {"expression": "SubType.PLANET"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shore Leave Planet", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {"assert": "Then equal", "arguments": ["copy must have the creature's name", "Grizzly Bears", {"read": "getName", "on": {"ref": "planet"}, "args": []}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must have the creature's power",
+            2,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "planet"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must have the creature's toughness",
+            2,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "planet"}, "args": []}, "args": []}
+          ]
+        },
+        {"expect": {"read": "isCreature", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "copy must be a creature"},
+        {"expect": {"read": "isArtifact", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "copy must be an artifact"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.ROBOT"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must be a Robot"
+        },
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.BEAR"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must keep the creature's subtypes"
+        },
+        {"expect": {"read": "isLand", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": false, "message": "copy must not be a land"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.PLANET"}, {"ref": "currentGame"}]},
+          "equals": false,
+          "message": "copy must not be a Planet"
+        }
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_LegendaryCreature_IsntLegendary",
+      "lines": [59, 79],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Isamaru, Hound of Konda", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Isamaru, Hound of Konda"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isamaru, Hound of Konda", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Isamaru, Hound of Konda", "equals": 0},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {"expect": {"read": "isLegendary", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": false, "message": "copy must not be legendary"},
+        {"expect": {"read": "isArtifact", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "copy must be an artifact"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.ROBOT"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must be a Robot"
+        }
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_CreatureWithXInManaCost_XIsZero",
+      "lines": [84, 104],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Walking Ballista", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Walking Ballista"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Walking Ballista"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Walking Ballista", "equals": 1},
+        {"expectStats": "Walking Ballista", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shore Leave Planet", "equals": 1}
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_CreatureWithEntersAbility_DoesNotTrigger",
+      "lines": [110, 124],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elvish Visionary", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Elvish Visionary"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Visionary", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_CreatureThatIsACopy_CopiesTheOriginalCreature",
+      "lines": [130, 157],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Hill Giant"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must be the original creature, not the Clone",
+            "Hill Giant",
+            {"read": "getName", "on": {"ref": "planet"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must have the original's power",
+            3,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "planet"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.GIANT"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must keep the original's subtypes"
+        },
+        {"expect": {"read": "isArtifact", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "copy must be an artifact"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.ROBOT"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must be a Robot"
+        }
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_IgnoresTappedStatusCountersAndNonCopyEffects",
+      "lines": [163, 186],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must use the printed power",
+            2,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "planet"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must use the printed toughness",
+            2,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "planet"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must not take the counters",
+            0,
+            {
+              "read": "getCount",
+              "on": {"read": "getCounters", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]},
+              "args": [
+                {"expression": "CounterType.P1P1"}
+              ]
+            }
+          ]
+        },
+        {"expectTapped": {"ref": "planet"}, "equals": false, "message": "copy must not take the tapped status"}
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_Token_CopiesTokenOriginalCharacteristics",
+      "lines": [192, 220],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Dragon Fodder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dragon Fodder"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Goblin Token"]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "copy of a token",
+            1,
+            "end step",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+                {"assert": "Then equal", "arguments": ["copy must have the token's name", "Goblin Token", {"read": "getName", "on": {"ref": "planet"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "copy must have the token's power",
+                    1,
+                    {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "planet"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.GOBLIN"}, {"ref": "game"}]},
+                  "equals": true,
+                  "message": "copy must keep the token's subtypes"
+                },
+                {"expect": {"read": "isArtifact", "on": {"ref": "planet"}, "args": [{"ref": "game"}]}, "equals": true, "message": "copy must be an artifact"},
+                {
+                  "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.ROBOT"}, {"ref": "game"}]},
+                  "equals": true,
+                  "message": "copy must be a Robot"
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shore Leave Planet", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_DoubleFacedCreature_CopiesFrontFace",
+      "lines": [222, 243],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Delver of Secrets", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Delver of Secrets"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Delver of Secrets", "equals": 2},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {"assert": "Then equal", "arguments": ["copy must be the front face", "Delver of Secrets", {"read": "getName", "on": {"ref": "planet"}, "args": []}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "copy must have the front face's power",
+            1,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "planet"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.HUMAN"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must keep the front face's subtypes"
+        },
+        {"expect": {"read": "isArtifact", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "copy must be an artifact"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.ROBOT"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "copy must be a Robot"
+        }
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_EndsAtEndOfTurn",
+      "lines": [245, 265],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shore Leave Planet", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {"assert": "Then equal", "arguments": ["the land must be itself again", "Shore Leave Planet", {"read": "getName", "on": {"ref": "planet"}, "args": []}]},
+        {"expect": {"read": "isLand", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "the land must be a land again"},
+        {
+          "expect": {"read": "hasSubtype", "on": {"ref": "planet"}, "args": [{"expression": "SubType.PLANET"}, {"ref": "currentGame"}]},
+          "equals": true,
+          "message": "the land must be a Planet again"
+        },
+        {
+          "expect": {"read": "isCreature", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]},
+          "equals": false,
+          "message": "the land must not be a creature anymore"
+        }
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_TargetRemovedInResponse_AbilityFizzles",
+      "lines": [267, 287],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "target destroy", "options": ["Grizzly Bears", "becomes a copy"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shore Leave Planet", "equals": 1},
+        {"let": "planet", "type": "Permanent", "value": {"read": "getPlanet", "args": []}},
+        {"expect": {"read": "isLand", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "the land must stay a land"},
+        {
+          "expect": {"read": "isCreature", "on": {"ref": "planet"}, "args": [{"ref": "currentGame"}]},
+          "equals": false,
+          "message": "the land must not become a creature"
+        }
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    },
+    {
+      "name": "test_Copy_SourceBlinkedInResponse_NoCopy",
+      "lines": [289, 306],
+      "steps": [
+        {"give": "Shore Leave Planet@planet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}:", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target blink", "options": ["Shore Leave Planet", "becomes a copy"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shore Leave Planet", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Shore Leave Planet@planet"
+    }
+  ],
+  "base": "public class ShoreLeavePlanetTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private Permanent getPlanet()",
+      "lines": [24, 26],
+      "steps": [
+        {"upstream": "return_statement", "source": "return currentGame.getPermanent(playerA.getAliasByName(\"planet\"));"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,101 @@
+{
+  "class": "org.mage.test.cards.single.dmc.PrimevalSpawnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmc/PrimevalSpawnTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegular",
+      "lines": [18, 35],
+      "steps": [
+        {"give": {"ref": "spawn"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spawn"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "spawn"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spawn"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding spawn"
+    },
+    {
+      "name": "testRegularReduced",
+      "lines": [37, 55],
+      "steps": [
+        {"give": {"ref": "spawn"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "helm"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spawn"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "spawn"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spawn"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding spawn"
+    },
+    {
+      "name": "testReanimate",
+      "lines": [57, 71],
+      "steps": [
+        {"give": {"ref": "zombify"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "spawn"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "zombify"}, "options": [{"ref": "spawn"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "spawn"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spawn"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding zombify"
+    },
+    {
+      "name": "testFreeCast",
+      "lines": [73, 87],
+      "steps": [
+        {"give": {"ref": "spawn"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "omniscience"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spawn"}},
+        {"player": "Alice", "choose": "Cast without paying its mana cost (source: Omniscience"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "spawn"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "spawn"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding spawn"
+    }
+  ],
+  "base": "public class PrimevalSpawnTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [13, 13], "name": "spawn", "type": "String", "value": "Primeval Spawn", "declaration": "private static final String spawn = \"Primeval Spawn\";"},
+    {
+      "lines": [14, 14],
+      "name": "helm",
+      "type": "String",
+      "value": "Helm of Awakening",
+      "declaration": "private static final String helm = \"Helm of Awakening\";"
+    },
+    {"lines": [15, 15], "name": "zombify", "type": "String", "value": "Zombify", "declaration": "private static final String zombify = \"Zombify\";"},
+    {
+      "lines": [16, 16],
+      "name": "omniscience",
+      "type": "String",
+      "value": "Omniscience",
+      "declaration": "private static final String omniscience = \"Omniscience\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

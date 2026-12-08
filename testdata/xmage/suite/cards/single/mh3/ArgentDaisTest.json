@@ -1,0 +1,96 @@
+{
+  "class": "org.mage.test.cards.single.mh3.ArgentDaisTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/ArgentDaisTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Attack_One_No_Trigger",
+      "lines": [23, 37],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dais"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "dais"}, {"expression": "CounterType.OIL"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding dais"
+    },
+    {
+      "name": "test_Attack_Two_Trigger",
+      "lines": [39, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dais"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "dais"}, {"expression": "CounterType.OIL"}, {"expression": "2 + 1"}]}
+      ],
+      "skip": "Requires the scripted card binding dais"
+    },
+    {
+      "name": "test_Attack_Two_OtherPlayer_Trigger",
+      "lines": [57, 73],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dais"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "dais"}, {"expression": "CounterType.OIL"}, {"expression": "2 + 1"}]}
+      ],
+      "skip": "Requires the scripted card binding dais"
+    },
+    {
+      "name": "test_Activate_On_Own_Creature",
+      "lines": [75, 90],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dais"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}", "options": ["Grizzly Bears"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding dais"
+    },
+    {
+      "name": "test_Activate_On_Opponent_Creature",
+      "lines": [92, 107],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dais"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}", "options": ["Grizzly Bears"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding dais"
+    }
+  ],
+  "base": "public class ArgentDaisTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "dais", "type": "String", "value": "Argent Dais", "declaration": "private static final String dais = \"Argent Dais\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

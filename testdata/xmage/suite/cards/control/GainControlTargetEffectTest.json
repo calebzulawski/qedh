@@ -1,0 +1,190 @@
+{
+  "class": "org.mage.test.cards.control.GainControlTargetEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/GainControlTargetEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPermanentControlEffect",
+      "lines": [18, 35],
+      "steps": [
+        {"give": "Smelt-Ward Gatekeepers", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Boros Guildgate", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Smelt-Ward Gatekeepers"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Smelt-Ward Gatekeepers"
+    },
+    {
+      "name": "testGainControlOfCreatureWithPersistEffect",
+      "lines": [44, 73],
+      "steps": [
+        {"give": "Vedalken Shackles", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Strike", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Glen Elendra Archmage", "to": "Bob", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}, {T}: Gain control of target creature with power less than or equal to the number of Islands you control for as long as {this} remains tapped.",
+          "options": ["Glen Elendra Archmage"]
+        },
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Strike", "target": {"player": "Alice"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "player": "Alice",
+          "activate": "{U}, Sacrifice {this}: Counter target noncreature spell.",
+          "options": ["Lightning Strike", "Lightning Strike"]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Strike", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glen Elendra Archmage", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Glen Elendra Archmage", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vedalken Shackles"
+    },
+    {
+      "name": "testKeepControlOfMutavault",
+      "lines": [79, 100],
+      "steps": [
+        {"give": "Vedalken Shackles", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mutavault", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}:"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "{2}, {T}: Gain control", "options": ["Mutavault"]},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mutavault", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mutavault", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vedalken Shackles"
+    },
+    {
+      "name": "testDonateSteelGolem",
+      "lines": [105, 131],
+      "steps": [
+        {"give": "Steel Golem", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Donate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Steel Golem", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Donate", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Steel Golem"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Steel Golem stops casting",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Silvercoat",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Donate", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Steel Golem", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Steel Golem", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Steel Golem"
+    },
+    {
+      "name": "testSkyfireKirinStealCreatureDifferentCMC",
+      "lines": [138, 181],
+      "steps": [
+        {"let": "sKirin", "type": "String", "value": "Skyfire Kirin"},
+        {"let": "oGorger", "type": "String", "value": "Ore Gorger"},
+        {"let": "leovold", "type": "String", "value": "Leovold, Emissary of Trest"},
+        {"give": {"ref": "oGorger"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "sKirin"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "leovold"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "oGorger"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "oGorger"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "leovold"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "leovold"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding oGorger"
+    },
+    {
+      "name": "testSkyfireKirinStealCreatureSameCMC",
+      "lines": [186, 227],
+      "steps": [
+        {"let": "sKirin", "type": "String", "value": "Skyfire Kirin"},
+        {"let": "oGorger", "type": "String", "value": "Ore Gorger"},
+        {"let": "aLight", "type": "String", "value": "Angel of Light"},
+        {"give": {"ref": "sKirin"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "oGorger"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "aLight"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "oGorger"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "aLight"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "oGorger"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "aLight"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "aLight"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding sKirin"
+    },
+    {
+      "name": "test_SacrificeSource_ControlChanged",
+      "lines": [229, 257],
+      "steps": [
+        {"give": "Daemogoth Woe-Eater", "to": "Bob", "in": "battlefield"},
+        {"give": "Slave of Bolas", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Slave of Bolas", "target": "Daemogoth Woe-Eater"},
+        {"player": "Bob", "chooseTarget": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Daemogoth Woe-Eater", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Plains", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "2 + 1"}},
+        {"expectCount": "hand", "player": "Bob", "equals": {"expression": "2 - 1"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Daemogoth Woe-Eater"
+    }
+  ],
+  "base": "public class GainControlTargetEffectTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.requirement.AttackRequirementTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/requirement/AttackRequirementTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleAttackRequirement",
+      "lines": [16, 35],
+      "steps": [
+        {"give": "Wall of Tanglecord", "to": "Alice", "in": "battlefield"},
+        {"give": "Juggernaut", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Juggernaut", "with": "Wall of Tanglecord"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectLife": "Bob", "equals": 20}
+      ]
+    },
+    {
+      "name": "testAttackRequirementWithAttackRestriction",
+      "lines": [37, 60],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Wall of Tanglecord", "to": "Alice", "in": "battlefield"},
+        {"give": "Ghostly Prison", "to": "Alice", "in": "hand"},
+        {"give": "Juggernaut", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ghostly Prison"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ]
+    },
+    {
+      "name": "testAttackRequirementGoblinRabblemaster",
+      "lines": [65, 82],
+      "steps": [
+        {"give": "Goblin Rabblemaster", "to": "Bob", "in": "battlefield"},
+        {"give": "Boggart Brute", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Rabblemaster"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 12},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Goblin Rabblemaster"
+    },
+    {
+      "name": "test_SpecificDefender",
+      "lines": [98, 114],
+      "steps": [
+        {"give": "Alluring Siren", "to": "Alice", "in": "battlefield"},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "player": "Alice",
+          "activate": "{T}: Target creature an opponent controls attacks you this turn if able.",
+          "options": ["Grizzly Bears"]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 4]}
+      ],
+      "skip": "Missing card definition: Alluring Siren"
+    },
+    {
+      "name": "test_SpecificDefender_AttackCost_NotForced",
+      "lines": [116, 137],
+      "steps": [
+        {"give": "Alluring Siren", "to": "Alice", "in": "battlefield"},
+        {"give": "Propaganda", "to": "Alice", "in": "battlefield"},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "player": "Alice",
+          "activate": "{T}: Target creature an opponent controls attacks you this turn if able.",
+          "options": ["Grizzly Bears"]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 4]},
+        {"expectTapped": "Grizzly Bears", "equals": false}
+      ],
+      "skip": "Missing card definition: Alluring Siren"
+    }
+  ],
+  "base": "public class AttackRequirementTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

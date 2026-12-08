@@ -1,0 +1,43 @@
+{
+  "class": "org.mage.test.cards.facedown.TriggerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/facedown/TriggerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testReaperDoesNotTriggerDiesTriggerFaceDown",
+      "lines": [26, 57],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Ixidron", "to": "Alice", "in": "hand"},
+        {"give": "Midnight Reaper", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ixidron"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Lightning Bolt",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Midnight Reaper", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ixidron", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ixidron"
+    }
+  ],
+  "base": "public class TriggerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

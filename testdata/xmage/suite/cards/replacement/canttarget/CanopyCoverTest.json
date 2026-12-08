@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.replacement.canttarget.CanopyCoverTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/canttarget/CanopyCoverTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCantBeTargetedWithSpells",
+      "lines": [19, 55],
+      "steps": [
+        {"give": "Canopy Cover", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Canopy Cover", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt"},
+        {"player": "Bob", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"setup good targets\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about bad targets, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Canopy Cover", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Canopy Cover"
+    },
+    {
+      "name": "testCantBeTargetedWithAbilities",
+      "lines": [57, 78],
+      "steps": [
+        {"give": "Aether Spellbomb", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Canopy Cover", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Canopy Cover", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "Can't spellbomb", "arguments": [{"player": "Bob"}, "{U}, Sacrifice", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Canopy Cover", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Aether Spellbomb"
+    }
+  ],
+  "base": "public class CanopyCoverTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

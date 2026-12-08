@@ -1,0 +1,72 @@
+{
+  "class": "org.mage.test.cards.cost.sacrifice.SacrificeLandTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/sacrifice/SacrificeLandTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRollback",
+      "lines": [22, 56],
+      "steps": [
+        {"let": "soldeviExcavations", "type": "String", "value": "Soldevi Excavations"},
+        {"give": {"ref": "soldeviExcavations"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"let": "sacFirstLand", "type": "boolean", "value": {"read": "nextBoolean", "on": {"ref": "RandomUtil"}, "args": []}},
+        {"let": "sacSecondLand", "type": "boolean", "value": {"read": "nextBoolean", "on": {"ref": "RandomUtil"}, "args": []}},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "soldeviExcavations"}},
+        {"player": "Alice", "choose": {"ref": "sacFirstLand"}},
+        {"control": "if", "parts": ["if (sacFirstLand)", {"do": [{"player": "Alice", "choose": "Island"}]}]},
+        {"call": "rollbackTurns", "arguments": [1, "first main", {"player": "Alice"}, 0]},
+        {"call": "rollbackAfterActionsStart", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "soldeviExcavations"}},
+        {"player": "Alice", "choose": {"ref": "sacSecondLand"}},
+        {"control": "if", "parts": ["if (sacSecondLand)", {"do": [{"player": "Alice", "choose": "Island"}]}]},
+        {"call": "rollbackAfterActionsEnd", "arguments": []},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "soldeviExcavations"}, "equals": {"expression": "sacSecondLand ? 1 : 0"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Island", "equals": {"expression": "sacSecondLand ? 1 : 0"}}
+      ],
+      "skip": "Requires the scripted card binding soldeviExcavations"
+    },
+    {
+      "name": "testMultiple",
+      "lines": [61, 104],
+      "steps": [
+        {"let": "soldeviExcavations", "type": "String", "value": "Soldevi Excavations"},
+        {"let": "heartofYavimaya", "type": "String", "value": "Heart of Yavimaya"},
+        {"let": "lakeOfTheDead", "type": "String", "value": "Lake of the Dead"},
+        {"give": {"ref": "soldeviExcavations"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "heartofYavimaya"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lakeOfTheDead"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "soldeviExcavations"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Island"},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": {"ref": "heartofYavimaya"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Forest"},
+        {"turn": 5, "at": "first main", "player": "Alice", "playLand": {"ref": "lakeOfTheDead"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "soldeviExcavations"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "heartofYavimaya"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lakeOfTheDead"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding soldeviExcavations"
+    }
+  ],
+  "base": "public class SacrificeLandTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

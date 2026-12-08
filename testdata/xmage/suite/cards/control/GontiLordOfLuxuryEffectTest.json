@@ -1,0 +1,167 @@
+{
+  "class": "org.mage.test.cards.control.GontiLordOfLuxuryEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/GontiLordOfLuxuryEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCanBeCastAgain",
+      "lines": [22, 55],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Gonti, Lord of Luxury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Rashmi, Eternities Crafter", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Aether Tradewinds", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gonti, Lord of Luxury"},
+        {"player": "Alice", "choose": "Rashmi, Eternities Crafter"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Rashmi, Eternities Crafter"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Aether Tradewinds", "target": "Silvercoat Lion^Rashmi, Eternities Crafter"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Rashmi, Eternities Crafter"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Aether Tradewinds", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Rashmi, Eternities Crafter", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Rashmi, Eternities Crafter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gonti, Lord of Luxury"
+    },
+    {
+      "name": "testCanBeCastAgainCyclonicRift",
+      "lines": [62, 102],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Gonti, Lord of Luxury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mirari's Wake", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Cyclonic Rift", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gonti, Lord of Luxury"},
+        {"player": "Alice", "choose": "Mirari's Wake"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Mirari's Wake"},
+        {"turn": 1, "at": "end step", "player": "Bob", "cast": "Cyclonic Rift", "target": "Mirari's Wake"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Mirari's Wake"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gonti, Lord of Luxury", "equals": 1},
+        {"expectStats": "Gonti, Lord of Luxury", "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cyclonic Rift", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mirari's Wake", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Gonti, Lord of Luxury"
+    },
+    {
+      "name": "testCanBeCastLaterWithFlashBack",
+      "lines": [110, 145],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Gonti, Lord of Luxury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lingering Souls", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gonti, Lord of Luxury"},
+        {"player": "Alice", "choose": "Lingering Souls"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lingering Souls"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Flashback"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gonti, Lord of Luxury", "equals": 1},
+        {"expectStats": "Gonti, Lord of Luxury", "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spirit Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spirit Token", "equals": 2},
+        {"expectCount": "exile", "card": "Lingering Souls", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gonti, Lord of Luxury"
+    },
+    {
+      "name": "testPlaneswalkerCanBeCastLaterFromHand",
+      "lines": [153, 200],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Gonti, Lord of Luxury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Ob Nixilis Reignited", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Seasons Past", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Dross Crocodile", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gonti, Lord of Luxury"},
+        {"player": "Alice", "choose": "Ob Nixilis Reignited"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Ob Nixilis Reignited", "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "-3:", "options": ["Dross Crocodile"]},
+        {"turn": 2, "player": "Bob", "attackWith": "Dross Crocodile", "defender": "Ob Nixilis Reignited"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Seasons Past"},
+        {"player": "Bob", "choose": "Ob Nixilis Reignited"},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Ob Nixilis Reignited"},
+        {"stopAt": {"turn": 4, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gonti, Lord of Luxury", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dross Crocodile", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Dross Crocodile", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Seasons Past", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Ob Nixilis Reignited", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ob Nixilis Reignited", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gonti, Lord of Luxury"
+    },
+    {
+      "name": "test_ZoeticCavern_CanMorphButNotPlay",
+      "lines": [202, 229],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Gonti, Lord of Luxury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Zoetic Cavern", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gonti, Lord of Luxury"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Zoetic Cavern"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "could play Mountain from hand",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Mountain",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "cannot play Zoetic Cavern from exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Zoetic",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Gonti, Lord of Luxury"
+    }
+  ],
+  "base": "public class GontiLordOfLuxuryEffectTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

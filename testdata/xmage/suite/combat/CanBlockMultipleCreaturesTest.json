@@ -1,0 +1,155 @@
+{
+  "class": "org.mage.test.combat.CanBlockMultipleCreaturesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/CanBlockMultipleCreaturesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testMultipleBlockWithTrample",
+      "lines": [19, 53],
+      "steps": [
+        {"give": "Watcher in the Web", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ulrich, Uncontested Alpha", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Kessig Dire Swine", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Howlpack Wolf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Incorrigible Youths", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Flight", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Drain Life", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Kessig Dire Swine"},
+        {"turn": 2, "player": "Bob", "attackWith": "Ulrich, Uncontested Alpha"},
+        {"turn": 2, "player": "Bob", "attackWith": "Howlpack Wolf"},
+        {"turn": 2, "player": "Bob", "attackWith": "Incorrigible Youths"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Kessig Dire Swine", "with": "Watcher in the Web"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Ulrich, Uncontested Alpha", "with": "Watcher in the Web"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Howlpack Wolf", "with": "Watcher in the Web"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Incorrigible Youths", "with": "Watcher in the Web"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19}
+      ],
+      "skip": "Missing card definition: Watcher in the Web"
+    },
+    {
+      "name": "testMultipleBlockWithTrample2",
+      "lines": [55, 88],
+      "steps": [
+        {"give": "Watcher in the Web", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ulrich, Uncontested Alpha", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Kessig Dire Swine", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Howlpack Wolf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Incorrigible Youths", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Flight", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Drain Life", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Kessig Dire Swine"},
+        {"turn": 2, "player": "Bob", "attackWith": "Ulrich, Uncontested Alpha"},
+        {"turn": 2, "player": "Bob", "attackWith": "Howlpack Wolf"},
+        {"turn": 2, "player": "Bob", "attackWith": "Incorrigible Youths"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Kessig Dire Swine", "with": "Watcher in the Web"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Ulrich, Uncontested Alpha", "with": "Watcher in the Web"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Howlpack Wolf", "with": "Watcher in the Web"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15}
+      ],
+      "skip": "Missing card definition: Watcher in the Web"
+    },
+    {
+      "name": "testCanOnlyBlockSingle",
+      "lines": [90, 117],
+      "steps": [
+        {"give": "Hundred-Handed One", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bronze Sable", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Fabled Hero", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Bronze Sable"},
+        {"turn": 2, "player": "Bob", "attackWith": "Fabled Hero"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Bronze Sable", "with": "Hundred-Handed One"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Fabled Hero", "with": "Hundred-Handed One"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch(UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Hundred-Handed One cannot block Fabled Hero it is already blocking the maximum amount of creatures.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Hundred-Handed One"
+    },
+    {
+      "name": "testCanBlockMultiple",
+      "lines": [119, 152],
+      "steps": [
+        {"give": "Hundred-Handed One", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Bronze Sable", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Fabled Hero", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{3}{W}{W}{W}: Monstrosity 3."},
+        {"turn": 2, "player": "Bob", "attackWith": "Bronze Sable"},
+        {"turn": 2, "player": "Bob", "attackWith": "Fabled Hero"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Bronze Sable", "with": "Hundred-Handed One"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Fabled Hero", "with": "Hundred-Handed One"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Hundred-Handed One", "controller": "Alice", "power": 6, "toughness": 8},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Hundred-Handed One"
+    },
+    {
+      "name": "testNightMarketGuardShouldNotBlockCreatureWithMenace",
+      "lines": [157, 198],
+      "steps": [
+        {"let": "nMarketGuard", "type": "String", "value": "Night Market Guard"},
+        {"let": "eBruiser", "type": "String", "value": "Embraal Bruiser"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "nMarketGuard"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "eBruiser"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 4, "player": "Bob", "attackWith": {"ref": "eBruiser"}},
+        {"turn": 4, "player": "Alice", "attemptToBlock": {"ref": "eBruiser"}, "with": {"ref": "nMarketGuard"}},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "arguments": ["Expected exception not thrown"]}]},
+            "catch(UnsupportedOperationException e)",
+            {
+              "do": [
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    "Embraal Bruiser is blocked by 1 creature(s). It has to be blocked by 2 or more.",
+                    {"read": "getMessage", "on": {"ref": "e"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding nMarketGuard"
+    }
+  ],
+  "base": "public class CanBlockMultipleCreaturesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

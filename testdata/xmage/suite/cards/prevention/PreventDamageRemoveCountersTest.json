@@ -1,0 +1,165 @@
+{
+  "class": "org.mage.test.cards.prevention.PreventDamageRemoveCountersTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/prevention/PreventDamageRemoveCountersTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OathswornKnight_CounterRemoval",
+      "lines": [12, 33],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Flame Slash", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Oathsworn Knight", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Polukranos, Unchained", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flame Slash", "target": "Oathsworn Knight"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Polukranos, Unchained"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Oathsworn Knight", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Polukranos, Unchained", "equals": 1},
+        {"expectStats": "Oathsworn Knight", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": "Polukranos, Unchained", "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Flame Slash"
+    },
+    {
+      "name": "test_MagmaPummeler",
+      "lines": [35, 54],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Magma Pummeler", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Magma Pummeler"},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Magma Pummeler"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Magma Pummeler", "equals": 1},
+        {"expectStats": "Magma Pummeler", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Magma Pummeler"
+    },
+    {
+      "name": "test_MagmaPummeler_DoubleBlocked",
+      "lines": [56, 81],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Magma Pummeler", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Magma Pummeler"},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 3, "player": "Alice", "attackWith": "Magma Pummeler", "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Magma Pummeler", "with": "Memnite"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Magma Pummeler", "with": "Goblin Piker"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Magma Pummeler", "equals": 1},
+        {"expectStats": "Magma Pummeler", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Magma Pummeler"
+    },
+    {
+      "name": "test_MagmaPummeler_KilledByMore",
+      "lines": [83, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "7 + 5"}},
+        {"give": "Magma Pummeler", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Shivan Meteor", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Magma Pummeler"},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shivan Meteor", "target": "Magma Pummeler"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Magma Pummeler", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shivan Meteor", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Magma Pummeler"
+    },
+    {
+      "name": "test_MagmaPummeler_DoubleBlocked_And_Die",
+      "lines": [106, 130],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Magma Pummeler", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Air Elemental", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Magma Pummeler"},
+        {"player": "Alice", "choose": "X=5"},
+        {"turn": 3, "player": "Alice", "attackWith": "Magma Pummeler", "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Magma Pummeler", "with": "Centaur Courser"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Magma Pummeler", "with": "Air Elemental"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Magma Pummeler", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Magma Pummeler"
+    },
+    {
+      "name": "test_UndergrowthChampion_DoubleBlocked",
+      "lines": [133, 161],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Undergrowth Champion", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {"turn": 1, "player": "Alice", "attackWith": "Undergrowth Champion", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Undergrowth Champion", "with": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Undergrowth Champion", "with": "Elite Vanguard"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 2},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Undergrowth Champion", 0]},
+        {"expectStats": "Undergrowth Champion", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Undergrowth Champion"
+    },
+    {
+      "name": "test_ProteanHydra_Boosted",
+      "lines": [163, 182],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Protean Hydra", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Hornet Sting", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Protean Hydra"},
+        {"player": "Alice", "choose": "X=0"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hornet Sting", "target": "Protean Hydra"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Protean Hydra", "equals": 1},
+        {"expectStats": "Protean Hydra", "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    }
+  ],
+  "base": "public class PreventDamageRemoveCountersTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

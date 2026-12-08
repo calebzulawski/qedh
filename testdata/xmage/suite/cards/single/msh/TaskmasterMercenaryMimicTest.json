@@ -1,0 +1,196 @@
+{
+  "class": "org.mage.test.cards.single.msh.TaskmasterMercenaryMimicTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msh/TaskmasterMercenaryMimicTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyCreatureOnBattlefield",
+      "lines": [34, 52],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Vampire Nighthawk", "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": "Vampire Nighthawk"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "taskmaster"},
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.MERCENARY"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.VILLAIN"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.VAMPIRE"}]}
+      ],
+      "skip": "Missing card definition: Vampire Nighthawk"
+    },
+    {
+      "name": "test_CopyCreatureCardInGraveyard",
+      "lines": [54, 72],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Vampire Nighthawk", "to": "Bob", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Vampire Nighthawk"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "taskmaster"},
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.VAMPIRE"}]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Vampire Nighthawk", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vampire Nighthawk"
+    },
+    {
+      "name": "test_CopyEndsOnYourNextTurn",
+      "lines": [74, 90],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Vampire Nighthawk", "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": "Vampire Nighthawk"},
+        {"turn": 2, "at": "end step", "check": "checkPT", "label": "copy on opponent's turn", "arguments": [{"player": "Alice"}, {"ref": "taskmaster"}, 2, 3]},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 3, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "taskmaster"},
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Vampire Nighthawk"
+    },
+    {
+      "name": "test_CopyArtifactCreatureCard_OnlyCreatureTypes",
+      "lines": [92, 114],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lizard Blades", "to": "Bob", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Lizard Blades"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertType", "arguments": [{"ref": "taskmaster"}, {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": [{"ref": "taskmaster"}, {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.EQUIPMENT"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.LIZARD"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "taskmaster"}, {"expression": "SubType.VILLAIN"}]}
+      ],
+      "skip": "Missing card definition: Lizard Blades"
+    },
+    {
+      "name": "test_CopyDoubleFacedCardInGraveyard_TDFC",
+      "lines": [116, 129],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Delver of Secrets", "to": "Bob", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Delver of Secrets"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Delver of Secrets"
+    },
+    {
+      "name": "test_CopyDoubleFacedCardInGraveyard_MDFC",
+      "lines": [131, 144],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Kazandu Mammoth", "to": "Bob", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Kazandu Mammoth"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Kazandu Mammoth"
+    },
+    {
+      "name": "test_UpToOne_CopyNothing",
+      "lines": [146, 159],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Vampire Nighthawk", "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 3, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Vampire Nighthawk"
+    },
+    {
+      "name": "test_BlinkInResponse_CreatureOnBattlefield_NoCopy",
+      "lines": [161, 180],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vampire Nighthawk", "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": "Vampire Nighthawk"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": [{"ref": "taskmaster"}, "becomes a copy"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 3, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Vampire Nighthawk"
+    },
+    {
+      "name": "test_BlinkInResponse_CreatureCardInGraveyard_NoCopy",
+      "lines": [182, 201],
+      "steps": [
+        {"give": {"ref": "taskmaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Vampire Nighthawk", "to": "Bob", "in": "graveyard"},
+        {"player": "Alice", "chooseTarget": "Vampire Nighthawk"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": [{"ref": "taskmaster"}, "becomes a copy"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"expectStats": {"ref": "taskmaster"}, "controller": "Alice", "power": 3, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Vampire Nighthawk"
+    }
+  ],
+  "base": "public class TaskmasterMercenaryMimicTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [32, 32],
+      "name": "taskmaster",
+      "type": "String",
+      "value": "Taskmaster, Mercenary Mimic",
+      "declaration": "private static final String taskmaster = \"Taskmaster, Mercenary Mimic\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

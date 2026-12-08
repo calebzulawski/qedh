@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.replacement.redirect.KorDirgeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/redirect/KorDirgeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastTwiceChoosesNewSource",
+      "lines": [14, 52],
+      "steps": [
+        {"give": "Kor Dirge", "to": "Alice", "in": "hand"},
+        {"give": "Regrowth", "to": "Alice", "in": "hand"},
+        {"give": "Bayou", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Bob", "in": "battlefield"},
+        {"give": "Rod of Ruin", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kor Dirge"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"player": "Alice", "choose": "Prodigal Pyromancer"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Regrowth", "target": "Kor Dirge", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kor Dirge"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"player": "Alice", "choose": "Rod of Ruin"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "{T}: {this} deals 1 damage", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "{3}, {T}: {this} deals 1 damage", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Grizzly Bears", 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Hill Giant", 2]}
+      ],
+      "skip": "Missing card definition: Kor Dirge"
+    },
+    {
+      "name": "testRedirectToFlickeredCreatureDoesNothing",
+      "lines": [59, 85],
+      "steps": [
+        {"give": "Kor Dirge", "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Prodigal Pyromancer", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kor Dirge"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"player": "Alice", "choose": "Prodigal Pyromancer"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Hill Giant", "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "{T}: {this} deals 1 damage", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Hill Giant", 0]}
+      ],
+      "skip": "Missing card definition: Kor Dirge"
+    }
+  ],
+  "base": "public class KorDirgeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

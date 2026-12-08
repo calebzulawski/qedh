@@ -1,0 +1,47 @@
+{
+  "class": "org.mage.test.cards.planeswalker.NissaStewardOfElementsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/planeswalker/NissaStewardOfElementsTest.java"
+  },
+  "tests": [
+    {"name": "test0Counters", "lines": [34, 37], "steps": [{"call": "doTest", "arguments": [0]}], "skip": "Missing card definition: Tropical Island"},
+    {"name": "test1Counter", "lines": [39, 42], "steps": [{"call": "doTest", "arguments": [1]}], "skip": "Missing card definition: Tropical Island"},
+    {"name": "test2Counters", "lines": [44, 47], "steps": [{"call": "doTest", "arguments": [2]}], "skip": "Missing card definition: Tropical Island"},
+    {"name": "test10Counters", "lines": [49, 52], "steps": [{"call": "doTest", "arguments": [10]}], "skip": "Missing card definition: Tropical Island"}
+  ],
+  "base": "public class NissaStewardOfElementsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "nissa",
+      "type": "String",
+      "value": "Nissa, Steward of Elements",
+      "declaration": "private static final String nissa = \"Nissa, Steward of Elements\";"
+    },
+    {
+      "helper": "private void doTest(int xValue)",
+      "lines": [16, 32],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + xValue"}},
+        {"give": {"ref": "nissa"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nissa"}},
+        {"player": "Alice", "choose": {"expression": "\"X=\" + xValue"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {
+          "control": "if",
+          "parts": [
+            "if (xValue == 0)",
+            {"do": [{"expectCount": "graveyard", "player": "Alice", "card": {"ref": "nissa"}, "equals": 1}]},
+            "else",
+            {"do": [{"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "nissa"}, {"expression": "CounterType.LOYALTY"}, {"ref": "xValue"}]}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

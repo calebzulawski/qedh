@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.uds.PhyrexianNegatorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/uds/PhyrexianNegatorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_Combat",
+      "lines": [22, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "negator"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "negator"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "negator"}, "with": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "negator"}, "with": "Memnite"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Mountain", "times": 3},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "negator"}, 3]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": {"expression": "10 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding negator"
+    },
+    {
+      "name": "test_Trigger_NonCombat",
+      "lines": [47, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "negator"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "options": [{"ref": "negator"}]},
+        {"player": "Alice", "choose": "Mountain", "times": 2},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "negator"}, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": {"expression": "10 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding negator"
+    }
+  ],
+  "base": "public class PhyrexianNegatorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "negator",
+      "type": "String",
+      "value": "Phyrexian Negator",
+      "declaration": "private static final String negator = \"Phyrexian Negator\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

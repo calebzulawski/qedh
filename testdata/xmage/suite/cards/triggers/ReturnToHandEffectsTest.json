@@ -1,0 +1,1025 @@
+{
+  "class": "org.mage.test.cards.triggers.ReturnToHandEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/ReturnToHandEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testStormfrontRidersTriggerForToken",
+      "lines": [55, 88],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Stormfront Riders", "to": "Alice", "in": "hand"},
+        {"give": "Lab Rats", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Boomerang", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stormfront Riders", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lab Rats"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Boomerang", "target": "Rat Token"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stormfront Riders", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lab Rats", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boomerang", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rat Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Stormfront Riders"
+    },
+    {
+      "name": "testZendikon",
+      "lines": [175, 201],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wind Zendikon", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wind Zendikon", "target": "Mountain"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc permanent",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Mountain", 2, 2]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Mountain"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Mountain", 4]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wind Zendikon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mountain", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Mountain", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wind Zendikon"
+    },
+    {
+      "name": "testZendikonMDFC",
+      "lines": [203, 230],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tangled Florahedron", "to": "Alice", "in": "hand"},
+        {"give": "Wind Zendikon", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Tangled Vale"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wind Zendikon", "target": "Tangled Vale"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Vale", 2, 2, 2, 2]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Tangled Vale"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 4, 4, 4]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wind Zendikon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tangled Florahedron", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Tangled Florahedron", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tangled Florahedron"
+    },
+    {
+      "name": "testZendikonPathwayTop",
+      "lines": [232, 259],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Riverglide Pathway", "to": "Alice", "in": "hand"},
+        {"give": "Wind Zendikon", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Riverglide Pathway"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wind Zendikon", "target": "Riverglide Pathway"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc pre disfigure",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Riverglide Pathway", 2, 2, 2, 2]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Riverglide Pathway"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc post disfigure",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Riverglide Pathway", 4, 4, 4]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wind Zendikon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Riverglide Pathway", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Riverglide Pathway", "equals": 1}
+      ],
+      "skip": "Missing card definition: Riverglide Pathway"
+    },
+    {
+      "name": "testZendikonPathwayBottom",
+      "lines": [261, 288],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Riverglide Pathway", "to": "Alice", "in": "hand"},
+        {"give": "Wind Zendikon", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Lavaglide Pathway"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wind Zendikon", "target": "Lavaglide Pathway"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Lavaglide Pathway", 2, 2, 2, 2]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Lavaglide Pathway"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Riverglide Pathway", 4, 4, 4]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wind Zendikon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Riverglide Pathway", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Riverglide Pathway", "equals": 1}
+      ],
+      "skip": "Missing card definition: Riverglide Pathway"
+    },
+    {
+      "name": "testDemonicVigor",
+      "lines": [290, 317],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dryad Sophisticate", "to": "Alice", "in": "hand"},
+        {"give": "Demonic Vigor", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dryad Sophisticate"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Demonic Vigor", "target": "Dryad Sophisticate"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Dryad Sophisticate", 3, 3]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Dryad Sophisticate"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Dryad Sophisticate", 5]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Demonic Vigor", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dryad Sophisticate", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Dryad Sophisticate", "equals": 1}
+      ]
+    },
+    {
+      "name": "testDemonicVigorMDFC",
+      "lines": [319, 346],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tangled Florahedron", "to": "Alice", "in": "hand"},
+        {"give": "Demonic Vigor", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tangled Florahedron"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Demonic Vigor", "target": "Tangled Florahedron"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 3, 3, 3, 3]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Tangled Florahedron"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 5, 5, 5]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Demonic Vigor", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tangled Florahedron", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Tangled Florahedron", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tangled Florahedron"
+    },
+    {
+      "name": "testDemonicVigorAgain",
+      "lines": [348, 384],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Dryad Sophisticate", "to": "Alice", "in": "hand"},
+        {"give": "Demonic Vigor", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Disfigure", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dryad Sophisticate"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Demonic Vigor", "target": "Dryad Sophisticate"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Dryad Sophisticate", 3, 3]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Dryad Sophisticate", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Dryad Sophisticate", 5]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Dryad Sophisticate"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Demonic Vigor", "target": "Dryad Sophisticate"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "3: check zcc",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Dryad Sophisticate", 7, 7]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disfigure", "target": "Dryad Sophisticate", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "4: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Dryad Sophisticate", 9]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Demonic Vigor", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dryad Sophisticate", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Dryad Sophisticate", "equals": 1}
+      ]
+    },
+    {
+      "name": "testDemonicVigorMDFCAgain",
+      "lines": [386, 425],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Tangled Florahedron", "to": "Alice", "in": "hand"},
+        {"give": "Demonic Vigor", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Disfigure", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tangled Florahedron"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Demonic Vigor", "target": "Tangled Florahedron"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 3, 3, 3, 3]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Tangled Florahedron", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check zcc card",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 5, 5, 5]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Tangled Florahedron"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Demonic Vigor", "target": "Tangled Florahedron", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "3: check zcc",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 7, 7, 7, 7]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disfigure", "target": "Tangled Florahedron", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "4: check zcc card",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCMDFCCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Tangled Florahedron", 9, 9, 9]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Demonic Vigor", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tangled Florahedron", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Tangled Florahedron", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tangled Florahedron"
+    },
+    {
+      "name": "testDemonicVigorZoneChange",
+      "lines": [427, 465],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Carrion Feeder", "to": "Alice", "in": "hand"},
+        {"give": "Demonic Vigor", "to": "Alice", "in": "hand"},
+        {"give": "Disfigure", "to": "Alice", "in": "hand"},
+        {"give": "Makeshift Mannequin", "to": "Alice", "in": "hand"},
+        {"give": "Coat with Venom", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Carrion Feeder"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Demonic Vigor", "target": "Carrion Feeder", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "1: check zcc",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Carrion Feeder", 3, 3]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Disfigure", "target": "Carrion Feeder"},
+        {"turn": 1, "at": "beginning of combat", "waitForStack": true, "options": [1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "2: check graveyard zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCCardInGraveyard", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Carrion Feeder", 4]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Makeshift Mannequin", "target": "Carrion Feeder"},
+        {"turn": 1, "at": "beginning of combat", "waitForStack": true, "options": [1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "3: check zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalPermanent", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Carrion Feeder", 5, 5]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Coat with Venom", "target": "Carrion Feeder", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "4: check hand zcc",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(String info, Player player, Game game)",
+              "do": [
+                {"check": "checkZCCNormalCardInHand", "arguments": [{"ref": "info"}, {"ref": "player"}, {"ref": "game"}, "Carrion Feeder", 7]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disfigure", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Demonic Vigor", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Makeshift Mannequin", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Carrion Feeder", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Carrion Feeder", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Carrion Feeder", "equals": 1}
+      ],
+      "skip": "Missing card definition: Carrion Feeder"
+    },
+    {
+      "name": "test_ReturnToHandTargetEffect_CanWorkWithCopies",
+      "lines": [467, 523],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ferocity of the Underworld", "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Reprieve", "to": "Alice", "in": "hand", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "3 * 2"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ferocity of the Underworld"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": "Cast Lightning Bolt"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "original and copier", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "must have x2 bolts", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reprieve", "target": "Cast Lightning Bolt[no copy]"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "must have x1 bolt (original only)",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            1
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check copy",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "count",
+                  "type": "int",
+                  "value": {
+                    "expression": "(int) game.getStack().stream()\n                    .filter(stackObject -> stackObject.getName().equals(\"Lightning Bolt\"))\n                    .filter(stackObject -> stackObject.isCopy())\n                    .count()"
+                  }
+                },
+                {"assert": "Then equal", "arguments": [{"expression": "info + \" — must have x1 bolt (copy only)\""}, 1, {"ref": "count"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reprieve", "target": "Cast Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "must have x0 bolts", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ferocity of the Underworld"
+    }
+  ],
+  "base": "public class ReturnToHandEffectsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void checkZCCPermanent(String info, Player player, Game game, String cardName, int permanentZCC, int cardZCC, boolean checkMDFC, int leftZCC, int rightZCC)",
+      "lines": [93, 115],
+      "steps": [
+        {
+          "let": "optPermanent",
+          "type": "Optional<Permanent>",
+          "value": {
+            "read": "findFirst",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                "args": [
+                  {"expression": "Objects::nonNull"}
+                ]
+              },
+              "args": [
+                {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"ref": "cardName"}]}]}
+              ]
+            },
+            "args": []
+          }
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (!optPermanent.isPresent())",
+            {
+              "do": [
+                {
+                  "call": "fail",
+                  "on": {"ref": "Assert"},
+                  "arguments": [
+                    {"expression": "info + \" — no permanent named \\\"\" + cardName + \"\\\" found on battlefield\""}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"let": "permanent", "type": "Permanent", "value": {"read": "get", "on": {"ref": "optPermanent"}, "args": []}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" — permanent zcc for \\\"\" + cardName + \"\\\"\""},
+            {"ref": "permanentZCC"},
+            {"read": "getZoneChangeCounter", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}
+          ]
+        },
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {"read": "getMainCard", "on": {"read": "getCard", "on": {"ref": "game"}, "args": [{"idOf": {"ref": "permanent"}}]}, "args": []}
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (card == null)",
+            {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "info + \" — missing card for permanent \\\"\" + cardName + \"\\\"\""}]}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" — card zcc for \\\"\" + cardName + \"\\\"\""},
+            {"ref": "cardZCC"},
+            {"read": "getZoneChangeCounter", "on": {"ref": "card"}, "args": [{"ref": "game"}]}
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (checkMDFC)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" — left card zcc for \\\"\" + cardName + \"\\\"\""},
+                    {"ref": "leftZCC"},
+                    {
+                      "read": "getZoneChangeCounter",
+                      "on": {"read": "getLeftHalfCard", "on": {"expression": "((ModalDoubleFacedCard) card)"}, "args": []},
+                      "args": [
+                        {"ref": "game"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" — right card zcc for \\\"\" + cardName + \"\\\"\""},
+                    {"ref": "rightZCC"},
+                    {
+                      "read": "getZoneChangeCounter",
+                      "on": {"read": "getRightHalfCard", "on": {"expression": "((ModalDoubleFacedCard) card)"}, "args": []},
+                      "args": [
+                        {"ref": "game"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void checkZCCNormalPermanent(String info, Player player, Game game, String cardName, int permanentZCC, int cardZCC)",
+      "lines": [117, 119],
+      "steps": [
+        {
+          "check": "checkZCCPermanent",
+          "arguments": [
+            {"ref": "info"},
+            {"ref": "player"},
+            {"ref": "game"},
+            {"ref": "cardName"},
+            {"ref": "permanentZCC"},
+            {"ref": "cardZCC"},
+            false,
+            {"ref": "cardZCC"},
+            {"ref": "cardZCC"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void checkZCCMDFCPermanent(String info, Player player, Game game, String cardName, int permanentZCC, int mainCardZCC, int leftCardZCC, int rightCardZCC)",
+      "lines": [121, 123],
+      "steps": [
+        {
+          "check": "checkZCCPermanent",
+          "arguments": [
+            {"ref": "info"},
+            {"ref": "player"},
+            {"ref": "game"},
+            {"ref": "cardName"},
+            {"ref": "permanentZCC"},
+            {"ref": "mainCardZCC"},
+            true,
+            {"ref": "leftCardZCC"},
+            {"ref": "rightCardZCC"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void checkZCCCardInGraveyard(String info, Player player, Game game, String cardName, int cardZCC)",
+      "lines": [128, 142],
+      "steps": [
+        {
+          "let": "optCard",
+          "type": "Optional<Card>",
+          "value": {
+            "read": "findFirst",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {
+                    "read": "getCards",
+                    "on": {"read": "getGraveyard", "on": {"read": "getPlayer", "on": {"ref": "game"}, "args": [{"idOf": {"ref": "player"}}]}, "args": []},
+                    "args": [
+                      {"ref": "game"}
+                    ]
+                  },
+                  "args": []
+                },
+                "args": [
+                  {"expression": "Objects::nonNull"}
+                ]
+              },
+              "args": [
+                {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"ref": "cardName"}]}]}
+              ]
+            },
+            "args": []
+          }
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (!optCard.isPresent())",
+            {
+              "do": [
+                {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "info + \" — no card named \\\"\" + cardName + \"\\\" found in graveyard\""}]}
+              ]
+            }
+          ]
+        },
+        {"let": "card", "type": "Card", "value": {"read": "get", "on": {"ref": "optCard"}, "args": []}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" — card zcc for \\\"\" + cardName + \"\\\"\""},
+            {"ref": "cardZCC"},
+            {"read": "getZoneChangeCounter", "on": {"ref": "card"}, "args": [{"ref": "game"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void checkZCCCardInHand(String info, Player player, Game game, String cardName, int cardZCC, boolean checkMDFC, int leftZCC, int rightZCC)",
+      "lines": [147, 165],
+      "steps": [
+        {
+          "let": "optCard",
+          "type": "Optional<Card>",
+          "value": {
+            "read": "findFirst",
+            "on": {
+              "read": "filter",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {
+                    "read": "getCards",
+                    "on": {"read": "getHand", "on": {"read": "getPlayer", "on": {"ref": "game"}, "args": [{"idOf": {"ref": "player"}}]}, "args": []},
+                    "args": [
+                      {"ref": "game"}
+                    ]
+                  },
+                  "args": []
+                },
+                "args": [
+                  {"expression": "Objects::nonNull"}
+                ]
+              },
+              "args": [
+                {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"ref": "cardName"}]}]}
+              ]
+            },
+            "args": []
+          }
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (!optCard.isPresent())",
+            {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "info + \" — no card named \\\"\" + cardName + \"\\\" found in hand\""}]}]}
+          ]
+        },
+        {"let": "card", "type": "Card", "value": {"read": "get", "on": {"ref": "optCard"}, "args": []}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \" — card zcc for \\\"\" + cardName + \"\\\"\""},
+            {"ref": "cardZCC"},
+            {"read": "getZoneChangeCounter", "on": {"ref": "card"}, "args": [{"ref": "game"}]}
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (checkMDFC)",
+            {
+              "do": [
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" — left card zcc for \\\"\" + cardName + \"\\\"\""},
+                    {"ref": "leftZCC"},
+                    {
+                      "read": "getZoneChangeCounter",
+                      "on": {"read": "getLeftHalfCard", "on": {"expression": "((ModalDoubleFacedCard) card)"}, "args": []},
+                      "args": [
+                        {"ref": "game"}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" — right card zcc for \\\"\" + cardName + \"\\\"\""},
+                    {"ref": "rightZCC"},
+                    {
+                      "read": "getZoneChangeCounter",
+                      "on": {"read": "getRightHalfCard", "on": {"expression": "((ModalDoubleFacedCard) card)"}, "args": []},
+                      "args": [
+                        {"ref": "game"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void checkZCCNormalCardInHand(String info, Player player, Game game, String cardName, int cardZCC)",
+      "lines": [167, 169],
+      "steps": [
+        {
+          "check": "checkZCCCardInHand",
+          "arguments": [
+            {"ref": "info"},
+            {"ref": "player"},
+            {"ref": "game"},
+            {"ref": "cardName"},
+            {"ref": "cardZCC"},
+            false,
+            {"ref": "cardZCC"},
+            {"ref": "cardZCC"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void checkZCCMDFCCardInHand(String info, Player player, Game game, String cardName, int mainZCC, int leftZCC, int rightZCC)",
+      "lines": [171, 173],
+      "steps": [
+        {
+          "check": "checkZCCCardInHand",
+          "arguments": [
+            {"ref": "info"},
+            {"ref": "player"},
+            {"ref": "game"},
+            {"ref": "cardName"},
+            {"ref": "mainZCC"},
+            true,
+            {"ref": "leftZCC"},
+            {"ref": "rightZCC"}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

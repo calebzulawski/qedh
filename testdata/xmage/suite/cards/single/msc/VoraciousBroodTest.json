@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.msc.VoraciousBroodTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/VoraciousBroodTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CreatureCardsMilled_ThatManyCounters",
+      "lines": [14, 41],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Voracious Brood", "to": "Alice", "in": "battlefield"},
+        {"give": "Glimpse the Unthinkable", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Voracious Brood",
+            {"expression": "CounterType.P1P1"},
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glimpse the Unthinkable", "target": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Voracious Brood", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Voracious Brood"
+    },
+    {
+      "name": "test_OpponentCreatureCardsMilled_NoTrigger",
+      "lines": [43, 65],
+      "steps": [
+        {"empty": "library", "of": "Bob"},
+        {"give": "Voracious Brood", "to": "Alice", "in": "battlefield"},
+        {"give": "Glimpse the Unthinkable", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glimpse the Unthinkable", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Voracious Brood", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Voracious Brood"
+    }
+  ],
+  "base": "public class VoraciousBroodTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

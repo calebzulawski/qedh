@@ -1,0 +1,165 @@
+{
+  "class": "org.mage.test.cards.continuous.TappedForManaFromMultipleEffects",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/TappedForManaFromMultipleEffects.java"
+  },
+  "tests": [
+    {
+      "name": "test_NyxbloomAncient_One",
+      "lines": [14, 35],
+      "steps": [
+        {"give": "Nyxbloom Ancient", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Chlorophant", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nyxbloom Ancient"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Chlorophant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nyxbloom Ancient", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chlorophant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nyxbloom Ancient"
+    },
+    {
+      "name": "test_NyxbloomAncient_Two",
+      "lines": [37, 70],
+      "steps": [
+        {"give": "Nyxbloom Ancient", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Nyxbloom Ancient", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Chlorophant", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nyxbloom Ancient"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nyxbloom Ancient"},
+        {"player": "Alice", "choose": "Nyxbloom Ancient"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Chlorophant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nyxbloom Ancient", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chlorophant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nyxbloom Ancient"
+    },
+    {
+      "name": "test_NyxbloomAncient_IntegerOverflow",
+      "lines": [72, 88],
+      "steps": [
+        {"let": "permanentsCount", "type": "int", "value": 30},
+        {"give": "Nyxbloom Ancient", "to": "Alice", "in": "battlefield", "count": {"ref": "permanentsCount"}},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkManaPool",
+          "label": "max mana",
+          "arguments": [
+            {"player": "Alice"},
+            "G",
+            {"expression": "Integer.MAX_VALUE"}
+          ]
+        },
+        {"player": "Alice", "choose": "Nyxbloom Ancient", "times": {"expression": "permanentsCount - 1"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Nyxbloom Ancient"
+    },
+    {
+      "name": "test_ChromeMox_Direct",
+      "lines": [90, 110],
+      "steps": [
+        {"give": "Chrome Mox", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chrome Mox"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add one"},
+        {"turn": 1, "at": "second main", "check": "checkManaPool", "label": "must produce green", "arguments": [{"player": "Alice"}, "G", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chrome Mox", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chrome Mox"
+    },
+    {
+      "name": "test_ManaReflect_Direct",
+      "lines": [112, 124],
+      "steps": [
+        {"give": "Mana Reflection", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "must produce green", "arguments": [{"player": "Alice"}, "G", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Mana Reflection"
+    },
+    {
+      "name": "test_ChromeMox_WithManaReflect",
+      "lines": [126, 149],
+      "steps": [
+        {"give": "Chrome Mox", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mana Reflection", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chrome Mox"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activateManaAbility": "{T}: Add one"},
+        {"turn": 1, "at": "second main", "check": "checkManaPool", "label": "must produce green", "arguments": [{"player": "Alice"}, "G", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chrome Mox", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chrome Mox"
+    },
+    {
+      "name": "test_GoblinClearcutter_Direct",
+      "lines": [151, 165],
+      "steps": [
+        {"give": "Goblin Clearcutter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Sacrifice a Fo"},
+        {"player": "Alice", "choose": "Forest"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 3]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "must produce green", "arguments": [{"player": "Alice"}, "G", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Goblin Clearcutter"
+    },
+    {
+      "name": "test_GoblinClearcutter_WithManaReflect",
+      "lines": [167, 184],
+      "steps": [
+        {"give": "Goblin Clearcutter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mana Reflection", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Sacrifice a Fo"},
+        {"player": "Alice", "choose": "Forest"},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 0, 3]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "must produce green", "arguments": [{"player": "Alice"}, "G", {"expression": "3 * 2"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Goblin Clearcutter"
+    }
+  ],
+  "base": "public class TappedForManaFromMultipleEffects extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

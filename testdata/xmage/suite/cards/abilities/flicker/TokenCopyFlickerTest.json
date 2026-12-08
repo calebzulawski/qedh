@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.abilities.flicker.TokenCopyFlickerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/flicker/TokenCopyFlickerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNonCopyTokenFlicker",
+      "lines": [23, 42],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Champion of the Perished", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Reap the Seagraf", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "flicker"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reap the Seagraf"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "flicker"}, "target": "Zombie Token"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": ["Champion of the Perished", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Champion of the Perished"
+    },
+    {
+      "name": "testCopyTokenFlicker",
+      "lines": [49, 74],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Gilded Goose", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Incandescent Aria", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "flicker"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart", "target": "Gilded Goose", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Incandescent Aria", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "flicker"}, "target": "Gilded Goose"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gilded Goose", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gilded Goose", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gilded Goose"
+    },
+    {
+      "name": "testCopyTokenSlowFlicker",
+      "lines": [79, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Gilded Goose", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Incandescent Aria", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "slowFlicker"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart", "target": "Gilded Goose", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Incandescent Aria", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "slowFlicker"}, "target": "Gilded Goose"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gilded Goose", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gilded Goose", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gilded Goose"
+    }
+  ],
+  "base": "public class TokenCopyFlickerTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [15, 15], "name": "flicker", "type": "String", "value": "Cloudshift", "declaration": "private static final String flicker = \"Cloudshift\";"},
+    {
+      "lines": [17, 17],
+      "name": "slowFlicker",
+      "type": "String",
+      "value": "Turn to Mist",
+      "declaration": "private static final String slowFlicker = \"Turn to Mist\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

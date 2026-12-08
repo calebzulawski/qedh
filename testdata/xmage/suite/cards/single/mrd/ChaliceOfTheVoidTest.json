@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single.mrd.ChaliceOfTheVoidTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mrd/ChaliceOfTheVoidTest.java"
+  },
+  "tests": [
+    {
+      "name": "testX1CountsFor2CMC",
+      "lines": [20, 37],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chalice of the Void", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chalice of the Void", "waitForResolution": true},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chalice of the Void"},
+        {"player": "Alice", "choose": "X=1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chalice of the Void", "equals": 2}
+      ]
+    },
+    {
+      "name": "testCantBeCounteredByMentalMisstep",
+      "lines": [42, 64],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Chalice of the Void", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mental Misstep", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chalice of the Void"},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can't Mental Misstep", "arguments": [{"player": "Bob"}, "Cast Mental", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Mental Misstep", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chalice of the Void", "equals": 1}
+      ]
+    },
+    {
+      "name": "testConflagrateFlashback",
+      "lines": [69, 98],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Chalice of the Void", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Conflagrate", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chalice of the Void"},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Flashback {R}{R}"},
+        {"player": "Bob", "choose": "X=1"},
+        {"player": "Bob", "assignTo": {"player": "Alice"}, "amount": 1},
+        {"player": "Bob", "choose": "Mountain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Conflagrate", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mountain", "equals": 1},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Conflagrate"
+    }
+  ],
+  "base": "public class ChaliceOfTheVoidTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

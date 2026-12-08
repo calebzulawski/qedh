@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.replacement.MistcutterHydraTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/MistcutterHydraTest.java"
+  },
+  "tests": [
+    {
+      "name": "testHydraNormal3Counters",
+      "lines": [26, 39],
+      "steps": [
+        {"give": "Mistcutter Hydra", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mistcutter Hydra"},
+        {"player": "Alice", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mistcutter Hydra", "equals": 1},
+        {"expectStats": "Mistcutter Hydra", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Mistcutter Hydra"
+    },
+    {
+      "name": "testHydraReturnsWithZeroCounters",
+      "lines": [44, 66],
+      "steps": [
+        {"give": "Banishing Light", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mistcutter Hydra", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Disenchant", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Mistcutter Hydra"},
+        {"player": "Bob", "choose": "X=3"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Banishing Light"},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Disenchant", "target": "Banishing Light"},
+        {"stopAt": {"turn": 4, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Banishing Light", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disenchant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mistcutter Hydra", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mistcutter Hydra", "equals": 0}
+      ],
+      "skip": "Missing card definition: Banishing Light"
+    },
+    {
+      "name": "testApocalypseHydraNormal3Counters",
+      "lines": [71, 85],
+      "steps": [
+        {"give": "Apocalypse Hydra", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Apocalypse Hydra"},
+        {"player": "Alice", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Apocalypse Hydra", "equals": 1},
+        {"expectStats": "Apocalypse Hydra", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Apocalypse Hydra"
+    },
+    {
+      "name": "testHydraReturnsAfterCounterWithZeroCounters",
+      "lines": [90, 117],
+      "steps": [
+        {"give": "Beacon of Unrest", "to": "Alice", "in": "hand"},
+        {"give": "Apocalypse Hydra", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Apocalypse Hydra"},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "target": "Apocalypse Hydra"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Beacon of Unrest", "target": "Apocalypse Hydra"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Beacon of Unrest", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Apocalypse Hydra", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Apocalypse Hydra", "equals": 1}
+      ],
+      "skip": "Missing card definition: Beacon of Unrest"
+    }
+  ],
+  "base": "public class MistcutterHydraTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

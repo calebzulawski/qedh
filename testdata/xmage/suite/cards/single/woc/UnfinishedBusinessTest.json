@@ -1,0 +1,168 @@
+{
+  "class": "org.mage.test.cards.single.woc.UnfinishedBusinessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woc/UnfinishedBusinessTest.java"
+  },
+  "tests": [
+    {
+      "name": "testShroud",
+      "lines": [37, 61],
+      "steps": [
+        {"give": {"ref": "UNFINISHEDBUSINESS"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "SHROUDCREATURE"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "AURA"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "EQUIPMENT"}, "to": "Alice", "in": "graveyard"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNFINISHEDBUSINESS"}, "options": [{"ref": "SHROUDCREATURE"}]},
+        {"player": "Alice", "chooseTarget": {"expression": "AURA+\"^\"+EQUIPMENT"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SHROUDCREATURE"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "AURA"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "EQUIPMENT"}, "equals": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "AURA"}, {"ref": "SHROUDCREATURE"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "EQUIPMENT"}, {"ref": "SHROUDCREATURE"}, true]}
+      ],
+      "skip": "Requires the scripted card binding UNFINISHEDBUSINESS"
+    },
+    {
+      "name": "testProtection",
+      "lines": [68, 100],
+      "steps": [
+        {"give": {"ref": "UNFINISHEDBUSINESS"}, "to": "Alice", "in": "hand"},
+        {"give": "Nexus Wardens", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "APOSTLE"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "GHOULFLESH"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "EEB"}, "to": "Alice", "in": "graveyard"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNFINISHEDBUSINESS"}, "options": [{"ref": "APOSTLE"}]},
+        {"player": "Alice", "chooseTarget": {"expression": "GHOULFLESH+\"^\"+EEB"}},
+        {"turn": 1, "at": "end step", "waitForStack": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "APOSTLE"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "GHOULFLESH"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "EEB"}, "equals": 1},
+        {"expectTapped": {"ref": "APOSTLE"}, "equals": false},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "EEB"}, {"ref": "APOSTLE"}, false]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "EEB"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "GHOULFLESH"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Nexus Wardens"
+    },
+    {
+      "name": "testExileCreatureBeforeResolution",
+      "lines": [105, 138],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "UNFINISHEDBUSINESS"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "EQUIPMENT"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "AURA"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "BEAR"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "APOSTLE"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Nexus Wardens", "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNFINISHEDBUSINESS"}},
+        {"player": "Alice", "chooseTarget": {"ref": "BEAR"}},
+        {"player": "Alice", "chooseTarget": {"expression": "EQUIPMENT+\"^\"+AURA"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{2}: ", "options": [{"ref": "BEAR"}, {"ref": "UNFINISHEDBUSINESS"}]},
+        {"turn": 1, "at": "end step", "waitForStack": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "BEAR"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "AURA"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "EQUIPMENT"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Nexus Wardens"
+    },
+    {
+      "name": "test_ReturnAndAttach_ModalDoubleFacedCreature",
+      "lines": [140, 157],
+      "steps": [
+        {"give": {"ref": "UNFINISHEDBUSINESS"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Tergrid, God of Fright", "to": "Alice", "in": "graveyard"},
+        {"give": "Holy Strength", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNFINISHEDBUSINESS"}, "target": "Tergrid, God of Fright"},
+        {"player": "Alice", "chooseTarget": "Holy Strength"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Holy Strength", "Tergrid, God of Fright", true]},
+        {"expectStats": "Tergrid, God of Fright", "controller": "Alice", "power": {"expression": "4 + 1"}, "toughness": {"expression": "5 + 2"}}
+      ],
+      "skip": "Missing card definition: Tergrid, God of Fright"
+    },
+    {
+      "name": "test_ReturnAndAttach_ModalDoubleFacedAura",
+      "lines": [159, 176],
+      "steps": [
+        {"give": {"ref": "UNFINISHEDBUSINESS"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "BEAR"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Glasswing Grace", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "UNFINISHEDBUSINESS"}, "options": [{"ref": "BEAR"}]},
+        {"player": "Alice", "chooseTarget": "Glasswing Grace"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Glasswing Grace", {"ref": "BEAR"}, true]},
+        {"expectStats": {"ref": "BEAR"}, "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Glasswing Grace"
+    }
+  ],
+  "base": "public class UnfinishedBusinessTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "UNFINISHEDBUSINESS",
+      "type": "String",
+      "value": "Unfinished Business",
+      "declaration": "private static final String UNFINISHEDBUSINESS = \"Unfinished Business\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "SHROUDCREATURE",
+      "type": "String",
+      "value": "Deadly Insect",
+      "declaration": "private static final String SHROUDCREATURE = \"Deadly Insect\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "APOSTLE",
+      "type": "String",
+      "value": "Apostle of Purifying Light",
+      "declaration": "private static final String APOSTLE = \"Apostle of Purifying Light\";"
+    },
+    {"lines": [25, 25], "name": "BEAR", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String BEAR = \"Grizzly Bears\";"},
+    {
+      "lines": [27, 27],
+      "name": "AURA",
+      "type": "String",
+      "value": "Blanchwood Armor",
+      "declaration": "private static final String AURA = \"Blanchwood Armor\";"
+    },
+    {
+      "lines": [29, 29],
+      "name": "GHOULFLESH",
+      "type": "String",
+      "value": "Ghoulflesh",
+      "declaration": "private static final String GHOULFLESH = \"Ghoulflesh\";"
+    },
+    {"lines": [31, 31], "name": "EQUIPMENT", "type": "String", "value": "Shuko", "declaration": "private static final String EQUIPMENT = \"Shuko\";"},
+    {
+      "lines": [33, 33],
+      "name": "EEB",
+      "type": "String",
+      "value": "Enormous Energy Blade",
+      "declaration": "private static final String EEB = \"Enormous Energy Blade\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.cards.single.m3c.OmoQueenOfVesuvaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m3c/OmoQueenOfVesuvaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TronLand",
+      "lines": [25, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Urza's Tower", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "omo"}, "to": "Alice", "in": "hand"},
+        {"give": "Abzan Banner", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "omo"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Abzan Banner"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Abzan Banner", "equals": 1}
+      ],
+      "skip": "Missing card definition: Urza's Tower"
+    },
+    {
+      "name": "test_IsForest",
+      "lines": [48, 68],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Coiling Woodworm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "omo"}, "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "omo"}},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Coiling Woodworm", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Coiling Woodworm"
+    },
+    {
+      "name": "test_EveryCreatureSubType",
+      "lines": [70, 88],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Coiling Woodworm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Imperious Perfect", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "omo"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "omo"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Island"},
+        {"player": "Alice", "chooseTarget": "Coiling Woodworm"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Coiling Woodworm", {"expression": "CounterType.EVERYTHING"}, 1]},
+        {"expectStats": "Coiling Woodworm", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Coiling Woodworm"
+    }
+  ],
+  "base": "public class OmoQueenOfVesuvaTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "omo",
+      "type": "String",
+      "value": "Omo, Queen of Vesuva",
+      "declaration": "private static final String omo = \"Omo, Queen of Vesuva\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

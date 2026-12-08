@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.single.leg.TakklemaggotTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/leg/TakklemaggotTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTakklemaggot",
+      "lines": [21, 50],
+      "steps": [
+        {"give": {"ref": "takklemaggot"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Harvest Hand", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "White Knight", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mist Leopard", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "takklemaggot"}, "target": "Harvest Hand"},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "t1", "arguments": [{"player": "Bob"}, "Harvest Hand", 2, 2]},
+        {"turn": 2, "at": "first main", "check": "checkPT", "label": "t2", "arguments": [{"player": "Bob"}, "Harvest Hand", 2, 1]},
+        {"turn": 3, "at": "first main", "check": "checkPT", "label": "t3", "arguments": [{"player": "Bob"}, "Harvest Hand", 2, 1]},
+        {"player": "Bob", "choose": "Mist Leopard"},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "equipment", "arguments": [{"player": "Bob"}, "Scrounged Scythe", 1]},
+        {"turn": 4, "at": "second main", "check": "checkPermanentCount", "label": "takklemaggot", "arguments": [{"player": "Alice"}, {"ref": "takklemaggot"}, 1]},
+        {"turn": 5, "at": "first main", "check": "checkPT", "label": "t5", "arguments": [{"player": "Bob"}, "Mist Leopard", 3, 2]},
+        {"turn": 6, "at": "first main", "check": "checkPT", "label": "t6", "arguments": [{"player": "Bob"}, "Mist Leopard", 3, 1]},
+        {"turn": 7, "at": "first main", "check": "checkPT", "label": "t7", "arguments": [{"player": "Bob"}, "Mist Leopard", 3, 1]},
+        {"turn": 8, "at": "second main", "check": "checkGraveyardCount", "label": "leopard", "arguments": [{"player": "Bob"}, "Mist Leopard", 1]},
+        {"turn": 9, "at": "first main", "check": "checkLife", "label": "t9", "arguments": [{"player": "Bob"}, 20]},
+        {"turn": 10, "at": "first main", "check": "checkLife", "label": "t10", "arguments": [{"player": "Bob"}, 19]},
+        {"turn": 11, "at": "first main", "check": "checkLife", "label": "t11", "arguments": [{"player": "Bob"}, 19]},
+        {"stopAt": {"turn": 12, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Harvest Hand"
+    },
+    {
+      "name": "test_ReturnAsNonAura_NoCreatures",
+      "lines": [52, 76],
+      "steps": [
+        {"give": {"ref": "takklemaggot"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "takklemaggot"}, "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "takklemaggot"}, "equals": 1},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "takklemaggot"}, {"expression": "SubType.AURA"}]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding takklemaggot"
+    },
+    {
+      "name": "test_ReturnAsNonAura_CreatureCantBeEnchanted",
+      "lines": [78, 104],
+      "steps": [
+        {"give": {"ref": "takklemaggot"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "White Knight", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "takklemaggot"}, "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grizzly Bears"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "takklemaggot"}, "equals": 1},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "takklemaggot"}, {"expression": "SubType.AURA"}]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "takklemaggot"}, "White Knight", false]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: White Knight"
+    }
+  ],
+  "base": "public class TakklemaggotTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [12, 12],
+      "name": "takklemaggot",
+      "type": "String",
+      "value": "Takklemaggot",
+      "declaration": "private static final String takklemaggot = \"Takklemaggot\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

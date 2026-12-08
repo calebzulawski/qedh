@@ -1,0 +1,143 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.RecoverTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/RecoverTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Normal_ToHand",
+      "lines": [20, 48],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sun's Bounty", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sun's Bounty"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Sun's Bounty", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 24},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]}
+      ],
+      "skip": "Missing card definition: Sun's Bounty"
+    },
+    {
+      "name": "test_Normal_ToExile",
+      "lines": [50, 77],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Sun's Bounty", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sun's Bounty"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "card": "Sun's Bounty", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Missing card definition: Sun's Bounty"
+    },
+    {
+      "name": "test_DieOther_Single_CanRecover",
+      "lines": [79, 97],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}, 1]},
+        {"give": "Garza's Assassin", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Garza's Assassin", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 / 2"}}
+      ],
+      "skip": "Missing card definition: Garza's Assassin"
+    },
+    {
+      "name": "test_DieOther_Multiple_CanRecover",
+      "lines": [99, 129],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}, 2]},
+        {"give": "Garza's Assassin", "to": "Alice", "in": "graveyard"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Grizzly Bears"},
+        {"player": "Alice", "choose": "Recover&mdash;Pay half your life"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "on recover triggers",
+          "arguments": [
+            {"player": "Alice"},
+            "Recover&mdash;Pay half your life",
+            2
+          ]
+        },
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Garza's Assassin", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 / 2"}}
+      ],
+      "skip": "Missing card definition: Garza's Assassin"
+    },
+    {
+      "name": "test_DieItself_MustNotWork",
+      "lines": [131, 154],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}, 1]},
+        {"give": "Garza's Assassin", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy"},
+        {"player": "Alice", "chooseTarget": "Garza's Assassin"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Garza's Assassin", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Garza's Assassin"
+    },
+    {
+      "name": "test_DieItselfAndMultiple_MustNotWork",
+      "lines": [156, 183],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}, 2]},
+        {"give": "Garza's Assassin", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy"},
+        {"player": "Alice", "chooseTarget": "Garza's Assassin^Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Garza's Assassin", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Garza's Assassin"
+    }
+  ],
+  "base": "public class RecoverTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.EchoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/EchoTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEchoTriggerChecksIdentity",
+      "lines": [20, 71],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Avalanche Riders", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Restoration Angel", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Avalanche Riders"},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"turn": 3, "at": "upkeep", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 3, "at": "upkeep", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 3, "at": "upkeep", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 3, "at": "upkeep", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 3, "at": "upkeep", "player": "Alice", "cast": "Restoration Angel"},
+        {"player": "Alice", "chooseTarget": "Avalanche Riders"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Avalanche Riders", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Restoration Angel", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 0]}
+      ],
+      "skip": "Missing card definition: Avalanche Riders"
+    },
+    {
+      "name": "testEchoTriggerClone",
+      "lines": [75, 107],
+      "steps": [
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 15},
+        {"give": "Deranged Hermit", "to": "Alice", "in": "hand"},
+        {"give": "Phantasmal Image", "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deranged Hermit"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "target": "Deranged Hermit"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phantasmal Image"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Deranged Hermit"},
+        {"player": "Alice", "choose": "Echo {3}{G}{G}", "times": 2},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Deranged Hermit", "equals": 3},
+        {"assert": "assertTappedCount", "arguments": ["Tropical Island", true, 15]}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    }
+  ],
+  "base": "public class EchoTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,1126 @@
+{
+  "class": "org.mage.test.mulligan.SmoothedLondonMulliganTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/mulligan/SmoothedLondonMulliganTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLondonMulligan_NoMulligan",
+      "lines": [19, 32],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testLondonMulligan_OneMulligan",
+      "lines": [34, 68],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "discarded", "type": "List<UUID>", "value": {"expression": "new ArrayList<>()"}},
+        {"let": "remainingHand", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {
+                  "call": "forEach",
+                  "on": {"read": "limit", "on": {"read": "stream", "on": {"read": "getHand", "on": {"ref": "scenario"}, "args": []}, "args": []}, "args": [{"ref": "count"}]},
+                  "arguments": [
+                    {"expression": "discarded::add"}
+                  ]
+                },
+                {
+                  "call": "addAll",
+                  "on": {"ref": "remainingHand"},
+                  "arguments": [
+                    {
+                      "read": "difference",
+                      "on": {"ref": "Sets"},
+                      "args": [
+                        {"read": "getHand", "on": {"ref": "scenario"}, "args": []},
+                        {"expression": "new HashSet<>(discarded)"}
+                      ]
+                    }
+                  ]
+                },
+                {"upstream": "return_statement", "source": "return discarded;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "remainingHand"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "remainingHand"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "discarded"}, {"read": "getNBottomOfLibrary", "on": {"ref": "scenario"}, "args": [1]}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testLondonMulligan_TwoMulligan",
+      "lines": [70, 137],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 0)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand3", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "discarded", "type": "List<UUID>", "value": {"expression": "new ArrayList<>()"}},
+        {"let": "remainingHand", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {
+                  "call": "forEach",
+                  "on": {"read": "limit", "on": {"read": "stream", "on": {"read": "getHand", "on": {"ref": "scenario"}, "args": []}, "args": []}, "args": [{"ref": "count"}]},
+                  "arguments": [
+                    {"expression": "discarded::add"}
+                  ]
+                },
+                {
+                  "call": "addAll",
+                  "on": {"ref": "remainingHand"},
+                  "arguments": [
+                    {
+                      "read": "difference",
+                      "on": {"ref": "Sets"},
+                      "args": [
+                        {"read": "getHand", "on": {"ref": "scenario"}, "args": []},
+                        {"expression": "new HashSet<>(discarded)"}
+                      ]
+                    }
+                  ]
+                },
+                {"upstream": "return_statement", "source": "return discarded;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    {"ref": "discarded"},
+                    {"read": "getLibraryRangeSize", "on": {"ref": "scenario"}, "args": [{"expression": "33-getCardsPerMull()"}, 1]}
+                  ]
+                },
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(34-getCardsPerMull(), 6))"}]},
+                {"call": "clear", "on": {"ref": "discarded"}, "arguments": []},
+                {"call": "clear", "on": {"ref": "remainingHand"}, "arguments": []},
+                {
+                  "call": "forEach",
+                  "on": {"read": "limit", "on": {"read": "stream", "on": {"read": "getHand", "on": {"ref": "scenario"}, "args": []}, "args": []}, "args": [{"ref": "count"}]},
+                  "arguments": [
+                    {"expression": "discarded::add"}
+                  ]
+                },
+                {
+                  "call": "addAll",
+                  "on": {"ref": "remainingHand"},
+                  "arguments": [
+                    {
+                      "read": "difference",
+                      "on": {"ref": "Sets"},
+                      "args": [
+                        {"read": "getHand", "on": {"ref": "scenario"}, "args": []},
+                        {"expression": "new HashSet<>(discarded)"}
+                      ]
+                    }
+                  ]
+                },
+                {"upstream": "return_statement", "source": "return discarded;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "discarded"}, {"read": "getNBottomOfLibrary", "on": {"ref": "scenario"}, "args": [1]}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(34-getCardsPerMull(), 6))"}]},
+                {"call": "clear", "on": {"ref": "discarded"}, "arguments": []},
+                {"call": "clear", "on": {"ref": "remainingHand"}, "arguments": []},
+                {
+                  "call": "forEach",
+                  "on": {"read": "limit", "on": {"read": "stream", "on": {"read": "getHand", "on": {"ref": "scenario"}, "args": []}, "args": []}, "args": [{"ref": "count"}]},
+                  "arguments": [
+                    {"expression": "discarded::add"}
+                  ]
+                },
+                {
+                  "call": "addAll",
+                  "on": {"ref": "remainingHand"},
+                  "arguments": [
+                    {
+                      "read": "difference",
+                      "on": {"ref": "Sets"},
+                      "args": [
+                        {"read": "getHand", "on": {"ref": "scenario"}, "args": []},
+                        {"expression": "new HashSet<>(discarded)"}
+                      ]
+                    }
+                  ]
+                },
+                {"upstream": "return_statement", "source": "return discarded;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(34-getCardsPerMull(), 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "discarded"}, {"read": "getNBottomOfLibrary", "on": {"ref": "scenario"}, "args": [1]}]},
+                {"call": "addAll", "on": {"ref": "hand3"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [{"ref": "remainingHand"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(34-getCardsPerMull(), 6))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "discarded"}, {"read": "getNBottomOfLibrary", "on": {"ref": "scenario"}, "args": [1]}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testLondonMulligan_FreeMulligan_NoMulligan",
+      "lines": [139, 152],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 1)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testLondonMulligan_FreeMulligan_OneMulligan",
+      "lines": [154, 175],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 1)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getHand())"}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testLondonMulligan_FreeMulligan_TwoMulligan",
+      "lines": [177, 221],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 1)"}},
+        {"let": "hand1", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand2", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "hand3", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {"let": "discarded", "type": "List<UUID>", "value": {"expression": "new ArrayList<>()"}},
+        {"let": "remainingHand", "type": "Set<UUID>", "value": {"expression": "new HashSet<>()"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"call": "addAll", "on": {"ref": "hand1"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"call": "addAll", "on": {"ref": "hand2"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {
+                  "call": "forEach",
+                  "on": {"read": "limit", "on": {"read": "stream", "on": {"read": "getHand", "on": {"ref": "scenario"}, "args": []}, "args": []}, "args": [{"ref": "count"}]},
+                  "arguments": [
+                    {"expression": "discarded::add"}
+                  ]
+                },
+                {
+                  "call": "addAll",
+                  "on": {"ref": "remainingHand"},
+                  "arguments": [
+                    {
+                      "read": "difference",
+                      "on": {"ref": "Sets"},
+                      "args": [
+                        {"read": "getHand", "on": {"ref": "scenario"}, "args": []},
+                        {"expression": "new HashSet<>(discarded)"}
+                      ]
+                    }
+                  ]
+                },
+                {"upstream": "return_statement", "source": "return discarded;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "discarded"}, {"read": "getNBottomOfLibrary", "on": {"ref": "scenario"}, "args": [1]}]},
+                {"call": "addAll", "on": {"ref": "hand3"}, "arguments": [{"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"upstream": "return_statement", "source": "return false;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand1"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull()*2, 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand2"}, {"expression": "new HashSet<>(scenario.getLibraryRangeSize(33-getCardsPerMull(), 7))"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "hand3"}, {"read": "getHand", "on": {"ref": "scenario"}, "args": []}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "remainingHand"}, {"expression": "new HashSet<>(scenario.getHand())"}]},
+                {"assert": "assertEquals", "arguments": [{"ref": "discarded"}, {"read": "getNBottomOfLibrary", "on": {"ref": "scenario"}, "args": [1]}]}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    },
+    {
+      "name": "testLondonMulligan_AlwaysMulligan",
+      "lines": [223, 397],
+      "definedIn": "org.mage.test.mulligan.LondonMulliganTest",
+      "uses": [
+        "org.mage.test.mulligan.LondonMulliganTest",
+        "org.mage.test.mulligan.MulliganTestBase",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganScenarioTest",
+        "org.mage.test.mulligan.MulliganTestBase.Step",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStep",
+        "org.mage.test.mulligan.MulliganTestBase.ScryStep",
+        "org.mage.test.mulligan.MulliganTestBase.DiscardBottomStep",
+        "org.mage.test.mulligan.MulliganTestBase.MulliganStubPlayer"
+      ],
+      "steps": [
+        {"let": "scenario", "type": "MulliganScenarioTest", "value": {"expression": "new MulliganScenarioTest(getMullType(), 0)"}},
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [3, 37]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [3, 37]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [2, 38]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [3, 37]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [2, 38]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "mulligan",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "()",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [1, 39]},
+                {"upstream": "return_statement", "source": "return true;"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [7, 33]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [6, 34]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [5, 35]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [4, 36]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [3, 37]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [2, 38]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "discardBottom",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {
+              "parameters": "count",
+              "do": [
+                {"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [1, 39]},
+                {"assert": "assertEquals", "arguments": [1, {"ref": "count"}]},
+                {"upstream": "return_statement", "source": "return scenario.getHand().stream().limit(count).collect(Collectors.toList());"}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "run",
+          "on": {"ref": "scenario"},
+          "arguments": [
+            {"parameters": "()", "do": [{"call": "assertSizes", "on": {"ref": "scenario"}, "arguments": [0, 40]}]}
+          ]
+        }
+      ],
+      "skip": "Requires upstream helper mulligan"
+    }
+  ],
+  "base": "public class SmoothedLondonMulliganTest extends LondonMulliganTest",
+  "context": [
+    {
+      "helper": "@Override\n    protected MulliganType getMullType()",
+      "lines": [5, 8],
+      "steps": [
+        {"upstream": "return_statement", "source": "return MulliganType.SMOOTHED_LONDON;"}
+      ]
+    },
+    {"helper": "@Override\n    protected int getCardsPerMull()", "lines": [9, 12], "steps": [{"upstream": "return_statement", "source": "return 14;"}]}
+  ]
+}

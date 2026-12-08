@@ -1,0 +1,103 @@
+{
+  "class": "org.mage.test.cards.requirement.BecomeBlockTriggersMonteCarloAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/requirement/BecomeBlockTriggersMonteCarloAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AI_Block_NoBlockers",
+      "lines": [15, 29],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_AI_Block_KillAttackerAndAlive",
+      "lines": [31, 47],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Apex Devastator", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_AI_Block_KillAttackerAndDie",
+      "lines": [49, 65],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Atarka Efreet", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Aarakocra Sneak", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Atarka Efreet"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_AI_Block_BlockAttackerAndDie",
+      "lines": [67, 83],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Apex Devastator", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Apex Devastator"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_AI_CantBlockAgain",
+      "lines": [85, 111],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "hand", "of": "Bob"},
+        {"give": "Nessian Boar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Nessian Boar"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "@Ignore // TODO: research and fix attack/block simulations\npublic class BecomeBlockTriggersMonteCarloAITest extends CardTestPlayerBaseWithMonteCarloAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithMonteCarloAIHelps;"]
+}

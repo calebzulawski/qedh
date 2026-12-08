@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.cards.rules.TriggerAbilityOnlyLimitedTimesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/TriggerAbilityOnlyLimitedTimesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTriggerOnceEachTurn",
+      "lines": [25, 38],
+      "steps": [
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Enduring Innocence", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Enduring Innocence"
+    },
+    {
+      "name": "testTriggerTwiceSameTurnIfBlinked",
+      "lines": [46, 66],
+      "steps": [
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Momentary Blink", "to": "Alice", "in": "hand"},
+        {"give": "Enduring Innocence", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Momentary Blink", "target": "Enduring Innocence", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Enduring Innocence", "equals": 1}
+      ],
+      "skip": "Missing card definition: Momentary Blink"
+    },
+    {
+      "name": "testTriggerOnceEachGame",
+      "lines": [74, 85],
+      "steps": [
+        {"give": "Acrobatic Cheerleader", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 3, "player": "Alice", "attackWith": "Acrobatic Cheerleader", "defender": {"player": "Bob"}},
+        {"turn": 5, "player": "Alice", "attackWith": "Acrobatic Cheerleader", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Acrobatic Cheerleader", {"expression": "CounterType.FLYING"}, 1]}
+      ],
+      "skip": "Missing card definition: Acrobatic Cheerleader"
+    },
+    {
+      "name": "testTriggerTwiceSameGameIfBlinked",
+      "lines": [93, 107],
+      "steps": [
+        {"give": "Acrobatic Cheerleader", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Momentary Blink", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Acrobatic Cheerleader", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "end step", "player": "Alice", "cast": "Momentary Blink", "target": "Acrobatic Cheerleader"},
+        {"turn": 5, "player": "Alice", "attackWith": "Acrobatic Cheerleader", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Acrobatic Cheerleader", {"expression": "CounterType.FLYING"}, 1]}
+      ],
+      "skip": "Missing card definition: Acrobatic Cheerleader"
+    }
+  ],
+  "base": "public class TriggerAbilityOnlyLimitedTimesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

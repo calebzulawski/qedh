@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.dft.MuYanlingWindRiderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dft/MuYanlingWindRiderTest.java"
+  },
+  "tests": [
+    {
+      "name": "testToken",
+      "lines": [21, 35],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "muyanling"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "muyanling"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "muyanling"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Vehicle Token", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Vehicle Token", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]}
+      ],
+      "skip": "Requires the scripted card binding muyanling"
+    },
+    {
+      "name": "testDraw",
+      "lines": [37, 63],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "muyanling"}, "to": "Alice", "in": "hand"},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {"give": "Ankle Biter", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "muyanling"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite", "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Memnite"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Vehicle Token", "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "muyanling"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Ankle Biter", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "muyanling"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Vehicle Token", "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Vehicle Token", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Ankle Biter"
+    }
+  ],
+  "base": "public class MuYanlingWindRiderTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "muyanling",
+      "type": "String",
+      "value": "Mu Yanling, Wind Rider",
+      "declaration": "private final String muyanling = \"Mu Yanling, Wind Rider\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

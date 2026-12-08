@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.modal.OnlyOnceModeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/modal/OnlyOnceModeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OncePerGame",
+      "lines": [14, 48],
+      "steps": [
+        {"give": "Three Bowls of Porridge", "to": "Alice", "in": "battlefield"},
+        {"give": "Spectral Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkDamage", "label": "before mode 1", "arguments": [{"player": "Alice"}, "Spectral Bears", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Spectral Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkDamage", "label": "before mode 1", "arguments": [{"player": "Alice"}, "Spectral Bears", 2]},
+        {"turn": 3, "at": "first main", "check": "checkPermanentTapped", "label": "before mode 2", "arguments": [{"player": "Alice"}, "Spectral Bears", false, 1]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}, {T}"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Spectral Bears"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "check": "checkPermanentTapped", "label": "after mode 2", "arguments": [{"player": "Alice"}, "Spectral Bears", true, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Three Bowls of Porridge"
+    },
+    {
+      "name": "test_OncePerTurn",
+      "lines": [50, 105],
+      "steps": [
+        {"let": "triggerCalls", "type": "int", "value": 5},
+        {"give": "Galadriel, Light of Valinor", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": {"ref": "triggerCalls"}},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 * triggerCalls"}},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 10},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "before mode 1", "arguments": [{"player": "Alice"}, "G", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after mode 1", "arguments": [{"player": "Alice"}, "G", 3]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "before mode 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "CounterType.P1P1"},
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "after mode 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "before mode 3", "arguments": [{"player": "Alice"}, "Mountain", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "after mode 3", "arguments": [{"player": "Alice"}, "Mountain", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 3, "at": "first main", "check": "checkManaPool", "label": "before mode 1 on turn 3", "arguments": [{"player": "Alice"}, "G", 0]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "check": "checkManaPool", "label": "after mode 1 on turn 3", "arguments": [{"player": "Alice"}, "G", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": {"ref": "triggerCalls"}}
+      ],
+      "skip": "Missing card definition: Galadriel, Light of Valinor"
+    }
+  ],
+  "base": "public class OnlyOnceModeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

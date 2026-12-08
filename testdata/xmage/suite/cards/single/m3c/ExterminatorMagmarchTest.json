@@ -1,0 +1,52 @@
+{
+  "class": "org.mage.test.cards.single.m3c.ExterminatorMagmarchTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m3c/ExterminatorMagmarchTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyTargetsPermanentOfAnotherOpponent",
+      "lines": [13, 38],
+      "steps": [
+        {"give": "Exterminator Magmarch", "to": "Alice", "in": "battlefield"},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Charlie", "in": "battlefield"},
+        {"give": "Gladecover Scout", "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Gladecover Scout", "equals": 1}
+      ],
+      "skip": "Missing card definition: Exterminator Magmarch"
+    },
+    {
+      "name": "test_AnotherOpponentHasNoPermanentThatSpellCouldTarget_NoTrigger",
+      "lines": [40, 69],
+      "steps": [
+        {"give": "Exterminator Magmarch", "to": "Alice", "in": "battlefield"},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Gladecover Scout", "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Gladecover Scout", "equals": 1}
+      ],
+      "skip": "Missing card definition: Exterminator Magmarch"
+    }
+  ],
+  "base": "public class ExterminatorMagmarchTest extends CardTestMultiPlayerBaseWithRangeAll",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBaseWithRangeAll;"]
+}

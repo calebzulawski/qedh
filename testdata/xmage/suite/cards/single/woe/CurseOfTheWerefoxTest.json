@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.woe.CurseOfTheWerefoxTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/CurseOfTheWerefoxTest.java"
+  },
+  "tests": [
+    {
+      "name": "noTokenCreated",
+      "lines": [45, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "curseWerefox"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "wardens"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "azoriusFirstWing"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "wardens"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseWerefox"}, "options": [{"ref": "azoriusFirstWing"}]},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wardens"}, 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "azoriusFirstWing"}, 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wardens"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Monster", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding curseWerefox"
+    },
+    {
+      "name": "usualBehavior",
+      "lines": [66, 87],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "curseWerefox"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "wardens"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "wardens"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseWerefox"}, "options": [{"ref": "wardens"}]},
+        {"player": "Alice", "choose": "<i>Constellation</i>"},
+        {"player": "Alice", "chooseTarget": {"ref": "wardens"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "wardens"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "wardens"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "wardens"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "wardens"}, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Monster", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding curseWerefox"
+    }
+  ],
+  "base": "public class CurseOfTheWerefoxTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "curseWerefox",
+      "type": "String",
+      "value": "Curse of the Werefox",
+      "declaration": "private static final String curseWerefox = \"Curse of the Werefox\";"
+    },
+    {
+      "lines": [31, 31],
+      "name": "wardens",
+      "type": "String",
+      "value": "Nexus Wardens",
+      "declaration": "private static final String wardens = \"Nexus Wardens\";"
+    },
+    {
+      "lines": [42, 42],
+      "name": "azoriusFirstWing",
+      "type": "String",
+      "value": "Azorius First-Wing",
+      "declaration": "private static final String azoriusFirstWing = \"Azorius First-Wing\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

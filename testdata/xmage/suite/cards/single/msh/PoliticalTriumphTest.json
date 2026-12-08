@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.single.msh.PoliticalTriumphTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msh/PoliticalTriumphTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CreatureEnters_ScryAndCounter",
+      "lines": [22, 41],
+      "steps": [
+        {"give": {"ref": "triumph"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {"give": "Ornithopter", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ornithopter", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "triumph"}, {"expression": "CounterType.PLAN"}, 1]}
+      ],
+      "skip": "Missing card definition: Ornithopter"
+    },
+    {
+      "name": "test_ThirdCounter_NoSacrifice",
+      "lines": [43, 68],
+      "steps": [
+        {"give": {"ref": "triumph"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"player": "Alice", "choose": "Whenever a creature you control enters"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "triumph"}, {"expression": "CounterType.PLAN"}, 3]},
+        {"expectStats": "Soldier Token", "controller": "Alice", "power": 1, "toughness": 1, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Raise the Alarm"
+    },
+    {
+      "name": "test_FourthCounter_SacrificeDrawAndCounters",
+      "lines": [70, 97],
+      "steps": [
+        {"give": {"ref": "triumph"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Raise the Alarm", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"player": "Alice", "choose": "Whenever a creature you control enters"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raise the Alarm"},
+        {"player": "Alice", "choose": "Whenever a creature you control enters"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "triumph"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 4},
+        {
+          "expectStats": "Soldier Token",
+          "controller": "Alice",
+          "power": {"expression": "1 + 1"},
+          "toughness": {"expression": "1 + 1"},
+          "options": [
+            {"expression": "Filter.ComparisonScope.All"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Raise the Alarm"
+    }
+  ],
+  "base": "public class PoliticalTriumphTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "triumph",
+      "type": "String",
+      "value": "Political Triumph",
+      "declaration": "private static final String triumph = \"Political Triumph\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

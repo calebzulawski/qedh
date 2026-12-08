@@ -1,0 +1,128 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.KickerWithAnyNumberModesAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/KickerWithAnyNumberModesAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_WithoutKicker",
+      "lines": [14, 37],
+      "steps": [
+        {"give": "Inscription of Abundance", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inscription of Abundance"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectLife": "Alice", "equals": 20},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]}
+      ],
+      "skip": "Missing card definition: Inscription of Abundance"
+    },
+    {
+      "name": "test_Kicker_Normal",
+      "lines": [39, 65],
+      "steps": [
+        {"give": "Inscription of Abundance", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inscription of Abundance"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, {"expression": "2 + 3"}]}
+      ],
+      "skip": "Missing card definition: Inscription of Abundance"
+    },
+    {
+      "name": "test_Kicker_CostReduction",
+      "lines": [67, 95],
+      "steps": [
+        {"call": "addCustomEffect_SpellCostModification", "arguments": [{"player": "Alice"}, {"expression": "-4"}]},
+        {"give": "Inscription of Abundance", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3 - 3"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inscription of Abundance"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, {"expression": "2 + 3 - 3"}]}
+      ],
+      "skip": "Missing card definition: Inscription of Abundance"
+    },
+    {
+      "name": "test_Kicker_CostIncreasing",
+      "lines": [97, 125],
+      "steps": [
+        {"call": "addCustomEffect_SpellCostModification", "arguments": [{"player": "Alice"}, 5]},
+        {"give": "Inscription of Abundance", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3 + 5"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inscription of Abundance"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, {"expression": "2 + 3 + 5"}]}
+      ],
+      "skip": "Missing card definition: Inscription of Abundance"
+    },
+    {
+      "name": "test_Kicker_FreeFromHand",
+      "lines": [127, 157],
+      "steps": [
+        {"give": "Omniscience", "to": "Alice", "in": "battlefield"},
+        {"give": "Inscription of Abundance", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inscription of Abundance"},
+        {"player": "Alice", "choose": "Cast without paying its mana cost (source: Omniscience"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 3]}
+      ],
+      "skip": "Missing card definition: Omniscience"
+    }
+  ],
+  "base": "public class KickerWithAnyNumberModesAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

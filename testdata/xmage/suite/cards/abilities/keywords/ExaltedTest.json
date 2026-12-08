@@ -1,0 +1,53 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ExaltedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ExaltedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OwnAndGainAbilities",
+      "lines": [16, 33],
+      "steps": [
+        {"give": "Sublime Archangel", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "player": "Bob", "attackWith": "Llanowar Elves"},
+        {"player": "Bob", "choose": "exalted", "times": {"expression": "4 - 1"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15}
+      ],
+      "skip": "Missing card definition: Sublime Archangel"
+    },
+    {
+      "name": "test_StackedAbilityCounters",
+      "lines": [35, 71],
+      "steps": [
+        {"give": "Emissary of Soulfire", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Snare Thopter", "to": "Alice", "in": "battlefield"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Emissary of Soulfire", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Emissary of Soulfire", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay {E}{E}: ", "options": ["Snare Thopter"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay {E}{E}: ", "options": ["Snare Thopter"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay {E}{E}: ", "options": ["Snare Thopter"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Snare Thopter"},
+        {"player": "Alice", "choose": "exalted", "times": {"expression": "3 - 1"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Snare Thopter", "controller": "Alice", "power": 6, "toughness": 5},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Emissary of Soulfire"
+    }
+  ],
+  "base": "public class ExaltedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

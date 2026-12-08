@@ -1,0 +1,297 @@
+{
+  "class": "org.mage.test.cards.triggers.EntersTheBattlefieldTriggerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/EntersTheBattlefieldTriggerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDrawCardsAddedCounters",
+      "lines": [14, 38],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Soul Warden", "to": "Alice", "in": "hand"},
+        {"give": "Clever Impersonator", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Warden"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clever Impersonator"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soul Warden", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Clever Impersonator"
+    },
+    {
+      "name": "testDiluvianPrimordial",
+      "lines": [44, 69],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Diluvian Primordial", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard"},
+        {"give": "Clever Impersonator", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Diluvian Primordial"},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Diluvian Primordial", "equals": 1},
+        {"expectCount": "exile", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Diluvian Primordial"
+    },
+    {
+      "name": "testScionOfVituGhaziConditionNotTrue",
+      "lines": [76, 105],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Scion of Vitu-Ghazi", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Reanimate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Terror", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scion of Vitu-Ghazi"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Terror", "target": "Scion of Vitu-Ghazi"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Reanimate", "target": "Scion of Vitu-Ghazi"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Terror", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reanimate", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Scion of Vitu-Ghazi", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bird Token", "equals": 2},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Scion of Vitu-Ghazi"
+    },
+    {
+      "name": "testDreadCacodemonConditionTrue",
+      "lines": [113, 138],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Dread Cacodemon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Black Knight", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Typhoid Rats", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dread Cacodemon"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Typhoid Rats", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dread Cacodemon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Black Knight", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Black Knight", true, 2]},
+        {"expectTapped": "Dread Cacodemon", "equals": false}
+      ],
+      "skip": "Missing card definition: Dread Cacodemon"
+    },
+    {
+      "name": "testDreadCacodemonConditionFalse",
+      "lines": [147, 178],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Dread Cacodemon", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Reanimate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Black Knight", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Typhoid Rats", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Dread Cacodemon"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Typhoid Rats", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reanimate", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dread Cacodemon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Black Knight", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Black Knight", false, 2]},
+        {"expectTapped": "Dread Cacodemon", "equals": false},
+        {"expectLife": "Alice", "equals": 10},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Dread Cacodemon"
+    },
+    {
+      "name": "testWildPair",
+      "lines": [183, 202],
+      "steps": [
+        {"give": "Wild Pair", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2}
+      ],
+      "skip": "Missing card definition: Wild Pair"
+    },
+    {
+      "name": "testNoxiousGhoul1",
+      "lines": [207, 227],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Noxious Ghoul", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Zephyr Falcon", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Scathe Zombies", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Noxious Ghoul"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Noxious Ghoul", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectStats": "Scathe Zombies", "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Zephyr Falcon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Noxious Ghoul"
+    },
+    {
+      "name": "testNoxiousGhoul2",
+      "lines": [232, 266],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Noxious Ghoul", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Scathe Zombies", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ego Erasure", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Zephyr Falcon", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Scathe Zombies", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Noxious Ghoul"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Ego Erasure", "options": ["targetPlayer=PlayerA", "Whenever"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scathe Zombies"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Noxious Ghoul", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ego Erasure", "equals": 1},
+        {"expectStats": "Noxious Ghoul", "controller": "Alice", "power": {"expression": "-1"}, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Scathe Zombies", "equals": 1},
+        {"expectStats": "Scathe Zombies", "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Zephyr Falcon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Noxious Ghoul"
+    },
+    {
+      "name": "testCopyNoxiousGhoul",
+      "lines": [271, 323],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Noxious Ghoul", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Carnivorous Plant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ego Erasure", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Zephyr Falcon", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Carnivorous Plant", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Scathe Zombies", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Noxious Ghoul"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": "Noxious Ghoul"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Ego Erasure", "options": ["targetPlayer=PlayerA", "Whenever"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Noxious Ghoul", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ego Erasure", "equals": 1},
+        {
+          "expectStats": "Noxious Ghoul",
+          "controller": "Alice",
+          "power": {"expression": "-1"},
+          "toughness": 1,
+          "options": [
+            {"expression": "Filter.ComparisonScope.All"}
+          ]
+        },
+        {"expectCount": "graveyard", "player": "Bob", "card": "Zephyr Falcon", "equals": 1},
+        {"expectStats": "Carnivorous Plant", "controller": "Bob", "power": 1, "toughness": 2},
+        {"expectStats": "Carnivorous Plant", "controller": "Alice", "power": {"expression": "-1"}, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Noxious Ghoul"
+    },
+    {
+      "name": "testHearthcageGiant",
+      "lines": [325, 340],
+      "steps": [
+        {"give": "Hearthcage Giant", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hearthcage Giant"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hearthcage Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elemental Shaman Token", "equals": 2},
+        {"expectStats": "Elemental Shaman Token", "controller": "Alice", "power": 3, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Hearthcage Giant"
+    },
+    {
+      "name": "testReanimateHarmonicSliver",
+      "lines": [346, 364],
+      "steps": [
+        {"give": "Harmonic Sliver", "to": "Alice", "in": "graveyard"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Juggernaut", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Harmonic Sliver"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Harmonic Sliver", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reanimate", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Juggernaut", "equals": 1},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Missing card definition: Harmonic Sliver"
+    },
+    {
+      "name": "testReanimateHarmonicSliverOther",
+      "lines": [366, 388],
+      "steps": [
+        {"give": "Harmonic Sliver", "to": "Alice", "in": "battlefield"},
+        {"give": "Battle Sliver", "to": "Alice", "in": "graveyard"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Juggernaut", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reanimate", "target": "Battle Sliver"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Harmonic Sliver", "controller": "Alice", "power": 3, "toughness": 1},
+        {"expectStats": "Battle Sliver", "controller": "Alice", "power": 5, "toughness": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Reanimate", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Juggernaut", "equals": 1},
+        {"expectLife": "Alice", "equals": 15}
+      ],
+      "skip": "Missing card definition: Harmonic Sliver"
+    },
+    {
+      "name": "test_MultiTriggersAndSpellLKI",
+      "lines": [390, 415],
+      "steps": [
+        {"give": "Uro, Titan of Nature's Wrath", "to": "Alice", "in": "graveyard"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Uro, Titan of Nature's Wrath with Escape"},
+        {"player": "Alice", "choose": "Balduvian Bears^Balduvian Bears^Balduvian Bears^Balduvian Bears^Balduvian Bears"},
+        {"player": "Alice", "choose": "When {this} enters, sacrifice it"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Uro, Titan of Nature's Wrath", "equals": 1}
+      ],
+      "skip": "Missing card definition: Uro, Titan of Nature's Wrath"
+    }
+  ],
+  "base": "public class EntersTheBattlefieldTriggerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

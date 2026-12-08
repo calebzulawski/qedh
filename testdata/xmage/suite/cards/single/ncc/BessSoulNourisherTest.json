@@ -1,0 +1,70 @@
+{
+  "class": "org.mage.test.cards.single.ncc.BessSoulNourisherTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/BessSoulNourisherTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEntersGroup",
+      "lines": [31, 43],
+      "steps": [
+        {"give": {"ref": "bessSoulNourisher"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "captainsCall"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "captainsCall"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "bessSoulNourisher"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding bessSoulNourisher"
+    },
+    {
+      "name": "testBoost",
+      "lines": [51, 82],
+      "steps": [
+        {"let": "vodalianHexcatcher", "type": "String", "value": "Vodalian Hexcatcher"},
+        {"let": "arcticMerfolk", "type": "String", "value": "Arctic Merfolk"},
+        {"let": "banewhipPunisher", "type": "String", "value": "Banewhip Punisher"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "bessSoulNourisher"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "arcticMerfolk"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "banewhipPunisher"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "vodalianHexcatcher"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "banewhipPunisher"}, "waitForResolution": true},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": {"ref": "banewhipPunisher"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vodalianHexcatcher"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bessSoulNourisher"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "bessSoulNourisher"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectStats": {"ref": "vodalianHexcatcher"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "arcticMerfolk"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class BessSoulNourisherTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "bessSoulNourisher",
+      "type": "String",
+      "value": "Bess, Soul Nourisher",
+      "declaration": "private static final String bessSoulNourisher = \"Bess, Soul Nourisher\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "captainsCall",
+      "type": "String",
+      "value": "Captain's Call",
+      "declaration": "private static final String captainsCall = \"Captain's Call\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,103 @@
+{
+  "class": "org.mage.test.cards.single.clb.DeepGnomeTerramancerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/clb/DeepGnomeTerramancerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OracleOfMuldaya_NoTrigger",
+      "lines": [23, 40],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "gnome"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Oracle of Mul Daya", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 2}
+      ],
+      "skip": "Missing card definition: Oracle of Mul Daya"
+    },
+    {
+      "name": "test_Trigger",
+      "lines": [42, 64],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "gnome"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Arboreal Grazer", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Bob", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arboreal Grazer"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Plains"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Tundra"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Tundra", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Tundra", true, 1]}
+      ],
+      "skip": "Missing card definition: Arboreal Grazer"
+    },
+    {
+      "name": "test_OneOrMoreLandsEnter_OneTrigger",
+      "lines": [66, 91],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": {"ref": "gnome"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Circuitous Route", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Circuitous Route"},
+        {"player": "Bob", "chooseTarget": "Forest^Forest"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Forest", "equals": {"expression": "4 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1}
+      ],
+      "skip": "Missing card definition: Circuitous Route"
+    },
+    {
+      "name": "test_OwnLandsEnter_NoTrigger",
+      "lines": [93, 112],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "gnome"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Circuitous Route", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Circuitous Route"},
+        {"player": "Alice", "chooseTarget": "Plains^Plains"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 2}
+      ],
+      "skip": "Missing card definition: Circuitous Route"
+    }
+  ],
+  "base": "public class DeepGnomeTerramancerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "gnome",
+      "type": "String",
+      "value": "Deep Gnome Terramancer",
+      "declaration": "private static final String gnome = \"Deep Gnome Terramancer\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

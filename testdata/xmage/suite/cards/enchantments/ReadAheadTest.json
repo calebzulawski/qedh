@@ -1,0 +1,203 @@
+{
+  "class": "org.mage.test.cards.enchantments.ReadAheadTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/ReadAheadTest.java"
+  },
+  "tests": [
+    {
+      "name": "testElderDragonWarChapter1",
+      "lines": [20, 36],
+      "steps": [
+        {"give": {"ref": "war"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "war"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "war"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "war"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding war"
+    },
+    {
+      "name": "testElderDragonWarChapter2",
+      "lines": [38, 57],
+      "steps": [
+        {"give": {"ref": "war"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "recall"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "war"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": {"ref": "recall"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "recall"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "recall"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "war"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "war"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding war"
+    },
+    {
+      "name": "testElderDragonWarChapter3",
+      "lines": [59, 75],
+      "steps": [
+        {"give": {"ref": "war"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "war"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dragon Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "war"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "war"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding war"
+    },
+    {
+      "name": "testBarbaraWrightChapter1",
+      "lines": [80, 107],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "babs"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rite"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "rite"}, {"expression": "CounterType.LORE"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cleric Token", "equals": 2},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "rite"}, {"expression": "CounterType.LORE"}, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cleric Token", "equals": {"expression": "2 + 2"}},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "rite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "rite"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cleric Token", "equals": {"expression": "2 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Demon Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding babs"
+    },
+    {
+      "name": "testBarbaraWrightChapter2",
+      "lines": [109, 131],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "babs"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rite"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "rite"}, {"expression": "CounterType.LORE"}, 2]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "rite"},
+            {"read": "getInstance", "on": {"ref": "ReadAheadAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cleric Token", "equals": 2},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "rite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "rite"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cleric Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Demon Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding babs"
+    },
+    {
+      "name": "testBarbaraWrightChapter3",
+      "lines": [133, 149],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "babs"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rite"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "rite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "rite"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cleric Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Demon Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding babs"
+    },
+    {
+      "name": "test_ReadAheadRuleDisplayedAtTop",
+      "lines": [151, 168],
+      "steps": [
+        {"give": "Barbara Wright", "to": "Alice", "in": "battlefield"},
+        {"give": "Rite of Belzenlok", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "X=1"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Read ahead ability must be placed at the top of card rules",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "getRuleAtTheTop", "on": {"read": "getInstance", "on": {"ref": "ReadAheadAbility"}, "args": []}, "args": []}, "equals": true},
+                {"let": "saga", "type": "Card", "value": {"permanent": "Rite of Belzenlok", "controllerId": {"player": "Alice"}}},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Read ahead",
+                    {"read": "get", "on": {"read": "getRules", "on": {"ref": "saga"}, "args": [{"ref": "game"}]}, "args": [0]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Barbara Wright"
+    }
+  ],
+  "base": "public class ReadAheadTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "war",
+      "type": "String",
+      "value": "The Elder Dragon War",
+      "declaration": "private static final String war = \"The Elder Dragon War\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "recall",
+      "type": "String",
+      "value": "Ancestral Recall",
+      "declaration": "private static final String recall = \"Ancestral Recall\";"
+    },
+    {
+      "lines": [77, 77],
+      "name": "rite",
+      "type": "String",
+      "value": "Rite of Belzenlok",
+      "declaration": "private static final String rite = \"Rite of Belzenlok\";"
+    },
+    {"lines": [78, 78], "name": "babs", "type": "String", "value": "Barbara Wright", "declaration": "private static final String babs = \"Barbara Wright\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

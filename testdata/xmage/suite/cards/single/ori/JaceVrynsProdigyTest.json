@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.single.ori.JaceVrynsProdigyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ori/JaceVrynsProdigyTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Minus3_Split",
+      "lines": [28, 54],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Fire // Ice", "to": "Alice", "in": "library"},
+        {"give": "Taiga", "to": "Alice", "in": "graveyard", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3", "options": ["Fire // Ice"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ice", "target": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Fire // Ice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Memnite", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]}
+      ],
+      "skip": "Missing card definition: Fire // Ice"
+    },
+    {
+      "name": "test_Minus3_MDFC",
+      "lines": [56, 80],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "jace"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Zof Consumption", "to": "Alice", "in": "library"},
+        {"give": "Taiga", "to": "Alice", "in": "graveyard", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Draw a card, then discard a card."},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-3", "options": ["Zof Consumption"]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Zof Consumption"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Zof Consumption", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 4"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 6]}
+      ],
+      "skip": "Missing card definition: Zof Consumption"
+    }
+  ],
+  "base": "public class JaceVrynsProdigyTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [26, 26],
+      "name": "jace",
+      "type": "String",
+      "value": "Jace, Vryn's Prodigy",
+      "declaration": "private static final String jace = \"Jace, Vryn's Prodigy\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

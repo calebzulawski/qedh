@@ -1,0 +1,183 @@
+{
+  "class": "org.mage.test.cards.abilities.other.FeatherTheRedeemedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/FeatherTheRedeemedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileSpellWithReturnAtTheEnd",
+      "lines": [24, 45],
+      "steps": [
+        {"give": "Feather, the Redeemed", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 2, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Feather, the Redeemed"
+    },
+    {
+      "name": "test_ExileSpellAndRecastWithReturnAtTheEnd",
+      "lines": [47, 81],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "cast from exile",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new PlayFromNotOwnHandZoneAllEffect(StaticFilters.FILTER_CARD, Zone.EXILED, false, TargetController.ANY, Duration.WhileOnBattlefield)\n        )"
+            }
+          ]
+        },
+        {"give": "Feather, the Redeemed", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "3 - 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1 recast",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "3 - 2"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "turn 1 recast", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 recast", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"player": "Alice", "choose": "At the beginning of the next end step"},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 2, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Feather, the Redeemed"
+    },
+    {
+      "name": "test_ExileSpellAndRecastWithoutReturn",
+      "lines": [83, 117],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "cast from exile",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleStaticAbility(\n                new PlayFromNotOwnHandZoneAllEffect(StaticFilters.FILTER_CARD, Zone.EXILED, false, TargetController.ANY, Duration.WhileOnBattlefield)\n        )"
+            }
+          ]
+        },
+        {"give": "Feather, the Redeemed", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "3 - 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1 recast",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "3 - 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "turn 1 recast", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "turn 1 recast", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 recast", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"turn": 2, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Feather, the Redeemed"
+    },
+    {
+      "name": "test_SplitCard",
+      "lines": [119, 139],
+      "steps": [
+        {"give": "Feather, the Redeemed", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Fire // Ice", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fire"},
+        {"player": "Alice", "assignTo": "Feather, the Redeemed", "amount": 2},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Fire // Ice", 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Fire // Ice", 0]},
+        {"turn": 2, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Fire // Ice", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Feather, the Redeemed"
+    },
+    {
+      "name": "test_Adventure",
+      "lines": [141, 160],
+      "steps": [
+        {"give": "Feather, the Redeemed", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stomp", "target": "Feather, the Redeemed"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Bonecrusher Giant", 1]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "turn 1", "arguments": [{"player": "Alice"}, "Bonecrusher Giant", 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Bonecrusher Giant", 1]},
+        {"turn": 2, "at": "first main", "check": "checkHandCardCount", "label": "turn 1 after", "arguments": [{"player": "Alice"}, "Bonecrusher Giant", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Feather, the Redeemed"
+    }
+  ],
+  "base": "public class FeatherTheRedeemedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

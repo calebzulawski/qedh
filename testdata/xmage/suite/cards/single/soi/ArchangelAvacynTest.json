@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.cards.single.soi.ArchangelAvacynTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/soi/ArchangelAvacynTest.java"
+  },
+  "tests": [
+    {
+      "name": "basicTransformTest",
+      "lines": [28, 63],
+      "steps": [
+        {"give": "Archangel Avacyn", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Omens", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"give": "Wall of Roots", "to": "Bob", "in": "battlefield"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elite Vanguard"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shock", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Shock", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Avacyn, the Purifier", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wall of Omens", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Roots", "equals": 1},
+        {"let": "avacyn", "type": "Permanent", "value": {"permanent": "Avacyn, the Purifier", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then equal", "arguments": ["Damage to Avacyn, the Purifier should be 0 not 3", 0, {"read": "getDamage", "on": {"ref": "avacyn"}, "args": []}]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Archangel Avacyn"
+    },
+    {
+      "name": "TransformOnlyOnceTest",
+      "lines": [69, 98],
+      "steps": [
+        {"give": "Archangel Avacyn", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Seismic Shudder", "to": "Alice", "in": "hand"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Seismic Shudder"},
+        {"stopAt": {"turn": 2, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Seismic Shudder", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elite Vanguard", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wall of Roots", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Archangel Avacyn"
+    }
+  ],
+  "base": "public class ArchangelAvacynTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

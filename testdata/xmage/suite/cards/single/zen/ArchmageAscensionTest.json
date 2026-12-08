@@ -1,0 +1,133 @@
+{
+  "class": "org.mage.test.cards.single.zen.ArchmageAscensionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/zen/ArchmageAscensionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SixQuestCounters_SearchInsteadOfDraw",
+      "lines": [14, 42],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Archmage Ascension", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Archmage Ascension", {"expression": "CounterType.QUEST"}, 6]},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Archmage Ascension"
+    },
+    {
+      "name": "test_FiveQuestCounters_NormalDraw",
+      "lines": [44, 71],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Archmage Ascension", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Archmage Ascension", {"expression": "CounterType.QUEST"}, 5]},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Archmage Ascension"
+    },
+    {
+      "name": "test_TwoArchmageAscensions_ApplyFirst_SecondDoesNotPrompt",
+      "lines": [73, 121],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Archmage Ascension", "to": "Alice", "in": "battlefield"},
+        {"give": "Archmage Ascension", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Archmage Ascension", {"expression": "CounterType.QUEST"}, 6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Archmage Ascension"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "put 6 quest counters on second Archmage Ascension",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "call": "forEach",
+                  "on": {
+                    "read": "filter",
+                    "on": {"read": "stream", "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []}, "args": []}, "args": []},
+                    "args": [
+                      {
+                        "parameters": "p",
+                        "do": [
+                          {"upstream": "binary_expression", "source": "p.getName().equals(\"Archmage Ascension\") && p.getCounters(game).getCount(CounterType.QUEST) == 0"}
+                        ]
+                      }
+                    ]
+                  },
+                  "arguments": [
+                    {
+                      "parameters": "p",
+                      "do": [
+                        {
+                          "call": "addCounters",
+                          "on": {"ref": "p"},
+                          "arguments": [
+                            {"read": "createInstance", "on": {"expression": "CounterType.QUEST"}, "args": [6]},
+                            {"idOf": {"ref": "player"}},
+                            {"expression": "null"},
+                            {"ref": "game"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"player": "Alice", "choose": "Archmage Ascension"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Archmage Ascension"
+    }
+  ],
+  "base": "public class ArchmageAscensionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

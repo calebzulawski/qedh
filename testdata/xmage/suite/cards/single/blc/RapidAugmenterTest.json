@@ -1,0 +1,112 @@
+{
+  "class": "org.mage.test.cards.single.blc.RapidAugmenterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/blc/RapidAugmenterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Cast21",
+      "lines": [25, 53],
+      "steps": [
+        {"give": {"ref": "rapidAugmenter"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Air Marshal", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Alpine Watchdog", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Air Marshal", "waitForResolution": true},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "rapidAugmenter"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "rapidAugmenter"}, "with": "Alpine Watchdog"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Air Marshal", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, false]},
+        {"expectStats": {"ref": "rapidAugmenter"}, "controller": "Alice", "power": 1, "toughness": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "rapidAugmenter"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectLife": "Bob", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}}
+      ],
+      "skip": "Missing card definition: Air Marshal"
+    },
+    {
+      "name": "test_Cast11",
+      "lines": [55, 84],
+      "steps": [
+        {"give": {"ref": "rapidAugmenter"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Alpine Watchdog", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite", "waitForResolution": true},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "rapidAugmenter"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "rapidAugmenter"}, "with": "Alpine Watchdog"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Memnite", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {"expectStats": {"ref": "rapidAugmenter"}, "controller": "Alice", "power": 1, "toughness": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "rapidAugmenter"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 1"}}
+      ],
+      "skip": "Missing card definition: Alpine Watchdog"
+    },
+    {
+      "name": "test_Bounce21",
+      "lines": [86, 116],
+      "steps": [
+        {"give": {"ref": "rapidAugmenter"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Air Marshal", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alpine Watchdog", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemerate", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Air Marshal"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "rapidAugmenter"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "rapidAugmenter"}, "with": "Alpine Watchdog"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Air Marshal", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, false]},
+        {"expectStats": {"ref": "rapidAugmenter"}, "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "3 + 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "rapidAugmenter"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Alpine Watchdog", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 2"}}
+      ],
+      "skip": "Missing card definition: Air Marshal"
+    },
+    {
+      "name": "test_Bounce11",
+      "lines": [118, 149],
+      "steps": [
+        {"give": {"ref": "rapidAugmenter"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ephemerate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alpine Watchdog", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemerate", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"player": "Alice", "choose": "Whenever another creature you control enters"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "rapidAugmenter"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "rapidAugmenter"}, "with": "Alpine Watchdog"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Memnite", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {"expectStats": {"ref": "rapidAugmenter"}, "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "3 + 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "rapidAugmenter"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Alpine Watchdog", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 2"}}
+      ],
+      "skip": "Missing card definition: Ephemerate"
+    }
+  ],
+  "base": "public class RapidAugmenterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "rapidAugmenter",
+      "type": "String",
+      "value": "Rapid Augmenter",
+      "declaration": "private static final String rapidAugmenter = \"Rapid Augmenter\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

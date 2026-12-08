@@ -1,0 +1,221 @@
+{
+  "class": "org.mage.test.cards.single.msc.LadyLokiAgentOfChaosTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/LadyLokiAgentOfChaosTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Instant_LowerManaValue_CastFree",
+      "lines": [31, 54],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Mountain", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "giant"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_Sorcery_HigherManaValue_DeclineCast",
+      "lines": [56, 78],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "divination"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "divination"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "divination"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "memnite"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_ManaValueOfSpellWithX",
+      "lines": [80, 100],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "blaze"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "blaze"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "blaze"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_SameManaValue_NoDamage",
+      "lines": [102, 123],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_VillainCreatureSpell_AfterNonVillainCreature",
+      "lines": [125, 151],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "assailant"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bears"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "assailant"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "assailant"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "assailant"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_SecondSpellEachTurn_NoTrigger",
+      "lines": [153, 178],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 3"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_FirstSpellCastBeforeLokiEntered_NoTrigger",
+      "lines": [180, 203],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "loki"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "loki"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 2},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    },
+    {
+      "name": "test_NoNonlandCard_NoDamage",
+      "lines": [205, 224],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "loki"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Mountain", "equals": 2},
+        {"expectCount": "library", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding loki"
+    }
+  ],
+  "base": "public class LadyLokiAgentOfChaosTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "loki",
+      "type": "String",
+      "value": "Lady Loki, Agent of Chaos",
+      "declaration": "private static final String loki = \"Lady Loki, Agent of Chaos\";"
+    },
+    {"lines": [23, 23], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [24, 24],
+      "name": "divination",
+      "type": "String",
+      "value": "Divination",
+      "declaration": "private static final String divination = \"Divination\";"
+    },
+    {"lines": [25, 25], "name": "blaze", "type": "String", "value": "Blaze", "declaration": "private static final String blaze = \"Blaze\";"},
+    {
+      "lines": [26, 26],
+      "name": "assailant",
+      "type": "String",
+      "value": "Armed Assailant",
+      "declaration": "private static final String assailant = \"Armed Assailant\";"
+    },
+    {"lines": [27, 27], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [28, 28], "name": "giant", "type": "String", "value": "Hill Giant", "declaration": "private static final String giant = \"Hill Giant\";"},
+    {"lines": [29, 29], "name": "memnite", "type": "String", "value": "Memnite", "declaration": "private static final String memnite = \"Memnite\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

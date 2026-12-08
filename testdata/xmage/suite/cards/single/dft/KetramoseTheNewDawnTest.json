@@ -1,0 +1,86 @@
+{
+  "class": "org.mage.test.cards.single.dft.KetramoseTheNewDawnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dft/KetramoseTheNewDawnTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExile",
+      "lines": [25, 61],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ketramose"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "relic"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ephemerate"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 10},
+        {"give": "Forest", "to": "Bob", "in": "graveyard", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target player"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "chooseTarget": "Forest"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "exile single - after", "arguments": [{"player": "Alice"}, {"expression": "20 - 1"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, Exile {this}"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "exile on cost - ability + trigger on stack", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLife",
+          "label": "exile on cost - after trigger",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "20 - 1 - 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLife",
+          "label": "exile on resolve - after trigger",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "20 - 1 - 1 - 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ephemerate"}, "options": [{"ref": "ketramose"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkLife",
+          "label": "exile itself - must trigger",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "20 - 1 - 1 - 1 - 1"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding ketramose"
+    }
+  ],
+  "base": "public class KetramoseTheNewDawnTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "ketramose",
+      "type": "String",
+      "value": "Ketramose, the New Dawn",
+      "declaration": "private final String ketramose = \"Ketramose, the New Dawn\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "relic",
+      "type": "String",
+      "value": "Relic of Progenitus",
+      "declaration": "private final String relic = \"Relic of Progenitus\";"
+    },
+    {"lines": [23, 23], "name": "ephemerate", "type": "String", "value": "Ephemerate", "declaration": "private final String ephemerate = \"Ephemerate\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

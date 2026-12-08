@@ -1,0 +1,64 @@
+{
+  "class": "org.mage.test.cards.single.khm.FireGiantsFuryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/khm/FireGiantsFuryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CombatDamage_MayPlayUntilEndOfYourNextTurn",
+      "lines": [13, 39],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Fire Giant's Fury", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1"}},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fire Giant's Fury", "target": "Hill Giant"},
+        {"turn": 1, "player": "Alice", "attackWith": "Hill Giant"},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "opponent turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "end of your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}},
+        {"expectCount": "exile", "player": "Alice", "equals": 5}
+      ],
+      "skip": "Missing card definition: Fire Giant's Fury"
+    }
+  ],
+  "base": "public class FireGiantsFuryTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

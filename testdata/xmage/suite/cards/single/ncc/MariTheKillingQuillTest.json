@@ -1,0 +1,85 @@
+{
+  "class": "org.mage.test.cards.single.ncc.MariTheKillingQuillTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/MariTheKillingQuillTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExiledWithCounter",
+      "lines": [33, 53],
+      "steps": [
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "mari"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "automation"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sliver"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "sliver"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "automation"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automation"}, "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "sliver"}, "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": [{"ref": "sliver"}, {"expression": "CounterType.HIT"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding lightningBolt"
+    },
+    {
+      "name": "testDrawAndTreasure",
+      "lines": [59, 81],
+      "steps": [
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mari"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "automation"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sliver"}, "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "sliver"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "automation"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "sliver"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 2},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "sliver"}, "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": [{"ref": "sliver"}, {"expression": "CounterType.HIT"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding lightningBolt"
+    }
+  ],
+  "base": "public class MariTheKillingQuillTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "mari",
+      "type": "String",
+      "value": "Mari, the Killing Quill",
+      "declaration": "private static final String mari = \"Mari, the Killing Quill\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "lightningBolt",
+      "type": "String",
+      "value": "Lightning Bolt",
+      "declaration": "private static final String lightningBolt = \"Lightning Bolt\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "sliver",
+      "type": "String",
+      "value": "Metallic Sliver",
+      "declaration": "private static final String sliver = \"Metallic Sliver\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "automation",
+      "type": "String",
+      "value": "Universal Automaton",
+      "declaration": "private static final String automation = \"Universal Automaton\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

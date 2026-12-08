@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.single.fut.DaybreakCoronetTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fut/DaybreakCoronetTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCanBeCastIfEnchantedByAura",
+      "lines": [35, 51],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Holy Strength", "to": "Alice", "in": "hand"},
+        {"give": "Daybreak Coronet", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Holy Strength", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daybreak Coronet", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daybreak Coronet", "equals": 1}
+      ]
+    },
+    {
+      "name": "testTargetGetsIllegal",
+      "lines": [58, 81],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Holy Strength", "to": "Alice", "in": "hand"},
+        {"give": "Daybreak Coronet", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Demystify", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Holy Strength", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daybreak Coronet", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Demystify", "target": "Holy Strength"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Holy Strength", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Demystify", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daybreak Coronet", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Daybreak Coronet", "equals": 1}
+      ]
+    }
+  ],
+  "base": "public class DaybreakCoronetTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

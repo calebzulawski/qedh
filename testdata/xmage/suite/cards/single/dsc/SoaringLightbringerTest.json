@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.single.dsc.SoaringLightbringerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dsc/SoaringLightbringerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttacksDoubled",
+      "lines": [14, 29],
+      "steps": [
+        {"give": "Soaring Lightbringer", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Soaring Lightbringer", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Glimmer Token", true, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 1 - 1"}}
+      ],
+      "skip": "Missing card definition: Soaring Lightbringer"
+    },
+    {
+      "name": "test_AttacksTwo",
+      "lines": [31, 48],
+      "steps": [
+        {"give": "Soaring Lightbringer", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Soaring Lightbringer", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite", "defender": {"player": "Dana"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Glimmer Token", true, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 1"}},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 1 - 1"}}
+      ],
+      "skip": "Missing card definition: Soaring Lightbringer"
+    },
+    {
+      "name": "test_AttacksPlaneswalker",
+      "lines": [50, 66],
+      "steps": [
+        {"give": "Soaring Lightbringer", "to": "Dana", "in": "battlefield"},
+        {"give": "Memnite", "to": "Dana", "in": "battlefield"},
+        {"give": "Nissa Revane", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nissa Revane"},
+        {"turn": 2, "player": "Dana", "attackWith": "Memnite", "defender": "Nissa Revane"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Glimmer Token", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": ["Nissa Revane", {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: Soaring Lightbringer"
+    },
+    {
+      "name": "test_AttacksEnters",
+      "lines": [68, 85],
+      "steps": [
+        {"give": "Soaring Lightbringer", "to": "Alice", "in": "battlefield"},
+        {"give": "Falconer Adept", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Falconer Adept", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "chooseTarget": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Glimmer Token", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Bird Token", true, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 1"}},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Soaring Lightbringer"
+    }
+  ],
+  "base": "public class SoaringLightbringerTest extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

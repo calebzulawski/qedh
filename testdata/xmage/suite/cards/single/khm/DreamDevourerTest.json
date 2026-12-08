@@ -1,0 +1,490 @@
+{
+  "class": "org.mage.test.cards.single.khm.DreamDevourerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/khm/DreamDevourerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_GainAndReduce",
+      "lines": [15, 63],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "normal cast", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "foretell exile", "arguments": [{"player": "Alice"}, "Foretell", true]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "no boost", "arguments": [{"player": "Alice"}, "Dream Devourer", 0, 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after normal cast", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after normal cast", "arguments": [{"player": "Alice"}, "Grizzly Bears", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "after normal cast - no boost", "arguments": [{"player": "Alice"}, "Dream Devourer", 0, 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Fore"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after foretell", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after foretell", "arguments": [{"player": "Alice"}, "Grizzly Bears", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "after foretell - boosted",
+          "arguments": [
+            {"player": "Alice"},
+            "Dream Devourer",
+            {"expression": "0 + 2"},
+            {"expression": "3 + 0"}
+          ]
+        },
+        {"turn": 2, "at": "first main", "check": "checkPT", "label": "turn 2 - boosted end", "arguments": [{"player": "Alice"}, "Dream Devourer", 0, 3]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [3]},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "Foretell {G}"},
+        {"turn": 3, "at": "second main", "waitForStack": true},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Grizzly Bears", 2]},
+        {"turn": 3, "at": "second main", "check": "checkExileCount", "label": "after foretell  cast", "arguments": [{"player": "Alice"}, "Grizzly Bears", 0]},
+        {"turn": 3, "at": "second main", "check": "checkPT", "label": "after foretell cast - no boost", "arguments": [{"player": "Alice"}, "Dream Devourer", 0, 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "testSplitCard",
+      "lines": [65, 91],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Discovery // Dispersal", "to": "Alice", "in": "hand", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "normal cast left side",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Discovery",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "normal cast right side",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Dispersal",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "foretell exile", "arguments": [{"player": "Alice"}, "Foretell", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after foretell", "arguments": [{"player": "Alice"}, "Discovery // Dispersal", 2]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "foretell cast left side",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {U/B}",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "foretell cast right side",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {1}{U}{B}",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {U/B}"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {1}{U}{B}"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after foretell cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Discovery // Dispersal",
+            0
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "testMDFCLand",
+      "lines": [93, 124],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "normal cast left side",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "play land right side",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "foretell exile", "arguments": [{"player": "Alice"}, "Foretell", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after foretell", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "foretell cast left side",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {3}{R}",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "play foretold land",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            false
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "Foretell {3}{R}"},
+        {"turn": 3, "at": "second main", "waitForStack": true},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 3, "at": "second main", "check": "checkExileCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akoum Warrior", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "testMDFCNonland",
+      "lines": [126, 156],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "City of Brass", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Jorn, God of Winter", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "normal cast left side", "arguments": [{"player": "Alice"}, "Cast Jorn", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "normal cast right side",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Kaldring",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "foretell exile", "arguments": [{"player": "Alice"}, "Foretell", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after foretell", "arguments": [{"player": "Alice"}, "Jorn, God of Winter", 2]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {G}"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {U}{B}"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after foretell cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Jorn, God of Winter",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after foretell cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Kaldring, the Rimestaff",
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkExileCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Jorn, God of Winter", 0]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jorn, God of Winter", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kaldring, the Rimestaff", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "testAdventureCard",
+      "lines": [158, 202],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lonesome Unicorn", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "creature cast", "arguments": [{"player": "Alice"}, "Cast Lone", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "adventure cast", "arguments": [{"player": "Alice"}, "Cast Rider", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "foretell exile", "arguments": [{"player": "Alice"}, "Foretell", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after foretell", "arguments": [{"player": "Alice"}, "Lonesome Unicorn", 2]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "foretell creature cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {2}{W}",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "foretell adventure cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {W}",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "creature cast", "arguments": [{"player": "Alice"}, "Cast Lone", false]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {W}"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "creature cast after foretell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lone",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "Foretell {2}{W}"},
+        {"turn": 3, "at": "second main", "waitForStack": true},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Lonesome Unicorn", 1]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Knight Token", 1]},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "Cast Lonesome Unicorn"},
+        {"turn": 5, "at": "first main", "waitForStack": true},
+        {"turn": 5, "at": "first main", "check": "checkPermanentCount", "label": "after adventure cast", "arguments": [{"player": "Alice"}, "Lonesome Unicorn", 2]},
+        {"turn": 5, "at": "second main", "check": "checkExileCount", "label": "after foretell cast", "arguments": [{"player": "Alice"}, "Lonesome Unicorn", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lonesome Unicorn", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Knight Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_XSpell_StonecoilSerpent_ForetellReducesX",
+      "lines": [204, 228],
+      "steps": [
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Stonecoil Serpent", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}"},
+        {"player": "Alice", "choose": "X=3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stonecoil Serpent", "equals": 1},
+        {"expectStats": "Stonecoil Serpent", "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Stonecoil Serpent", {"expression": "CounterType.P1P1"}, 3]},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 1]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_XSpell_StonecoilSerpent_FreeForX2",
+      "lines": [230, 254],
+      "steps": [
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Stonecoil Serpent", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stonecoil Serpent", "equals": 1},
+        {"expectStats": "Stonecoil Serpent", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Stonecoil Serpent", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 0]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_XSpell_Blaze_WithTaxThalia",
+      "lines": [256, 282],
+      "steps": [
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Blaze", "to": "Alice", "in": "hand"},
+        {"give": "Thalia, Guardian of Thraben", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{R}", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "X=1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blaze", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_DoubleXSpell_ChaliceOfTheVoid_ForetellReducesX",
+      "lines": [284, 310],
+      "steps": [
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chalice of the Void", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{X}"},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{X}"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chalice of the Void", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 2]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_MinXOneSpell_MindGrind_ForetellReducesX",
+      "lines": [312, 343],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mind Grind", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "foretold Mind Grind playable with {U}{B}",
+          "arguments": [
+            {"player": "Alice"},
+            "Foretell {X}{U}{B}",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{U}{B}"},
+        {"player": "Alice", "choose": "X=2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mind Grind", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Forest", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 1]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_MDFCWithX_ShatterskullSmashing_ForetellReducesX",
+      "lines": [345, 371],
+      "steps": [
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Shatterskull Smashing", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{R}{R}"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "assignTo": "Grizzly Bears", "amount": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shatterskull Smashing", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    },
+    {
+      "name": "test_SplitCardWithX_ExpansionExplosion_ForetellReducesX",
+      "lines": [373, 401],
+      "steps": [
+        {"give": "Dream Devourer", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Expansion // Explosion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Foretell"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Foretell {X}{U}{U}{R}{R}"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Expansion // Explosion", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Dream Devourer"
+    }
+  ],
+  "base": "public class DreamDevourerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

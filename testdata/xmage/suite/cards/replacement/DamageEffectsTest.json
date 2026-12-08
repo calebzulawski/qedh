@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.replacement.DamageEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/DamageEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDamageIsDoubledWithLifelink",
+      "lines": [19, 50],
+      "steps": [
+        {"give": "Ob Nixilis, the Fallen", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "hand"},
+        {"give": "Wurmcoil Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "Gratuitous Violence", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "playLand": "Mountain"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Ob Nixilis, the Fallen"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Ob Nixilis, the Fallen", "with": "Wurmcoil Engine"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ob Nixilis, the Fallen", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wurmcoil Engine", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Wurm Token", "equals": 2},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 29}
+      ],
+      "skip": "Missing card definition: Ob Nixilis, the Fallen"
+    },
+    {
+      "name": "testDamageToPlayer",
+      "lines": [52, 70],
+      "steps": [
+        {"give": "Wurmcoil Engine", "to": "Alice", "in": "battlefield"},
+        {"give": "Gratuitous Violence", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "Wurmcoil Engine"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wurmcoil Engine", "equals": 1},
+        {"expectLife": "Bob", "equals": 8},
+        {"expectLife": "Alice", "equals": 32}
+      ],
+      "skip": "Missing card definition: Gratuitous Violence"
+    }
+  ],
+  "base": "public class DamageEffectsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

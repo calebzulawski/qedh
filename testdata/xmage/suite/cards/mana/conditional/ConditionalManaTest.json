@@ -1,0 +1,342 @@
+{
+  "class": "org.mage.test.cards.mana.conditional.ConditionalManaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/conditional/ConditionalManaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalUse",
+      "lines": [21, 41],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Pillar of the Paruns", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Heroes' Reunion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Heroes' Reunion", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Green"},
+        {"player": "Alice", "choose": "White"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Heroes' Reunion", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Heroes' Reunion", "equals": 0},
+        {"expectLife": "Alice", "equals": 27}
+      ],
+      "skip": "Missing card definition: Pillar of the Paruns"
+    },
+    {
+      "name": "testWorkingWithReflectingPool",
+      "lines": [57, 70],
+      "steps": [
+        {"give": "Cavern of Souls", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cavern of Souls"
+    },
+    {
+      "name": "testWorkingWithReflectingPool2",
+      "lines": [72, 92],
+      "steps": [
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Sliver Hive", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add one mana of any type"},
+        {"player": "Alice", "choose": "White"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Reflecting Pool"
+    },
+    {
+      "name": "testRosheenMeandererUsingAbility",
+      "lines": [98, 132],
+      "steps": [
+        {"give": "Snapping Drake", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Rosheen Meanderer", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Candelabra of Tawnos", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"strictChoices": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Snapping Drake", "waitForResolution": true},
+        {"turn": 2, "at": "second main", "player": "Bob", "activateManaAbility": "{T}: Add {C}{C}{C}{C}"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "{X}, {T}: Untap"},
+        {"player": "Bob", "choose": "X=4"},
+        {"player": "Bob", "chooseTarget": "Island"},
+        {"player": "Bob", "chooseTarget": "Island"},
+        {"player": "Bob", "chooseTarget": "Island"},
+        {"player": "Bob", "chooseTarget": "Island"},
+        {"turn": 2, "at": "second main", "waitForStack": true},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Snapping Drake"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Rosheen Meanderer", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Candelabra of Tawnos", true, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Snapping Drake", "equals": 2}
+      ],
+      "skip": "Missing card definition: Snapping Drake"
+    },
+    {
+      "name": "testPayColorlessWithConditionalMana",
+      "lines": [141, 159],
+      "steps": [
+        {"give": "Shrine of the Forsaken Gods", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Kozilek, the Great Distortion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}{C}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kozilek, the Great Distortion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kozilek, the Great Distortion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Shrine of the Forsaken Gods"
+    },
+    {
+      "name": "CultivatorDroneColorlessSpell",
+      "lines": [161, 178],
+      "steps": [
+        {"give": "Cultivator Drone", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spatial Contortion", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spatial Contortion", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Spatial Contortion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cultivator Drone"
+    },
+    {
+      "name": "CultivatorDroneColorlessAbility",
+      "lines": [180, 198],
+      "steps": [
+        {"give": "Cultivator Drone", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Endbringer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{C}{C},"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cultivator Drone"
+    },
+    {
+      "name": "CultivatorDroneColorlessCost",
+      "lines": [200, 219],
+      "steps": [
+        {"give": "Cultivator Drone", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Gravity Negator", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Gravity Negator"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": "Gravity Negator", "equals": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Cultivator Drone",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Cultivator Drone"
+    },
+    {
+      "name": "EmpoweredAutogeneratorAddsCountWithMana",
+      "lines": [221, 241],
+      "steps": [
+        {"give": "Empowered Autogenerator", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Put a charge counter"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Empowered Autogenerator", {"expression": "CounterType.CHARGE"}, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Empowered Autogenerator"
+    },
+    {
+      "name": "EmpoweredAutogeneratorAddsDoubleCountersWithDoubleSeason",
+      "lines": [243, 267],
+      "steps": [
+        {"give": "Empowered Autogenerator", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Put a charge counter"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Empowered Autogenerator", {"expression": "CounterType.CHARGE"}, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Empowered Autogenerator"
+    },
+    {
+      "name": "EmpoweredAutogeneratorAddsDoubleCountersWithDoubleSeason_AutoPay",
+      "lines": [269, 293],
+      "steps": [
+        {"give": "Empowered Autogenerator", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Doubling Season", "to": "Alice", "in": "battlefield", "count": 1},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Empowered Autogenerator", {"expression": "CounterType.CHARGE"}, 2]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Empowered Autogenerator"
+    },
+    {
+      "name": "DictateOfKarametra_ManualPay",
+      "lines": [295, 314],
+      "steps": [
+        {"give": "Dictate of Karametra", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Precision Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "mana", "arguments": [{"player": "Alice"}, "R", 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Precision Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Dictate of Karametra"
+    },
+    {
+      "name": "DictateOfKarametra_AutoPay",
+      "lines": [338, 357],
+      "steps": [
+        {"give": "Dictate of Karametra", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Precision Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"call": "showAvailableAbilities", "arguments": ["abils", 1, "first main", {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Precision Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Dictate of Karametra"
+    },
+    {
+      "name": "testTwoConditionalMana",
+      "lines": [359, 390],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Titans' Nest", "to": "Alice", "in": "battlefield"},
+        {"give": "Rosheen Meanderer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Titans' Nest", "equals": 1},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 4, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{R}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{C}{C}{C}{R}[{TitansNestManaCondition}]", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{C}{C}{C}{C}{R}[{XCostManaCondition}]", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{C}{C}{C}{C}{C}{C}{C}{R}[{XCostManaCondition}{TitansNestManaCondition}]", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Titans' Nest"
+    },
+    {
+      "name": "testConditionalManaSoftCounter",
+      "lines": [392, 410],
+      "steps": [
+        {"give": "Fallaji Excavation", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Gigantosaurus", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mana Leak", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fallaji Excavation"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Gigantosaurus"},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": "Mana Leak", "target": "Gigantosaurus"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gigantosaurus", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Powerstone Token", true, 3]}
+      ],
+      "skip": "Missing card definition: Fallaji Excavation"
+    },
+    {
+      "name": "testConditionalManaCantSoftCounter",
+      "lines": [411, 429],
+      "steps": [
+        {"give": "Jaya Ballard", "to": "Alice", "in": "battlefield"},
+        {"give": "Gigantosaurus", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mana Leak", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Add"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gigantosaurus"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Mana Leak", "target": "Gigantosaurus"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gigantosaurus", "equals": 0}
+      ],
+      "skip": "Missing card definition: Jaya Ballard"
+    },
+    {
+      "name": "testJeganthaYes",
+      "lines": [462, 476],
+      "steps": [
+        {"give": "Jegantha, the Wellspring", "to": "Alice", "in": "battlefield"},
+        {"give": "Lost Auramancers", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lost Auramancers"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lost Auramancers", "equals": 1}
+      ],
+      "skip": "Missing card definition: Jegantha, the Wellspring"
+    },
+    {
+      "name": "testJeganthaYes2",
+      "lines": [478, 491],
+      "steps": [
+        {"give": "Jegantha, the Wellspring", "to": "Alice", "in": "battlefield"},
+        {"give": "Honden of Infinite Rage", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Honden of Infinite Rage"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Honden of Infinite Rage", "equals": 1}
+      ],
+      "skip": "Missing card definition: Jegantha, the Wellspring"
+    }
+  ],
+  "base": "public class ConditionalManaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.utils.ManaOptionsTestUtils.assertManaOptions;"]
+}

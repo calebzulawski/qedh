@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.dtk.CommuneWithLavaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dtk/CommuneWithLavaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MayPlayUntilEndOfYourNextTurn",
+      "lines": [13, 36],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Commune with Lava", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 1"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Commune with Lava"},
+        {"player": "Alice", "choose": "X=1"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "this turn", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", true]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "opponent turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "end of your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Commune with Lava"
+    }
+  ],
+  "base": "public class CommuneWithLavaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

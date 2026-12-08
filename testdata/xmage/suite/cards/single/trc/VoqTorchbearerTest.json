@@ -1,0 +1,112 @@
+{
+  "class": "org.mage.test.cards.single.trc.VoqTorchbearerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/VoqTorchbearerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyCreatureCardInGraveyard",
+      "lines": [15, 40],
+      "steps": [
+        {"give": "Voq, Torchbearer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Voq, Torchbearer"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Voq, Torchbearer", "equals": 0},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.KLINGON"}]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.SPY"}]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "new MenaceAbility()"}, true]}
+      ],
+      "skip": "Missing card definition: Voq, Torchbearer"
+    },
+    {
+      "name": "test_DontCopy",
+      "lines": [42, 60],
+      "steps": [
+        {"give": "Voq, Torchbearer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Voq, Torchbearer"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Voq, Torchbearer", "controller": "Alice", "power": 4, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Voq, Torchbearer"
+    },
+    {
+      "name": "test_CopiedEntersAbilityWorks",
+      "lines": [62, 83],
+      "steps": [
+        {"give": "Voq, Torchbearer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Elvish Visionary", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Voq, Torchbearer"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Elvish Visionary"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Visionary", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Voq, Torchbearer"
+    },
+    {
+      "name": "test_CopyDoubleFacedCard",
+      "lines": [85, 105],
+      "steps": [
+        {"give": "Voq, Torchbearer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Delver of Secrets", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Voq, Torchbearer"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Delver of Secrets"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Delver of Secrets", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.WIZARD"}]},
+        {"assert": "assertSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.KLINGON"}]}
+      ],
+      "skip": "Missing card definition: Voq, Torchbearer"
+    },
+    {
+      "name": "test_Blink_NewObjectChoosesAgain",
+      "lines": [107, 133],
+      "steps": [
+        {"give": "Voq, Torchbearer", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Voq, Torchbearer"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Voq, Torchbearer", "controller": "Alice", "power": 4, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Voq, Torchbearer"
+    }
+  ],
+  "base": "public class VoqTorchbearerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.cards.single.thb.WhirlwindDenialTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/thb/WhirlwindDenialTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWhirlwindPayAllCosts",
+      "lines": [38, 41],
+      "steps": [
+        {"call": "baseWhirlwindTest", "arguments": [true, true]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testWhirlwindPayTrigger",
+      "lines": [43, 46],
+      "steps": [
+        {"call": "baseWhirlwindTest", "arguments": [true, false]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testWhirlwindPaySpell",
+      "lines": [48, 51],
+      "steps": [
+        {"call": "baseWhirlwindTest", "arguments": [false, true]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testWhirlwindPayNone",
+      "lines": [53, 56],
+      "steps": [
+        {"call": "baseWhirlwindTest", "arguments": [false, false]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class WhirlwindDenialTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "denial",
+      "type": "String",
+      "value": "Whirlwind Denial",
+      "declaration": "private static final String denial = \"Whirlwind Denial\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "guttersnipe",
+      "type": "String",
+      "value": "Guttersnipe",
+      "declaration": "private static final String guttersnipe = \"Guttersnipe\";"
+    },
+    {"lines": [16, 16], "name": "tithe", "type": "String", "value": "Blood Tithe", "declaration": "private static final String tithe = \"Blood Tithe\";"},
+    {
+      "helper": "private void baseWhirlwindTest(boolean payTrigger, boolean paySpell)",
+      "lines": [18, 36],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": {"expression": "3+4+4"}},
+        {"give": {"ref": "guttersnipe"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "tithe"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": {"ref": "denial"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "tithe"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "denial"}},
+        {"player": "Alice", "choose": {"ref": "payTrigger"}},
+        {"player": "Alice", "choose": {"ref": "paySpell"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - (payTrigger ? 2 : 0) - (paySpell ? 3 : 0)"}}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

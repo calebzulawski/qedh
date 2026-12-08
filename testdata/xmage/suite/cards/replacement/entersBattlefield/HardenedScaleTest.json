@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.replacement.entersBattlefield.HardenedScaleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/entersBattlefield/HardenedScaleTest.java"
+  },
+  "tests": [
+    {
+      "name": "hangarBackHardenedScalesMetallicMimicTest",
+      "lines": [19, 65],
+      "steps": [
+        {"let": "hWalker", "type": "String", "value": "Hangarback Walker"},
+        {"let": "hScales", "type": "String", "value": "Hardened Scales"},
+        {"let": "mMimic", "type": "String", "value": "Metallic Mimic"},
+        {"give": {"ref": "hScales"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mMimic"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "hWalker"}, "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mMimic"}, "waitForResolution": true},
+        {"player": "Alice", "choose": "Construct"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hWalker"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mMimic"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hWalker"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "hWalker"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectStats": {"ref": "hWalker"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testWithVigorMortis",
+      "lines": [67, 115],
+      "steps": [
+        {"let": "vMortis", "type": "String", "value": "Vigor Mortis"},
+        {"let": "hScales", "type": "String", "value": "Hardened Scales"},
+        {"let": "mMimic", "type": "String", "value": "Metallic Mimic"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "hScales"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mMimic"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "vMortis"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mMimic"}},
+        {"player": "Alice", "choose": "Cat"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "vMortis"}, "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mMimic"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Silvercoat Lion", {"expression": "CounterType.P1P1"}, 3]},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "vMortis"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding hScales"
+    }
+  ],
+  "base": "public class HardenedScaleTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

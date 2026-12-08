@@ -1,0 +1,129 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ChangelingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ChangelingTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainingChangeling",
+      "lines": [49, 80],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Prophet of Kruphix", "to": "Alice", "in": "hand"},
+        {"give": "Amoeboid Changeling", "to": "Alice", "in": "battlefield"},
+        {"give": "Hibernation Sliver", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Prophet of Kruphix"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}: Target creature gains", "options": ["Prophet of Kruphix"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Amoeboid Changeling", "equals": true},
+        {"let": "prophet", "type": "Permanent", "value": {"permanent": "Prophet of Kruphix", "controllerId": {"player": "Alice"}}},
+        {"let": "abilityFound", "type": "boolean", "value": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Ability ability : prophet.getAbilities())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (ability.getRule().startsWith(\"Pay 2 life\"))",
+                    {"do": [{"upstream": "assignment_expression", "source": "abilityFound = true"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "expect": {"ref": "abilityFound"},
+          "equals": true,
+          "message": "Prophet of Kruphix has to have the 'Pay 2 life: Return this permanent to its owner's hand.' ability, but has not."
+        }
+      ],
+      "skip": "Missing card definition: Prophet of Kruphix"
+    },
+    {
+      "name": "kasetoOrochiArchmageSnakeTest",
+      "lines": [88, 126],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Kaseto, Orochi Archmage", "to": "Alice", "in": "battlefield"},
+        {"give": "Chameleon Colossus", "to": "Alice", "in": "battlefield"},
+        {"give": "Nessian Asp", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{G}{U}: Target creature can't be blocked this turn. If that creature is a Snake, it gets +2/+2 until end of turn",
+          "options": ["Chameleon Colossus"]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{G}{U}: Target creature can't be blocked this turn. If that creature is a Snake, it gets +2/+2 until end of turn",
+          "options": ["Nessian Asp"]
+        },
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Nessian Asp", "controller": "Alice", "power": 6, "toughness": 7},
+        {"expectStats": "Chameleon Colossus", "controller": "Alice", "power": 6, "toughness": 6}
+      ],
+      "skip": "Missing card definition: Kaseto, Orochi Archmage"
+    },
+    {
+      "name": "testLoseAllCreatureTypes",
+      "lines": [128, 144],
+      "steps": [
+        {"give": "Game-Trail Changeling", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Chieftain", "to": "Alice", "in": "battlefield"},
+        {"give": "Nameless Inversion", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nameless Inversion", "target": "Game-Trail Changeling"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Game-Trail Changeling", "controller": "Alice", "power": 7, "toughness": 1},
+        {"assert": "assertNotSubtype", "arguments": ["Game-Trail Changeling", {"expression": "SubType.SHAPESHIFTER"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Game-Trail Changeling",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        },
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Game-Trail Changeling", {"expression": "new ChangelingAbility()"}, true]}
+      ],
+      "skip": "Missing card definition: Game-Trail Changeling"
+    },
+    {
+      "name": "testLoseAbilities",
+      "lines": [146, 164],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Game-Trail Changeling", "to": "Bob", "in": "battlefield"},
+        {"give": "Merfolk Trickster", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Merfolk Trickster"},
+        {"player": "Alice", "chooseTarget": "Game-Trail Changeling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Game-Trail Changeling", "equals": true},
+        {"assert": "assertSubtype", "arguments": ["Game-Trail Changeling", {"expression": "SubType.GOBLIN"}]},
+        {"assert": "assertSubtype", "arguments": ["Game-Trail Changeling", {"expression": "SubType.ELF"}]},
+        {"assert": "assertSubtype", "arguments": ["Game-Trail Changeling", {"expression": "SubType.SHAPESHIFTER"}]},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Game-Trail Changeling", {"expression": "new ChangelingAbility()"}, false]}
+      ],
+      "skip": "Missing card definition: Game-Trail Changeling"
+    }
+  ],
+  "base": "public class ChangelingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

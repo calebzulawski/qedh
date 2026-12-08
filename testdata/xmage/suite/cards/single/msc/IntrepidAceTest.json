@@ -1,0 +1,78 @@
+{
+  "class": "org.mage.test.cards.single.msc.IntrepidAceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/IntrepidAceTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Attacking",
+      "lines": [10, 26],
+      "steps": [
+        {"give": "Intrepid Ace", "to": "Alice", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "before combat",
+          "arguments": [
+            {"player": "Alice"},
+            "Intrepid Ace",
+            {"expression": "2 + 2"},
+            1
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Intrepid Ace"},
+        {"turn": 1, "at": "declare blockers", "check": "checkPT", "label": "attacking", "arguments": [{"player": "Alice"}, "Intrepid Ace", 2, 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "after combat",
+          "arguments": [
+            {"player": "Alice"},
+            "Intrepid Ace",
+            {"expression": "2 + 2"},
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Intrepid Ace"
+    },
+    {
+      "name": "test_Blocking",
+      "lines": [28, 45],
+      "steps": [
+        {"give": "Intrepid Ace", "to": "Alice", "in": "battlefield"},
+        {"give": "Phyrexian Walker", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Phyrexian Walker"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Phyrexian Walker", "with": "Intrepid Ace"},
+        {"turn": 2, "at": "declare blockers", "check": "checkPT", "label": "blocking", "arguments": [{"player": "Alice"}, "Intrepid Ace", 2, 1]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "after combat",
+          "arguments": [
+            {"player": "Alice"},
+            "Intrepid Ace",
+            {"expression": "2 + 2"},
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Phyrexian Walker", 2]}
+      ],
+      "skip": "Missing card definition: Intrepid Ace"
+    }
+  ],
+  "base": "public class IntrepidAceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,235 @@
+{
+  "class": "org.mage.test.cards.single.trc.AssimilationAssessorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/AssimilationAssessorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EntersExilesOpponentsGraveyard_AttackAssimilatesSingleExiledCreature",
+      "lines": [16, 55],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"give": "Sol Ring", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkGraveyardCount",
+          "label": "opponent's graveyard exiled",
+          "arguments": [
+            {"player": "Bob"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkExileCount", "label": "Grizzly Bears exiled", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkExileCount", "label": "Sol Ring exiled", "arguments": [{"player": "Bob"}, "Sol Ring", 1]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkGraveyardCount",
+          "label": "own graveyard untouched",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            1
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    },
+    {
+      "name": "test_AttackWithMultipleExiledCreatures_ChooseOnePerAttack",
+      "lines": [57, 98],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"give": "Hill Giant", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "Hill Giant assimilated on turn 3",
+          "arguments": [
+            {"player": "Alice"},
+            "Hill Giant",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "Grizzly Bears still exiled on turn 3",
+          "arguments": [
+            {"player": "Bob"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {"turn": 5, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"assert": "assertType", "arguments": ["Hill Giant", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Hill Giant", {"expression": "SubType.BORG"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Hill Giant", {"expression": "SubType.GIANT"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Hill Giant", "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    },
+    {
+      "name": "test_AttackWithOnlyNoncreatureCardsExiled_DoesNothing",
+      "lines": [100, 124],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Sol Ring", "to": "Bob", "in": "graveyard"},
+        {"give": "Island", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Sol Ring", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Island", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sol Ring", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    },
+    {
+      "name": "test_AttackDoesNotAssimilateCreatureExiledByAnotherCard",
+      "lines": [126, 150],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"call": "addCustomEffect_TargetExile", "arguments": [{"player": "Alice"}]},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target exile", "options": ["Hill Giant"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 0}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    },
+    {
+      "name": "test_BlinkBeforeAttack_DoesNotAssimilatePreviouslyExiledCreature",
+      "lines": [152, 179],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target blink", "options": ["Assimilation Assessor"]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    },
+    {
+      "name": "test_DestroyedInResponseToAttackTrigger_StillAssimilatesExiledCreature",
+      "lines": [181, 210],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare attackers", "player": "Bob", "activate": "target destroy", "options": ["Assimilation Assessor"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Assimilation Assessor", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Assimilation Assessor", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    },
+    {
+      "name": "test_AssimilatesDoubleFacedCreatureExiledWithIt_DelverOfSecrets",
+      "lines": [212, 240],
+      "steps": [
+        {"give": "Assimilation Assessor", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Delver of Secrets", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Assimilation Assessor"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Assimilation Assessor", "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Delver of Secrets", "equals": 1},
+        {"assert": "assertType", "arguments": ["Delver of Secrets", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Delver of Secrets", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Delver of Secrets", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Delver of Secrets", "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "1 + 1"}},
+        {"assert": "assertNotSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.WIZARD"}]}
+      ],
+      "skip": "Missing card definition: Assimilation Assessor"
+    }
+  ],
+  "base": "public class AssimilationAssessorTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

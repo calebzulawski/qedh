@@ -1,0 +1,212 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.FightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/FightTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleFight",
+      "lines": [44, 63],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "preyUpon"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "sunhomeEnforcer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mammothSpider"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "preyUpon"}},
+        {"player": "Alice", "chooseTarget": {"ref": "sunhomeEnforcer"}},
+        {"player": "Alice", "chooseTarget": {"ref": "mammothSpider"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "sunhomeEnforcer"}, 3]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "mammothSpider"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding preyUpon"
+    },
+    {
+      "name": "testPumpFight",
+      "lines": [65, 84],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "savageSwipe"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "sunhomeEnforcer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "caravanHurda"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "savageSwipe"}},
+        {"player": "Alice", "chooseTarget": {"ref": "sunhomeEnforcer"}},
+        {"player": "Alice", "chooseTarget": {"ref": "caravanHurda"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 21},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "sunhomeEnforcer"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "caravanHurda"}, 4]}
+      ],
+      "skip": "Requires the scripted card binding savageSwipe"
+    },
+    {
+      "name": "testCounterFight",
+      "lines": [86, 105],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "huntTheWeak"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "warriorAngel"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "caravanHurda"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "huntTheWeak"}},
+        {"player": "Alice", "chooseTarget": {"ref": "warriorAngel"}},
+        {"player": "Alice", "chooseTarget": {"ref": "caravanHurda"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 21},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "warriorAngel"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "caravanHurda"}, 4]}
+      ],
+      "skip": "Requires the scripted card binding huntTheWeak"
+    },
+    {
+      "name": "testFightTwoTargets",
+      "lines": [107, 124],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "rivalsDuel"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mammothSpider"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "caravanHurda"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rivalsDuel"}, "options": [{"expression": "mammothSpider+\"^\"+caravanHurda"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "mammothSpider"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "caravanHurda"}, 3]}
+      ],
+      "skip": "Requires the scripted card binding rivalsDuel"
+    },
+    {
+      "name": "testFightEvent",
+      "lines": [126, 144],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "foeRazer"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mammothSpider"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "foeRazer"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "mammothSpider"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "foeRazer"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "mammothSpider"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding foeRazer"
+    },
+    {
+      "name": "testFightSelf",
+      "lines": [146, 162],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "daybreakRanger"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Dampening Pulse", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": {"ref": "nightfallAbility"}},
+        {"player": "Alice", "chooseTarget": {"ref": "nightfallPredator"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "nightfallPredator"}, 2]}
+      ],
+      "skip": "Missing card definition: Dampening Pulse"
+    }
+  ],
+  "base": "public class FightTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [22, 22], "name": "preyUpon", "type": "String", "value": "Prey Upon", "declaration": "private static final String preyUpon = \"Prey Upon\";"},
+    {
+      "lines": [24, 24],
+      "name": "huntTheWeak",
+      "type": "String",
+      "value": "Hunt the Weak",
+      "declaration": "private static final String huntTheWeak = \"Hunt the Weak\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "savageSwipe",
+      "type": "String",
+      "value": "Savage Swipe",
+      "declaration": "private static final String savageSwipe = \"Savage Swipe\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "rivalsDuel",
+      "type": "String",
+      "value": "Rivals' Duel",
+      "declaration": "private static final String rivalsDuel = \"Rivals' Duel\";"
+    },
+    {
+      "lines": [30, 30],
+      "name": "daybreakRanger",
+      "type": "String",
+      "value": "Daybreak Ranger",
+      "declaration": "private static final String daybreakRanger = \"Daybreak Ranger\";"
+    },
+    {
+      "lines": [32, 32],
+      "name": "nightfallPredator",
+      "type": "String",
+      "value": "Nightfall Predator",
+      "declaration": "private static final String nightfallPredator = \"Nightfall Predator\";"
+    },
+    {
+      "lines": [33, 33],
+      "name": "nightfallAbility",
+      "type": "String",
+      "value": "{R}, {T}: {this} fights target creature.",
+      "declaration": "private static final String nightfallAbility = \"{R}, {T}: {this} fights target creature.\";"
+    },
+    {
+      "lines": [34, 34],
+      "name": "sunhomeEnforcer",
+      "type": "String",
+      "value": "Sunhome Enforcer",
+      "declaration": "private static final String sunhomeEnforcer = \"Sunhome Enforcer\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "mammothSpider",
+      "type": "String",
+      "value": "Mammoth Spider",
+      "declaration": "private static final String mammothSpider = \"Mammoth Spider\";"
+    },
+    {
+      "lines": [37, 37],
+      "name": "warriorAngel",
+      "type": "String",
+      "value": "Warrior Angel",
+      "declaration": "private static final String warriorAngel = \"Warrior Angel\";"
+    },
+    {
+      "lines": [39, 39],
+      "name": "caravanHurda",
+      "type": "String",
+      "value": "Caravan Hurda",
+      "declaration": "private static final String caravanHurda = \"Caravan Hurda\";"
+    },
+    {
+      "lines": [40, 40],
+      "name": "foeRazer",
+      "type": "String",
+      "value": "Foe-Razer Regent",
+      "declaration": "private static final String foeRazer = \"Foe-Razer Regent\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

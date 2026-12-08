@@ -1,0 +1,261 @@
+{
+  "class": "org.mage.test.cards.facedown.FaceDownRoomTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/facedown/FaceDownRoomTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Manifest_GlassworksShatteredYard_DoesNotTriggerDoor",
+      "lines": [30, 48],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Glassworks // Shattered Yard", "to": "Alice", "in": "library"},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Glassworks // Shattered Yard"
+    },
+    {
+      "name": "test_TurnedFaceDown_GlassworksShatteredYard_DoesNotTriggerDoor",
+      "lines": [50, 77],
+      "steps": [
+        {"give": "Zur, Eternal Schemer", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Glassworks // Shattered Yard", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Ixidron", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shattered Yard"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{W}: Target non-Aura enchantment", "options": ["Shattered Yard"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ixidron"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        },
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Zur, Eternal Schemer"
+    },
+    {
+      "name": "test_TurnedFaceDown_SecretArcadeDustyParlor_StaticAbilityDoesNotApply",
+      "lines": [79, 109],
+      "steps": [
+        {"give": "Zur, Eternal Schemer", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Secret Arcade // Dusty Parlor", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ixidron", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dusty Parlor"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{W}: Target non-Aura enchantment", "options": ["Dusty Parlor"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ixidron"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Ixidron", {"expression": "CardType.ENCHANTMENT"}, false]},
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.ENCHANTMENT"},
+            false
+          ]
+        },
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        }
+      ],
+      "skip": "Missing card definition: Zur, Eternal Schemer"
+    },
+    {
+      "name": "test_ManifestAndTurnedFaceUp_SecretArcadeDustyParlor_EntersLockedAndCanUnlock",
+      "lines": [111, 145],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Secret Arcade // Dusty Parlor", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Break Open", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkType",
+          "label": "face down: bears not enchantment",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "CardType.ENCHANTMENT"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "player": "Bob",
+          "cast": "Break Open",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkType",
+          "label": "face up locked: bears not enchantment",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "CardType.ENCHANTMENT"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{4}{W}: Unlock the left half."},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Secret Arcade", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ENCHANTMENT"}, true]}
+      ],
+      "skip": "Missing card definition: Secret Arcade // Dusty Parlor"
+    },
+    {
+      "name": "test_TurnedFaceDownAndFaceUp_GlassworksShatteredYard_KeepsUnlockedDoor",
+      "lines": [147, 190],
+      "steps": [
+        {"give": "Zur, Eternal Schemer", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Glassworks // Shattered Yard", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swords to Plowshares", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ixidron", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Break Open", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shattered Yard"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{W}: Target non-Aura enchantment", "options": ["Shattered Yard"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Swords to Plowshares", "target": "Zur, Eternal Schemer"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ixidron"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "upkeep", "check": "checkLife", "label": "turn 2 upkeep: no damage while face down", "arguments": [{"player": "Bob"}, 20]},
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Break Open",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Shattered Yard", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Missing card definition: Zur, Eternal Schemer"
+    },
+    {
+      "name": "test_ManifestWithGainedAbility_GlassworksShatteredYard_KeepsGainedAbility",
+      "lines": [192, 212],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Glassworks // Shattered Yard", "to": "Alice", "in": "library"},
+        {"give": "Serra's Blessing", "to": "Alice", "in": "battlefield"},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Glassworks // Shattered Yard"
+    },
+    {
+      "name": "test_CopyOfManifestedRoom_GlassworksShatteredYard_HasNoDoorAbilities",
+      "lines": [214, 242],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Glassworks // Shattered Yard", "to": "Alice", "in": "library"},
+        {"give": "Soul Summons", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Soul Summons"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        },
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Glassworks // Shattered Yard"
+    }
+  ],
+  "base": "public class FaceDownRoomTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

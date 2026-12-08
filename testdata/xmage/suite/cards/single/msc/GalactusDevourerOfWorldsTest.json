@@ -1,0 +1,239 @@
+{
+  "class": "org.mage.test.cards.single.msc.GalactusDevourerOfWorldsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/GalactusDevourerOfWorldsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EntersExileTargetPermanent",
+      "lines": [44, 61],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Galactus, Devourer of Worlds"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Galactus, Devourer of Worlds", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife",
+      "lines": [63, 79],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 12"}},
+        {"expectLife": "Charlie", "equals": 20}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_TiedChooseFirst",
+      "lines": [81, 98],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"startingLife": "Charlie", "amount": 30},
+        {"player": "Dana", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 12"}},
+        {"expectLife": "Charlie", "equals": 30}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_TiedChooseSecond",
+      "lines": [100, 117],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"startingLife": "Charlie", "amount": 30},
+        {"player": "Dana", "chooseTarget": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 30},
+        {"expectLife": "Charlie", "equals": {"expression": "30 - 12"}}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_TiedOneWithPropaganda",
+      "lines": [119, 139],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Propaganda", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"startingLife": "Charlie", "amount": 30},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 30},
+        {"expectLife": "Charlie", "equals": {"expression": "30 - 12"}}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_AllWithPropaganda",
+      "lines": [141, 162],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Propaganda", "to": "Bob", "in": "battlefield"},
+        {"give": "Propaganda", "to": "Charlie", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"startingLife": "Charlie", "amount": 30},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 30},
+        {"expectLife": "Charlie", "equals": 30}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_TiedAI",
+      "lines": [164, 180],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"startingLife": "Charlie", "amount": 30},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Galactus must attack one of the tied opponents",
+            {"expression": "30 + 30 - 12"},
+            {"expression": "playerB.getLife() + playerC.getLife()"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_YouControlSilverSurfer_NotForcedToAttack",
+      "lines": [182, 197],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Silver Surfer, Galactus's Herald", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 30},
+        {"expectLife": "Charlie", "equals": 20}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_OpponentControlsSilverSurfer_StillForcedToAttack",
+      "lines": [199, 215],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Silver Surfer, Galactus's Herald", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 12"}},
+        {"expectLife": "Charlie", "equals": 20}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_LifeChangesBeforeCombat",
+      "lines": [217, 237],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Dana", "in": "hand"},
+        {"give": "Mountain", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"startingLife": "Charlie", "amount": 28},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 3"}},
+        {"expectLife": "Charlie", "equals": {"expression": "28 - 12"}}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_SilverSurferLeavesBeforeCombat_ForcedToAttack",
+      "lines": [239, 260],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Silver Surfer, Galactus's Herald", "to": "Dana", "in": "battlefield"},
+        {"give": "Murder", "to": "Dana", "in": "hand"},
+        {"give": "Swamp", "to": "Dana", "in": "battlefield", "count": 3},
+        {"startingLife": "Bob", "amount": 30},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Murder", "target": "Silver Surfer, Galactus's Herald"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Dana", "card": "Silver Surfer, Galactus's Herald", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 12"}},
+        {"expectLife": "Charlie", "equals": 20}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_NotTheirPlaneswalker",
+      "lines": [262, 281],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"give": "Ajani Goldmane", "to": "Bob", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 12"}},
+        {"expectLife": "Charlie", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 4]}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    },
+    {
+      "name": "test_MustAttackOpponentWithMostLife_OpponentLeftTheGame",
+      "lines": [283, 302],
+      "steps": [
+        {"give": "Galactus, Devourer of Worlds", "to": "Dana", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 30},
+        {"call": "concede", "arguments": [1, "second main", {"player": "Bob"}]},
+        {"turn": 2, "at": "first main", "check": "checkPlayerInGame", "label": "playerB left", "arguments": [{"player": "Dana"}, {"player": "Bob"}, false]},
+        {"player": "Dana", "chooseTarget": {"player": "Charlie"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 12"}}
+      ],
+      "skip": "Missing card definition: Galactus, Devourer of Worlds"
+    }
+  ],
+  "base": "public class GalactusDevourerOfWorldsTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

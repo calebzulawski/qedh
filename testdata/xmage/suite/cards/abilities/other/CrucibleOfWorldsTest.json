@@ -1,0 +1,42 @@
+{
+  "class": "org.mage.test.cards.abilities.other.CrucibleOfWorldsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/CrucibleOfWorldsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPlayLand",
+      "lines": [19, 31],
+      "steps": [
+        {"give": "Crucible of Worlds", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Play Swamp"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 0}
+      ]
+    },
+    {
+      "name": "testCantPlayMoreThanOneLandPerTurn",
+      "lines": [33, 49],
+      "steps": [
+        {"give": "Crucible of Worlds", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Play Swamp"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "Can't play Plains", "arguments": [{"player": "Alice"}, "Play Plains", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Plains", "equals": 1}
+      ]
+    }
+  ],
+  "base": "public class CrucibleOfWorldsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

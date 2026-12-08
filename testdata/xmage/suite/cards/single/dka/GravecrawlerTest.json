@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.single.dka.GravecrawlerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dka/GravecrawlerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testShouldBeCastable",
+      "lines": [21, 33],
+      "steps": [
+        {"give": "Gravecrawler", "to": "Alice", "in": "graveyard"},
+        {"give": "Black Cat", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gravecrawler"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gravecrawler", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Gravecrawler"
+    },
+    {
+      "name": "testCopiedCantBlockAbilityWorks",
+      "lines": [60, 85],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Cryptoplasm", "to": "Alice", "in": "hand"},
+        {"give": "Fervor", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Gravecrawler", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": "Gravecrawler"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cryptoplasm"},
+        {"turn": 3, "player": "Alice", "attackWith": "Elite Vanguard"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Elite Vanguard", "with": "Gravecrawler"},
+        {"turn": 4, "player": "Bob", "attackWith": "Llanowar Elves"},
+        {"turn": 4, "player": "Alice", "attemptToBlock": "Llanowar Elves", "with": "Gravecrawler"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gravecrawler", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gravecrawler", "equals": 1},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectLife": "Alice", "equals": 19}
+      ],
+      "skip": "Missing card definition: Cryptoplasm"
+    },
+    {
+      "name": "testCantBlockAbilityAfterChangeZone",
+      "lines": [87, 109],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fervor", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Gravecrawler", "to": "Bob", "in": "battlefield"},
+        {"give": "Walking Corpse", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Gravecrawler"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Gravecrawler"},
+        {"turn": 3, "player": "Alice", "attackWith": "Elite Vanguard"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Elite Vanguard", "with": "Gravecrawler"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gravecrawler", "equals": 1},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Fervor"
+    }
+  ],
+  "base": "public class GravecrawlerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

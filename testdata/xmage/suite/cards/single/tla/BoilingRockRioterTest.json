@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.single.tla.BoilingRockRioterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tla/BoilingRockRioterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastsOwnedAllyPayingItsCost",
+      "lines": [23, 53],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "rioter"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "protectors"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "enthusiasts"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "gliderKids"}, "to": "Bob", "in": "graveyard"},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (String card : new String[]{enthusiasts, bears, gliderKids})",
+            {
+              "do": [
+                {"turn": 1, "at": "first main", "player": "Alice", "activate": "Tap an untapped Ally", "options": [{"ref": "card"}]},
+                {"player": "Alice", "choose": {"ref": "protectors"}},
+                {"turn": 1, "at": "first main", "waitForStack": true}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "rioter"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "enthusiasts"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "gliderKids"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding rioter"
+    }
+  ],
+  "base": "public class BoilingRockRioterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "rioter",
+      "type": "String",
+      "value": "Boiling Rock Rioter",
+      "declaration": "private static final String rioter = \"Boiling Rock Rioter\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "protectors",
+      "type": "String",
+      "value": "Earth Kingdom Protectors",
+      "declaration": "private static final String protectors = \"Earth Kingdom Protectors\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "enthusiasts",
+      "type": "String",
+      "value": "Avatar Enthusiasts",
+      "declaration": "private static final String enthusiasts = \"Avatar Enthusiasts\";"
+    },
+    {"lines": [20, 20], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {
+      "lines": [21, 21],
+      "name": "gliderKids",
+      "type": "String",
+      "value": "Glider Kids",
+      "declaration": "private static final String gliderKids = \"Glider Kids\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

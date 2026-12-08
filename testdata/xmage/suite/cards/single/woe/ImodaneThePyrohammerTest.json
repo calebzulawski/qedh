@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.single.woe.ImodaneThePyrohammerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/ImodaneThePyrohammerTest.java"
+  },
+  "tests": [
+    {
+      "name": "boltTheBear",
+      "lines": [29, 46],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "imodane"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "bears"}]},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding imodane"
+    },
+    {
+      "name": "flamesOfTheRazeBoarTheBear",
+      "lines": [48, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "imodane"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Flames of the Raze-Boar", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Flames of the Raze-Boar", "options": [{"ref": "bears"}]},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "lion"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Flames of the Raze-Boar"
+    },
+    {
+      "name": "pyroclasmDoesNotTriggerImodane",
+      "lines": [72, 92],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "imodane"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Pyroclasm", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pyroclasm"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "lion"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Pyroclasm"
+    },
+    {
+      "name": "targetTowThingsDoesNotTriggerImodane",
+      "lines": [94, 115],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "imodane"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Shower of Sparks", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Shower of Sparks"},
+        {"player": "Alice", "chooseTarget": {"ref": "bears"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "bears"}, 1]}
+      ],
+      "skip": "Missing card definition: Shower of Sparks"
+    },
+    {
+      "name": "nonSpellsDoesNotTriggerImodane",
+      "lines": [117, 139],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "imodane"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Task Mage Assembly", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: "},
+        {"player": "Alice", "chooseTarget": {"ref": "bears"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "bears"}, 1]}
+      ],
+      "skip": "Missing card definition: Task Mage Assembly"
+    }
+  ],
+  "base": "public class ImodaneThePyrohammerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "imodane",
+      "type": "String",
+      "value": "Imodane, the Pyrohammer",
+      "declaration": "private static final String imodane = \"Imodane, the Pyrohammer\";"
+    },
+    {"lines": [25, 25], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [27, 27], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

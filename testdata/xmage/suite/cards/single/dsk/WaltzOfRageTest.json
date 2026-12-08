@@ -1,0 +1,113 @@
+{
+  "class": "org.mage.test.cards.single.dsk.WaltzOfRageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dsk/WaltzOfRageTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OriginalTargetDies_ExilesAndPlayableUntilNextTurn",
+      "lines": [13, 46],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Waltz of Rage", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Waltz of Rage", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "exiled top card after original target died",
+          "arguments": [
+            {"player": "Alice"},
+            "Llanowar Elves",
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Llanowar Elves", "equals": 0}
+      ],
+      "skip": "Missing card definition: Waltz of Rage"
+    },
+    {
+      "name": "test_AnotherCreatureDiesAfterTargetBlinked_ExilesCard",
+      "lines": [48, 84],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Waltz of Rage", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Waltz of Rage", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Waltz of Rage"
+    },
+    {
+      "name": "test_OpponentCreatureDies_DoesNotExile",
+      "lines": [86, 104],
+      "steps": [
+        {"give": "Waltz of Rage", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Waltz of Rage", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Waltz of Rage"
+    },
+    {
+      "name": "test_CreatureDiesNextTurn_DoesNotExile",
+      "lines": [106, 127],
+      "steps": [
+        {"give": "Waltz of Rage", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Waltz of Rage", "target": "Grizzly Bears"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Waltz of Rage"
+    }
+  ],
+  "base": "public class WaltzOfRageTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

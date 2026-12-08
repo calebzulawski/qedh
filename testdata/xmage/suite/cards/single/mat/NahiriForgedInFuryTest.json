@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.single.mat.NahiriForgedInFuryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mat/NahiriForgedInFuryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CostReducedByEquipment",
+      "lines": [33, 50],
+      "steps": [
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "boots"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cleaver"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "greaves"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sword"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nahiri"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    },
+    {
+      "name": "test_EquippedAttackTriggers",
+      "lines": [52, 78],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lions"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "boots"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "greaves"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {0}", "options": [{"ref": "lions"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": [{"ref": "giant"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "nahiri"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "lions"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "giant"}},
+        {"player": "Alice", "choose": "Whenever an equipped creature you control attacks"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    },
+    {
+      "name": "test_CanCastExiledEquipmentForFree",
+      "lines": [80, 97],
+      "steps": [
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "greaves"}, "to": "Alice", "in": "battlefield"},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "sword"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {0}", "options": [{"ref": "nahiri"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "nahiri"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "sword"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    }
+  ],
+  "base": "public class NahiriForgedInFuryTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "nahiri",
+      "type": "String",
+      "value": "Nahiri, Forged in Fury",
+      "declaration": "private static final String nahiri = \"Nahiri, Forged in Fury\";"
+    },
+    {"lines": [26, 26], "name": "boots", "type": "String", "value": "Swiftfoot Boots", "declaration": "private final String boots = \"Swiftfoot Boots\";"},
+    {
+      "lines": [27, 27],
+      "name": "cleaver",
+      "type": "String",
+      "value": "The Reaver Cleaver",
+      "declaration": "private final String cleaver = \"The Reaver Cleaver\";"
+    },
+    {"lines": [28, 28], "name": "giant", "type": "String", "value": "Hill Giant", "declaration": "private final String giant = \"Hill Giant\";"},
+    {
+      "lines": [29, 29],
+      "name": "greaves",
+      "type": "String",
+      "value": "Lightning Greaves",
+      "declaration": "private final String greaves = \"Lightning Greaves\";"
+    },
+    {"lines": [30, 30], "name": "lions", "type": "String", "value": "Savannah Lions", "declaration": "private final String lions = \"Savannah Lions\";"},
+    {
+      "lines": [31, 31],
+      "name": "sword",
+      "type": "String",
+      "value": "Sword of Feast and Famine",
+      "declaration": "private final String sword = \"Sword of Feast and Famine\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

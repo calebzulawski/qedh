@@ -1,0 +1,52 @@
+{
+  "class": "org.mage.test.cards.single.aer.HopeOfGhirapurTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/aer/HopeOfGhirapurTest.java"
+  },
+  "tests": [
+    {
+      "name": "testThatNoncreatureSpellsCannotBeCast",
+      "lines": [14, 34],
+      "steps": [
+        {"give": "Hope of Ghirapur", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Hope of Ghirapur"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Sacrifice", "options": [{"player": "Bob"}]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "Can't Shock", "arguments": [{"player": "Bob"}, "Shock", false]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hope of Ghirapur", "equals": 0}
+      ],
+      "skip": "Missing card definition: Hope of Ghirapur"
+    },
+    {
+      "name": "testWhenHopeOfGhirapurWasRemovedAndReturnedBack",
+      "lines": [40, 64],
+      "steps": [
+        {"give": "Hope of Ghirapur", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Hope of Ghirapur"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Hope of Ghirapur"},
+        {"turn": 1, "at": "end step", "check": "checkPlayableAbility", "label": "Hope of Ghirapur died", "arguments": [{"player": "Alice"}, "Sacrifice", false]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shock", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hope of Ghirapur", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hope of Ghirapur"
+    }
+  ],
+  "base": "public class HopeOfGhirapurTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

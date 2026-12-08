@@ -1,0 +1,89 @@
+{
+  "class": "org.mage.test.cards.single.mkc.ImmortalObligationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkc/ImmortalObligationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ReturnUnderOwnerControl_CantAttackYou",
+      "lines": [19, 42],
+      "steps": [
+        {"give": "Immortal Obligation", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Centaur Courser", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Immortal Obligation", "target": "Centaur Courser"},
+        {"check": "checkMayAttackDefender", "arguments": ["can't attack you", 2, {"player": "Bob"}, "Centaur Courser", {"player": "Alice"}, false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Centaur Courser", {"expression": "CounterType.DUTY"}, 1]},
+        {"expectTapped": "Centaur Courser", "equals": false},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Immortal Obligation"
+    },
+    {
+      "name": "test_CantAttackPermanentYouControl",
+      "lines": [44, 65],
+      "steps": [
+        {"give": "Immortal Obligation", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Immortal Obligation", "target": "Centaur Courser"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Centaur Courser", "equals": false},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 4]},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Immortal Obligation"
+    },
+    {
+      "name": "test_CantBlockCreaturesYouControl",
+      "lines": [67, 88],
+      "steps": [
+        {"give": "Immortal Obligation", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Immortal Obligation", "target": "Centaur Courser"},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Grizzly Bears", "with": "Centaur Courser"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Immortal Obligation"
+    },
+    {
+      "name": "test_DutyCounterRemoved_NotGoadedAndCanAttackYou",
+      "lines": [90, 116],
+      "steps": [
+        {"give": "Immortal Obligation", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Centaur Courser", "to": "Bob", "in": "graveyard"},
+        {"give": "Vampire Hexmage", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Immortal Obligation", "target": "Centaur Courser"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Sacrifice {this}: Remove all counters", "options": ["Centaur Courser"]},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"check": "checkMayAttackDefender", "arguments": ["can attack you", 2, {"player": "Bob"}, "Centaur Courser", {"player": "Alice"}, true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Centaur Courser", {"expression": "CounterType.DUTY"}, 0]},
+        {"expectTapped": "Centaur Courser", "equals": false},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Immortal Obligation"
+    }
+  ],
+  "base": "public class ImmortalObligationTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

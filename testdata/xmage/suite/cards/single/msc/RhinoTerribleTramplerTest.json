@@ -1,0 +1,301 @@
+{
+  "class": "org.mage.test.cards.single.msc.RhinoTerribleTramplerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/RhinoTerribleTramplerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DestroyArtifact_DistributeAmongThree",
+      "lines": [39, 72],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "rhino"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "balduvian"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "mindStone"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rhino"}},
+        {"player": "Alice", "assignTo": {"ref": "bears"}, "amount": 1},
+        {"player": "Alice", "assignTo": {"ref": "lion"}, "amount": 1},
+        {"player": "Alice", "assignTo": {"ref": "balduvian"}, "amount": 1},
+        {"player": "Alice", "chooseTarget": {"ref": "mindStone"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "bears trample",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"expression": "TrampleAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "lion trample",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"expression": "TrampleAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "balduvian trample",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "balduvian"},
+            {"expression": "TrampleAbility.class"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "mindStone"}, "equals": 1},
+        {"expectStats": {"ref": "bears"}, "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectStats": {"ref": "lion"}, "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectStats": {"ref": "balduvian"}, "controller": "Bob", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "rhino"}, {"expression": "CounterType.P1P1"}, 0]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "balduvian"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding rhino"
+    },
+    {
+      "name": "test_DestroyLand_AllCountersOnOne",
+      "lines": [74, 97],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "rhino"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rhino"}},
+        {"player": "Alice", "assignTo": {"ref": "bears"}, "amount": 3},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mountain", "equals": 1},
+        {"expectStats": {"ref": "bears"}, "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": {"ref": "lion"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding rhino"
+    },
+    {
+      "name": "test_NoCreatureTargets_RhinoIsNotPossibleTarget",
+      "lines": [99, 131],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "rhino"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mindStone"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rhino"}},
+        {"player": "Alice", "finishDivision": true},
+        {"player": "Alice", "chooseTarget": {"ref": "mindStone"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "rhino is not a possible target",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "rhinoPermanent", "type": "Permanent", "value": {"permanent": {"ref": "rhino"}, "controllerId": {"ref": "player"}}},
+                {
+                  "let": "ability",
+                  "type": "Ability",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "rhinoPermanent"}, "args": [{"ref": "game"}]}, "args": []},
+                        "args": [
+                          {"expression": "EntersBattlefieldTriggeredAbility.class::isInstance"}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"expression": "info + \" - must have the enters ability\""}, {"ref": "ability"}]},
+                {
+                  "let": "possibleTargets",
+                  "type": "Set<UUID>",
+                  "value": {
+                    "read": "possibleTargets",
+                    "on": {"read": "get", "on": {"read": "getTargets", "on": {"ref": "ability"}, "args": []}, "args": [0]},
+                    "args": [
+                      {"idOf": {"ref": "player"}},
+                      {"ref": "ability"},
+                      {"ref": "game"}
+                    ]
+                  }
+                },
+                {
+                  "expect": {"read": "contains", "on": {"ref": "possibleTargets"}, "args": [{"idOf": {"permanent": {"ref": "bears"}, "controllerId": {"ref": "player"}}}]},
+                  "equals": true,
+                  "message": {"expression": "info + \" - other creature must be possible\""}
+                },
+                {
+                  "expect": {"read": "contains", "on": {"ref": "possibleTargets"}, "args": [{"idOf": {"ref": "rhinoPermanent"}}]},
+                  "equals": false,
+                  "message": {"expression": "info + \" - rhino must not be possible\""}
+                }
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "mindStone"}, "equals": 1},
+        {"expectStats": {"ref": "bears"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "rhino"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding rhino"
+    },
+    {
+      "name": "test_ArtifactTargetIllegal_StillDistributes",
+      "lines": [133, 163],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "rhino"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ornithopter"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rhino"}},
+        {"player": "Alice", "assignTo": {"ref": "bears"}, "amount": 2},
+        {"player": "Alice", "assignTo": {"ref": "lion"}, "amount": 1},
+        {"player": "Alice", "chooseTarget": {"ref": "ornithopter"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "options": [{"ref": "ornithopter"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "ornithopter"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectStats": {"ref": "bears"}, "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectStats": {"ref": "lion"}, "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "lion"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding rhino"
+    }
+  ],
+  "base": "public class RhinoTerribleTramplerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [30, 30],
+      "name": "rhino",
+      "type": "String",
+      "value": "Rhino, Terrible Trampler",
+      "declaration": "private static final String rhino = \"Rhino, Terrible Trampler\";"
+    },
+    {"lines": [32, 32], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [33, 33], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {
+      "lines": [34, 34],
+      "name": "balduvian",
+      "type": "String",
+      "value": "Balduvian Bears",
+      "declaration": "private static final String balduvian = \"Balduvian Bears\";"
+    },
+    {"lines": [35, 35], "name": "mindStone", "type": "String", "value": "Mind Stone", "declaration": "private static final String mindStone = \"Mind Stone\";"},
+    {
+      "lines": [36, 36],
+      "name": "ornithopter",
+      "type": "String",
+      "value": "Ornithopter",
+      "declaration": "private static final String ornithopter = \"Ornithopter\";"
+    },
+    {"lines": [37, 37], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

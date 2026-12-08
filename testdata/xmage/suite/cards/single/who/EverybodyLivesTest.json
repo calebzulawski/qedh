@@ -1,0 +1,108 @@
+{
+  "class": "org.mage.test.cards.single.who.EverybodyLivesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/EverybodyLivesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEverybodyLivesCantLoseLifeAndHexproof",
+      "lines": [25, 49],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "lose life effect",
+            {"player": "Alice"},
+            {"expression": "new SimpleActivatedAbility(\n                new LoseLifeAllPlayersEffect(20),\n                new ManaCostsImpl<>(\"\"))"}
+          ]
+        },
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "everybodyLives"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "everybodyLives"}, "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast lightning bolt",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Lightning Bolt",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "each player"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Charlie", "equals": 20},
+        {"expectLife": "Dana", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding everybodyLives"
+    },
+    {
+      "name": "testEverybodyLivesCantLoseGame",
+      "lines": [51, 71],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "lose game effect",
+            {"player": "Alice"},
+            {"expression": "new SimpleActivatedAbility(\n                new LoseGameSourceControllerEffect(),\n                new ManaCostsImpl<>(\"\"))"}
+          ]
+        },
+        {"give": {"ref": "everybodyLives"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "everybodyLives"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "you lose"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertHasNotLostTheGame", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Requires the scripted card binding everybodyLives"
+    },
+    {
+      "name": "testEverybodyLivesCantWinGame",
+      "lines": [73, 93],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "win game effect",
+            {"player": "Alice"},
+            {"expression": "new SimpleActivatedAbility(\n                new WinGameSourceControllerEffect(),\n                new ManaCostsImpl<>(\"\"))"}
+          ]
+        },
+        {"give": {"ref": "everybodyLives"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "everybodyLives"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "you win"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Requires the scripted card binding everybodyLives"
+    }
+  ],
+  "base": "public class EverybodyLivesTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "everybodyLives",
+      "type": "String",
+      "value": "Everybody Lives!",
+      "declaration": "private static final String everybodyLives = \"Everybody Lives!\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

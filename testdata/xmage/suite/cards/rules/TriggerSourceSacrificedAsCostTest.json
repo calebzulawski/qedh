@@ -1,0 +1,83 @@
+{
+  "class": "org.mage.test.cards.rules.TriggerSourceSacrificedAsCostTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/TriggerSourceSacrificedAsCostTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastTrigger_Normal",
+      "lines": [23, 41],
+      "steps": [
+        {"give": "Guttersnipe", "to": "Alice", "in": "battlefield"},
+        {"give": "Heartfire", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Heartfire", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 4"}}
+      ],
+      "skip": "Missing card definition: Guttersnipe"
+    },
+    {
+      "name": "test_CastTrigger_SourceSacrificedAsCost",
+      "lines": [43, 65],
+      "steps": [
+        {"give": "Guttersnipe", "to": "Alice", "in": "battlefield"},
+        {"give": "Heartfire", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Heartfire", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Guttersnipe"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Guttersnipe", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Guttersnipe"
+    },
+    {
+      "name": "test_ActivateTrigger_Normal",
+      "lines": [67, 87],
+      "steps": [
+        {"give": "Rings of Brighthearth", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Atog", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice an artifact"},
+        {"player": "Alice", "choose": "Ornithopter"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectStats": "Atog", "controller": "Alice", "power": {"expression": "1 + 2 + 2"}, "toughness": {"expression": "2 + 2 + 2"}}
+      ],
+      "skip": "Missing card definition: Rings of Brighthearth"
+    },
+    {
+      "name": "test_ActivateTrigger_SourceSacrificedAsCost",
+      "lines": [89, 107],
+      "steps": [
+        {"give": "Rings of Brighthearth", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Atog", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice an artifact"},
+        {"player": "Alice", "choose": "Rings of Brighthearth"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rings of Brighthearth", "equals": 1},
+        {"expectStats": "Atog", "controller": "Alice", "power": {"expression": "1 + 2"}, "toughness": {"expression": "2 + 2"}}
+      ],
+      "skip": "Missing card definition: Rings of Brighthearth"
+    }
+  ],
+  "base": "public class TriggerSourceSacrificedAsCostTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

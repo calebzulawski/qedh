@@ -1,0 +1,45 @@
+{
+  "class": "org.mage.test.cards.single.bng.ThunderousMightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bng/ThunderousMightTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLockedIn",
+      "lines": [14, 37],
+      "steps": [
+        {"let": "bear", "type": "String", "value": "Runeclaw Bear"},
+        {"give": {"ref": "bear"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Duergar Assailant", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "aura"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aura"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bear"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "declare attackers", "waitForStack": true},
+        {"turn": 1, "at": "declare attackers", "check": "checkPT", "label": "2 devotion", "arguments": [{"player": "Alice"}, {"ref": "bear"}, 4, 2]},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "activate": "Sacrifice", "options": [{"ref": "bear"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "bear"}, "controller": "Alice", "power": 4, "toughness": 2},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "bear"}, 1]},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Duergar Assailant"
+    }
+  ],
+  "base": "public class ThunderousMightTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "aura",
+      "type": "String",
+      "value": "Thunderous Might",
+      "declaration": "private static final String aura = \"Thunderous Might\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

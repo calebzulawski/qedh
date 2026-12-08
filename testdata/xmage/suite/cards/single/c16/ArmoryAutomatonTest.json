@@ -1,0 +1,125 @@
+{
+  "class": "org.mage.test.cards.single.c16.ArmoryAutomatonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c16/ArmoryAutomatonTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFlickerProtectionAndReattach",
+      "lines": [19, 91],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Leonin Scimitar", "to": "Alice", "in": "battlefield"},
+        {"give": "Enormous Energy Blade", "to": "Alice", "in": "battlefield"},
+        {"give": "Sanctuary Blade", "to": "Alice", "in": "battlefield"},
+        {"give": "Sword of Vengeance", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Vulshok Morningstar", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": ["Memnite"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": ["Memnite"]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "Memnite equipped",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "1 + 1 + 4"},
+            {"expression": "1 + 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"player": "Alice", "chooseTarget": "Leonin Scimitar"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": [{"ref": "automaton"}, "Whenever"]},
+        {"player": "Alice", "chooseTarget": "Sword of Vengeance^Sanctuary Blade^Enormous Energy Blade"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Black"},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentTapped",
+          "label": "Energy Blade tapped it",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "automaton"},
+            true,
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "Memnite kept Scimitar",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "1 + 1"},
+            {"expression": "1 + 1"}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "Automaton after flicker",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "automaton"},
+            {"expression": "2 + 2 + 2"},
+            2
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Equip {2}", "options": ["Grizzly Bears"]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPT",
+          "label": "Bears equipped",
+          "arguments": [
+            {"player": "Bob"},
+            "Grizzly Bears",
+            {"expression": "2 + 2"},
+            {"expression": "2 + 2"}
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "automaton"}},
+        {"player": "Alice", "chooseTarget": "Vulshok Morningstar^Sanctuary Blade^Enormous Energy Blade"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "automaton"}, "equals": false},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Vulshok Morningstar", "equals": 1},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": {"expression": "2 + 2 + 2 + 2"}, "toughness": {"expression": "2 + 2"}},
+        {"expectStats": "Memnite", "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "1 + 1"}},
+        {"expectStats": "Grizzly Bears", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Leonin Scimitar"
+    }
+  ],
+  "base": "public class ArmoryAutomatonTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "automaton",
+      "type": "String",
+      "value": "Armory Automaton",
+      "declaration": "private static final String automaton = \"Armory Automaton\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

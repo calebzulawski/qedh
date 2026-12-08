@@ -1,0 +1,118 @@
+{
+  "class": "org.mage.test.cards.mana.ReflectingPoolTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/ReflectingPoolTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTriggeredManaAbility",
+      "lines": [23, 48],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Crumbling Vestige", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Crumbling Vestige"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Crumbling Vestige", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Reflecting Pool"
+    },
+    {
+      "name": "testReflectingPoolGiveBasicManaNeed",
+      "lines": [188, 199],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bear1G"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bear1G"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear1G"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Reflecting Pool"
+    },
+    {
+      "name": "testReflectingPoolAnyManaNeedWithoutCondition",
+      "lines": [213, 228],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "City of Brass", "to": "Alice", "in": "battlefield", "count": 1},
+        {"let": "bear2GG", "type": "String", "value": "Razorclaw Bear"},
+        {"give": {"ref": "bear2GG"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bear2GG"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear2GG"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: City of Brass"
+    },
+    {
+      "name": "testReflectingPoolAnyManaNeedWithCondition",
+      "lines": [230, 243],
+      "steps": [
+        {"give": "Cavern of Souls", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bear1G"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bear1G"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear1G"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Cavern of Souls"
+    },
+    {
+      "name": "testReflectingPoolAnyManaTapped",
+      "lines": [245, 266],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "City of Brass", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Reflecting Pool", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Upwelling", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add one mana of any"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"player": "Alice", "choose": "Black"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {
+          "call": "info",
+          "on": {"ref": "logger"},
+          "arguments": [
+            {"read": "toString", "on": {"read": "getMana", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "call": "info",
+          "on": {"ref": "logger"},
+          "arguments": [
+            {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {"expectTapped": "City of Brass", "equals": true},
+        {"expectTapped": "Plains", "equals": true},
+        {"expectTapped": "Reflecting Pool", "equals": false},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            1,
+            {"read": "get", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": [{"expression": "ManaType.BLACK"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: City of Brass"
+    }
+  ],
+  "base": "public class ReflectingPoolTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.utils.ManaOptionsTestUtils.*;"]
+}

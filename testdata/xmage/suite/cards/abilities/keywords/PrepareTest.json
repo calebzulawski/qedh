@@ -1,0 +1,1089 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PrepareTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PrepareTest.java"
+  },
+  "tests": [
+    {
+      "name": "prepareCardAndPrepareSpellReturnTheirOwnNames",
+      "lines": [28, 40],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "CREATURE"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "tomekeeperCanRePrepareCreatureWithPrepareSpell",
+      "lines": [42, 72],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "TOMEKEEPER"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Craft with Pride"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "prepare spell consumed prepared designation",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "prepare spell copy was consumed",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "PREPARE_SPELL"},
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TOMEKEEPER"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "prepare copy is castable",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "CREATURE"}, "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+        {"expect": {"read": "isPrepared", "on": {"ref": "permanent"}, "args": []}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "entersPreparedAndCastsPersistentExileCopy",
+      "lines": [88, 106],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Goblin Glasswright"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "prepare copy is castable",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Craft with Pride",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Craft with Pride"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Glasswright", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "sorceryPrepareSpellCannotBeCastAtInstantSpeed",
+      "lines": [108, 121],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "sorcery prepare spell is not castable on an opponent's turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "sorcery prepare spell remains castable during its controller's main phase",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "costIncreaseAppliesToPrepareSpell",
+      "lines": [123, 140],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Thalia, Guardian of Thraben", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Thalia increases the noncreature prepare spell by one",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "costReductionAppliesToPrepareSpell",
+      "lines": [142, 160],
+      "steps": [
+        {"give": "Quill-Blade Laureate", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Pearl Medallion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Quill-Blade Laureate"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "reducer removes the generic mana from the prepare spell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Twofold Intent",
+            true
+          ]
+        },
+        {"player": "Alice", "chooseTarget": "Quill-Blade Laureate"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twofold Intent"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]}
+      ],
+      "skip": "Missing card definition: Quill-Blade Laureate"
+    },
+    {
+      "name": "preparedCopyCannotCastBaseCreature",
+      "lines": [162, 174],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "base creature is not castable from prepare copy",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + CREATURE"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "prepareCopySurvivesStateBasedActions",
+      "lines": [176, 189],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "copy remains through later SBA checks",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "prepareCopyCeasesToExistWhenPermanentLeavesBattlefield",
+      "lines": [191, 210],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Murder", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Murder", "options": [{"ref": "CREATURE"}]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "prepare copy is removed with its permanent",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "CREATURE"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "cannotBecomePreparedTwiceAtTheSameTime",
+      "lines": [212, 229],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "TOMEKEEPER"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TOMEKEEPER"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"ref": "CREATURE"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "becomingUnpreparedRemovesAssociatedCopy",
+      "lines": [231, 250],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "TOMEKEEPER"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TOMEKEEPER"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "CREATURE"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "removed copy cannot be cast",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "currentControllerCanCastPrepareCopy",
+      "lines": [252, 272],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Act of Treason", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Act of Treason", "options": [{"ref": "CREATURE"}]},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "current controller can cast copy",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            true
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "PREPARE_SPELL"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "prepareSpellIsIndependentOfPermanentOnceCast",
+      "lines": [274, 292],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Murder", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Murder", "options": [{"ref": "CREATURE"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "CREATURE"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "preparedCopyDoesNotTriggerEffectsThatRequireCastingACard",
+      "lines": [294, 310],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Eye of the Storm", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Eye of the Storm"
+    },
+    {
+      "name": "preparedCopyCountsAsCastFromExile",
+      "lines": [312, 328],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "The Thirteenth Doctor", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"player": "Alice", "chooseTarget": "The Thirteenth Doctor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["The Thirteenth Doctor", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: The Thirteenth Doctor"
+    },
+    {
+      "name": "alreadyPreparedPermanentCanStillPayPrepareAbilityCost",
+      "lines": [330, 353],
+      "steps": [
+        {"give": "Lluwen, Exchange Student", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Bayou", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lluwen, Exchange Student"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile a creature card from your graveyard"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile a creature card from your graveyard"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PEST_FRIEND"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Lluwen, Exchange Student"
+    },
+    {
+      "name": "losingAbilitiesDoesNotRemovePreparedOrItsExiledCopy",
+      "lines": [355, 383],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Skycoach Waypoint", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Mutation", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Darksteel Mutation", "options": [{"ref": "CREATURE"}]},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "ability loss leaves prepared copy castable",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Target creature becomes prepared", "options": [{"ref": "CREATURE"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "CREATURE"}, "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+        {"expect": {"read": "isPrepared", "on": {"ref": "permanent"}, "args": []}, "equals": true}
+      ],
+      "skip": "Missing card definition: Skycoach Waypoint"
+    },
+    {
+      "name": "creatingPreparedCopyDoesNotTriggerMagecraftOrTwinningStaff",
+      "lines": [385, 406],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Storm-Kiln Artist", "to": "Alice", "in": "battlefield"},
+        {"give": "Twinning Staff", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "creating exile copy did not trigger magecraft",
+          "arguments": [
+            {"player": "Alice"},
+            "Treasure Token",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Storm-Kiln Artist"
+    },
+    {
+      "name": "gainingPrepareCharacteristicsLaterDoesNotRetroactivelyPrepareCreature",
+      "lines": [408, 429],
+      "steps": [
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Emeritus of Woe", "to": "Alice", "in": "battlefield"},
+        {"give": "Skycoach Waypoint", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Nanogene Conversion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}: Target creature becomes prepared", "options": ["Llanowar Elves"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nanogene Conversion", "target": "Emeritus of Woe"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Emeritus of Woe", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "DEMONIC_TUTOR"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Emeritus of Woe"
+    },
+    {
+      "name": "changingPreparedPermanentCopyDoesNotChangePreparedSpellCopy",
+      "lines": [431, 448],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mirrorform", "to": "Alice", "in": "hand"},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Emeritus of Woe", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mirrorform", "target": "Emeritus of Woe"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "DEMONIC_TUTOR"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Mirrorform"
+    },
+    {
+      "name": "phasingPreparedCopyRecreatesSpellFromCurrentCharacteristics",
+      "lines": [450, 482],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Infinite Reflection", "to": "Alice", "in": "hand"},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Dirgur Focusmage", "to": "Bob", "in": "battlefield"},
+        {"give": "Teferi, Master of Time", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Infinite Reflection", "target": "Dirgur Focusmage"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "copying does not replace the associated spell",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "PREPARE_SPELL"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "copying does not create the new associated spell",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "BRAINGEYSER"},
+            0
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "-3: Target creature you don't control phases out.", "options": ["Dirgur Focusmage"]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "phasing out removes the original associated spell",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "PREPARE_SPELL"},
+            0
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkExileCount",
+          "label": "phasing out does not create the copied associated spell",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "BRAINGEYSER"},
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "phasing in uses the copied prepare spell characteristics",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "BRAINGEYSER"},
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "the original associated spell is not recreated",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "PREPARE_SPELL"},
+            0
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Infinite Reflection"
+    },
+    {
+      "name": "counteredPrepareSpellStillConsumesPreparedDesignation",
+      "lines": [484, 504],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": "Counterspell", "options": [{"ref": "PREPARE_SPELL"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "CREATURE"}, "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+        {"expect": {"read": "isPrepared", "on": {"ref": "permanent"}, "args": []}, "equals": false}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "tomekeeperCanUnprepareCreatureWithPrepareSpell",
+      "lines": [506, 528],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "TOMEKEEPER"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TOMEKEEPER"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "CREATURE"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "unprepared creature has no prepare copy",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 0},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "CREATURE"}, "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+        {"expect": {"read": "isPrepared", "on": {"ref": "permanent"}, "args": []}, "equals": false}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "tomekeeperCannotPrepareCreatureWithoutPrepareSpell",
+      "lines": [530, 548],
+      "steps": [
+        {"give": {"ref": "TOMEKEEPER"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "TOMEKEEPER"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": "Grizzly Bears", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+        {"expect": {"read": "isPrepared", "on": {"ref": "permanent"}, "args": []}, "equals": false},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding TOMEKEEPER"
+    },
+    {
+      "name": "canChoosePrepareSpellAsCardName",
+      "lines": [550, 572],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Meddling Mage", "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Meddling Mage"},
+        {"player": "Alice", "choose": {"ref": "PREPARE_SPELL"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "chosen prepare spell name is prohibited",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + PREPARE_SPELL"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Meddling Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "CREATURE"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "cancelPreparedCastStillAvailable",
+      "lines": [574, 603],
+      "steps": [
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "Red"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.MANA_CANCEL"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "CREATURE"}, "controllerId": {"player": "Alice"}}},
+        {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+        {"expect": {"read": "isPrepared", "on": {"ref": "permanent"}, "args": []}, "equals": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "PREPARE_SPELL"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "preparedCopyHasPrepareSpellAsNormalCharacteristics",
+      "lines": [605, 635],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "let": "copy",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {
+                    "read": "getCardsOwned",
+                    "on": {"read": "getExile", "on": {"ref": "currentGame"}, "args": []},
+                    "args": [
+                      {"ref": "currentGame"},
+                      {"idOf": {"player": "Alice"}}
+                    ]
+                  },
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "card", "do": [{"call": "equals", "on": {"ref": "PREPARE_SPELL"}, "arguments": [{"read": "getName", "on": {"ref": "card"}, "args": []}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "copy"}]},
+        {"assert": "Then equal", "arguments": [1, {"read": "getManaValue", "on": {"ref": "copy"}, "args": []}]},
+        {
+          "expect": {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.SORCERY"}]},
+          "equals": true
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.CREATURE"}]},
+          "equals": false
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "SpellAbilityType.PREPARE_SPELL"},
+            {"read": "getSpellAbilityType", "on": {"read": "getSpellAbility", "on": {"ref": "copy"}, "args": []}, "args": []}
+          ]
+        },
+        {"let": "copyView", "type": "CardView", "value": {"expression": "new CardView(copy, currentGame, true, false)"}},
+        {"expect": {"read": "isSplitCard", "on": {"ref": "copyView"}, "args": []}, "equals": false},
+        {
+          "expect": {
+            "read": "anyMatch",
+            "on": {"read": "stream", "on": {"read": "getRules", "on": {"ref": "copyView"}, "args": []}, "args": []},
+            "args": [
+              {"parameters": "rule", "do": [{"call": "contains", "on": {"ref": "rule"}, "arguments": ["Create a Treasure token"]}]}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "anyMatch",
+            "on": {"read": "stream", "on": {"read": "getRules", "on": {"ref": "copyView"}, "args": []}, "args": []},
+            "args": [
+              {"parameters": "rule", "do": [{"upstream": "binary_expression", "source": "rule.contains(\"Sorcery &mdash;\") || rule.contains(PREPARE_SPELL)"}]}
+            ]
+          },
+          "equals": false
+        }
+      ],
+      "skip": "Requires the scripted card binding CREATURE"
+    },
+    {
+      "name": "croakingCounterpartExceptionDoesNotAffectPreparedCopy",
+      "lines": [638, 662],
+      "steps": [
+        {"give": "Encouraging Aviator", "to": "Bob", "in": "battlefield"},
+        {"give": "Croaking Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Croaking Counterpart", "target": "Encouraging Aviator"},
+        {"turn": 3, "player": "Alice", "attackWith": "Encouraging Aviator", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {
+          "let": "copy",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {
+                    "read": "getCardsOwned",
+                    "on": {"read": "getExile", "on": {"ref": "currentGame"}, "args": []},
+                    "args": [
+                      {"ref": "currentGame"},
+                      {"idOf": {"player": "Alice"}}
+                    ]
+                  },
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "card", "do": [{"call": "equals", "on": "Jump", "arguments": [{"read": "getName", "on": {"ref": "card"}, "args": []}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "copy"}]},
+        {"expect": {"read": "isBlue", "on": {"read": "getColor", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": []}, "equals": true},
+        {"expect": {"read": "isGreen", "on": {"read": "getColor", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": []}, "equals": false},
+        {
+          "expect": {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.INSTANT"}]},
+          "equals": true
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.CREATURE"}]},
+          "equals": false
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getSubtype", "on": {"ref": "copy"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "SubType.FROG"}]},
+          "equals": false
+        }
+      ],
+      "skip": "Missing card definition: Encouraging Aviator"
+    },
+    {
+      "name": "copiedPrepareSpellRemainsPrepareSpell",
+      "lines": [664, 692],
+      "steps": [
+        {"give": {"ref": "CREATURE"}, "to": "Alice", "in": "hand"},
+        {"give": "Double Vision", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "CREATURE"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "PREPARE_SPELL"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "original and copied spell retain prepare identity",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "prepareSpells",
+                  "type": "long",
+                  "value": {
+                    "read": "count",
+                    "on": {
+                      "read": "peek",
+                      "on": {
+                        "read": "filter",
+                        "on": {
+                          "read": "map",
+                          "on": {
+                            "read": "filter",
+                            "on": {"read": "stream", "on": {"read": "getStack", "on": {"ref": "game"}, "args": []}, "args": []},
+                            "args": [
+                              {"expression": "Spell.class::isInstance"}
+                            ]
+                          },
+                          "args": [
+                            {"expression": "Spell.class::cast"}
+                          ]
+                        },
+                        "args": [
+                          {"parameters": "spell", "do": [{"call": "equals", "on": {"ref": "PREPARE_SPELL"}, "arguments": [{"read": "getName", "on": {"ref": "spell"}, "args": []}]}]}
+                        ]
+                      },
+                      "args": [
+                        {
+                          "parameters": "spell",
+                          "do": [
+                            {
+                              "assert": "Then equal",
+                              "arguments": [
+                                {"expression": "SpellAbilityType.PREPARE_SPELL"},
+                                {"read": "getSpellAbilityType", "on": {"read": "getSpellAbility", "on": {"ref": "spell"}, "args": []}, "args": []}
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "args": []
+                  }
+                },
+                {"assert": "Then equal", "arguments": [2, {"ref": "prepareSpells"}]}
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Double Vision"
+    },
+    {
+      "name": "test_CastWithoutPayingManaCost_CantCastPrepareSpellFromCard",
+      "lines": [694, 718],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Bloodbraid Elf", "to": "Alice", "in": "hand"},
+        {"give": "Taiga", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Harmonized Trio", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodbraid Elf"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Harmonized Trio", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Bloodbraid Elf"
+    },
+    {
+      "name": "test_Blink_OldPreparedCopyCeasesToExist",
+      "lines": [720, 753],
+      "steps": [
+        {"give": "Goblin Glasswright", "to": "Alice", "in": "hand"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1 + 1"}},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Goblin Glasswright"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "prepared", "arguments": [{"player": "Alice"}, "Craft with Pride", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Goblin Glasswright"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "prepared again", "arguments": [{"player": "Alice"}, "Craft with Pride", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Craft with Pride"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "only one cast",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Craft with Pride",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Craft with Pride", "equals": 0}
+      ],
+      "skip": "Missing card definition: Goblin Glasswright"
+    }
+  ],
+  "base": "public class PrepareTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "CREATURE",
+      "type": "String",
+      "value": "Goblin Glasswright",
+      "declaration": "private static final String CREATURE = \"Goblin Glasswright\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "PREPARE_SPELL",
+      "type": "String",
+      "value": "Craft with Pride",
+      "declaration": "private static final String PREPARE_SPELL = \"Craft with Pride\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "TOMEKEEPER",
+      "type": "String",
+      "value": "Biblioplex Tomekeeper",
+      "declaration": "private static final String TOMEKEEPER = \"Biblioplex Tomekeeper\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "PEST_FRIEND",
+      "type": "String",
+      "value": "Pest Friend",
+      "declaration": "private static final String PEST_FRIEND = \"Pest Friend\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "DEMONIC_TUTOR",
+      "type": "String",
+      "value": "Demonic Tutor",
+      "declaration": "private static final String DEMONIC_TUTOR = \"Demonic Tutor\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "BRAINGEYSER",
+      "type": "String",
+      "value": "Braingeyser",
+      "declaration": "private static final String BRAINGEYSER = \"Braingeyser\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

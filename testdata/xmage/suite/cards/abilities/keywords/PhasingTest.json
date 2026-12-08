@@ -1,0 +1,118 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PhasingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PhasingTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestAbilitiesOfPhasedOutAreNotApplied",
+      "lines": [19, 38],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Teferi's Realm", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Crusade", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Teferi's Realm"},
+        {"player": "Bob", "choose": "Non-Aura enchantment"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Crusade", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Teferi's Realm"
+    },
+    {
+      "name": "TestIndirectPhasing",
+      "lines": [52, 72],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tolarian Drake", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Firebreathing", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tolarian Drake", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Firebreathing", "target": "Tolarian Drake"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tolarian Drake", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Firebreathing", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tolarian Drake"
+    },
+    {
+      "name": "TestIndirectPhasingAgainPhasedIn",
+      "lines": [74, 94],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tolarian Drake", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Firebreathing", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tolarian Drake", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Firebreathing", "target": "Tolarian Drake"},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tolarian Drake", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Firebreathing", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tolarian Drake"
+    },
+    {
+      "name": "TestTokenPhaseBackIn",
+      "lines": [100, 123],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Tolarian Drake", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Spitting Image", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tolarian Drake"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Spitting Image", "target": "Tolarian Drake"},
+        {"stopAt": {"turn": 6, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tolarian Drake", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Spitting Image", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Tolarian Drake", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tolarian Drake"
+    },
+    {
+      "name": "testForcedPhaseIn",
+      "lines": [125, 159],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Bear Cub", "to": "Alice", "in": "battlefield"},
+        {"give": "Sandbar Crocodile", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest Bear", "to": "Bob", "in": "battlefield"},
+        {"give": "Tolarian Drake", "to": "Bob", "in": "hand"},
+        {"give": "Slip Out the Back", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Time and Tide", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sandbar Crocodile"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Tolarian Drake"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Slip Out the Back", "target": "Balduvian Bears"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Slip Out the Back", "target": "Grizzly Bears"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Time and Tide"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bear Cub", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sandbar Crocodile", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Forest Bear", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Tolarian Drake", "equals": 0},
+        {"expectStats": "Balduvian Bears", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": "Grizzly Bears", "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    }
+  ],
+  "base": "public class PhasingTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

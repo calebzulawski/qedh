@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.single.ncc.WeatheredSentinelsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/WeatheredSentinelsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCantAttackNonAttacker",
+      "lines": [27, 41],
+      "steps": [
+        {"give": {"ref": "weatheredSentinels"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "weatheredSentinels"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerA must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have had error about playerA not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding weatheredSentinels"
+    },
+    {
+      "name": "testCanAttackAttacker",
+      "lines": [46, 67],
+      "steps": [
+        {"give": {"ref": "weatheredSentinels"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gingerBrute"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "gingerBrute"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "weatheredSentinels"}},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "weatheredSentinels"},
+            {"read": "getInstance", "on": {"ref": "IndestructibleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": {"ref": "weatheredSentinels"}, "controller": "Alice", "power": 5, "toughness": 8},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding weatheredSentinels"
+    }
+  ],
+  "base": "public class WeatheredSentinelsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "weatheredSentinels",
+      "type": "String",
+      "value": "Weathered Sentinels",
+      "declaration": "private static final String weatheredSentinels = \"Weathered Sentinels\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "gingerBrute",
+      "type": "String",
+      "value": "Gingerbrute",
+      "declaration": "private static final String gingerBrute = \"Gingerbrute\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

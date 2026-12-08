@@ -1,0 +1,128 @@
+{
+  "class": "org.mage.test.cards.single.msh.RobotDominationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msh/RobotDominationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SeveralCreatureCardsAtOnce_OneTrigger",
+      "lines": [24, 46],
+      "steps": [
+        {"give": {"ref": "domination"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Day of Judgment", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Day of Judgment"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "domination"}, {"expression": "CounterType.PLAN"}, 1]}
+      ],
+      "skip": "Missing card definition: Day of Judgment"
+    },
+    {
+      "name": "test_NoncreatureOrOpponentCreatureCard_NoTrigger",
+      "lines": [48, 68],
+      "steps": [
+        {"give": {"ref": "domination"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "domination"}, {"expression": "CounterType.PLAN"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding domination"
+    },
+    {
+      "name": "test_ThirdCounter_SacrificeAndTokens",
+      "lines": [70, 99],
+      "steps": [
+        {"give": {"ref": "domination"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Goblin Bombardment", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "before third",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "domination"},
+            {"expression": "CounterType.PLAN"},
+            2
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before third", "arguments": [{"player": "Alice"}, "Robot Villain Token", 0]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "domination"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Robot Villain Token", "equals": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Goblin Bombardment"
+    },
+    {
+      "name": "test_ThirdCounter_SourceRemovedInResponse_TokensAnyway",
+      "lines": [101, 131],
+      "steps": [
+        {"give": {"ref": "domination"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Goblin Bombardment", "to": "Alice", "in": "battlefield"},
+        {"give": "Disenchant", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice a creature", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Disenchant", "options": [{"ref": "domination"}, "When the third plan counter"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disenchant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "domination"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Robot Villain Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Goblin Bombardment"
+    }
+  ],
+  "base": "public class RobotDominationTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "domination",
+      "type": "String",
+      "value": "Robot Domination",
+      "declaration": "private static final String domination = \"Robot Domination\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

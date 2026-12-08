@@ -1,0 +1,164 @@
+{
+  "class": "org.mage.test.AI.basic.CopyAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/CopyAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CloneChoose_Manual",
+      "lines": [17, 38],
+      "steps": [
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Spectral Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Clone"
+    },
+    {
+      "name": "test_CloneChoose_AI_Simulation_MostValueableFromOwn",
+      "lines": [40, 60],
+      "steps": [
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spectral Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Clone"
+    },
+    {
+      "name": "test_CloneChoose_AI_Simulation_MostValueableFromOpponent",
+      "lines": [62, 82],
+      "steps": [
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Clone"
+    },
+    {
+      "name": "test_CopyTarget_Manual",
+      "lines": [84, 105],
+      "steps": [
+        {"give": "Dimir Doppelganger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{U}{B}: Exile target"},
+        {"player": "Alice", "chooseTarget": "Spectral Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "exile", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dimir Doppelganger"
+    },
+    {
+      "name": "test_CopyTarget_AI_Simulation_MostValueableFromOwn",
+      "lines": [107, 128],
+      "steps": [
+        {"give": "Dimir Doppelganger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Spectral Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "exile", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dimir Doppelganger"
+    },
+    {
+      "name": "test_CopyTarget_AI_Simulation_MostValueableFromOpponent",
+      "lines": [130, 151],
+      "steps": [
+        {"give": "Dimir Doppelganger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "exile", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dimir Doppelganger"
+    },
+    {
+      "name": "test_CopyTarget_AI_Response_MostValueableFromOwn",
+      "lines": [153, 175],
+      "steps": [
+        {"give": "Dimir Doppelganger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Spectral Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{U}{B}: Exile target"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": false},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "exile", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dimir Doppelganger"
+    },
+    {
+      "name": "test_CopyTarget_AI_Response_MostValueableFromOpponent",
+      "lines": [177, 199],
+      "steps": [
+        {"give": "Dimir Doppelganger", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{U}{B}: Exile target"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": false},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectral Bears", "equals": 1},
+        {"expectCount": "exile", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dimir Doppelganger"
+    }
+  ],
+  "base": "public class CopyAITest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

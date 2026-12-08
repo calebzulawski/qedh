@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.som.ContagionEngineTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/som/ContagionEngineTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCountersArePut",
+      "lines": [20, 45],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Contagion Engine", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Pincher Beetles", "to": "Bob", "in": "battlefield"},
+        {"give": "Sacred Wolf", "to": "Bob", "in": "battlefield"},
+        {"give": "Beloved Chaplain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Contagion Engine"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Sacred Wolf", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Beloved Chaplain", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pincher Beetles", "equals": 1}
+      ],
+      "skip": "Missing card definition: Contagion Engine"
+    },
+    {
+      "name": "testCountersDoubledByProliferate",
+      "lines": [47, 80],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Contagion Engine", "to": "Alice", "in": "hand"},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Frost", "to": "Bob", "in": "battlefield"},
+        {"give": "Kalonian Behemoth", "to": "Bob", "in": "battlefield"},
+        {"give": "Plated Slagwurm", "to": "Bob", "in": "battlefield"},
+        {"give": "Teysa, Envoy of Ghosts", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Contagion Engine"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{4}, {T}: Proliferate"},
+        {"player": "Alice", "choose": "Wall of Frost^Kalonian Behemoth^Plated Slagwurm^Teysa, Envoy of Ghosts^Ajani Goldmane"},
+        {"player": "Alice", "choose": "Wall of Frost^Kalonian Behemoth^Plated Slagwurm^Teysa, Envoy of Ghosts^Ajani Goldmane"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": ["Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 6]},
+        {"expectStats": "Kalonian Behemoth", "controller": "Bob", "power": 6, "toughness": 6},
+        {"expectStats": "Plated Slagwurm", "controller": "Bob", "power": 5, "toughness": 5},
+        {"expectStats": "Teysa, Envoy of Ghosts", "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectStats": "Wall of Frost", "controller": "Bob", "power": {"expression": "-3"}, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Contagion Engine"
+    }
+  ],
+  "base": "public class ContagionEngineTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

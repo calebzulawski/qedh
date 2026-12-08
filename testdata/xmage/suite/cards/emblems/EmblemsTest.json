@@ -1,0 +1,149 @@
+{
+  "class": "org.mage.test.cards.emblems.EmblemsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/emblems/EmblemsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testVenserTheSojournerEmblem",
+      "lines": [20, 40],
+      "steps": [
+        {"give": "Venser, the Sojourner", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Venser, the Sojourner", {"expression": "CounterType.LOYALTY"}, 5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-8: You get an emblem"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Venser, the Sojourner", "equals": 1},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 0}
+      ],
+      "skip": "Missing card definition: Venser, the Sojourner"
+    },
+    {
+      "name": "testSorinLordOfInnistradEmblem",
+      "lines": [46, 67],
+      "steps": [
+        {"give": "Sorin, Lord of Innistrad", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Elite Inquisitor", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Sorin, Lord of Innistrad", {"expression": "CounterType.LOYALTY"}, 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2: You get an emblem"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "-2: You get an emblem"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Elite Inquisitor"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sorin, Lord of Innistrad", "equals": 1},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 2]},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 4, "toughness": 1},
+        {"expectStats": "Elite Inquisitor", "controller": "Alice", "power": 4, "toughness": 2},
+        {"expectStats": "Llanowar Elves", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Sorin, Lord of Innistrad"
+    },
+    {
+      "name": "testTamiyoTheMoonSageFirstEmblem",
+      "lines": [76, 89],
+      "steps": [
+        {"give": "Tamiyo, the Moon Sage", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 10},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Tamiyo, the Moon Sage", {"expression": "CounterType.LOYALTY"}, 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-8: You get an emblem"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]},
+        {"expectCount": "hand", "player": "Alice", "equals": 10}
+      ],
+      "skip": "Missing card definition: Tamiyo, the Moon Sage"
+    },
+    {
+      "name": "testTamiyoTheMoonSageSecondEmblem",
+      "lines": [99, 124],
+      "steps": [
+        {"give": "Tamiyo, the Moon Sage", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Tamiyo, the Moon Sage", {"expression": "CounterType.LOYALTY"}, 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-8: You get an emblem"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"let": "found", "type": "boolean", "value": false},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getHand().getCards(currentGame))",
+            {
+              "do": [
+                {"control": "if", "parts": ["if (card.getName().equals(\"Elite Vanguard\"))", {"do": [{"upstream": "assignment_expression", "source": "found = true"}]}]}
+              ]
+            }
+          ]
+        },
+        {"expect": {"ref": "found"}, "equals": true, "message": "Couldn't find a card in hand: Elite Vanguard"}
+      ],
+      "skip": "Missing card definition: Tamiyo, the Moon Sage"
+    },
+    {
+      "name": "testLilianaDefiantNecromancer",
+      "lines": [134, 159],
+      "steps": [
+        {"give": "Liliana, Defiant Necromancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Liliana, Defiant Necromancer", {"expression": "CounterType.LOYALTY"}, 6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-8: You get an emblem"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Liliana, Defiant Necromancer", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Liliana, Defiant Necromancer"
+    },
+    {
+      "name": "testJayaFieryNegotiator",
+      "lines": [161, 184],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Jaya, Fiery Negotiator", "to": "Alice", "in": "battlefield"},
+        {"give": "Wrenn's Resolve", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"call": "addCounters", "arguments": [1, "upkeep", {"player": "Alice"}, "Jaya, Fiery Negotiator", {"expression": "CounterType.LOYALTY"}, 6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-8: You get an emblem"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wrenn's Resolve"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": false, "times": 2},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": {"expression": "6 - 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 * 3"}}
+      ],
+      "skip": "Missing card definition: Jaya, Fiery Negotiator"
+    }
+  ],
+  "base": "public class EmblemsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,114 @@
+{
+  "class": "org.mage.test.cards.replacement.FinalityCounterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/FinalityCounterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCounterAdded",
+      "lines": [17, 34],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "viper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "corpse"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B},", "options": [{"ref": "corpse"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "viper"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "viper"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "corpse"}, {"expression": "CounterType.FINALITY"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding viper"
+    },
+    {
+      "name": "testCounterApplies",
+      "lines": [38, 59],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 3"}},
+        {"give": {"ref": "viper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "corpse"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B},", "options": [{"ref": "corpse"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "corpse"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "viper"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "viper"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "corpse"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding viper"
+    },
+    {
+      "name": "testCounterRemoved",
+      "lines": [63, 87],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 3"}},
+        {"give": {"ref": "viper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "hexmage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "corpse"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B},", "options": [{"ref": "corpse"}]},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": "Sacrifice", "options": [{"ref": "corpse"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "corpse"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "viper"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "viper"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "corpse"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding viper"
+    },
+    {
+      "name": "testCounterDontApply",
+      "lines": [91, 112],
+      "steps": [
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 1"}},
+        {"give": {"ref": "viper"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "unsummon"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "corpse"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B},", "options": [{"ref": "corpse"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "unsummon"}, "options": [{"ref": "corpse"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "viper"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "viper"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "corpse"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "corpse"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class FinalityCounterTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [14, 14], "name": "viper", "type": "String", "value": "Soulcoil Viper", "declaration": "private static final String viper = \"Soulcoil Viper\";"},
+    {
+      "lines": [15, 15],
+      "name": "corpse",
+      "type": "String",
+      "value": "Walking Corpse",
+      "declaration": "private static final String corpse = \"Walking Corpse\";"
+    },
+    {"lines": [36, 36], "name": "murder", "type": "String", "value": "Murder", "declaration": "private static final String murder = \"Murder\";"},
+    {
+      "lines": [61, 61],
+      "name": "hexmage",
+      "type": "String",
+      "value": "Vampire Hexmage",
+      "declaration": "private static final String hexmage = \"Vampire Hexmage\";"
+    },
+    {"lines": [89, 89], "name": "unsummon", "type": "String", "value": "Unsummon", "declaration": "private static final String unsummon = \"Unsummon\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

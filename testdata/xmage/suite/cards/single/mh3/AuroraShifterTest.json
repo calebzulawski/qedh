@@ -1,0 +1,88 @@
+{
+  "class": "org.mage.test.cards.single.mh3.AuroraShifterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/AuroraShifterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_4_combats",
+      "lines": [30, 58],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "shifter"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "shifter"}, "defender": {"player": "Bob"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 1",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 1]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "shifter"}, "defender": {"player": "Bob"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 2",
+            3,
+            "second main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"call": "showBattlefield", "arguments": ["BEGIN_COMBAT", 5, "beginning of combat", {"player": "Alice"}]},
+        {"call": "showBattlefield", "arguments": ["DECLARE_ATTACKERS", 5, "declare attackers", {"player": "Alice"}]},
+        {"turn": 5, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 0",
+            5,
+            "second main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1 - 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding shifter"
+    }
+  ],
+  "base": "public class AuroraShifterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "shifter",
+      "type": "String",
+      "value": "Aurora Shifter",
+      "declaration": "private static final String shifter = \"Aurora Shifter\";"
+    },
+    {
+      "helper": "private static void checkEnergyCount(String message, Player player, int expected)",
+      "lines": [26, 28],
+      "steps": [
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "message"},
+            {"ref": "expected"},
+            {"read": "getCountersCount", "on": {"ref": "player"}, "args": [{"expression": "CounterType.ENERGY"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

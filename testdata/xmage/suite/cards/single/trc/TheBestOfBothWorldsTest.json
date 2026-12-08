@@ -1,0 +1,389 @@
+{
+  "class": "org.mage.test.cards.single.trc.TheBestOfBothWorldsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/TheBestOfBothWorldsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AllThreeChapters_AssimilateBoostThenExileAndReturnToOwner",
+      "lines": [16, 60],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Chapter I: Grizzly Bears under playerA",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkType",
+          "label": "Chapter I: becomes Artifact",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "CardType.ARTIFACT"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkSubType",
+          "label": "Chapter I: becomes Borg",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "SubType.BORG"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkSubType",
+          "label": "Chapter I: loses Bear",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "SubType.BEAR"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "Chapter I: gets +1/+1 counter",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Chapter I: 3/3",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "2 + 1"},
+            {"expression": "2 + 1"}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Chapter II: Grizzly Bears boosted to 5/5",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "2 + 1 + 2"},
+            {"expression": "2 + 1 + 2"}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Chapter II: Ornithopter boosted to 2/4",
+          "arguments": [
+            {"player": "Alice"},
+            "Ornithopter",
+            {"expression": "0 + 2"},
+            {"expression": "2 + 2"}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Chapter II: Silvercoat Lion not boosted",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            2,
+            2
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Best of Both Worlds", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "The Best of Both Worlds", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Grizzly Bears", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    },
+    {
+      "name": "test_ChapterI_CannotTargetArtifactCreatureOrOwnCreature",
+      "lines": [62, 84],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Best of Both Worlds", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Memnite", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    },
+    {
+      "name": "test_ChapterI_CopiedAssimilatesTwoCreatures_ChapterIIIReturnsBoth",
+      "lines": [86, 129],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Strionic Resonator", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}: Copy target triggered", "options": ["stack ability (I - Assimilate"]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "both assimilated on turn 1 - Grizzly Bears",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "both assimilated on turn 1 - Hill Giant",
+          "arguments": [
+            {"player": "Alice"},
+            "Hill Giant",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"assert": "assertType", "arguments": ["Hill Giant", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertSubtype", "arguments": ["Hill Giant", {"expression": "SubType.GIANT"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Hill Giant", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    },
+    {
+      "name": "test_ChapterIII_StillExilesAndReturnsIfNoLongerBorgOrControlledByYou",
+      "lines": [131, 172],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Control Magic", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Turn to Frog", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Control Magic", "target": "Grizzly Bears"},
+        {"turn": 5, "at": "first main", "player": "Bob", "cast": "Turn to Frog", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Control Magic", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Control Magic", "equals": 0},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.FROG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Grizzly Bears", "controller": "Bob", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    },
+    {
+      "name": "test_ChapterIII_AssimilatedTokenExiledAndDoesNotReturn",
+      "lines": [174, 204],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Raise the Alarm", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Raise the Alarm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"player": "Alice", "chooseTarget": "Soldier Token"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Chapter I: Soldier token under playerA",
+          "arguments": [
+            {"player": "Alice"},
+            "Soldier Token",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkType",
+          "label": "Chapter I: token becomes Artifact",
+          "arguments": [
+            {"player": "Alice"},
+            "Soldier Token",
+            {"expression": "CardType.ARTIFACT"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkSubType",
+          "label": "Chapter I: token becomes Borg",
+          "arguments": [
+            {"player": "Alice"},
+            "Soldier Token",
+            {"expression": "SubType.BORG"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkSubType",
+          "label": "Chapter I: token loses Soldier",
+          "arguments": [
+            {"player": "Alice"},
+            "Soldier Token",
+            {"expression": "SubType.SOLDIER"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Soldier Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    },
+    {
+      "name": "test_ChapterIII_AssimilatedCreatureBlinkedEarlier_NotExiledAgain",
+      "lines": [206, 238],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    },
+    {
+      "name": "test_ChapterIII_AssimilatedDoubleFacedCreature_ReturnsFrontFaceUnderOwnersControl",
+      "lines": [240, 268],
+      "steps": [
+        {"give": "The Best of Both Worlds", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Kessig Prowler", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Best of Both Worlds"},
+        {"player": "Alice", "chooseTarget": "Kessig Prowler"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Chapter I: Kessig Prowler under playerA",
+          "arguments": [
+            {"player": "Alice"},
+            "Kessig Prowler",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kessig Prowler", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kessig Prowler", "equals": 1},
+        {"assert": "assertType", "arguments": ["Kessig Prowler", {"expression": "CardType.ARTIFACT"}, false]},
+        {"assert": "assertSubtype", "arguments": ["Kessig Prowler", {"expression": "SubType.WEREWOLF"}]},
+        {"assert": "assertSubtype", "arguments": ["Kessig Prowler", {"expression": "SubType.HORROR"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Kessig Prowler", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Kessig Prowler", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Kessig Prowler", "controller": "Bob", "power": 2, "toughness": 1}
+      ],
+      "skip": "Missing card definition: The Best of Both Worlds"
+    }
+  ],
+  "base": "public class TheBestOfBothWorldsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

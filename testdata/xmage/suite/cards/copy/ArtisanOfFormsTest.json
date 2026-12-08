@@ -1,0 +1,116 @@
+{
+  "class": "org.mage.test.cards.copy.ArtisanOfFormsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/ArtisanOfFormsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyTriggeredByCracklingCounterpart",
+      "lines": [22, 53],
+      "steps": [
+        {"give": "Artisan of Forms", "to": "Alice", "in": "hand"},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Artisan of Forms"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cackling Counterpart", "target": "Artisan of Forms"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cackling Counterpart", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Artisan of Forms", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents(playerA.getId()))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(\"Silvercoat Lion\"))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            "Creature has to have Cast + Heroic ability",
+                            2,
+                            {"read": "size", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Artisan of Forms"
+    },
+    {
+      "name": "testCopyTriggeredByPopulate",
+      "lines": [60, 97],
+      "steps": [
+        {"give": "Artisan of Forms", "to": "Alice", "in": "battlefield"},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Eyes in the Skies", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart", "target": "Artisan of Forms"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "choose": "Yes"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Eyes in the Skies"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cackling Counterpart", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Artisan of Forms", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bird Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 3},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents(playerA.getId()))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(\"Silvercoat Lion\"))",
+                    {
+                      "do": [
+                        {
+                          "assert": "Then equal",
+                          "arguments": [
+                            "Creature has to have Cast + Heroic ability",
+                            2,
+                            {"read": "size", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Artisan of Forms"
+    }
+  ],
+  "base": "public class ArtisanOfFormsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

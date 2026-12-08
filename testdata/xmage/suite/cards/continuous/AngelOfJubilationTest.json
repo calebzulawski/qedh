@@ -1,0 +1,193 @@
+{
+  "class": "org.mage.test.cards.continuous.AngelOfJubilationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/AngelOfJubilationTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoBoostOnBattlefieldLeave",
+      "lines": [52, 72],
+      "steps": [
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Devout Chaplain", "to": "Alice", "in": "battlefield"},
+        {"give": "Corpse Traders", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"ref": "angelOfJubilation"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "angelOfJubilation"}, "equals": 0},
+        {"expectStats": "Devout Chaplain", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": "Corpse Traders", "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Devout Chaplain"
+    },
+    {
+      "name": "testOpponentCanSacrificeNonCreaturePermanents",
+      "lines": [90, 109],
+      "steps": [
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "battlefield"},
+        {"give": "Barrin, Master Wizard", "to": "Bob", "in": "battlefield"},
+        {"give": "Nantuko Husk", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Food Chain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{2}, Sacrifice a permanent: Return target creature to its owner's hand."},
+        {"player": "Bob", "chooseTarget": {"ref": "angelOfJubilation"}},
+        {"player": "Bob", "choose": "Food Chain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "angelOfJubilation"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Chain", "equals": 0}
+      ],
+      "skip": "Missing card definition: Barrin, Master Wizard"
+    },
+    {
+      "name": "testOpponentCanSacrificeAllLands",
+      "lines": [164, 176],
+      "steps": [
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Tomb of Urami", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Bob",
+          "activate": "{2}{B}{B}, {T}, Sacrifice all lands you control: Create Urami, a legendary 5/5 black Demon Spirit creature token with flying."
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Swamp", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tomb of Urami"
+    },
+    {
+      "name": "testOpponentCanSacrificeNonCreatureSource",
+      "lines": [178, 192],
+      "steps": [
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield"},
+        {"give": "Wasteland", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}, Sacrifice {this}: Destroy target nonbasic land."},
+        {"call": "addTarget", "on": {"player": "Bob"}, "arguments": ["Tundra"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tundra", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wasteland", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "testAthreosLifePayNotPrevented",
+      "lines": [201, 231],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Athreos, God of Passage", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Silvercoat Lion"},
+        {"player": "Bob", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Athreos, God of Passage"
+    },
+    {
+      "name": "testCanSacrificeTriggeredAbility",
+      "lines": [256, 304],
+      "steps": [
+        {"let": "contractor", "type": "String", "value": "Unscrupulous Contractor"},
+        {"let": "cub", "type": "String", "value": "Bear Cub"},
+        {"strictChoices": true},
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "contractor"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "contractor"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "cub"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cub"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "contractor"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "cub"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "contractor"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "cub"}},
+        {"player": "Bob", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cub"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": {"expression": "1 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "cub"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding angelOfJubilation"
+    },
+    {
+      "name": "canSacToMondrakWithArtifacts",
+      "lines": [306, 340],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "mondrak", "type": "String", "value": "Mondrak, Glory Dominus"},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                Zone.ALL,\n                new CreateTokenEffect(new FoodToken(), 2),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {"call": "addCustomCardWithAbility", "arguments": ["Token-maker", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": {"ref": "mondrak"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "angelOfJubilation"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Bear Cub", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't activate Mondrak",
+          "arguments": [
+            {"player": "Alice"},
+            "{1}{W/P}{W/P}, Sacrifice",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "create two"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{W/P}{W/P}, Sacrifice"},
+        {"player": "Alice", "choose": "Food Token", "times": 2},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mondrak"}, {"expression": "CounterType.INDESTRUCTIBLE"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bear Cub", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    }
+  ],
+  "base": "public class AngelOfJubilationTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [27, 27],
+      "name": "angelOfJubilation",
+      "type": "String",
+      "value": "Angel of Jubilation",
+      "declaration": "public static final String angelOfJubilation = \"Angel of Jubilation\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

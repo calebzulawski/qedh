@@ -1,0 +1,547 @@
+{
+  "class": "org.mage.test.cards.restriction.CantAttackTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/restriction/CantAttackTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAttack",
+      "lines": [20, 51],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Myr Enforcer", "to": "Alice", "in": "battlefield"},
+        {"give": "Akron Legionnaire", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Myr Enforcer", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Akron Legionnaire"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Bob", "attackWith": "Myr Enforcer"},
+        {"turn": 3, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"turn": 3, "player": "Alice", "attackWith": "Myr Enforcer"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerB must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Alice", "equals": 8},
+        {"expectLife": "Bob", "equals": 14}
+      ],
+      "skip": "Missing card definition: Myr Enforcer"
+    },
+    {
+      "name": "testAttackHarborSerpent",
+      "lines": [53, 87],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Harbor Serpent", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Harbor Serpent", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Harbor Serpent"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"turn": 3, "player": "Alice", "attackWith": "Harbor Serpent"},
+        {"turn": 3, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerB must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Bob", "equals": 13},
+        {"expectLife": "Alice", "equals": 18}
+      ],
+      "skip": "Missing card definition: Harbor Serpent"
+    },
+    {
+      "name": "testBlazingArchon",
+      "lines": [89, 120],
+      "steps": [
+        {"give": "Blazing Archon", "to": "Alice", "in": "battlefield"},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Pillarfield Ox", "defender": "Ajani Goldmane"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion", "defender": {"player": "Alice"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerB must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectTapped": "Silvercoat Lion", "equals": false},
+        {"expectTapped": "Pillarfield Ox", "equals": true},
+        {"assert": "assertCounterCount", "arguments": ["Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 2]}
+      ],
+      "skip": "Missing card definition: Blazing Archon"
+    },
+    {
+      "name": "testCowedByWisdom",
+      "lines": [122, 143],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cowed by Wisdom", "to": "Alice", "in": "hand"},
+        {"give": "Battle-Mad Ronin", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cowed by Wisdom", "target": "Battle-Mad Ronin"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectTapped": "Battle-Mad Ronin", "equals": false}
+      ],
+      "skip": "Missing card definition: Cowed by Wisdom"
+    },
+    {
+      "name": "testOrzhovAdvokist",
+      "lines": [149, 180],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Orzhov Advokist", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Orzhov Advokist"},
+        {"player": "Alice", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 4, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerB must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Orzhov Advokist", "equals": 1},
+        {"expectStats": "Orzhov Advokist", "controller": "Alice", "power": 3, "toughness": 6},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectTapped": "Silvercoat Lion", "equals": false},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Orzhov Advokist"
+    },
+    {
+      "name": "testMedomaiShouldNotAttackOnExtraTurns",
+      "lines": [185, 243],
+      "steps": [
+        {"let": "medomai", "type": "String", "value": "Medomai the Ageless"},
+        {"let": "cDance", "type": "String", "value": "Cauldron Dance"},
+        {"let": "dBlade", "type": "String", "value": "Doom Blade"},
+        {"give": {"ref": "medomai"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "dBlade"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cDance"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "medomai"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "dBlade"}, "options": [{"ref": "medomai"}]},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": {"ref": "cDance"}},
+        {"player": "Alice", "chooseTarget": {"ref": "medomai"}},
+        {"turn": 2, "player": "Alice", "attackWith": {"ref": "medomai"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerA must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Bob", "equals": 16},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "dBlade"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "cDance"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "medomai"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "medomai"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding medomai"
+    },
+    {
+      "name": "basicMedomaiTestForExtraTurn",
+      "lines": [245, 287],
+      "steps": [
+        {"let": "medomai", "type": "String", "value": "Medomai the Ageless"},
+        {"let": "eFirecraft", "type": "String", "value": "Exquisite Firecraft"},
+        {"give": {"ref": "medomai"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "eFirecraft"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "medomai"}},
+        {"turn": 2, "player": "Alice", "attackWith": {"ref": "medomai"}},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": {"ref": "eFirecraft"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerA must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Bob", "equals": 12},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "eFirecraft"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "medomai"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding medomai"
+    },
+    {
+      "name": "sphereOfSafetyPaidCostAllowsAttack",
+      "lines": [289, 312],
+      "steps": [
+        {"let": "sphere", "type": "String", "value": "Sphere of Safety"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sphere"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "sphere"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectTapped": "Forest", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding memnite"
+    },
+    {
+      "name": "sphereOfSafetyCostNotPaid_NoAttackAllowed",
+      "lines": [314, 337],
+      "steps": [
+        {"let": "sphere", "type": "String", "value": "Sphere of Safety"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sphere"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "sphere"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Forest", "equals": false}
+      ],
+      "skip": "Requires the scripted card binding memnite"
+    },
+    {
+      "name": "collectiveResistanceCostPaid_AttackAllowed",
+      "lines": [339, 363],
+      "steps": [
+        {"let": "cRestraint", "type": "String", "value": "Collective Restraint"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cRestraint"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "cRestraint"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectTapped": "Forest", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding memnite"
+    },
+    {
+      "name": "collectiveResistanceCostNotPaid_NoAttackAllowed",
+      "lines": [365, 389],
+      "steps": [
+        {"let": "cRestraint", "type": "String", "value": "Collective Restraint"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cRestraint"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "cRestraint"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Forest", "equals": false}
+      ],
+      "skip": "Requires the scripted card binding memnite"
+    },
+    {
+      "name": "ghostlyPrison_PaidCost_AllowsAttack",
+      "lines": [391, 414],
+      "steps": [
+        {"let": "gPrison", "type": "String", "value": "Ghostly Prison"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gPrison"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gPrison"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 19},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]}
+      ]
+    },
+    {
+      "name": "ghostlyPrison_CostNotPaid_NoAttackAllowed",
+      "lines": [416, 439],
+      "steps": [
+        {"let": "gPrison", "type": "String", "value": "Ghostly Prison"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gPrison"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "gPrison"}, "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Forest", "equals": false}
+      ]
+    },
+    {
+      "name": "OpportunisticDragon",
+      "lines": [441, 476],
+      "steps": [
+        {"give": "Opportunistic Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Desperate Castaways", "to": "Alice", "in": "battlefield"},
+        {"give": "Admiral Beckett Brass", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Opportunistic Dragon"},
+        {"player": "Alice", "chooseTarget": "Admiral Beckett Brass"},
+        {"turn": 3, "player": "Alice", "attackWith": "Admiral Beckett Brass"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerA must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Opportunistic Dragon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Admiral Beckett Brass", "equals": 1},
+        {"expectStats": "Desperate Castaways", "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Opportunistic Dragon"
+    },
+    {
+      "name": "OpportunisticDragonEndEffects",
+      "lines": [479, 522],
+      "steps": [
+        {"give": "Opportunistic Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Desperate Castaways", "to": "Alice", "in": "battlefield"},
+        {"give": "Admiral Beckett Brass", "to": "Bob", "in": "battlefield"},
+        {"give": "Desperate Castaways", "to": "Bob", "in": "battlefield"},
+        {"give": "Terror", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Opportunistic Dragon"},
+        {"player": "Alice", "chooseTarget": "Admiral Beckett Brass"},
+        {"turn": 3, "player": "Alice", "attackWith": "Admiral Beckett Brass"},
+        {"turn": 3, "at": "second main", "player": "Bob", "cast": "Terror", "target": "Opportunistic Dragon"},
+        {"turn": 4, "player": "Bob", "attackWith": "Admiral Beckett Brass"},
+        {"stopAt": {"turn": 4, "step": "second main"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerA must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown error about not being able to attack, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "graveyard", "player": "Bob", "card": "Terror", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Opportunistic Dragon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Admiral Beckett Brass", "equals": 1},
+        {"expectStats": "Desperate Castaways", "controller": "Bob", "power": 3, "toughness": 4},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Opportunistic Dragon"
+    }
+  ],
+  "base": "public class CantAttackTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

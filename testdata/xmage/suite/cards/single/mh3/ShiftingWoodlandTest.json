@@ -1,0 +1,250 @@
+{
+  "class": "org.mage.test.cards.single.mh3.ShiftingWoodlandTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/ShiftingWoodlandTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Copy_StopEndOfTurn",
+      "lines": [46, 71],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Yavimaya Coast", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "woodland"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}. {this} deals 1 damage to you.", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "<i>Delirium</i> &mdash; {2}{G}{G}:", "options": ["Grizzly Bears"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "woodland"}, "equals": 1},
+        {"assert": "assertType", "arguments": [{"ref": "woodland"}, {"expression": "CardType.CREATURE"}, false]},
+        {"assert": "assertType", "arguments": [{"ref": "woodland"}, {"expression": "CardType.LAND"}, true]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, {"ref": "woodland"}, "Green", false]}
+      ],
+      "skip": "Missing card definition: Yavimaya Coast"
+    },
+    {
+      "name": "test_Copy_StopOnLTB",
+      "lines": [73, 122],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Yavimaya Coast", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "woodland"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Shoot the Sheriff", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}. {this} deals 1 damage to you.", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "<i>Delirium</i> &mdash; {2}{G}{G}:", "options": ["Grizzly Bears"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Grizzly Bears", "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "end of combat", "player": "Alice", "cast": "Shoot the Sheriff", "target": "Grizzly Bears", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check that the copy effect ended",
+            1,
+            "end of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "card",
+                  "type": "Card",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "getCards", "on": {"read": "getGraveyard", "on": {"ref": "player"}, "args": []}, "args": [{"ref": "game"}]}, "args": []},
+                        "args": [
+                          {"parameters": "c", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "c"}, "args": []}, "arguments": [{"ref": "woodland"}]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card == null)",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": ["Shifting Woodland is not in the graveyard"]}]}
+                  ]
+                },
+                {"let": "failReasons", "type": "List<String>", "value": {"expression": "new ArrayList<>()"}},
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!card.isLand(game) || card.getCardType(game).size() != 1)",
+                    {
+                      "do": [
+                        {
+                          "let": "type",
+                          "type": "String",
+                          "value": {
+                            "read": "collect",
+                            "on": {
+                              "read": "map",
+                              "on": {"read": "stream", "on": {"read": "getCardType", "on": {"ref": "card"}, "args": [{"ref": "game"}]}, "args": []},
+                              "args": [
+                                {"expression": "CardType::toString"}
+                              ]
+                            },
+                            "args": [
+                              {"read": "joining", "on": {"ref": "Collectors"}, "args": [", "]}
+                            ]
+                          }
+                        },
+                        {"call": "add", "on": {"ref": "failReasons"}, "arguments": [{"expression": "\"types is not right, should be back to land, but is [\" + type + \"]\""}]}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!card.getSubtype(game).isEmpty())",
+                    {
+                      "do": [
+                        {
+                          "let": "type",
+                          "type": "String",
+                          "value": {
+                            "read": "collect",
+                            "on": {
+                              "read": "map",
+                              "on": {"read": "stream", "on": {"read": "getSubtype", "on": {"ref": "card"}, "args": [{"ref": "game"}]}, "args": []},
+                              "args": [
+                                {"expression": "SubType::toString"}
+                              ]
+                            },
+                            "args": [
+                              {"read": "joining", "on": {"ref": "Collectors"}, "args": [", "]}
+                            ]
+                          }
+                        },
+                        {"call": "add", "on": {"ref": "failReasons"}, "arguments": [{"expression": "\"subtypes is not right, should be back to none, but is [\" + type + \"]\""}]}
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!card.getColor(game).isColorless())",
+                    {
+                      "do": [
+                        {
+                          "call": "add",
+                          "on": {"ref": "failReasons"},
+                          "arguments": [
+                            {"expression": "\"color is not right, should be back to colorless, but is \" + card.getColor(game)"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!failReasons.isEmpty())",
+                    {
+                      "do": [
+                        {
+                          "let": "failText",
+                          "type": "String",
+                          "value": {"expression": "\"Shifting Woodland's copy effect did not end properly:\\n\\t&mdash; \" + String.join(\"\\n\\t&mdash; \", failReasons)"}
+                        },
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"ref": "failText"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "woodland"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Yavimaya Coast"
+    },
+    {
+      "name": "test_Copy_StopOnLTB_DeathTrigger",
+      "lines": [124, 153],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Yavimaya Coast", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "woodland"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Blood Artist", "to": "Alice", "in": "battlefield"},
+        {"give": "Shoot the Sheriff", "to": "Alice", "in": "hand"},
+        {"give": "Anodet Lurker", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}. {this} deals 1 damage to you.", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "<i>Delirium</i> &mdash; {2}{G}{G}:", "options": ["Anodet Lurker"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Anodet Lurker", "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "end of combat", "player": "Alice", "cast": "Shoot the Sheriff", "target": "Anodet Lurker", "waitForResolution": true},
+        {"player": "Alice", "choose": "When {this} dies"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4 + 3 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 1"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "woodland"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Yavimaya Coast"
+    },
+    {
+      "name": "test_Copy_MDFC",
+      "lines": [155, 173],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Yavimaya Coast", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "woodland"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Drowner of Truth", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}. {this} deals 1 damage to you.", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "<i>Delirium</i> &mdash; {2}{G}{G}:", "options": ["Drowner of Truth"]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Drowner of Truth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Yavimaya Coast"
+    }
+  ],
+  "base": "public class ShiftingWoodlandTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [28, 28],
+      "name": "woodland",
+      "type": "String",
+      "value": "Shifting Woodland",
+      "declaration": "private static final String woodland = \"Shifting Woodland\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

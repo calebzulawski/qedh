@@ -1,0 +1,118 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.OffspringTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/OffspringTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoPay",
+      "lines": [54, 67],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "vinelasher"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vinelasher"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"check": "checkOffspring", "arguments": [{"ref": "vinelasher"}, 1, 2, false]}
+      ],
+      "skip": "Requires the scripted card binding vinelasher"
+    },
+    {
+      "name": "testPay",
+      "lines": [69, 82],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "vinelasher"}, "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vinelasher"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"check": "checkOffspring", "arguments": [{"ref": "vinelasher"}, 1, 2, true]}
+      ],
+      "skip": "Requires the scripted card binding vinelasher"
+    }
+  ],
+  "base": "public class OffspringTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "vinelasher",
+      "type": "String",
+      "value": "Iridescent Vinelasher",
+      "declaration": "private static final String vinelasher = \"Iridescent Vinelasher\";"
+    },
+    {
+      "helper": "private Permanent getCreature(String name, boolean isToken)",
+      "lines": [18, 25],
+      "steps": [
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getActivePermanents(playerA.getId(), currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (name.equals(permanent.getName()) && (permanent instanceof PermanentToken) == isToken)",
+                    {"do": [{"upstream": "return_statement", "source": "return permanent;"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"upstream": "return_statement", "source": "return null;"}
+      ]
+    },
+    {
+      "helper": "private void checkOffspring(String name, int power, int toughness, boolean paid)",
+      "lines": [27, 52],
+      "steps": [
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "name"}, "equals": {"expression": "paid ? 2 : 1"}},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, {"ref": "name"}, {"expression": "paid ? 1 : 0"}]},
+        {"let": "original", "type": "Permanent", "value": {"read": "getCreature", "args": [{"ref": "name"}, false]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "\"Original creature should have power \" + power"},
+            {"ref": "power"},
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "original"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "\"Original creature should have toughness \" + toughness"},
+            {"ref": "toughness"},
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "original"}, "args": []}, "args": []}
+          ]
+        },
+        {"control": "if", "parts": ["if (!paid)", {"do": [{"upstream": "return_statement", "source": "return;"}]}]},
+        {"let": "token", "type": "Permanent", "value": {"read": "getCreature", "args": [{"ref": "name"}, true]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Token creature should have power 1",
+            1,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "token"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Token creature should have toughness 1",
+            1,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "token"}, "args": []}, "args": []}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

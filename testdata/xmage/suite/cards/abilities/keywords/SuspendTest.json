@@ -1,0 +1,348 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.SuspendTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/SuspendTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Single_Epochrasite",
+      "lines": [19, 43],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Epochrasite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Epochrasite"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Epochrasite"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Epochrasite", "equals": 1},
+        {"expectStats": "Epochrasite", "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Epochrasite", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Epochrasite"
+    },
+    {
+      "name": "test_Single_Epochrasite_Recast_After_Suspend",
+      "lines": [49, 77],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Epochrasite", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Boomerang", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Epochrasite"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Epochrasite"},
+        {"turn": 7, "at": "draw", "player": "Bob", "cast": "Boomerang", "target": "Epochrasite"},
+        {"turn": 7, "at": "first main", "player": "Alice", "cast": "Epochrasite"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Epochrasite", "equals": 1},
+        {"expectStats": "Epochrasite", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Epochrasite", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, false]}
+      ],
+      "skip": "Missing card definition: Epochrasite"
+    },
+    {
+      "name": "test_Single_JhoiraOfTheGhitu",
+      "lines": [84, 105],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Jhoira of the Ghitu", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{2}, Exile a nonland card from your hand: Put four time counters on the exiled card. If it doesn't have suspend, it gains suspend"
+        },
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 11, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jhoira of the Ghitu", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Jhoira of the Ghitu"
+    },
+    {
+      "name": "test_Single_Delay",
+      "lines": [111, 138],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Delay", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Delay", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Delay", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Delay"
+    },
+    {
+      "name": "test_Single_DeepSeaKraken",
+      "lines": [140, 164],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Deep-Sea Kraken", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Suspend"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "exile", "card": "Deep-Sea Kraken", "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": ["Deep-Sea Kraken", {"expression": "CounterType.TIME"}, 8]}
+      ],
+      "skip": "Missing card definition: Deep-Sea Kraken"
+    },
+    {
+      "name": "test_CostManipulation",
+      "lines": [188, 204],
+      "steps": [
+        {"give": "Rift Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Suppression Field", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Suspend"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Rift Bolt", "equals": 0}
+      ],
+      "skip": "Missing card definition: Rift Bolt"
+    },
+    {
+      "name": "test_ThatNotCastFromHand",
+      "lines": [213, 245],
+      "steps": [
+        {"give": "Rift Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Knowledge Pool", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "library", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Suspend"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Knowledge Pool"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Knowledge Pool", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Rift Bolt", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rift Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Rift Bolt"
+    },
+    {
+      "name": "test_Delay_SimpleSpell",
+      "lines": [259, 285],
+      "steps": [
+        {"give": "Delay", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Delay", "options": ["Lightning Bolt", "Lightning Bolt"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "after counter", "arguments": [{"player": "Bob"}, 20]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after counter", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 7, "at": "first main", "check": "checkLife", "label": "after suspend", "arguments": [{"player": "Bob"}, {"expression": "20 - 3"}]},
+        {"turn": 7, "at": "first main", "check": "checkGraveyardCount", "label": "after suspend", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Delay"
+    },
+    {
+      "name": "test_Delay_SplitSingle",
+      "lines": [287, 321],
+      "steps": [
+        {"give": "Delay", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Wear // Tear", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Bident of Thassa", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Bow of Nylea", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wear", "target": "Bident of Thassa"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Delay", "options": ["Wear", "Wear"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after counter", "arguments": [{"player": "Bob"}, "Bident of Thassa", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after counter", "arguments": [{"player": "Bob"}, "Bow of Nylea", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after counter", "arguments": [{"player": "Alice"}, "Wear // Tear", 1]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Wear"},
+        {"player": "Alice", "chooseTarget": "Bident of Thassa"},
+        {"turn": 7, "at": "first main", "check": "checkPermanentCount", "label": "after suspend", "arguments": [{"player": "Bob"}, "Bident of Thassa", 0]},
+        {"turn": 7, "at": "first main", "check": "checkPermanentCount", "label": "after suspend", "arguments": [{"player": "Bob"}, "Bow of Nylea", 1]},
+        {"turn": 7, "at": "first main", "check": "checkGraveyardCount", "label": "after suspend", "arguments": [{"player": "Alice"}, "Wear // Tear", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Delay"
+    },
+    {
+      "name": "test_Delay_SplitFused",
+      "lines": [323, 364],
+      "steps": [
+        {"give": "Delay", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Wear // Tear", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Bident of Thassa", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Bow of Nylea", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "fused Wear // Tear"},
+        {"player": "Alice", "chooseTarget": "Bident of Thassa"},
+        {"player": "Alice", "chooseTarget": "Bow of Nylea"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Delay", "options": ["Cast fused Wear // Tear", "Cast fused Wear // Tear"]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "after counter", "arguments": [{"player": "Bob"}, "Bident of Thassa", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "after counter", "arguments": [{"player": "Bob"}, "Bow of Nylea", 1]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "after counter", "arguments": [{"player": "Alice"}, "Wear // Tear", 1]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Wear"},
+        {"player": "Alice", "chooseTarget": "Bident of Thassa"},
+        {"turn": 7, "at": "first main", "check": "checkPermanentCount", "label": "after suspend", "arguments": [{"player": "Bob"}, "Bident of Thassa", 0]},
+        {"turn": 7, "at": "first main", "check": "checkPermanentCount", "label": "after suspend", "arguments": [{"player": "Bob"}, "Bow of Nylea", 1]},
+        {"turn": 7, "at": "first main", "check": "checkGraveyardCount", "label": "after suspend", "arguments": [{"player": "Alice"}, "Wear // Tear", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 7, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Delay"
+    },
+    {
+      "name": "test_OnlyOwnerCanActivateSuspend",
+      "lines": [366, 399],
+      "steps": [
+        {"let": "suspendA", "type": "String", "value": "Suspend 5"},
+        {"give": "Durkwood Baloth", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"let": "suspendB", "type": "String", "value": "Suspend 3"},
+        {"give": "Mox Tantalite", "to": "Bob", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T1 - Player A can own",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "suspendA"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T1 - Player A can't opponent",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "suspendB"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T1 - Player B can't own",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "suspendB"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T1 - Player B can't opponent",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "suspendA"},
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T2 - Player A can't own",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "suspendA"},
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T2 - Player A can't opponent",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "suspendB"},
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T2 - Player B can own",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "suspendB"},
+            true
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "T2 - Player B can't opponent",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "suspendA"},
+            false
+          ]
+        },
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": {"ref": "suspendB"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Mox Tantalite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Durkwood Baloth"
+    }
+  ],
+  "base": "public class SuspendTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

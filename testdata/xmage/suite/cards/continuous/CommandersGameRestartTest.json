@@ -1,0 +1,259 @@
+{
+  "class": "org.mage.test.cards.continuous.CommandersGameRestartTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/CommandersGameRestartTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_KarnLiberated_Manual",
+      "lines": [34, 80],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Karn Liberated", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "Karn Liberated", {"expression": "CounterType.LOYALTY"}, 20]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "before restart",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "commanderId",
+                  "type": "UUID",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "stream",
+                        "on": {"read": "getCommandersIds", "on": {"ref": "game"}, "args": [{"ref": "player"}, {"expression": "CommanderCardType.ANY"}, false]},
+                        "args": []
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {
+                  "let": "watcher",
+                  "type": "CommanderPlaysCountWatcher",
+                  "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": [{"expression": "CommanderPlaysCountWatcher.class"}]}
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "commander tax must be x1",
+                    1,
+                    {"read": "getPlaysCount", "on": {"ref": "watcher"}, "args": [{"ref": "commanderId"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-14: "},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {
+          "let": "commanderId",
+          "type": "UUID",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "stream",
+                "on": {"read": "getCommandersIds", "on": {"ref": "currentGame"}, "args": [{"player": "Alice"}, {"expression": "CommanderCardType.ANY"}, false]},
+                "args": []
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {
+          "let": "watcher",
+          "type": "CommanderPlaysCountWatcher",
+          "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"expression": "CommanderPlaysCountWatcher.class"}]}
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "commander tax must be x0",
+            0,
+            {"read": "getPlaysCount", "on": {"ref": "watcher"}, "args": [{"ref": "commanderId"}]}
+          ]
+        },
+        {"check": "checkGameView", "arguments": []},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Karn Liberated"
+    },
+    {
+      "name": "test_KarnLiberated_AI",
+      "lines": [82, 121],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Karn Liberated", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "hand", "count": 5},
+        {"give": "Balduvian Bears", "to": "Charlie", "in": "hand", "count": 5},
+        {"give": "Balduvian Bears", "to": "Dana", "in": "hand", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "Karn Liberated", {"expression": "CounterType.LOYALTY"}, 50]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "before restart",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "commanderId",
+                  "type": "UUID",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "stream",
+                        "on": {"read": "getCommandersIds", "on": {"ref": "game"}, "args": [{"ref": "player"}, {"expression": "CommanderCardType.ANY"}, false]},
+                        "args": []
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {
+                  "let": "watcher",
+                  "type": "CommanderPlaysCountWatcher",
+                  "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": [{"expression": "CommanderPlaysCountWatcher.class"}]}
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "commander tax must be x1",
+                    1,
+                    {"read": "getPlaysCount", "on": {"ref": "watcher"}, "args": [{"ref": "commanderId"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Bob"}]},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Charlie"}]},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Dana"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Karn Liberated"
+    }
+  ],
+  "base": "public class CommandersGameRestartTest extends CardTestCommander4PlayersWithAIHelps",
+  "context": [
+    {
+      "helper": "private void checkGameView()",
+      "lines": [21, 32],
+      "steps": [
+        {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+        {"assert": "Then non-null", "arguments": [{"ref": "gameView"}]},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Player player : currentGame.getPlayers().values())",
+            {
+              "do": [
+                {
+                  "control": "enhanced_for",
+                  "parts": [
+                    "for (UUID commanderId : currentGame.getCommandersIds(player, CommanderCardType.ANY, false))",
+                    {
+                      "do": [
+                        {"let": "needWatcherKey", "type": "String", "value": {"expression": "commanderId + \"CommanderInfoWatcher\""}},
+                        {
+                          "assert": "Then non-null",
+                          "arguments": [
+                            {"expression": "\"Watchers must be init with game card all the time, miss \" + needWatcherKey"},
+                            {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"ref": "needWatcherKey"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4PlayersWithAIHelps;"]
+}

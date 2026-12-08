@@ -1,0 +1,137 @@
+{
+  "class": "org.mage.test.cards.single.c19.ChainerNightmareAdeptTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c19/ChainerNightmareAdeptTest.java"
+  },
+  "tests": [
+    {
+      "name": "testChainer",
+      "lines": [19, 44],
+      "steps": [
+        {"give": {"ref": "chainer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "maaka"}, "to": "Alice", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": {"ref": "mountain"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "maaka"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "during",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + maaka"},
+            false
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "maaka"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "maaka"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "maaka"}, "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "maaka"}, {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]}
+      ],
+      "skip": "Requires the scripted card binding chainer"
+    },
+    {
+      "name": "testChainerTwice",
+      "lines": [46, 82],
+      "steps": [
+        {"give": {"ref": "chainer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "rings"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "maaka"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "khenra"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": {"ref": "mountain"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "0"},
+        {"player": "Alice", "choose": "0"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "maaka"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "khenra"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "maaka"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "khenra"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "maaka"}, "equals": 1},
+        {"expectTapped": {"ref": "maaka"}, "equals": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "maaka"}, {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "maaka"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "khenra"}, "equals": 1},
+        {"expectTapped": {"ref": "khenra"}, "equals": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "khenra"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "khenra"}, "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding chainer"
+    },
+    {
+      "name": "testChainerOpponent",
+      "lines": [84, 104],
+      "steps": [
+        {"give": {"ref": "chainer"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "reanimate"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "maaka"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "reanimate"}, "options": [{"ref": "maaka"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "maaka"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "maaka"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "maaka"}, "equals": 0},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "maaka"}, {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding chainer"
+    }
+  ],
+  "base": "public class ChainerNightmareAdeptTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "chainer",
+      "type": "String",
+      "value": "Chainer, Nightmare Adept",
+      "declaration": "private static final String chainer = \"Chainer, Nightmare Adept\";"
+    },
+    {"lines": [12, 12], "name": "mountain", "type": "String", "value": "Mountain", "declaration": "private static final String mountain = \"Mountain\";"},
+    {"lines": [13, 13], "name": "maaka", "type": "String", "value": "Feral Maaka", "declaration": "private static final String maaka = \"Feral Maaka\";"},
+    {
+      "lines": [14, 14],
+      "name": "khenra",
+      "type": "String",
+      "value": "Defiant Khenra",
+      "declaration": "private static final String khenra = \"Defiant Khenra\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "rings",
+      "type": "String",
+      "value": "Rings of Brighthearth",
+      "declaration": "private static final String rings = \"Rings of Brighthearth\";"
+    },
+    {"lines": [16, 16], "name": "swamp", "type": "String", "value": "Swamp", "declaration": "private static final String swamp = \"Swamp\";"},
+    {"lines": [17, 17], "name": "reanimate", "type": "String", "value": "Reanimate", "declaration": "private static final String reanimate = \"Reanimate\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

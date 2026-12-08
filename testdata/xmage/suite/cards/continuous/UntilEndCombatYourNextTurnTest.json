@@ -1,0 +1,136 @@
+{
+  "class": "org.mage.test.cards.continuous.UntilEndCombatYourNextTurnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/UntilEndCombatYourNextTurnTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSameTurnPre",
+      "lines": [45, 48],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 1, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testSameTurnPost",
+      "lines": [50, 53],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 1, "second main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testOppTurnPre",
+      "lines": [55, 57],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 2, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testOppTurnPost",
+      "lines": [59, 62],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 2, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTurnCyclePre",
+      "lines": [64, 67],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 3, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTurnCycleFalse",
+      "lines": [69, 73],
+      "steps": [
+        {"call": "doTest", "arguments": [{"expression": "null"}, 3, "second main", false]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTimeStopTurnCyclePre",
+      "lines": [95, 99],
+      "steps": [
+        {"call": "doTest", "arguments": [{"parameters": "test", "do": [{"call": "timeStopOn3", "arguments": [{"ref": "test"}]}]}, 3, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTimeStopTurnCycleFalse",
+      "lines": [101, 105],
+      "steps": [
+        {"call": "doTest", "arguments": [{"parameters": "test", "do": [{"call": "timeStopOn3", "arguments": [{"ref": "test"}]}]}, 3, "cleanup", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTimeStop2TurnCyclePre",
+      "lines": [107, 111],
+      "steps": [
+        {"call": "doTest", "arguments": [{"parameters": "test", "do": [{"call": "timeStopOn3", "arguments": [{"ref": "test"}]}]}, 5, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTimeStop2TurnCycleFalse",
+      "lines": [113, 116],
+      "steps": [
+        {"call": "doTest", "arguments": [{"parameters": "test", "do": [{"call": "timeStopOn3", "arguments": [{"ref": "test"}]}]}, 5, "second main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    }
+  ],
+  "base": "public class UntilEndCombatYourNextTurnTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "public void doTest(AdditionalSetup additionalSetup, int endTurnNum, PhaseStep endPhaseStep, boolean stillActive)",
+      "lines": [22, 43],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(new BoostSourceEffect(\n                        1, 1, Duration.UntilEndCombatOfYourNextTurn\n                ), new ManaCostsImpl<>(\"{0}\"))"
+            },
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if(additionalSetup != null)",
+            {"do": [{"call": "init", "on": {"ref": "additionalSetup"}, "arguments": [{"expression": "this"}]}]}
+          ]
+        },
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "{0}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": {"ref": "endTurnNum"}, "step": {"ref": "endPhaseStep"}}},
+        {"run": true},
+        {"let": "powerToughness", "type": "int", "value": {"expression": "stillActive ? 2 : 1"}},
+        {"expectStats": "tester", "controller": "Alice", "power": {"ref": "powerToughness"}, "toughness": {"ref": "powerToughness"}}
+      ]
+    },
+    {
+      "helper": "private static void timeStopOn3(UntilEndCombatYourNextTurnTest test)",
+      "lines": [88, 93],
+      "steps": [
+        {"call": "addCard", "on": {"ref": "test"}, "arguments": ["hand", {"expression": "test.playerA"}, "Time Stop"]},
+        {"call": "addCard", "on": {"ref": "test"}, "arguments": ["battlefield", {"expression": "test.playerA"}, "Island", 6]},
+        {"call": "castSpell", "on": {"ref": "test"}, "arguments": [3, "first main", {"expression": "test.playerA"}, "Time Stop"]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

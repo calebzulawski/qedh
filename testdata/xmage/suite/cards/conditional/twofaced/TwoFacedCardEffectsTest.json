@@ -1,0 +1,105 @@
+{
+  "class": "org.mage.test.cards.conditional.twofaced.TwoFacedCardEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/twofaced/TwoFacedCardEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEffectTurnedOffOnTransform",
+      "lines": [19, 44],
+      "steps": [
+        {"give": "Mayor of Avabruck", "to": "Alice", "in": "battlefield"},
+        {"give": "Wolfir Avenger", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Inquisitor", "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Howlpack Alpha", "equals": 1},
+        {"expectStats": "Wolfir Avenger", "controller": "Alice", "power": 4, "toughness": 4, "options": [{"expression": "Filter.ComparisonScope.Any"}]},
+        {"let": "eliteInquisitor", "type": "Permanent", "value": {"permanent": "Elite Inquisitor", "controlledBy": "Alice"}},
+        {"assert": "Then equal", "arguments": [2, {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "eliteInquisitor"}, "args": []}, "args": []}]},
+        {"assert": "Then equal", "arguments": [2, {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "eliteInquisitor"}, "args": []}, "args": []}]}
+      ],
+      "skip": "Missing card definition: Mayor of Avabruck"
+    },
+    {
+      "name": "testCopyCardWithTransform",
+      "lines": [49, 68],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mayor of Avabruck", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Clone", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mayor of Avabruck"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clone"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mayor of Avabruck", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mayor of Avabruck", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mayor of Avabruck"
+    },
+    {
+      "name": "testCopyCantTransform",
+      "lines": [73, 100],
+      "steps": [
+        {"give": "Mayor of Avabruck", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Clone", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mayor of Avabruck"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clone"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Mayor of Avabruck"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "hand", "player": "Bob", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Howlpack Alpha", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Mayor of Avabruck", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mayor of Avabruck"
+    },
+    {
+      "name": "testCopyAlreadyTransformedCard",
+      "lines": [105, 125],
+      "steps": [
+        {"give": "Mayor of Avabruck", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Clone", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clone"},
+        {"call": "addChoice", "on": {"player": "Bob"}, "arguments": ["Howlpack Alpha"]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Howlpack Alpha", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Howlpack Alpha", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mayor of Avabruck"
+    },
+    {
+      "name": "testTransformedDOesNotTriggerFrontsideAbilities",
+      "lines": [130, 146],
+      "steps": [
+        {"give": "Loyal Cathar", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Loyal Cathar"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Unhallowed Cathar"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Unhallowed Cathar", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Loyal Cathar", "equals": 1}
+      ],
+      "skip": "Missing card definition: Loyal Cathar"
+    }
+  ],
+  "base": "public class TwoFacedCardEffectsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,39 @@
+{
+  "class": "org.mage.test.cards.single.eoc.BalothPrimeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/eoc/BalothPrimeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [24, 46],
+      "steps": [
+        {"give": {"ref": "baloth"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {C}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "baloth"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}, Sacrifice a land: You gain 2 life"},
+        {"player": "Alice", "choose": "Wastes"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}, Sacrifice a land: You gain 2 life"},
+        {"player": "Alice", "choose": "Wastes"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wastes", "equals": 2},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 10]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "baloth"}, {"expression": "CounterType.STUN"}, {"expression": "6 - 2"}]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Beast Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class BalothPrimeTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [22, 22], "name": "baloth", "type": "String", "value": "Baloth Prime", "declaration": "private static final String baloth = \"Baloth Prime\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

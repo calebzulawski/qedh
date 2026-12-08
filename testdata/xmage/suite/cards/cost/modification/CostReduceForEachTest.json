@@ -1,0 +1,316 @@
+{
+  "class": "org.mage.test.cards.cost.modification.CostReduceForEachTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modification/CostReduceForEachTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AncientStoneIdol_Attacking",
+      "lines": [19, 44],
+      "steps": [
+        {"give": "Ancient Stone Idol", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "10 - 2"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before attack",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ancient Stone Idol",
+            false
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {
+          "turn": 1,
+          "at": "declare blockers",
+          "check": "checkPlayableAbility",
+          "label": "on attack",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ancient Stone Idol",
+            true
+          ]
+        },
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": "Ancient Stone Idol"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ancient Stone Idol", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ancient Stone Idol"
+    },
+    {
+      "name": "test_AncientStoneIdol_AttackingWithSacrifice",
+      "lines": [46, 80],
+      "steps": [
+        {"give": "Ancient Stone Idol", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "10 - 4"}},
+        {"give": "Blood Pet", "to": "Alice", "in": "battlefield", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before attack",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ancient Stone Idol",
+            false
+          ]
+        },
+        {"turn": 1, "player": "Alice", "attackWith": "Blood Pet"},
+        {"turn": 1, "player": "Alice", "attackWith": "Blood Pet"},
+        {
+          "turn": 1,
+          "at": "declare blockers",
+          "check": "checkPlayableAbility",
+          "label": "on attack",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ancient Stone Idol",
+            true
+          ]
+        },
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": "Ancient Stone Idol"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ancient Stone Idol", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blood Pet", "equals": 2}
+      ],
+      "skip": "Missing card definition: Ancient Stone Idol"
+    },
+    {
+      "name": "test_KhalniHydra_ColorReduce",
+      "lines": [82, 105],
+      "steps": [
+        {"give": "Khalni Hydra", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "8 - 2"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no cost reduction 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Khalni Hydra",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no cost reduction 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Khalni Hydra",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Khalni Hydra"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Khalni Hydra", "equals": 1}
+      ],
+      "skip": "Missing card definition: Khalni Hydra"
+    },
+    {
+      "name": "test_TorgaarFamineIncarnate_SacrificeXTargets",
+      "lines": [107, 139],
+      "steps": [
+        {"give": "Torgaar, Famine Incarnate", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "8 - 4 - 2"}},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no cost reduction 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Torgaar, Famine Incarnate",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no cost reduction 2",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Torgaar, Famine Incarnate",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Torgaar, Famine Incarnate", "waitForResolution": true},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Torgaar, Famine Incarnate", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 / 2"}}
+      ],
+      "skip": "Missing card definition: Torgaar, Famine Incarnate"
+    },
+    {
+      "name": "test_AshnodsAltar_SacrificeCost",
+      "lines": [141, 159],
+      "steps": [
+        {"give": "Ashnod's Altar", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alloy Myr", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "3 - 2"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must play", "arguments": [{"player": "Alice"}, "Cast Alloy Myr", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alloy Myr"},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Alloy Myr", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ashnod's Altar"
+    },
+    {
+      "name": "test_BattlefieldThaumaturge_TargetCostReduce",
+      "lines": [161, 181],
+      "steps": [
+        {"give": "Battlefield Thaumaturge", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Shower of Coals", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "5 - 3"}},
+        {"give": "Balduvian Bears@bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must play", "arguments": [{"player": "Alice"}, "Cast Shower of Coals", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shower of Coals"},
+        {"player": "Alice", "chooseTarget": "@bear.1^@bear.2^@bear.3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shower of Coals", "equals": 1}
+      ],
+      "skip": "Missing card definition: Battlefield Thaumaturge"
+    },
+    {
+      "name": "test_BenthicExplorers_ManaAbilityFromOpponentCard",
+      "lines": [183, 211],
+      "steps": [
+        {"give": "Benthic Explorers", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Rishadan Port", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}, {T}: Tap target land", "options": ["Forest"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentTapped",
+          "label": "must be tapped",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Forest",
+            true,
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "must play", "arguments": [{"player": "Alice"}, "Cast Balduvian Bears", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"player": "Alice", "choose": "Forest"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Benthic Explorers"
+    },
+    {
+      "name": "test_CloudKey_ChooseCardTypeForCostReduce",
+      "lines": [233, 261],
+      "steps": [
+        {"give": "Cloud Key", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloud Key"},
+        {"player": "Alice", "choose": "Creature"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't with no mana",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play with mana and reduce",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cloud Key"
+    },
+    {
+      "name": "test_InspiringStatuary_PayByArtifacts",
+      "lines": [263, 282],
+      "steps": [
+        {"give": "Inspiring Statuary", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Keeper of Tresserhorn", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "6 - 5"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Keeper of Tresserhorn",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Keeper of Tresserhorn"},
+        {"player": "Alice", "chooseTarget": "Inspiring Statuary", "times": 5},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Keeper of Tresserhorn", "equals": 1}
+      ],
+      "skip": "Missing card definition: Inspiring Statuary"
+    }
+  ],
+  "base": "public class CostReduceForEachTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;", "import static org.mage.test.utils.ManaOptionsTestUtils.assertManaOptions;"]
+}

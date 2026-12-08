@@ -1,0 +1,141 @@
+{
+  "class": "org.mage.test.cards.protection.gain.GainProtectionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/protection/gain/GainProtectionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainProtectionFromSpellColor",
+      "lines": [13, 31],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Apostle's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Titanic Growth", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Apostle's Blessing", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "Can't cast Titanic", "arguments": [{"player": "Alice"}, "Cast Titanic", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 2, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Apostle's Blessing"
+    },
+    {
+      "name": "testGainProtectionFromAnotherColor",
+      "lines": [33, 51],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Apostle's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Titanic Growth", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "Black"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Apostle's Blessing", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Titanic Growth", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 6, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Apostle's Blessing"
+    },
+    {
+      "name": "testGainProtectionFromArtifacts",
+      "lines": [53, 71],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Apostle's Blessing", "to": "Alice", "in": "hand"},
+        {"give": "Titanic Growth", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "Artifacts"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Apostle's Blessing", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Titanic Growth", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectStats": "Elite Vanguard", "controller": "Alice", "power": 6, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Apostle's Blessing"
+    },
+    {
+      "name": "testGainProtectionByEnchantment",
+      "lines": [73, 101],
+      "steps": [
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Brago, King Eternal", "to": "Bob", "in": "battlefield"},
+        {"give": "Pentarch Ward", "to": "Bob", "in": "hand"},
+        {"give": "Grasp of the Hieromancer", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Pentarch Ward", "target": "Brago, King Eternal"},
+        {"player": "Bob", "choose": "White"},
+        {"turn": 2, "at": "second main", "check": "checkPlayableAbility", "label": "Has protection", "arguments": [{"player": "Bob"}, "Cast Grasp", false]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pentarch Ward", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Grasp of the Hieromancer", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 3}
+      ],
+      "skip": "Missing card definition: Brago, King Eternal"
+    },
+    {
+      "name": "testGainLooseProtectionByEnchantment",
+      "lines": [109, 137],
+      "steps": [
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Brago, King Eternal", "to": "Bob", "in": "battlefield"},
+        {"give": "Pentarch Ward", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Pentarch Ward", "target": "Brago, King Eternal"},
+        {"player": "Bob", "choose": "White"},
+        {"turn": 2, "player": "Bob", "attackWith": "Brago, King Eternal"},
+        {"player": "Bob", "chooseTarget": "Pentarch Ward"},
+        {"player": "Bob", "choose": "Brago, King Eternal"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pentarch Ward", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 3}
+      ],
+      "skip": "Missing card definition: Brago, King Eternal"
+    },
+    {
+      "name": "testChoMannosBlessingContagion",
+      "lines": [140, 178],
+      "steps": [
+        {"let": "soltari", "type": "String", "value": "Soltari Visionary"},
+        {"let": "contagion", "type": "String", "value": "Contagion"},
+        {"let": "cmb", "type": "String", "value": "Cho-Manno's Blessing"},
+        {"give": {"ref": "soltari"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "contagion"}, "to": "Bob", "in": "hand"},
+        {"give": "Warpath Ghoul", "to": "Bob", "in": "hand"},
+        {"give": {"ref": "cmb"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "contagion"}, "options": [{"ref": "soltari"}]},
+        {"player": "Bob", "choose": "Cast with alternative cost"},
+        {"player": "Bob", "choose": "Warpath Ghoul"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "cmb"}, "options": [{"ref": "soltari"}, {"ref": "contagion"}]},
+        {"player": "Alice", "choose": "Black"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "exile", "player": "Bob", "card": "Warpath Ghoul", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "contagion"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "soltari"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "cmb"}, "equals": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, {"ref": "cmb"}, {"ref": "soltari"}, true]}
+      ],
+      "skip": "Missing card definition: Warpath Ghoul"
+    }
+  ],
+  "base": "public class GainProtectionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

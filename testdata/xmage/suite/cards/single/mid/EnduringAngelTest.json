@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.single.mid.EnduringAngelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mid/EnduringAngelTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AngelicEnforcer_Attacks_DoubleLifeTotal",
+      "lines": [17, 38],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 20]},
+        {"give": "Enduring Angel", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 20", "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "transformed", "arguments": [{"player": "Alice"}, 3]},
+        {"turn": 1, "player": "Alice", "attackWith": "Angelic Enforcer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "3 + 3"}}
+      ],
+      "skip": "Missing card definition: Enduring Angel"
+    },
+    {
+      "name": "test_AngelicEnforcer_Attacks_DoubleNegativeLifeTotal",
+      "lines": [40, 68],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 20]},
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 8]},
+        {"give": "Enduring Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Platinum Angel", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 20", "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "transformed", "arguments": [{"player": "Alice"}, 3]},
+        {"turn": 1, "player": "Alice", "attackWith": "Angelic Enforcer"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "activate": "target damage 8", "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Enduring Angel", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "(3 - 8) * 2"}}
+      ],
+      "skip": "Missing card definition: Enduring Angel"
+    }
+  ],
+  "base": "public class EnduringAngelTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

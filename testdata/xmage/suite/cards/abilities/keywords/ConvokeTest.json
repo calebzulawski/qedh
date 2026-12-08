@@ -1,0 +1,528 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ConvokeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ConvokeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayConvoke_Manual",
+      "lines": [92, 115],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stoke the Flames", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Goblin Racketeer^Goblin Racketeer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_PlayConvoke_Manual_TwoInstances",
+      "lines": [117, 141],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stoke the Flames", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Red", "times": 2},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Goblin Racketeer^Goblin Racketeer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Goblin Racketeer", true, 2]}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_PlayConvoke_AI_AutoPay",
+      "lines": [143, 160],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stoke the Flames", "target": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_PlayConvoke_AI_AutoPayAsConvoke",
+      "lines": [162, 183],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stoke the Flames", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Goblin Racketeer"},
+        {"player": "Alice", "chooseTarget": "Goblin Racketeer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_PlayConvoke_AI_TapsLeastValuableCreatures",
+      "lines": [185, 201],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Shivan Dragon", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stoke the Flames", "target": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Goblin Racketeer", true, 4]},
+        {"assert": "assertTappedCount", "arguments": ["Shivan Dragon", false, 2]}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_PlayConvoke_AI_TapsLandsBeforeConvoking",
+      "lines": [203, 219],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stoke the Flames", "target": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Goblin Racketeer", true, 2]}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_PlayConvoke_AI_PaysPhyrexianSymbol",
+      "lines": [221, 241],
+      "steps": [
+        {"give": "Gut Shot", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Alice", "amount": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gut Shot", "target": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectTapped": "Raging Goblin", "equals": true}
+      ],
+      "skip": "Missing card definition: Gut Shot"
+    },
+    {
+      "name": "test_PlayConvoke_AI_FullPlay",
+      "lines": [243, 260],
+      "steps": [
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Goblin Racketeer", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "test_Other_ConvokeTwoCreatures",
+      "lines": [262, 286],
+      "steps": [
+        {"give": "Ephemeral Shields", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Oreskos Swiftclaw", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemeral Shields", "target": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Oreskos Swiftclaw"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ephemeral Shields", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Oreskos Swiftclaw", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ephemeral Shields"
+    },
+    {
+      "name": "test_Other_ConvokeProtection",
+      "lines": [289, 310],
+      "steps": [
+        {"give": "Ephemeral Shields", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Black Knight", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ephemeral Shields", "target": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Black Knight"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ephemeral Shields"
+    },
+    {
+      "name": "test_Other_ConvokeAsGains",
+      "lines": [312, 332],
+      "steps": [
+        {"give": "Chief Engineer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alpha Myr", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alpha Myr"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Alpha Myr", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chief Engineer"
+    },
+    {
+      "name": "test_Other_CantUseConvokeBeforeManaAbilities",
+      "lines": [334, 374],
+      "steps": [
+        {"give": "Will-Forged Golem", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Call the Scions", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "3 * 2"}},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 2; i++)",
+            {
+              "do": [
+                {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [3]},
+                {"turn": 1, "at": "first main", "player": "Alice", "cast": "Call the Scions"},
+                {"player": "Alice", "choose": "Green", "times": 3},
+                {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "scions", "arguments": [{"player": "Alice"}, "Eldrazi Scion Token", 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Will-Forged Golem"},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Eldrazi Scion Token^Eldrazi Scion Token^Eldrazi Scion Token^Eldrazi Scion Token"},
+        {"player": "Alice", "choose": "Sacrifice {this}: Add {C}"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.MANA_CANCEL"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Will-Forged Golem", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Eldrazi Scion Token", "equals": 4},
+        {"assert": "assertTappedCount", "arguments": ["Eldrazi Scion Token", false, 4]}
+      ],
+      "skip": "Missing card definition: Will-Forged Golem"
+    },
+    {
+      "name": "test_Other_CastFromGraveayrd_Convoke",
+      "lines": [376, 396],
+      "steps": [
+        {"give": "Hogaak, Arisen Necropolis", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hogaak, Arisen Necropolis"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears", "times": 7},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hogaak, Arisen Necropolis", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hogaak, Arisen Necropolis"
+    },
+    {
+      "name": "test_Other_CastFromGraveayrd_ConvokeAndDelve",
+      "lines": [398, 420],
+      "steps": [
+        {"give": "Hogaak, Arisen Necropolis", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hogaak, Arisen Necropolis"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears", "times": 2},
+        {"player": "Alice", "choose": "Balduvian Bears", "times": 5},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hogaak, Arisen Necropolis", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hogaak, Arisen Necropolis"
+    },
+    {
+      "name": "test_Mana_MemoryOverflow",
+      "lines": [422, 443],
+      "steps": [
+        {"give": "March of the Multitudes", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 500},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of the Multitudes"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: March of the Multitudes"
+    },
+    {
+      "name": "test_AncientImperiosaur_Convoke",
+      "lines": [444, 460],
+      "steps": [
+        {"give": "Ancient Imperiosaur", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ancient Imperiosaur"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears", "times": 6},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Ancient Imperiosaur", "controller": "Alice", "power": 18, "toughness": 18}
+      ],
+      "skip": "Missing card definition: Ancient Imperiosaur"
+    },
+    {
+      "name": "test_Copy_Counters_Convoke",
+      "lines": [461, 505],
+      "steps": [
+        {"give": "Venerated Loxodon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Double Major", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hideous Laughter", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Venerated Loxodon"},
+        {"player": "Alice", "choose": "White", "times": 3},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Memnite^Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "target": "Venerated Loxodon"},
+        {"player": "Alice", "choose": "Blue", "times": 1},
+        {"player": "Alice", "choose": "Green", "times": 1},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Hideous Laughter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Venerated Loxodon", "equals": 2}
+      ],
+      "skip": "Missing card definition: Venerated Loxodon"
+    },
+    {
+      "name": "test_Clone_Counters_Convoke",
+      "lines": [506, 549],
+      "steps": [
+        {"give": "Venerated Loxodon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Hideous Laughter", "to": "Bob", "in": "hand", "count": 1},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Venerated Loxodon"},
+        {"player": "Alice", "choose": "White", "times": 3},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Memnite^Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": "Blue", "times": 4},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Venerated Loxodon"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Hideous Laughter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Memnite", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Venerated Loxodon", "equals": 2}
+      ],
+      "skip": "Missing card definition: Venerated Loxodon"
+    },
+    {
+      "name": "test_PlayConvoke_MonoHybrid",
+      "lines": [551, 576],
+      "steps": [
+        {"give": "Spectral Procession", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spectral Procession"},
+        {"player": "Alice", "chooseTarget": "Memnite^Silvercoat Lion^Memnite^Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spirit Token", "equals": 3},
+        {"expectTapped": "Mountain", "equals": true},
+        {"expectTapped": "Silvercoat Lion", "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Memnite", true, 3]}
+      ],
+      "skip": "Missing card definition: Spectral Procession"
+    },
+    {
+      "name": "test_PlayConvoke_Manual_LeavesHybridUnpaid",
+      "lines": [578, 605],
+      "steps": [
+        {"give": "Trostani, Three Whispers", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Selesnya Guildmage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Trostani, Three Whispers"},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Selesnya Guildmage^Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Trostani, Three Whispers", "equals": 1},
+        {"expectTapped": "Selesnya Guildmage", "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Grizzly Bears", true, 2]}
+      ],
+      "skip": "Missing card definition: Trostani, Three Whispers"
+    },
+    {
+      "name": "test_PlayConvoke_ColorlessHybrid",
+      "lines": [607, 628],
+      "steps": [
+        {"give": "Ulalek, Fused Atrocity", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Merfolk of the Pearl Trident", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Walking Corpse", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Raging Goblin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ulalek, Fused Atrocity"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Merfolk of the Pearl Trident^Walking Corpse^Raging Goblin^Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ulalek, Fused Atrocity", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ulalek, Fused Atrocity"
+    },
+    {
+      "name": "test_PlayConvoke_CantPayColorless",
+      "lines": [630, 658],
+      "steps": [
+        {"give": "Matter Reshaper", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Matter Reshaper"},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Memnite^Memnite"},
+        {"player": "Alice", "choose": "Convoke"},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["convoke must not pay {C}"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't use choice in play mana: Convoke\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not offer convoke for {C}, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertTappedCount", "arguments": ["Memnite", true, 2]}
+      ],
+      "skip": "Missing card definition: Matter Reshaper"
+    },
+    {
+      "name": "test_PlayConvoke_NoManaSpent",
+      "lines": [660, 687],
+      "steps": [
+        {"give": "Moonhold", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Wand of the Worldsoul", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Boros Guildmage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: The next spell you cast this turn"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Moonhold", "target": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Boros Guildmage^Memnite^Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Moonhold"
+    }
+  ],
+  "base": "public class ConvokeTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

@@ -1,0 +1,126 @@
+{
+  "class": "org.mage.test.commander.duel.CastCommanderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/CastCommanderTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastCommander",
+      "lines": [18, 31],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ob Nixilis of the Black Oath"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 40},
+        {"expectLife": "Bob", "equals": 40},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ob Nixilis of the Black Oath", "equals": 1}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "testCastKestiaCommander",
+      "lines": [33, 64],
+      "steps": [
+        {"give": "Kestia, the Cultivator", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kestia, the Cultivator using bestow", "target": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 40},
+        {"expectLife": "Bob", "equals": 40},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kestia, the Cultivator", "equals": 1},
+        {"let": "kestia", "type": "Permanent", "value": {"permanent": "Kestia, the Cultivator", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "Then unequal",
+          "arguments": [
+            "Kestia may not be an creature",
+            true,
+            {"read": "isCreature", "on": {"ref": "kestia"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Kestia has to be an enchantment",
+            true,
+            {"read": "isEnchantment", "on": {"ref": "kestia"}, "args": [{"ref": "currentGame"}]}
+          ]
+        },
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 6, "toughness": 6}
+      ],
+      "skip": "Missing card definition: Kestia, the Cultivator"
+    },
+    {
+      "name": "testCastPatronOfTheOrochiCommander",
+      "lines": [67, 94],
+      "steps": [
+        {"give": "Patron of the Orochi", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Coiled Tinviper", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Patron of the Orochi"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Coiled Tinviper"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 40},
+        {"expectLife": "Bob", "equals": 40},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Patron of the Orochi", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Coiled Tinviper", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", false, 3]}
+      ],
+      "skip": "Missing card definition: Patron of the Orochi"
+    },
+    {
+      "name": "testCastCommanderAndUnexpectedlyAbsent",
+      "lines": [98, 129],
+      "steps": [
+        {"strictChoices": true},
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Unexpectedly Absent", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ob Nixilis of the Black Oath", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unexpectedly Absent", "target": "Ob Nixilis of the Black Oath"},
+        {"player": "Alice", "choose": "X=0"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ob Nixilis of the Black Oath", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "card": "Ob Nixilis of the Black Oath", "equals": 0},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Ob Nixilis of the Black Oath", 1]},
+        {"expectCount": "library", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Unexpectedly Absent", "equals": 1},
+        {"expectLife": "Alice", "equals": 40},
+        {"expectLife": "Bob", "equals": 40}
+      ],
+      "skip": "Missing card definition: Unexpectedly Absent"
+    },
+    {
+      "name": "testCastWithDemonOfFatesDesign",
+      "lines": [132, 147],
+      "steps": [
+        {"give": "Demon of Fate's Design", "to": "Alice", "in": "battlefield"},
+        {"give": "Anikthea, Hand of Erebos", "to": "Alice", "in": "command zone"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Anikthea, Hand of Erebos"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 5 life"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Anikthea, Hand of Erebos", "equals": 1},
+        {"expectLife": "Alice", "equals": 35}
+      ],
+      "skip": "Missing card definition: Demon of Fate's Design"
+    }
+  ],
+  "base": "public class CastCommanderTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

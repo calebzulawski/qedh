@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.single.csp.RimescaleDragonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/csp/RimescaleDragonTest.java"
+  },
+  "tests": [
+    {
+      "name": "testActivatedAbility",
+      "lines": [24, 33],
+      "steps": [
+        {"call": "setupTest", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectTapped": {"ref": "thopter"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "thopter"}, {"expression": "CounterType.ICE"}, 1]}
+      ],
+      "skip": "Requires upstream helper setupTest"
+    },
+    {
+      "name": "testStaticAbility",
+      "lines": [35, 44],
+      "steps": [
+        {"call": "setupTest", "arguments": []},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectTapped": {"ref": "thopter"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "thopter"}, {"expression": "CounterType.ICE"}, 1]}
+      ],
+      "skip": "Requires upstream helper setupTest"
+    },
+    {
+      "name": "testStaticAbilityEnded",
+      "lines": [46, 57],
+      "steps": [
+        {"call": "setupTest", "arguments": []},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": {"ref": "terror"}, "options": [{"ref": "dragon"}]},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectTapped": {"ref": "thopter"}, "equals": false},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "thopter"}, {"expression": "CounterType.ICE"}, 1]}
+      ],
+      "skip": "Requires upstream helper setupTest"
+    }
+  ],
+  "base": "public class RimescaleDragonTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [17, 17], "name": "dragon", "type": "String", "value": "Rimescale Dragon", "declaration": "private final String dragon = \"Rimescale Dragon\";"},
+    {
+      "lines": [18, 18],
+      "name": "snowMountain",
+      "type": "String",
+      "value": "Snow-Covered Mountain",
+      "declaration": "private final String snowMountain = \"Snow-Covered Mountain\";"
+    },
+    {"lines": [19, 19], "name": "thopter", "type": "String", "value": "Ornithopter", "declaration": "private final String thopter = \"Ornithopter\";"},
+    {"lines": [20, 20], "name": "terror", "type": "String", "value": "Terror", "declaration": "private final String terror = \"Terror\";"},
+    {
+      "lines": [22, 22],
+      "name": "ability",
+      "type": "String",
+      "value": "{2}{S}: Tap target",
+      "declaration": "private final String ability = \"{2}{S}: Tap target\";"
+    },
+    {
+      "helper": "private void setupTest()",
+      "lines": [59, 68],
+      "steps": [
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "snowMountain"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "thopter"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": {"ref": "terror"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ability"}, "options": [{"ref": "thopter"}]}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

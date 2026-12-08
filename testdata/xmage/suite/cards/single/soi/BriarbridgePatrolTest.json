@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.single.soi.BriarbridgePatrolTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/soi/BriarbridgePatrolTest.java"
+  },
+  "tests": [
+    {
+      "name": "dealtDamageToCreatureInvestigate",
+      "lines": [25, 41],
+      "steps": [
+        {"give": "Briarbridge Patrol", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Briarbridge Patrol"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Briarbridge Patrol", "with": "Elite Vanguard"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Briarbridge Patrol", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elite Vanguard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Briarbridge Patrol"
+    },
+    {
+      "name": "dealtNonCombatDamageToCreatureInvestigate",
+      "lines": [47, 68],
+      "steps": [
+        {"give": "Briarbridge Patrol", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wall of Roots", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Rabid Bite", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rabid Bite", "target": "Briarbridge Patrol"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Briarbridge Patrol", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Roots", "equals": 1},
+        {"let": "wall", "type": "Permanent", "value": {"permanent": "Wall of Roots", "controllerId": {"player": "Bob"}}},
+        {"assert": "Then equal", "arguments": ["Wall of Roots should have 3 damage to it", 3, {"read": "getDamage", "on": {"ref": "wall"}, "args": []}]}
+      ],
+      "skip": "Missing card definition: Briarbridge Patrol"
+    }
+  ],
+  "base": "public class BriarbridgePatrolTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

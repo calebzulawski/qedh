@@ -1,0 +1,64 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.BushidoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/BushidoTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBeingBlocked",
+      "lines": [18, 32],
+      "steps": [
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Isao, Enlightened Bushi", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Isao, Enlightened Bushi"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Isao, Enlightened Bushi", "with": "Elite Vanguard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Isao, Enlightened Bushi", "controller": "Bob", "power": 4, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 0}
+      ],
+      "skip": "Missing card definition: Isao, Enlightened Bushi"
+    },
+    {
+      "name": "testBlocking",
+      "lines": [37, 51],
+      "steps": [
+        {"give": "Isao, Enlightened Bushi", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Isao, Enlightened Bushi"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Isao, Enlightened Bushi", "controller": "Alice", "power": 4, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 0}
+      ],
+      "skip": "Missing card definition: Isao, Enlightened Bushi"
+    },
+    {
+      "name": "testMultipleBlocker",
+      "lines": [56, 74],
+      "steps": [
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Elvish Mystic", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Isao, Enlightened Bushi", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Isao, Enlightened Bushi"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Isao, Enlightened Bushi", "with": "Llanowar Elves"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Isao, Enlightened Bushi", "with": "Elvish Mystic"},
+        {"player": "Bob", "choose": {"ref": "CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Isao, Enlightened Bushi", "controller": "Bob", "power": 4, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Mystic", "equals": 0}
+      ],
+      "skip": "Missing card definition: Elvish Mystic"
+    }
+  ],
+  "base": "public class BushidoTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

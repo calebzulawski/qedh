@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.abilities.curses.MaddeningHexTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/curses/MaddeningHexTest.java"
+  },
+  "tests": [
+    {
+      "name": "lastOpponentTest",
+      "lines": [29, 66],
+      "steps": [
+        {"let": "bolt", "type": "String", "value": "Lightning Bolt"},
+        {"let": "mountain", "type": "String", "value": "Mountain"},
+        {"let": "hex_die_result", "type": "int", "value": 6},
+        {"strictChoices": true},
+        {"give": {"ref": "hex"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "mountain"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hex"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "bolt"}, "target": {"player": "Alice"}},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "after bolt",
+          "arguments": [
+            {"player": "Alice"},
+            "Whenever enchanted player casts a noncreature spell",
+            1
+          ]
+        },
+        {"call": "setDieRollResult", "arguments": [{"player": "Alice"}, {"ref": "hex_die_result"}]},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - hex_die_result"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hex"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding hex"
+    }
+  ],
+  "base": "public class MaddeningHexTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "hex", "type": "String", "value": "Maddening Hex", "declaration": "private static final String hex = \"Maddening Hex\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

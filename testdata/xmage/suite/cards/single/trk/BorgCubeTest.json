@@ -1,0 +1,294 @@
+{
+  "class": "org.mage.test.cards.single.trk.BorgCubeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/BorgCubeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AffinityForArtifactCreatures_ReducesGenericCostOnly",
+      "lines": [18, 44],
+      "steps": [
+        {"give": "Borg Cube", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Darksteel Relic", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "not enough mana before land drop",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Borg Cube",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Borg Cube"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Cube", "equals": 1}
+      ],
+      "skip": "Missing card definition: Borg Cube"
+    },
+    {
+      "name": "test_EntersExilesCreature_Station12GrantsFlyingAndBecomes66_AttackAssimilates",
+      "lines": [46, 105],
+      "steps": [
+        {"give": "Borg Cube", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Borg Cube"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "Hill Giant exiled on ETB", "arguments": [{"player": "Bob"}, "Hill Giant", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkType",
+          "label": "not a creature before Station 12",
+          "arguments": [
+            {"player": "Alice"},
+            "Borg Cube",
+            {"expression": "CardType.CREATURE"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Memnite has no flying before Station 12",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "FlyingAbility.class"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkType",
+          "label": "not a creature at 6 charge counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Borg Cube",
+            {"expression": "CardType.CREATURE"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Memnite has no flying at 6 charge counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "FlyingAbility.class"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkType",
+          "label": "creature at Station 12+",
+          "arguments": [
+            {"player": "Alice"},
+            "Borg Cube",
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "6/6 at Station 12+", "arguments": [{"player": "Alice"}, "Borg Cube", 6, 6]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "Borg Cube has flying at Station 12+",
+          "arguments": [
+            {"player": "Alice"},
+            "Borg Cube",
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "Memnite gains flying at Station 12+",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "FlyingAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkAbility",
+          "label": "Craw Wurm does not gain flying",
+          "arguments": [
+            {"player": "Alice"},
+            "Craw Wurm",
+            {"expression": "FlyingAbility.class"},
+            false
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": "Borg Cube", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Hill Giant", "equals": 0},
+        {"assert": "assertType", "arguments": ["Hill Giant", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Hill Giant", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Hill Giant", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Hill Giant", "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Hill Giant", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]},
+        {"assert": "assertNotSubtype", "arguments": ["Hill Giant", {"expression": "SubType.GIANT"}]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}}
+      ],
+      "skip": "Missing card definition: Borg Cube"
+    },
+    {
+      "name": "test_AttackWithExiledCreatureAndTargetChosen_AssimilatesAndDoesNotExileTarget",
+      "lines": [107, 143],
+      "steps": [
+        {"give": "Borg Cube", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Borg Cube"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Borg Cube", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Borg Cube"
+    },
+    {
+      "name": "test_ExiledTokenCeasesToExist_NextAttackExilesAnotherCreature",
+      "lines": [145, 186],
+      "steps": [
+        {"give": "Borg Cube", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Raise the Alarm", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Raise the Alarm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Borg Cube"},
+        {"player": "Alice", "chooseTarget": "Soldier Token"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Borg Cube", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Soldier Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Borg Cube"
+    },
+    {
+      "name": "test_BlinkBeforeAttack_DoesNotAssimilatePreviouslyExiledCreature",
+      "lines": [188, 227],
+      "steps": [
+        {"give": "Borg Cube", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "addCustomEffect_TargetBlink", "arguments": [{"player": "Alice"}]},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Borg Cube"},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target blink", "options": ["Borg Cube"]},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Borg Cube", "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 0}
+      ],
+      "skip": "Missing card definition: Borg Cube"
+    },
+    {
+      "name": "test_EntersWithZeroTargets_DoesNotExileAnything",
+      "lines": [229, 248],
+      "steps": [
+        {"give": "Borg Cube", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Borg Cube"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Borg Cube", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Borg Cube"
+    }
+  ],
+  "base": "public class BorgCubeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

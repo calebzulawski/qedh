@@ -1,0 +1,169 @@
+{
+  "class": "org.mage.test.cards.single.msc.ScarletWitchChaoticAvengerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/ScarletWitchChaoticAvengerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastNoncreatureSpell",
+      "lines": [39, 58],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witch"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "witch"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "bears"}]}
+      ],
+      "skip": "Requires the scripted card binding witch"
+    },
+    {
+      "name": "test_CastHeroCreatureSpell",
+      "lines": [60, 79],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witch"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "quicksilver"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "witch"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"ref": "quicksilver"}},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "quicksilver"}, "equals": 1},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "bolt"}]}
+      ],
+      "skip": "Requires the scripted card binding witch"
+    },
+    {
+      "name": "test_CantCastNonHeroCreatureOrLand",
+      "lines": [81, 101],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witch"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "witch"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mountain"}, "equals": 0},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "bears"}]},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "mountain"}]}
+      ],
+      "skip": "Requires the scripted card binding witch"
+    },
+    {
+      "name": "test_ChooseNotToCast",
+      "lines": [103, 122],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witch"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "witch"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 0},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "bolt"}]},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "bears"}]}
+      ],
+      "skip": "Requires the scripted card binding witch"
+    },
+    {
+      "name": "test_CastCardExiledByPreviousTrigger",
+      "lines": [124, 152],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "witch"}, "to": "Alice", "in": "battlefield"},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "library", "count": 3},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "witch"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "witch"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "mountain"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "mountain"}, "equals": 2},
+        {"assert": "assertExiledFaceDown", "arguments": [{"ref": "bears"}]}
+      ],
+      "skip": "Requires the scripted card binding witch"
+    }
+  ],
+  "base": "public class ScarletWitchChaoticAvengerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "witch",
+      "type": "String",
+      "value": "Scarlet Witch, Chaotic Avenger",
+      "declaration": "private static final String witch = \"Scarlet Witch, Chaotic Avenger\";"
+    },
+    {"lines": [25, 25], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [26, 26],
+      "name": "quicksilver",
+      "type": "String",
+      "value": "Quicksilver, Pietro Maximoff",
+      "declaration": "private static final String quicksilver = \"Quicksilver, Pietro Maximoff\";"
+    },
+    {"lines": [27, 27], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [28, 28], "name": "mountain", "type": "String", "value": "Mountain", "declaration": "private static final String mountain = \"Mountain\";"},
+    {
+      "helper": "private void assertExiledFaceDown(String cardName)",
+      "lines": [30, 37],
+      "steps": [
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "cardName"}, "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(cardName))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]},
+                          "equals": true,
+                          "message": {"expression": "cardName + \" must be exiled face down\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

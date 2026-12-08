@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.single.fra.JacesMachinationsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fra/JacesMachinationsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ActivateJaceLoyaltyOnOpponentTurn",
+      "lines": [22, 42],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Jace Beleren", "to": "Alice", "in": "battlefield"},
+        {"give": "Jace's Machinations", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Jace's Machinations"},
+        {"turn": 2, "at": "upkeep", "waitForStack": true},
+        {"turn": 2, "at": "draw", "player": "Alice", "activate": "+2:"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Jace's Machinations", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, 5]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace", {"expression": "CounterType.LOYALTY"}, 8]}
+      ],
+      "skip": "Missing card definition: Jace's Machinations"
+    },
+    {
+      "name": "test_NonJacePlaneswalkerIsNotAffected",
+      "lines": [52, 71],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ajani Goldmane", "to": "Alice", "in": "battlefield"},
+        {"give": "Jace's Machinations", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Jace's Machinations"},
+        {"turn": 2, "at": "upkeep", "waitForStack": true},
+        {"turn": 2, "at": "draw", "check": "checkPlayableAbility", "label": "Ajani not affected", "arguments": [{"player": "Alice"}, "+1:", false]},
+        {"turn": 2, "at": "draw", "check": "checkPlayableAbility", "label": "Jace token affected", "arguments": [{"player": "Alice"}, "-3:", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Ajani Goldmane", {"expression": "CounterType.LOYALTY"}, 4]},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ajani Goldmane"
+    },
+    {
+      "name": "test_EffectEndsAtEndOfTurn",
+      "lines": [81, 99],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Jace Beleren", "to": "Alice", "in": "battlefield"},
+        {"give": "Jace's Machinations", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "upkeep", "player": "Alice", "cast": "Jace's Machinations"},
+        {"turn": 2, "at": "upkeep", "waitForStack": true},
+        {"turn": 2, "at": "draw", "check": "checkPlayableAbility", "label": "playable on the turn it was cast", "arguments": [{"player": "Alice"}, "+2:", true]},
+        {"turn": 4, "at": "draw", "check": "checkPlayableAbility", "label": "not playable after that turn", "arguments": [{"player": "Alice"}, "+2:", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, 3]}
+      ],
+      "skip": "Missing card definition: Jace's Machinations"
+    },
+    {
+      "name": "test_EmpowerJaceCreatesToken",
+      "lines": [109, 122],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Jace's Machinations", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Jace's Machinations"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace", {"expression": "CounterType.LOYALTY"}, 8]}
+      ],
+      "skip": "Missing card definition: Jace's Machinations"
+    },
+    {
+      "name": "test_EmpowerJaceAddsCountersToExistingToken",
+      "lines": [132, 150],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "No Admittance", "to": "Alice", "in": "hand"},
+        {"give": "Jace's Machinations", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "No Admittance", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Jace's Machinations"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Jace", {"expression": "CounterType.LOYALTY"}, 9]},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: No Admittance"
+    }
+  ],
+  "base": "public class JacesMachinationsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,42 @@
+{
+  "class": "org.mage.test.cards.continuous.OracleEnVecNextTurnMultiplayerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/OracleEnVecNextTurnMultiplayerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NotNextPlayer_DestroyAtThatPlayersEndStep",
+      "lines": [31, 68],
+      "steps": [
+        {"give": "Oracle en-Vec", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": "Angelic Wall", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": "Ashcoat Bear", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target opponent", "options": [{"player": "Charlie"}]},
+        {"player": "Charlie", "choose": "Balduvian Bears"},
+        {"player": "Charlie", "choose": "Angelic Wall"},
+        {"player": "Charlie", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 3, "at": "upkeep", "check": "checkPermanentCount", "label": "after turn 2", "arguments": [{"player": "Charlie"}, "Balduvian Bears", 1]},
+        {"turn": 3, "at": "upkeep", "check": "checkPermanentCount", "label": "after turn 2", "arguments": [{"player": "Charlie"}, "Angelic Wall", 1]},
+        {"turn": 3, "at": "upkeep", "check": "checkPermanentCount", "label": "after turn 2", "arguments": [{"player": "Charlie"}, "Ashcoat Bear", 1]},
+        {"player": "Charlie", "chooseTarget": {"player": "Alice"}},
+        {"turn": 3, "at": "second main", "check": "checkLife", "label": "turn 3", "arguments": [{"player": "Alice"}, {"expression": "20 - 2"}]},
+        {"turn": 4, "at": "upkeep", "check": "checkPermanentCount", "label": "after turn 3", "arguments": [{"player": "Charlie"}, "Balduvian Bears", 1]},
+        {"turn": 4, "at": "upkeep", "check": "checkPermanentCount", "label": "after turn 3", "arguments": [{"player": "Charlie"}, "Angelic Wall", 0]},
+        {"turn": 4, "at": "upkeep", "check": "checkPermanentCount", "label": "after turn 3", "arguments": [{"player": "Charlie"}, "Ashcoat Bear", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Dana", "equals": 20},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Angelic Wall", "equals": 1}
+      ],
+      "skip": "Missing card definition: Oracle en-Vec"
+    }
+  ],
+  "base": "public class OracleEnVecNextTurnMultiplayerTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

@@ -1,0 +1,97 @@
+{
+  "class": "org.mage.test.cards.copy.DinosaurHeaddressTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/DinosaurHeaddressTest.java"
+  },
+  "tests": [
+    {
+      "name": "doesNotApplyCopyEffectWhenNotTransformed",
+      "lines": [22, 38],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "falkenrathNoble"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "elvishMystic"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "paleontologistsPickAxe"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Elvish Mystic"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "elvishMystic"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "falkenrathNoble"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding falkenrathNoble"
+    },
+    {
+      "name": "appliesCopyEffectWhenTransformed",
+      "lines": [40, 76],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 2"}},
+        {"give": {"ref": "falkenrathNoble"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "grizzlyBears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "llanowarElves"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "elvishMystic"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "paleontologistsPickAxe"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Craft"},
+        {"player": "Alice", "chooseTarget": {"expression": "falkenrathNoble + \"^\" + grizzlyBears"}},
+        {"player": "Alice", "chooseTarget": {"ref": "llanowarElves"}},
+        {"player": "Alice", "choose": {"ref": "falkenrathNoble"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "llanowarElves"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "falkenrathNoble"}, "equals": 1},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Equip"},
+        {"player": "Alice", "chooseTarget": {"ref": "elvishMystic"}},
+        {"player": "Alice", "choose": {"ref": "grizzlyBears"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "llanowarElves"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "falkenrathNoble"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "elvishMystic"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "grizzlyBears"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding falkenrathNoble"
+    }
+  ],
+  "base": "public class DinosaurHeaddressTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "elvishMystic",
+      "type": "String",
+      "value": "Elvish Mystic",
+      "declaration": "private static final String elvishMystic = \"Elvish Mystic\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "falkenrathNoble",
+      "type": "String",
+      "value": "Falkenrath Noble",
+      "declaration": "private static final String falkenrathNoble = \"Falkenrath Noble\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "grizzlyBears",
+      "type": "String",
+      "value": "Grizzly Bears",
+      "declaration": "private static final String grizzlyBears = \"Grizzly Bears\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "llanowarElves",
+      "type": "String",
+      "value": "Llanowar Elves",
+      "declaration": "private static final String llanowarElves = \"Llanowar Elves\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "paleontologistsPickAxe",
+      "type": "String",
+      "value": "Paleontologist's Pick-Axe",
+      "declaration": "private static final String paleontologistsPickAxe = \"Paleontologist's Pick-Axe\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

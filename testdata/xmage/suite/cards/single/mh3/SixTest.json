@@ -1,0 +1,179 @@
+{
+  "class": "org.mage.test.cards.single.mh3.SixTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/SixTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Retrace_Simple",
+      "lines": [23, 43],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "six"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Taiga", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "has retrace",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears with retrace",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears with retrace"},
+        {"player": "Alice", "choose": "Taiga"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_Retrace_Flash_YourTurnOnly",
+      "lines": [45, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "six"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ambush Viper", "to": "Alice", "in": "graveyard"},
+        {"give": "Taiga", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "1: has retrace your turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ambush Viper with retrace",
+            true
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "2: hasn't retrace not your turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ambush Viper with retrace",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkPlayableAbility",
+          "label": "3: has retrace your turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ambush Viper with retrace",
+            true
+          ]
+        },
+        {"turn": 3, "at": "upkeep", "player": "Alice", "cast": "Ambush Viper with retrace"},
+        {"player": "Alice", "choose": "Taiga"},
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ambush Viper", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ambush Viper"
+    },
+    {
+      "name": "test_Retrace_Adventure",
+      "lines": [72, 94],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "six"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Bonecrusher Giant", "to": "Alice", "in": "graveyard"},
+        {"give": "Taiga", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Giant has retrace",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bonecrusher Giant with retrace",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Stomp doesn't have retrace (not permanent)",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Stomp with retrace",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bonecrusher Giant with retrace"},
+        {"player": "Alice", "choose": "Taiga"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bonecrusher Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bonecrusher Giant"
+    },
+    {
+      "name": "test_Retrace_MDFC",
+      "lines": [96, 118],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "six"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Egon, God of Death", "to": "Alice", "in": "graveyard"},
+        {"give": "Taiga", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Egon, God of Death has retrace",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Egon, God of Death with retrace",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Throne of Death has retrace",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Throne of Death with retrace",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Throne of Death with retrace"},
+        {"player": "Alice", "choose": "Taiga"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Throne of Death", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Egon, God of Death"
+    }
+  ],
+  "base": "public class SixTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "six", "type": "String", "value": "Six", "declaration": "private static final String six = \"Six\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

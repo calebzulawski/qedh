@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.zen.ArchiveTrapTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/zen/ArchiveTrapTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CostReductionOnLibrarySearched",
+      "lines": [13, 48],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library", "count": 13},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Archive Trap", "to": "Bob", "in": "hand"},
+        {"give": "Beneath the Sands", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't cast before",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Archive Trap",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Beneath the Sands"},
+        {"player": "Alice", "chooseTarget": "Swamp"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after search", "arguments": [{"player": "Alice"}, "Swamp", 1]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "must able to cast",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Archive Trap",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Archive Trap"},
+        {"player": "Bob", "choose": "Cast with alternative cost: {0}"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Alice", "equals": {"expression": "15 - 1 - 13"}}
+      ],
+      "skip": "Missing card definition: Archive Trap"
+    }
+  ],
+  "base": "public class ArchiveTrapTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

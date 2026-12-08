@@ -1,0 +1,72 @@
+{
+  "class": "org.mage.test.cards.single.msc.KangDynastyMultiplayerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/KangDynastyMultiplayerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ChapterI_EachOpponent_TapGoadAndDraw",
+      "lines": [36, 72],
+      "steps": [
+        {"give": "Kang Dynasty", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Charlie", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kang Dynasty"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "check": "checkPermanentTapped", "label": "tapped D", "arguments": [{"player": "Dana"}, "Balduvian Bears", true, 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentTapped", "label": "tapped C", "arguments": [{"player": "Charlie"}, "Silvercoat Lion", true, 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentTapped", "label": "tapped B", "arguments": [{"player": "Bob"}, "Grizzly Bears", true, 1]},
+        {"player": "Dana", "chooseTarget": {"player": "Charlie"}},
+        {"player": "Charlie", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "chooseTarget": {"player": "Dana"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Balduvian Bears", "controllerId": {"player": "Dana"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Charlie"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": true
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getGoadingPlayers", "on": {"permanent": "Grizzly Bears", "controllerId": {"player": "Bob"}}, "args": []},
+            "args": [
+              {"idOf": {"player": "Alice"}}
+            ]
+          },
+          "equals": true
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Charlie", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 3"}}
+      ],
+      "skip": "Missing card definition: Kang Dynasty"
+    }
+  ],
+  "base": "public class KangDynastyMultiplayerTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

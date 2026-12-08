@@ -1,0 +1,284 @@
+{
+  "class": "org.mage.test.cards.asthough.PlayTopCardFromLibraryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/asthough/PlayTopCardFromLibraryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BolassCitadel_CreaturePlay",
+      "lines": [23, 37],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Bolas's Citadel"
+    },
+    {
+      "name": "test_Vizier_CreaturePlay",
+      "lines": [39, 53],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Vizier of the Menagerie", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Vizier of the Menagerie"
+    },
+    {
+      "name": "test_ManaCostmodifications",
+      "lines": [55, 74],
+      "steps": [
+        {"give": "Scourge of Nel Toth", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Kitesail Corsair", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scourge of Nel Toth"},
+        {"player": "Alice", "choose": "Kitesail Corsair"},
+        {"player": "Alice", "choose": "Kitesail Corsair"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Scourge of Nel Toth", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Scourge of Nel Toth"
+    },
+    {
+      "name": "test_BolassCitadel_SplitRightPlay",
+      "lines": [76, 105],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Revival // Revenge", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "playable", "arguments": [{"player": "Alice"}, "Cast Revenge", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Revenge", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "(20 - 6) * 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 / 2"}}
+      ],
+      "skip": "Missing card definition: Revival // Revenge"
+    },
+    {
+      "name": "test_BolassCitadel_SplitLeftPlay",
+      "lines": [107, 126],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Revival // Revenge", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "playable", "arguments": [{"player": "Alice"}, "Cast Revival", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Revival", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Revival // Revenge"
+    },
+    {
+      "name": "test_MindsDesire_CreaturePlay",
+      "lines": [128, 148],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mind's Desire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind's Desire"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Mind's Desire"
+    },
+    {
+      "name": "test_MindsDesire_LandPlay",
+      "lines": [150, 171],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Mind's Desire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind's Desire"},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Swamp"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Mind's Desire"
+    },
+    {
+      "name": "test_MindsDesire_SplitRightPlay",
+      "lines": [173, 196],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mind's Desire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Revival // Revenge", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind's Desire"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Revenge", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 * 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 / 2"}}
+      ],
+      "skip": "Missing card definition: Mind's Desire"
+    },
+    {
+      "name": "test_MindsDesire_SplitLeftPlay",
+      "lines": [198, 222],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mind's Desire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Revival // Revenge", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind's Desire", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Revival", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mind's Desire"
+    },
+    {
+      "name": "test_EtaliPrimalStorm_NoCards_Manual",
+      "lines": [224, 244],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Etali, Primal Storm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Etali, Primal Storm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}}
+      ],
+      "skip": "Missing card definition: Etali, Primal Storm"
+    },
+    {
+      "name": "test_EtaliPrimalStorm_NoCards_AI",
+      "lines": [246, 266],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Etali, Primal Storm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Etali, Primal Storm"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}}
+      ],
+      "skip": "Missing card definition: Etali, Primal Storm"
+    },
+    {
+      "name": "test_EtaliPrimalStorm_OneCard_Manual",
+      "lines": [268, 289],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Etali, Primal Storm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Etali, Primal Storm"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6 - 3"}}
+      ],
+      "skip": "Missing card definition: Etali, Primal Storm"
+    },
+    {
+      "name": "test_EtaliPrimalStorm_OneCard_AI",
+      "lines": [291, 311],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Etali, Primal Storm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "declare attackers", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6 - 3"}}
+      ],
+      "skip": "Missing card definition: Etali, Primal Storm"
+    },
+    {
+      "name": "test_EtaliPrimalStorm_MultipleCards_Manual",
+      "lines": [313, 340],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Etali, Primal Storm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Cleansing Screech", "to": "Bob", "in": "library", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Etali, Primal Storm"},
+        {"player": "Alice", "choose": "Cleansing Screech"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6 - 4 - 3"}}
+      ],
+      "skip": "Missing card definition: Etali, Primal Storm"
+    },
+    {
+      "name": "test_EtaliPrimalStorm_MultipleCards_AI",
+      "lines": [342, 364],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Etali, Primal Storm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Cleansing Screech", "to": "Bob", "in": "library", "count": 1},
+        {"call": "aiPlayStep", "arguments": [1, "declare attackers", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6 - 4 - 3"}}
+      ],
+      "skip": "Missing card definition: Etali, Primal Storm"
+    }
+  ],
+  "base": "public class PlayTopCardFromLibraryTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

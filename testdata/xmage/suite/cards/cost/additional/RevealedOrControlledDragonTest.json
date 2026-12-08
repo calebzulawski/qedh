@@ -1,0 +1,330 @@
+{
+  "class": "org.mage.test.cards.cost.additional.RevealedOrControlledDragonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/additional/RevealedOrControlledDragonTest.java"
+  },
+  "tests": [
+    {
+      "name": "noDragon",
+      "lines": [30, 45],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 3]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "chooseNotToReveal",
+      "lines": [47, 64],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hatchling"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 3]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "revealDragon",
+      "lines": [66, 83],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hatchling"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}},
+        {"player": "Alice", "choose": {"ref": "hatchling"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 3]},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "controlDragon",
+      "lines": [85, 101],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "whelp"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 3]},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "controlDragonSacBeforeResolve",
+      "lines": [103, 123],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "whelp"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vampire"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"player": "Alice", "choose": {"ref": "whelp"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 3]},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectStats": {"ref": "vampire"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "controlDragonOnlyAfterCast",
+      "lines": [125, 144],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "crab"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "hellkite"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "hellkite"}},
+        {"player": "Alice", "assignTo": {"player": "Bob"}, "amount": 5},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "crab"}, 3]},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "testRoarHand",
+      "lines": [156, 172],
+      "steps": [
+        {"call": "addDragonToHand", "arguments": [{"ref": "roar"}]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}, "options": [{"ref": "lion"}]},
+        {"player": "Alice", "choose": {"ref": "dragon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "roar"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "testRoarBattlefield",
+      "lines": [174, 189],
+      "steps": [
+        {"call": "addDragonToBattlefield", "arguments": [{"ref": "roar"}]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}, "options": [{"ref": "lion"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "roar"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "testRoarFalse",
+      "lines": [191, 206],
+      "steps": [
+        {"give": {"ref": "roar"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "lion"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "roar"}, "options": [{"ref": "lion"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "lion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "roar"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding roar"
+    },
+    {
+      "name": "testOratorHand",
+      "lines": [208, 222],
+      "steps": [
+        {"call": "addDragonToHand", "arguments": [{"ref": "orator"}]},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "orator"}},
+        {"player": "Alice", "choose": {"ref": "dragon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "orator"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Requires upstream helper addDragonToHand"
+    },
+    {
+      "name": "testOratorBattlefield",
+      "lines": [224, 237],
+      "steps": [
+        {"call": "addDragonToBattlefield", "arguments": [{"ref": "orator"}]},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "orator"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "orator"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires upstream helper addDragonToBattlefield"
+    },
+    {
+      "name": "testOratorFalse",
+      "lines": [239, 252],
+      "steps": [
+        {"give": {"ref": "orator"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "orator"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "orator"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding orator"
+    },
+    {
+      "name": "testSentinelsHand",
+      "lines": [254, 268],
+      "steps": [
+        {"call": "addDragonToHand", "arguments": [{"ref": "sentinels"}]},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentinels"}},
+        {"player": "Alice", "choose": {"ref": "dragon"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sentinels"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sentinels"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires upstream helper addDragonToHand"
+    },
+    {
+      "name": "testSentinelsBattlefield",
+      "lines": [270, 283],
+      "steps": [
+        {"call": "addDragonToBattlefield", "arguments": [{"ref": "sentinels"}]},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentinels"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sentinels"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sentinels"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires upstream helper addDragonToBattlefield"
+    },
+    {
+      "name": "testSentinelsFalse",
+      "lines": [285, 298],
+      "steps": [
+        {"give": {"ref": "sentinels"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentinels"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sentinels"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "sentinels"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding sentinels"
+    }
+  ],
+  "base": "public class RevealedOrControlledDragonTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [14, 14], "name": "dragon", "type": "String", "value": "Shivan Dragon", "declaration": "private static final String dragon = \"Shivan Dragon\";"},
+    {"lines": [15, 15], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {
+      "lines": [16, 16],
+      "name": "orator",
+      "type": "String",
+      "value": "Orator of Ojutai",
+      "declaration": "private static final String orator = \"Orator of Ojutai\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "sentinels",
+      "type": "String",
+      "value": "Scaleguard Sentinels",
+      "declaration": "private static final String sentinels = \"Scaleguard Sentinels\";"
+    },
+    {"lines": [19, 19], "name": "roar", "type": "String", "value": "Draconic Roar", "declaration": "private static final String roar = \"Draconic Roar\";"},
+    {"lines": [23, 23], "name": "crab", "type": "String", "value": "Fortress Crab", "declaration": "private static final String crab = \"Fortress Crab\";"},
+    {
+      "lines": [24, 24],
+      "name": "hatchling",
+      "type": "String",
+      "value": "Dragon Hatchling",
+      "declaration": "private static final String hatchling = \"Dragon Hatchling\";"
+    },
+    {"lines": [25, 25], "name": "whelp", "type": "String", "value": "Dragon Whelp", "declaration": "private static final String whelp = \"Dragon Whelp\";"},
+    {
+      "lines": [26, 26],
+      "name": "vampire",
+      "type": "String",
+      "value": "Bloodthrone Vampire",
+      "declaration": "private static final String vampire = \"Bloodthrone Vampire\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "hellkite",
+      "type": "String",
+      "value": "Bogardan Hellkite",
+      "declaration": "private static final String hellkite = \"Bogardan Hellkite\";"
+    },
+    {
+      "helper": "public void addDragonToHand(String cardName)",
+      "lines": [146, 149],
+      "steps": [
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cardName"}, "to": "Alice", "in": "hand"}
+      ]
+    },
+    {
+      "helper": "public void addDragonToBattlefield(String cardName)",
+      "lines": [151, 154],
+      "steps": [
+        {"give": {"ref": "dragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "cardName"}, "to": "Alice", "in": "hand"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

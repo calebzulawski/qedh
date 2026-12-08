@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.single.dft.ElvishRefuelerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dft/ElvishRefuelerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExhaustPrevention",
+      "lines": [13, 57],
+      "steps": [
+        {"let": "refueler", "type": "String", "value": "Elvish Refueler"},
+        {"give": {"ref": "refueler"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "refueler"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Should be able to activate exhaust",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exhaust"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Should not be able to activate exhaust after activating",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "refueler"}},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Exhaust"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "All exhausts should be used from both refuelers",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "Opponent's turn, effect should not apply",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Should be able to activate exhaust on our next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust",
+            true
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Exhaust"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Already activated exhaust, should not be able to activate again",
+          "arguments": [
+            {"player": "Alice"},
+            "Exhaust",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding refueler"
+    }
+  ],
+  "base": "public class ElvishRefuelerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

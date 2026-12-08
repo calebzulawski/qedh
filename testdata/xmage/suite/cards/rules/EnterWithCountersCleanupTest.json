@@ -1,0 +1,535 @@
+{
+  "class": "org.mage.test.cards.rules.EnterWithCountersCleanupTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/EnterWithCountersCleanupTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PreventedEntryByGrafdiggersCageAndLaterCast_GracefulRestoration",
+      "lines": [18, 57],
+      "steps": [
+        {"give": "Graceful Restoration", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grafdigger's Cage", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "addCustomEffect_ReturnFromAnyToHand", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Graceful Restoration"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "after prevented return, Grizzly Bears stays in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after prevented return, Grizzly Bears not on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "return from graveyard", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "after return, Grizzly Bears in hand",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "after return, Grizzly Bears left graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Graceful Restoration"
+    },
+    {
+      "name": "test_PreventedEntryByGrafdiggersCageAndLaterReanimate_GracefulRestoration",
+      "lines": [59, 101],
+      "steps": [
+        {"give": "Graceful Restoration", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grafdigger's Cage", "to": "Bob", "in": "battlefield"},
+        {"give": "Zombify", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Graceful Restoration"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "after prevented return, Grizzly Bears stays in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after prevented return, Grizzly Bears not on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grafdigger's Cage"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after destroy, Grafdigger's Cage gone",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grafdigger's Cage",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "before Zombify, Grizzly Bears still in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zombify", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Graceful Restoration"
+    },
+    {
+      "name": "test_PreventedEntryAndLaterReanimateOnSameStack_MakeshiftMannequin",
+      "lines": [103, 143],
+      "steps": [
+        {"give": "Makeshift Mannequin", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grafdigger's Cage", "to": "Bob", "in": "battlefield"},
+        {"give": "Zombify", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zombify", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grafdigger's Cage"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Makeshift Mannequin", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "all 3 objects on stack", "arguments": [{"player": "Alice"}, 3]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkStackSize",
+          "label": "after Makeshift Mannequin, 2 objects remain on stack",
+          "arguments": [
+            {"player": "Alice"},
+            2
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "after prevented Makeshift Mannequin, Grizzly Bears stays in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after prevented Makeshift Mannequin, Grizzly Bears not on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after destroy, Zombify remains on stack", "arguments": [{"player": "Alice"}, 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after destroy, Grafdigger's Cage gone",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grafdigger's Cage",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "before Zombify resolves, Grizzly Bears still in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.MANNEQUIN"}, 0]}
+      ],
+      "skip": "Missing card definition: Makeshift Mannequin"
+    },
+    {
+      "name": "test_PreventedEntryByContainmentPriestAndLaterCast_PlanarIncision",
+      "lines": [145, 181],
+      "steps": [
+        {"give": "Planar Incision", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Containment Priest", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "addCustomEffect_ReturnFromAnyToHand", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Planar Incision", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after Containment Priest replacement, Grizzly Bears in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after Containment Priest replacement, Grizzly Bears not on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "return from exile", "options": ["Grizzly Bears"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "after return from exile, Grizzly Bears in hand",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after return from exile, Grizzly Bears left exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Planar Incision"
+    },
+    {
+      "name": "test_BatchReturnWithDevour_OtherReturningCreatureKeepsCounter_GhostVacuum",
+      "lines": [183, 221],
+      "steps": [
+        {"give": "Ghost Vacuum", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Gluttonous Slime", "to": "Bob", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Gluttonous Slime"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after turn 1 exile, Gluttonous Slime in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Gluttonous Slime",
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Exile", "options": ["Grizzly Bears"]},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after turn 3 exile, Grizzly Bears in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            1
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "before sacrifice, Memnite on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            1
+          ]
+        },
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{6}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gluttonous Slime", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Gluttonous Slime", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Gluttonous Slime", {"expression": "CounterType.FLYING"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.FLYING"}, 1]}
+      ],
+      "skip": "Missing card definition: Ghost Vacuum"
+    },
+    {
+      "name": "test_PreventedEntryOfNonPermanentFrontFaceMdfcAndLaterPlay_PlanarIncision",
+      "lines": [223, 264],
+      "steps": [
+        {"give": "Planar Incision", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Animate Land", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Sejiri Shelter", "to": "Alice", "in": "hand"},
+        {"call": "addCustomEffect_ReturnFromAnyToHand", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Sejiri Glacier"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after playLand, Sejiri Glacier on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Sejiri Glacier",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Land", "target": "Sejiri Glacier"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "after Animate Land, Sejiri Glacier is 3/3",
+          "arguments": [
+            {"player": "Alice"},
+            "Sejiri Glacier",
+            3,
+            3
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Planar Incision", "target": "Sejiri Glacier"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after Planar Incision, Sejiri Shelter stays in exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Sejiri Shelter",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after Planar Incision, Sejiri Glacier not on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Sejiri Glacier",
+            0
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "return from exile", "options": ["Sejiri Shelter"]},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "after return from exile, Sejiri Shelter in hand",
+          "arguments": [
+            {"player": "Alice"},
+            "Sejiri Shelter",
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkExileCount",
+          "label": "after return from exile, Sejiri Shelter left exile",
+          "arguments": [
+            {"player": "Alice"},
+            "Sejiri Shelter",
+            0
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Sejiri Glacier"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sejiri Glacier", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Sejiri Glacier", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Planar Incision"
+    },
+    {
+      "name": "test_PreventedEntryOfDoubleFacedCardAndLaterReanimate_GracefulRestoration",
+      "lines": [266, 307],
+      "steps": [
+        {"give": "Graceful Restoration", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grafdigger's Cage", "to": "Bob", "in": "battlefield"},
+        {"give": "Zombify", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Kytheon, Hero of Akros", "to": "Alice", "in": "graveyard"},
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Graceful Restoration"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Kytheon, Hero of Akros"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "after prevented return, Kytheon stays in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Kytheon, Hero of Akros",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after prevented return, Kytheon not on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "Kytheon, Hero of Akros",
+            0
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target destroy", "options": ["Grafdigger's Cage"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after destroy, Grafdigger's Cage gone",
+          "arguments": [
+            {"player": "Alice"},
+            {"player": "Bob"},
+            "Grafdigger's Cage",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkGraveyardCount",
+          "label": "before Zombify, Kytheon still in graveyard",
+          "arguments": [
+            {"player": "Alice"},
+            "Kytheon, Hero of Akros",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zombify", "target": "Kytheon, Hero of Akros"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kytheon, Hero of Akros", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Kytheon, Hero of Akros", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Graceful Restoration"
+    }
+  ],
+  "base": "public class EnterWithCountersCleanupTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

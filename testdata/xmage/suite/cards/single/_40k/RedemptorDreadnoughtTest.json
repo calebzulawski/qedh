@@ -1,0 +1,57 @@
+{
+  "class": "org.mage.test.cards.single._40k.RedemptorDreadnoughtTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/_40k/RedemptorDreadnoughtTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastNoAdditionalCost",
+      "lines": [18, 33],
+      "steps": [
+        {"give": {"ref": "redemptor"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "ghoul"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "redemptor"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "ghoul"}, "equals": 1},
+        {"expectStats": {"ref": "redemptor"}, "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testCastAdditionalCostAndTrigger",
+      "lines": [35, 52],
+      "steps": [
+        {"give": {"ref": "redemptor"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "ghoul"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "redemptor"}},
+        {"player": "Alice", "choose": {"ref": "ghoul"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "redemptor"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "ghoul"}, "equals": 1},
+        {"expectStats": {"ref": "redemptor"}, "controller": "Alice", "power": 7, "toughness": 7}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class RedemptorDreadnoughtTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "redemptor",
+      "type": "String",
+      "value": "Redemptor Dreadnought",
+      "declaration": "private static final String redemptor = \"Redemptor Dreadnought\";"
+    },
+    {"lines": [16, 16], "name": "ghoul", "type": "String", "value": "Warpath Ghoul", "declaration": "private static final String ghoul = \"Warpath Ghoul\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

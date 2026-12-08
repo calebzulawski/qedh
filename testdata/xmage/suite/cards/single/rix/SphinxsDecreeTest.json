@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.single.rix.SphinxsDecreeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/rix/SphinxsDecreeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CantCastDuringNextTurn",
+      "lines": [13, 36],
+      "steps": [
+        {"give": "Sphinx's Decree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sphinx's Decree"},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "next turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", false]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "next turn", "arguments": [{"player": "Bob"}, "Cast Grizzly Bears", true]},
+        {"turn": 4, "at": "first main", "check": "checkPlayableAbility", "label": "later turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Sphinx's Decree"
+    },
+    {
+      "name": "test_NothingCastDuringNextTurn_LaterTurnFree",
+      "lines": [38, 59],
+      "steps": [
+        {"give": "Sphinx's Decree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sphinx's Decree"},
+        {"turn": 4, "at": "first main", "check": "checkPlayableAbility", "label": "later turn", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Sphinx's Decree"
+    }
+  ],
+  "base": "public class SphinxsDecreeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

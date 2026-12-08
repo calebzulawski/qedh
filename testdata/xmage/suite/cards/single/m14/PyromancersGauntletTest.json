@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.single.m14.PyromancersGauntletTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m14/PyromancersGauntletTest.java"
+  },
+  "tests": [
+    {
+      "name": "basicTest",
+      "lines": [16, 40],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Pyromancer's Gauntlet", "to": "Alice", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Pillarfield Ox"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 15},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Pyromancer's Gauntlet"
+    },
+    {
+      "name": "opponentsPyromancersGauntletAppliedToOwnPlaneswalkerTest",
+      "lines": [42, 76],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Chandra, Novice Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Pyromancer's Gauntlet", "to": "Bob", "in": "battlefield"},
+        {"give": "Chandra, Novice Pyromancer", "to": "Bob", "in": "battlefield"},
+        {"give": "Barbarian Horde", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2:", "options": [{"player": "Bob"}]},
+        {"turn": 2, "player": "Bob", "attackWith": "Barbarian Horde"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "-2:", "options": [{"player": "Alice"}]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "-2:", "options": ["Barbarian Horde"]},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 13},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Barbarian Horde", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Chandra, Novice Pyromancer", {"expression": "CounterType.LOYALTY"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Chandra, Novice Pyromancer", {"expression": "CounterType.LOYALTY"}, 3]}
+      ],
+      "skip": "Missing card definition: Chandra, Novice Pyromancer"
+    },
+    {
+      "name": "with3PlayersTest",
+      "lines": [78, 114],
+      "steps": [
+        {"upstream": "assignment_expression", "source": "playerC = createPlayer(currentGame, \"PlayerC\")"},
+        {"strictChoices": true},
+        {"give": "Chandra, Novice Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Pyromancer's Gauntlet", "to": "Charlie", "in": "battlefield"},
+        {"give": "Chandra, Novice Pyromancer", "to": "Bob", "in": "battlefield"},
+        {"give": "Barbarian Horde", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2:", "options": [{"player": "Bob"}]},
+        {"turn": 3, "player": "Bob", "attackWith": "Barbarian Horde"},
+        {"turn": 3, "at": "first main", "player": "Bob", "activate": "-2:", "options": [{"player": "Alice"}]},
+        {"turn": 4, "at": "first main", "player": "Alice", "activate": "-2:", "options": ["Barbarian Horde"]},
+        {"stopAt": {"turn": 4, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectLife": "Charlie", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Barbarian Horde", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Chandra, Novice Pyromancer", {"expression": "CounterType.LOYALTY"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Chandra, Novice Pyromancer", {"expression": "CounterType.LOYALTY"}, 3]}
+      ],
+      "skip": "Missing card definition: Chandra, Novice Pyromancer"
+    }
+  ],
+  "base": "public class PyromancersGauntletTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.enchantments.MindsDilationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/MindsDilationTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileNonLandCardAndCastIt",
+      "lines": [14, 39],
+      "steps": [
+        {"give": "Mind's Dilation", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Divination", "to": "Alice", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "exile", "card": "Divination", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Mind's Dilation"
+    },
+    {
+      "name": "testExileNonLandCardDontCastIt",
+      "lines": [41, 66],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mind's Dilation", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Divination", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "exile", "card": "Divination", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Mind's Dilation"
+    }
+  ],
+  "base": "public class MindsDilationTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

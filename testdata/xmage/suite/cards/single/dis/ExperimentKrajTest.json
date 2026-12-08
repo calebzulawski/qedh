@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.dis.ExperimentKrajTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dis/ExperimentKrajTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExperimentKraj",
+      "lines": [48, 76],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                Zone.ALL,\n                new UntapAllControllerEffect(StaticFilters.FILTER_CONTROLLED_A_CREATURE),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {"call": "addCustomCardWithAbility", "arguments": ["Untap creatures", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": {"ref": "experimentKraj"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "stoneforgeMystic"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "nobleHierarch"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Put a +1/+1", "options": [{"ref": "stoneforgeMystic"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "untap all"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Put a +1/+1", "options": [{"ref": "nobleHierarch"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertEquals",
+          "arguments": [
+            "Kraj should have 5 activated abilities",
+            5,
+            {
+              "read": "count",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"permanent": {"ref": "experimentKraj"}}, "args": [{"ref": "currentGame"}]}, "args": []},
+                "args": [
+                  {"expression": "Ability::isActivatedAbility"}
+                ]
+              },
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding experimentKraj"
+    }
+  ],
+  "base": "public class ExperimentKrajTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [26, 26],
+      "name": "experimentKraj",
+      "type": "String",
+      "value": "Experiment Kraj",
+      "declaration": "private static final String experimentKraj = \"Experiment Kraj\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "stoneforgeMystic",
+      "type": "String",
+      "value": "Stoneforge Mystic",
+      "declaration": "private static final String stoneforgeMystic = \"Stoneforge Mystic\";"
+    },
+    {
+      "lines": [46, 46],
+      "name": "nobleHierarch",
+      "type": "String",
+      "value": "Noble Hierarch",
+      "declaration": "private static final String nobleHierarch = \"Noble Hierarch\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

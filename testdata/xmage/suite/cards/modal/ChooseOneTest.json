@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.modal.ChooseOneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/modal/ChooseOneTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstMode",
+      "lines": [14, 33],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Funeral Charm", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Funeral Charm", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Funeral Charm", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Funeral Charm"
+    },
+    {
+      "name": "testSecondMode",
+      "lines": [35, 55],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Funeral Charm", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Funeral Charm", "target": "Silvercoat Lion"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Funeral Charm", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 4, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Funeral Charm"
+    },
+    {
+      "name": "testThirdMode",
+      "lines": [57, 77],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Funeral Charm", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Funeral Charm", "target": "Silvercoat Lion"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Funeral Charm", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2},
+        {"assert": "assertAbility", "arguments": [{"player": "Bob"}, "Silvercoat Lion", {"expression": "new SwampwalkAbility()"}, true]}
+      ],
+      "skip": "Missing card definition: Funeral Charm"
+    }
+  ],
+  "base": "public class ChooseOneTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

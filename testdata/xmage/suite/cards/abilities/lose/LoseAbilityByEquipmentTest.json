@@ -1,0 +1,68 @@
+{
+  "class": "org.mage.test.cards.abilities.lose.LoseAbilityByEquipmentTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/lose/LoseAbilityByEquipmentTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainVsLoseByEquipmentAbility",
+      "lines": [20, 46],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Magebane Armor", "to": "Alice", "in": "hand"},
+        {"give": "Cobbled Wings", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Magebane Armor"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Cobbled Wings", "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": ["Silvercoat Lion"]},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "Equip {2}", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"let": "silvercoatLion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controlledBy": "Alice"}},
+        {"assert": "Then non-null", "arguments": [{"ref": "silvercoatLion"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Silvercoat Lion equipments",
+            2,
+            {"read": "size", "on": {"read": "getAttachments", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Silvercoat Lion power",
+            4,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Silvercoat Lion toughness",
+            6,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "silvercoatLion"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "silvercoatLion"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}
+            ]
+          },
+          "equals": false,
+          "message": "Silvercoat Lion has flying but shouldn't have"
+        }
+      ],
+      "skip": "Missing card definition: Magebane Armor"
+    }
+  ],
+  "base": "public class LoseAbilityByEquipmentTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

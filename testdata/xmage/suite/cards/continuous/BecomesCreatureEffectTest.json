@@ -1,0 +1,127 @@
+{
+  "class": "org.mage.test.cards.continuous.BecomesCreatureEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/BecomesCreatureEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBecomesCreatureAllEffect",
+      "lines": [39, 65],
+      "steps": [
+        {"let": "filter", "type": "FilterPermanent", "value": {"expression": "new FilterPermanent()"}},
+        {"call": "add", "on": {"ref": "filter"}, "arguments": [{"read": "getPredicate", "on": {"expression": "CardType.CREATURE"}, "args": []}]},
+        {"call": "add", "on": {"ref": "filter"}, "arguments": [{"read": "getPredicate", "on": {"expression": "SubType.ELF"}, "args": []}]},
+        {"call": "add", "on": {"ref": "filter"}, "arguments": [{"expression": "new PowerPredicate(ComparisonType.EQUAL_TO, 1)"}]},
+        {"call": "add", "on": {"ref": "filter"}, "arguments": [{"expression": "new ToughnessPredicate(ComparisonType.EQUAL_TO, 1)"}]},
+        {"strictChoices": true},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "dryadArbor"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ambushCommander"}, "to": "Alice", "in": "hand"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Check forests are not 1/1 Elves",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "numElves",
+                  "type": "int",
+                  "value": {
+                    "read": "size",
+                    "on": {
+                      "read": "getActivePermanents",
+                      "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []},
+                      "args": [
+                        {"ref": "filter"},
+                        {"idOf": {"ref": "player"}},
+                        {"ref": "game"}
+                      ]
+                    },
+                    "args": []
+                  }
+                },
+                {"assert": "Then equal", "arguments": ["No 1/1 elves should be present", 0, {"ref": "numElves"}]}
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ambushCommander"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "Check forests are 1/1 Elves",
+            1,
+            "beginning of combat",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "numElves",
+                  "type": "int",
+                  "value": {
+                    "read": "size",
+                    "on": {
+                      "read": "getActivePermanents",
+                      "on": {"read": "getBattlefield", "on": {"ref": "game"}, "args": []},
+                      "args": [
+                        {"ref": "filter"},
+                        {"idOf": {"ref": "player"}},
+                        {"ref": "game"}
+                      ]
+                    },
+                    "args": []
+                  }
+                },
+                {"assert": "Then equal", "arguments": ["There should be 6 1/1 elves present", 6, {"ref": "numElves"}]}
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding dryadArbor"
+    },
+    {
+      "name": "testBecomesCreatureAttachedEffect",
+      "lines": [67, 86],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "dryadArbor"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "frogify"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "frogify"}, "options": [{"ref": "dryadArbor"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAbilities", "arguments": [{"player": "Alice"}, {"ref": "dryadArbor"}, {"read": "emptyList", "on": {"ref": "Collections"}, "args": []}]},
+        {"expectStats": {"ref": "dryadArbor"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertType", "arguments": [{"ref": "dryadArbor"}, {"expression": "CardType.CREATURE"}, {"expression": "SubType.FROG"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "dryadArbor"}, {"expression": "SubType.DRYAD"}]},
+        {"assert": "assertNotType", "arguments": [{"ref": "dryadArbor"}, {"expression": "CardType.LAND"}]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, {"ref": "dryadArbor"}, {"expression": "ObjectColor.BLUE"}, true]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, {"ref": "dryadArbor"}, {"expression": "ObjectColor.GREEN"}, false]}
+      ],
+      "skip": "Requires the scripted card binding dryadArbor"
+    }
+  ],
+  "base": "public class BecomesCreatureEffectTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "ambushCommander",
+      "type": "String",
+      "value": "Ambush Commander",
+      "declaration": "String ambushCommander = \"Ambush Commander\";"
+    },
+    {"lines": [29, 29], "name": "dryadArbor", "type": "String", "value": "Dryad Arbor", "declaration": "String dryadArbor = \"Dryad Arbor\";"},
+    {"lines": [38, 38], "name": "frogify", "type": "String", "value": "Frogify", "declaration": "String frogify = \"Frogify\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

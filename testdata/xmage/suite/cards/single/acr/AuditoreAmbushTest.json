@@ -1,0 +1,101 @@
+{
+  "class": "org.mage.test.cards.single.acr.AuditoreAmbushTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/acr/AuditoreAmbushTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BothModes_OpponentSearchesLibrary",
+      "lines": [22, 46],
+      "steps": [
+        {"give": {"ref": "ambush"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "bears"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "ezio"}, "to": "Bob", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ambush"}},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseTarget": {"ref": "bears"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"ref": "ezio"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "ezio"}, "equals": 1},
+        {"expectCount": "library", "player": "Bob", "card": {"ref": "ezio"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "ambush"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_SearchOnly_OpponentSearchesGraveyard",
+      "lines": [48, 69],
+      "steps": [
+        {"give": {"ref": "ambush"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ezio"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ambush"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": false},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "ezio"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "ezio"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "ezio"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_SearchOnly_NotInLibrary_ThenGraveyard",
+      "lines": [71, 92],
+      "steps": [
+        {"give": {"ref": "ambush"}, "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ezio"}, "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ambush"}},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "ezio"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "ezio"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "ezio"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class AuditoreAmbushTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "ambush",
+      "type": "String",
+      "value": "Auditore Ambush",
+      "declaration": "private static final String ambush = \"Auditore Ambush\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "ezio",
+      "type": "String",
+      "value": "Ezio, Blade of Vengeance",
+      "declaration": "private static final String ezio = \"Ezio, Blade of Vengeance\";"
+    },
+    {"lines": [20, 20], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

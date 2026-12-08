@@ -1,0 +1,98 @@
+{
+  "class": "org.mage.test.cards.continuous.DependentEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/DependentEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLandsAreDestroyed",
+      "lines": [20, 45],
+      "steps": [
+        {"give": "Opalescence", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "War Horn", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Enchanted Evening", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Opalescence", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enchanted Evening"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Enchanted Evening", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectStats": "War Horn", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Plains", "equals": 0}
+      ],
+      "skip": "Missing card definition: Opalescence"
+    },
+    {
+      "name": "testTokensAreDestroyed",
+      "lines": [61, 95],
+      "steps": [
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Rite of Replication", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Enchanted Evening", "to": "Alice", "in": "hand"},
+        {"give": "Cobblebrute", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Raise the Alarm", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rite of Replication", "target": "Cobblebrute"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Raise the Alarm"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Enchanted Evening"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rite of Replication", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Raise the Alarm", "equals": 1},
+        {"expectStats": "Enchanted Evening", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectStats": "Cobblebrute", "controller": "Bob", "power": 4, "toughness": 4},
+        {"expectStats": "Cobblebrute", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Soldier Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Plains", "equals": 0}
+      ],
+      "skip": "Missing card definition: Opalescence"
+    },
+    {
+      "name": "testYixlidJailerAndNecroticOozeLooseAll",
+      "lines": [120, 149],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Necrotic Ooze", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Akroan Jailer", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Anointer of Champions", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Yixlid Jailer", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yixlid Jailer"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Yixlid Jailer", "equals": 1},
+        {"let": "necroticOoze", "type": "Permanent", "value": {"permanent": "Necrotic Ooze", "controllerId": {"player": "Alice"}}},
+        {"let": "numberOfActivatedAbilities", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Ability ability : necroticOoze.getAbilities(currentGame))",
+            {
+              "do": [
+                {"control": "if", "parts": ["if (ability.isActivatedAbility())", {"do": [{"upstream": "update_expression", "source": "numberOfActivatedAbilities++"}]}]}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "All abilities from cards in graveyard are removed - so no abilities for Necrotic Ooze",
+            0,
+            {"ref": "numberOfActivatedAbilities"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Necrotic Ooze"
+    }
+  ],
+  "base": "public class DependentEffectsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

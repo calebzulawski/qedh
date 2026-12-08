@@ -1,0 +1,57 @@
+{
+  "class": "org.mage.test.cards.continuous.BecomesCreatureTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/BecomesCreatureTest.java"
+  },
+  "tests": [
+    {
+      "name": "testChimericMass",
+      "lines": [18, 39],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chimeric Mass", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chimeric Mass"},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}:"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chimeric Mass", "equals": 1},
+        {"expectStats": "Chimeric Mass", "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertType", "arguments": ["Chimeric Mass", {"expression": "CardType.CREATURE"}, {"expression": "SubType.CONSTRUCT"}]}
+      ],
+      "skip": "Missing card definition: Chimeric Mass"
+    },
+    {
+      "name": "testChimericMassAbilityRemoved",
+      "lines": [41, 64],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Chimeric Mass", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chimeric Mass"},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}:"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Chimeric Mass", "equals": 1},
+        {"expectStats": "Chimeric Mass", "controller": "Alice", "power": 0, "toughness": 0},
+        {"assert": "assertType", "arguments": ["Chimeric Mass", {"expression": "CardType.CREATURE"}, false]},
+        {
+          "expect": {
+            "read": "isEmpty",
+            "on": {"read": "getLayeredEffects", "on": {"read": "getContinuousEffects", "on": {"ref": "currentGame"}, "args": []}, "args": [{"ref": "currentGame"}]},
+            "args": []
+          },
+          "equals": true,
+          "message": "All layered effect have to be removed"
+        }
+      ],
+      "skip": "Missing card definition: Chimeric Mass"
+    }
+  ],
+  "base": "public class BecomesCreatureTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

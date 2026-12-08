@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.flip.ReplayBeforeFlippedCardsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/flip/ReplayBeforeFlippedCardsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testHanweirMilitiaCaptain",
+      "lines": [15, 35],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hanweir Militia Captain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hanweir Militia Captain"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hanweir Militia Captain", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Westvale Cult Leader", "equals": 1},
+        {"expectStats": "Westvale Cult Leader", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Hanweir Militia Captain"
+    },
+    {
+      "name": "testHanweirMilitiaCaptainReturned",
+      "lines": [41, 68],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hanweir Militia Captain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Just the Wind", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hanweir Militia Captain"},
+        {"turn": 3, "at": "draw", "player": "Bob", "cast": "Just the Wind", "target": "Westvale Cult Leader"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Hanweir Militia Captain"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Just the Wind", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hanweir Militia Captain", "equals": 1},
+        {"expectStats": "Hanweir Militia Captain", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Hanweir Militia Captain"
+    }
+  ],
+  "base": "public class ReplayBeforeFlippedCardsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

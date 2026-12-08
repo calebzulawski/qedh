@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.single.rtr.NivmagusElementalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/rtr/NivmagusElementalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNivmagusElemental",
+      "lines": [18, 33],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "nivmagus"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "nivmagus"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nivmagus"
+    },
+    {
+      "name": "testNivmagusElementalStorm",
+      "lines": [35, 58],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "nivmagus"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "grapeshot"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "grapeshot"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Exile"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "nivmagus"}, {"expression": "CounterType.P1P1"}, 6]},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "grapeshot"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nivmagus"
+    }
+  ],
+  "base": "public class NivmagusElementalTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "nivmagus",
+      "type": "String",
+      "value": "Nivmagus Elemental",
+      "declaration": "private static final String nivmagus = \"Nivmagus Elemental\";"
+    },
+    {"lines": [15, 15], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {"lines": [16, 16], "name": "grapeshot", "type": "String", "value": "Grapeshot", "declaration": "private static final String grapeshot = \"Grapeshot\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

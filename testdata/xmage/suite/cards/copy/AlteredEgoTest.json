@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.cards.copy.AlteredEgoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/AlteredEgoTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAddingTheCounters",
+      "lines": [13, 34],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Altered Ego", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Altered Ego"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Altered Ego"
+    },
+    {
+      "name": "testNoCreatureToCopyAvailable",
+      "lines": [36, 55],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Altered Ego", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Altered Ego"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Altered Ego", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Altered Ego", "equals": 1}
+      ],
+      "skip": "Missing card definition: Altered Ego"
+    },
+    {
+      "name": "copyXCreature",
+      "lines": [62, 85],
+      "steps": [
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Tropical Island", "to": "Bob", "in": "battlefield", "count": 7},
+        {"give": "Endless One", "to": "Alice", "in": "hand"},
+        {"give": "Altered Ego", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Endless One"},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Altered Ego"},
+        {"player": "Bob", "choose": "X=3"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Endless One"},
+        {"player": "Bob", "choose": "Endless One*put three +1/+1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Endless One", "equals": 1},
+        {"expectStats": "Endless One", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Endless One", "equals": 1},
+        {"expectStats": "Endless One", "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class AlteredEgoTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

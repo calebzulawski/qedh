@@ -1,0 +1,132 @@
+{
+  "class": "org.mage.test.cards.single.sld.LaraCroftTombRaiderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/sld/LaraCroftTombRaiderTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Lara_Permission_Over_Two_Turns",
+      "lines": [24, 61],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "pendant", "type": "final String", "value": "Gerrard's Hourglass Pendant"},
+        {"give": {"ref": "lara"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pendant"}, "to": "Bob", "in": "graveyard"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "lara"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"ref": "pendant"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can cast Pendant turn 1",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + pendant"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "playerB can not cast Pendant turn 1",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "\"Cast \" + pendant"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can not cast Pendant turn 2",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + pendant"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerB can not cast Pendant turn 2",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "\"Cast \" + pendant"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can cast Pendant turn 3 before attack",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + pendant"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerB can not cast Pendant turn 3  before attack",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "\"Cast \" + pendant"},
+            false
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "lara"}, "defender": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "playerA.TARGET_SKIP"}},
+        {
+          "turn": 1,
+          "at": "end of combat",
+          "check": "checkPlayableAbility",
+          "label": "playerA can cast Pendant turn 3 post combat",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + pendant"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "end of combat",
+          "check": "checkPlayableAbility",
+          "label": "playerB can not cast Pendant turn 3 post combat",
+          "arguments": [
+            {"player": "Bob"},
+            {"expression": "\"Cast \" + pendant"},
+            false
+          ]
+        },
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": {"ref": "pendant"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pendant"}, "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 3"}}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class LaraCroftTombRaiderTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "lara",
+      "type": "String",
+      "value": "Lara Croft, Tomb Raider",
+      "declaration": "private static final String lara = \"Lara Croft, Tomb Raider\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

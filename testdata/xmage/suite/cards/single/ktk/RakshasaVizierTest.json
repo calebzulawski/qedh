@@ -1,0 +1,47 @@
+{
+  "class": "org.mage.test.cards.single.ktk.RakshasaVizierTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ktk/RakshasaVizierTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CardsExiledFromGraveyard_ThatManyCounters",
+      "lines": [14, 33],
+      "steps": [
+        {"give": "Rakshasa Vizier", "to": "Alice", "in": "battlefield"},
+        {"give": "Bojuka Bog", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "equals": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rakshasa Vizier", {"expression": "CounterType.P1P1"}, 3]}
+      ],
+      "skip": "Missing card definition: Rakshasa Vizier"
+    },
+    {
+      "name": "test_CardsExiledFromOpponentGraveyard_NoTrigger",
+      "lines": [35, 53],
+      "steps": [
+        {"give": "Rakshasa Vizier", "to": "Alice", "in": "battlefield"},
+        {"give": "Bojuka Bog", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Bojuka Bog"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Rakshasa Vizier", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Rakshasa Vizier"
+    }
+  ],
+  "base": "public class RakshasaVizierTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

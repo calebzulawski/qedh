@@ -1,0 +1,158 @@
+{
+  "class": "org.mage.test.cards.single.mom.InvasionOfAlaraTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mom/InvasionOfAlaraTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSiegeAndSorcery",
+      "lines": [34, 96],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "invasion"}, "to": "Alice", "in": "hand"},
+        {"give": "Composite Golem", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "golems"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "baloth"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "behemoth"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "missionary"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "anthem"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "puma"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "meteor"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "divination"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "wurm"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "hexmage"}, "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "upkeep", "check": "checkPT", "label": "Anthem boost", "arguments": [{"player": "Bob"}, {"ref": "golems"}, 4, 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Sacrifice"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "invasion"}},
+        {"player": "Alice", "choose": {"ref": "hexmage"}},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkGraveyardCount",
+          "label": "Composite Golem sacrificed",
+          "arguments": [
+            {"player": "Alice"},
+            "Composite Golem",
+            1
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "Battle", "arguments": [{"player": "Alice"}, {"ref": "invasion"}, 1]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Hexmage on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "hexmage"},
+            2,
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkHandCardCount",
+          "label": "Divination in hand",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "divination"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Sacrifice", "options": [{"ref": "invasion"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"ref": "golems"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "meteor"}},
+        {"player": "Alice", "choose": {"ref": "missionary"}},
+        {"player": "Alice", "assignTo": {"ref": "meteor"}, "amount": 1},
+        {"player": "Alice", "assignTo": {"ref": "baloth"}, "amount": 1},
+        {"player": "Alice", "assignTo": {"ref": "behemoth"}, "amount": 1},
+        {"turn": 1, "at": "second main", "waitForStack": true, "options": [1]},
+        {"player": "Alice", "choose": "When {this} enters, you gain"},
+        {"player": "Alice", "chooseTarget": {"ref": "anthem"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 24},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "baloth"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectStats": {"ref": "baloth"}, "controller": "Alice", "power": 4, "toughness": 2},
+        {"expectStats": {"ref": "behemoth"}, "controller": "Alice", "power": 10, "toughness": 10},
+        {"expectStats": {"ref": "meteor"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "missionary"}, "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "hexmage"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "invasion"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "anthem"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "golems"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "puma"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Composite Golem"
+    }
+  ],
+  "base": "public class InvasionOfAlaraTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "invasion",
+      "type": "String",
+      "value": "Invasion of Alara",
+      "declaration": "private static final String invasion = \"Invasion of Alara\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "hexmage",
+      "type": "String",
+      "value": "Vampire Hexmage",
+      "declaration": "private static final String hexmage = \"Vampire Hexmage\";"
+    },
+    {"lines": [24, 24], "name": "wurm", "type": "String", "value": "Craw Wurm", "declaration": "private static final String wurm = \"Craw Wurm\";"},
+    {
+      "lines": [25, 25],
+      "name": "divination",
+      "type": "String",
+      "value": "Divination",
+      "declaration": "private static final String divination = \"Divination\";"
+    },
+    {"lines": [26, 26], "name": "meteor", "type": "String", "value": "Meteor Golem", "declaration": "private static final String meteor = \"Meteor Golem\";"},
+    {"lines": [27, 27], "name": "puma", "type": "String", "value": "Stonework Puma", "declaration": "private static final String puma = \"Stonework Puma\";"},
+    {
+      "lines": [28, 28],
+      "name": "anthem",
+      "type": "String",
+      "value": "Glorious Anthem",
+      "declaration": "private static final String anthem = \"Glorious Anthem\";"
+    },
+    {
+      "lines": [29, 29],
+      "name": "missionary",
+      "type": "String",
+      "value": "Lone Missionary",
+      "declaration": "private static final String missionary = \"Lone Missionary\";"
+    },
+    {
+      "lines": [30, 30],
+      "name": "behemoth",
+      "type": "String",
+      "value": "Kalonian Behemoth",
+      "declaration": "private static final String behemoth = \"Kalonian Behemoth\";"
+    },
+    {"lines": [31, 31], "name": "baloth", "type": "String", "value": "Baloth Pup", "declaration": "private static final String baloth = \"Baloth Pup\";"},
+    {"lines": [32, 32], "name": "golems", "type": "String", "value": "Bottle Golems", "declaration": "private static final String golems = \"Bottle Golems\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

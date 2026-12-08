@@ -1,0 +1,199 @@
+{
+  "class": "org.mage.test.cards.single.msc.HeartShapedHerbTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/HeartShapedHerbTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPreventsOneDamageFromOpponentSource",
+      "lines": [30, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HERB"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "BOLT"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "BOLT"}, "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "BOLT"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding HERB"
+    },
+    {
+      "name": "testDoesNotPreventDamageFromOwnSource",
+      "lines": [47, 62],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HERB"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "BOLT"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "BOLT"}, "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "BOLT"}, "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding HERB"
+    },
+    {
+      "name": "testSacrificeCreatureReturnsItWithCountersAndMonarch",
+      "lines": [64, 85],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HERB"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "BEARS"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "HERB_ABILITY"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "BEARS"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HERB"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "BEARS"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "BEARS"}, "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "BEARS"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectStats": {"ref": "BEARS"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "playerA must be the monarch",
+            {"idOf": {"player": "Alice"}},
+            {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding HERB"
+    },
+    {
+      "name": "testNoCreatureToSacrificeDoesNothing",
+      "lines": [87, 102],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HERB"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "HERB_ABILITY"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HERB"}, "equals": 1},
+        {"assert": "Then null", "arguments": ["nobody must be the monarch", {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding HERB"
+    },
+    {
+      "name": "testSacrificeMutatedCreatureReturnsAllCards",
+      "lines": [112, 139],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HERB"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "SAVANT"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "HERON"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "HERON + \" using Mutate\""}, "options": [{"ref": "SAVANT"}]},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": {"ref": "HERB_ABILITY"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "SAVANT"}},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HERB"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "SAVANT"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HERON"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SAVANT"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HERON"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "SAVANT"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "HERON"}, {"expression": "CounterType.P1P1"}, 3]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "playerA must be the monarch",
+            {"idOf": {"player": "Alice"}},
+            {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding HERB"
+    },
+    {
+      "name": "testSacrificeMutatedTokenReturnsOnlyCard",
+      "lines": [147, 175],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "HERB"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "SPROUT"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "HERON"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "SPROUT"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "HERON + \" using Mutate\""}, "options": [{"ref": "SAPROLING"}]},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "activate": {"ref": "HERB_ABILITY"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "SAPROLING"}},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HERB"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "HERON"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "HERON"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "HERON"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SAPROLING"}, "equals": 0},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "playerA must be the monarch",
+            {"idOf": {"player": "Alice"}},
+            {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding HERB"
+    }
+  ],
+  "base": "public class HeartShapedHerbTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "HERB",
+      "type": "String",
+      "value": "Heart-Shaped Herb",
+      "declaration": "private static final String HERB = \"Heart-Shaped Herb\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "HERB_ABILITY",
+      "type": "String",
+      "value": "{2}, {T}, Sacrifice",
+      "declaration": "private static final String HERB_ABILITY = \"{2}, {T}, Sacrifice\";"
+    },
+    {"lines": [23, 23], "name": "BEARS", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String BEARS = \"Grizzly Bears\";"},
+    {"lines": [24, 24], "name": "BOLT", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String BOLT = \"Lightning Bolt\";"},
+    {
+      "lines": [25, 25],
+      "name": "HERON",
+      "type": "String",
+      "value": "Dreamtail Heron",
+      "declaration": "private static final String HERON = \"Dreamtail Heron\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "SAVANT",
+      "type": "String",
+      "value": "Beastcaller Savant",
+      "declaration": "private static final String SAVANT = \"Beastcaller Savant\";"
+    },
+    {"lines": [27, 27], "name": "SPROUT", "type": "String", "value": "Sprout", "declaration": "private static final String SPROUT = \"Sprout\";"},
+    {
+      "lines": [28, 28],
+      "name": "SAPROLING",
+      "type": "String",
+      "value": "Saproling Token",
+      "declaration": "private static final String SAPROLING = \"Saproling Token\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

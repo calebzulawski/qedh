@@ -1,0 +1,65 @@
+{
+  "class": "org.mage.test.cards.watchers.KaradorGhostChieftainTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/KaradorGhostChieftainTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastFromGraveyard",
+      "lines": [23, 36],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Karador, Ghost Chieftain", "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raging Goblin"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Raging Goblin", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Raging Goblin", "equals": 0}
+      ],
+      "skip": "Missing card definition: Karador, Ghost Chieftain"
+    },
+    {
+      "name": "testPlayOneFromGraveyardPerTurn",
+      "lines": [41, 58],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Karador, Ghost Chieftain", "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raging Goblin"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast 2nd spell this turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Raging",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Raging Goblin"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast 2nd spell this turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Raging",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Raging Goblin", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Raging Goblin", "equals": 0}
+      ],
+      "skip": "Missing card definition: Karador, Ghost Chieftain"
+    }
+  ],
+  "base": "public class KaradorGhostChieftainTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

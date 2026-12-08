@@ -1,0 +1,182 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PoisonousTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PoisonousTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalCombatDamageIsDealt",
+      "lines": [51, 63],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 3, "player": "Alice", "attackWith": "Virulent Sliver"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    },
+    {
+      "name": "testCombatDamageAddsPoisonCounters",
+      "lines": [65, 76],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 3, "player": "Alice", "attackWith": "Virulent Sliver"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 1]}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    },
+    {
+      "name": "testMultipleInstancesAddMultipleCounters",
+      "lines": [78, 90],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Manaweft Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 3, "player": "Alice", "attackWith": "Manaweft Sliver"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertMultipleInstancesOfAbility", "arguments": [{"player": "Alice"}, "Manaweft Sliver", {"expression": "new PoisonousAbility(1)"}, 2]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 2]},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    },
+    {
+      "name": "testNumberOfCountersNotTiedToDamageDealt",
+      "lines": [92, 104],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Battle Sliver", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 3, "player": "Alice", "attackWith": "Virulent Sliver"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 1]},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    },
+    {
+      "name": "testBlockedDamageDoesntAddPoisonCounters",
+      "lines": [106, 119],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wall of Frost", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 3, "player": "Alice", "attackWith": "Virulent Sliver"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Virulent Sliver", "with": "Wall of Frost"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    },
+    {
+      "name": "testPreventedCombatDamageDoesntAddPoisonCounters",
+      "lines": [121, 136],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fog", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 3, "player": "Alice", "attackWith": "Virulent Sliver"},
+        {"turn": 3, "at": "declare blockers", "player": "Bob", "cast": "Fog"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    },
+    {
+      "name": "testZeroCombatDamageDoesntAddPoisonCounters",
+      "lines": [138, 154],
+      "steps": [
+        {"give": "Virulent Sliver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hydrosurge", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 10},
+        {"turn": 3, "player": "Alice", "attackWith": "Virulent Sliver"},
+        {"turn": 3, "at": "declare blockers", "player": "Bob", "cast": "Hydrosurge", "target": "Virulent Sliver"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Virulent Sliver", "controller": "Alice", "power": {"expression": "-4"}, "toughness": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Virulent Sliver"
+    }
+  ],
+  "base": "public class PoisonousTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "public void assertMultipleInstancesOfAbility(Player player, String cardName, Ability ability, int count)\n            throws AssertionError",
+      "lines": [21, 46],
+      "steps": [
+        {"let": "permanentCount", "type": "int", "value": 0},
+        {"let": "found", "type": "Permanent", "value": {"expression": "null"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents(player.getId()))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(cardName))",
+                    {"do": [{"upstream": "assignment_expression", "source": "found = permanent"}, {"upstream": "update_expression", "source": "permanentCount++"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then non-null",
+          "arguments": [
+            {"expression": "\"There is no such permanent under player's control, player=\" + player.getName() +\n                \", cardName=\" + cardName"},
+            {"ref": "found"}
+          ]
+        },
+        {
+          "expect": {"expression": "permanentCount == 1"},
+          "equals": true,
+          "message": {
+            "expression": "\"There is more than one such permanent under player's control, player=\" + player.getName() +\n                \", cardName=\" + cardName"
+          }
+        },
+        {"let": "abilityCount", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Ability existingAbility : found.getAbilities())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (existingAbility.getRule().equals(ability.getRule()))",
+                    {"do": [{"upstream": "update_expression", "source": "abilityCount++"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "\"Ability count mismatch (\" + ability.getRule() + \"). Expected \" + count + \", got \" + abilityCount"},
+            {"ref": "count"},
+            {"ref": "abilityCount"}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

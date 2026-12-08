@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.msc.MBakuJabariChieftainMultiplayerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/MBakuJabariChieftainMultiplayerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpponentAttacksMonarch_OnlyThatCreatureBoosted",
+      "lines": [37, 63],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Charlie", "in": "battlefield"},
+        {"give": {"ref": "lion"}, "to": "Charlie", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Charlie", "attackWith": {"ref": "bears"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Charlie", "attackWith": {"ref": "lion"}, "defender": {"player": "Dana"}},
+        {"turn": 3, "at": "declare blockers", "check": "checkPT", "label": "attacking the monarch", "arguments": [{"player": "Charlie"}, {"ref": "bears"}, 3, 3]},
+        {
+          "turn": 3,
+          "at": "declare blockers",
+          "check": "checkAbility",
+          "label": "attacking the monarch",
+          "arguments": [
+            {"player": "Charlie"},
+            {"ref": "bears"},
+            {"expression": "TrampleAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "declare blockers",
+          "check": "checkPT",
+          "label": "attacking another opponent",
+          "arguments": [
+            {"player": "Charlie"},
+            {"ref": "lion"},
+            2,
+            2
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "declare blockers",
+          "check": "checkAbility",
+          "label": "attacking another opponent",
+          "arguments": [
+            {"player": "Charlie"},
+            {"ref": "lion"},
+            {"expression": "TrampleAbility.class"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Dana", "equals": {"expression": "20 - 2"}},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Charlie"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    }
+  ],
+  "base": "public class MBakuJabariChieftainMultiplayerTest extends CardTestMultiPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "mbaku",
+      "type": "String",
+      "value": "M'Baku, Jabari Chieftain",
+      "declaration": "private static final String mbaku = \"M'Baku, Jabari Chieftain\";"
+    },
+    {"lines": [22, 22], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [23, 23], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

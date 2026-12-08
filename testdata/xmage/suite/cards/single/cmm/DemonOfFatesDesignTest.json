@@ -1,0 +1,249 @@
+{
+  "class": "org.mage.test.cards.single.cmm.DemonOfFatesDesignTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/cmm/DemonOfFatesDesignTest.java"
+  },
+  "tests": [
+    {
+      "name": "CastForLife",
+      "lines": [23, 39],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    },
+    {
+      "name": "SayNoToTheDemon",
+      "lines": [41, 62],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {"let": "hadError", "type": "boolean", "value": false},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"stopAt": {"turn": 1, "step": "beginning of combat"}}, {"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {"upstream": "assignment_expression", "source": "hadError = true"},
+                {"upstream": "assert_statement", "source": "assert e.getMessage().equals(\"Can't find ability to activate command: Cast Glorious Anthem\");"}
+              ]
+            },
+            "finally",
+            {"do": [{"upstream": "assert_statement", "source": "assert hadError;"}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    },
+    {
+      "name": "CantCastBothInSameTurn",
+      "lines": [64, 83],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"give": "Absolute Law", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "playable", "arguments": [{"player": "Alice"}, "Cast Absolute Law", false]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    },
+    {
+      "name": "CantCastDuringOpponentTurn",
+      "lines": [85, 99],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Dictate of Kruphix", "to": "Alice", "in": "hand"},
+        {"turn": 2, "at": "upkeep", "check": "checkPlayableAbility", "label": "playable", "arguments": [{"player": "Alice"}, "Cast Dictate of Kruphix", false]},
+        {"stopAt": {"turn": 2, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Dictate of Kruphix"
+    },
+    {
+      "name": "CanCastBothInDifferentTurn",
+      "lines": [118, 144],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"give": "Absolute Law", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Absolute Law"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 2 life"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Absolute Law", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 2"}}
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    },
+    {
+      "name": "BlinkTest",
+      "lines": [146, 171],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"give": "Absolute Law", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem", "waitForResolution": true},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "target": {"ref": "demon"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Absolute Law"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 2 life"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Absolute Law", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 2"}}
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    },
+    {
+      "name": "UnsubstantiateTest",
+      "lines": [173, 197],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Unsubstantiate", "to": "Alice", "in": "hand"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unsubstantiate", "target": "Glorious Anthem"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "playable", "arguments": [{"player": "Alice"}, "Cast Glorious Anthem", false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Unsubstantiate"
+    },
+    {
+      "name": "DoubleDemonDoubleCast",
+      "lines": [199, 225],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Sakashima the Impostor", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sakashima the Impostor", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "demon"}},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"give": "Absolute Law", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem", "waitForResolution": true},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life (source: Sakashima the Impostor"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Absolute Law"},
+        {"player": "Alice", "choose": {"expression": "\"Cast with alternative cost: Pay 2 life (source: \" + demon"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Absolute Law", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 2"}}
+      ],
+      "skip": "Missing card definition: Sakashima the Impostor"
+    },
+    {
+      "name": "DoubleDemonDoubleCast2",
+      "lines": [227, 253],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Sakashima the Impostor", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sakashima the Impostor", "waitForResolution": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "demon"}},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "hand"},
+        {"give": "Absolute Law", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem", "waitForResolution": true},
+        {"player": "Alice", "choose": {"expression": "\"Cast with alternative cost: Pay 3 life (source: \" + demon"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Absolute Law"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 2 life (source: Sakashima the Impostor"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Absolute Law", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3 - 2"}}
+      ],
+      "skip": "Missing card definition: Sakashima the Impostor"
+    },
+    {
+      "name": "testYesCastFromGraveyard",
+      "lines": [268, 285],
+      "steps": [
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Yawgmoth's Will", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Yawgmoth's Will", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glorious Anthem"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 3 life"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glorious Anthem", "equals": 1},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Missing card definition: Glorious Anthem"
+    },
+    {
+      "name": "testCanCastTransforming",
+      "lines": [288, 302],
+      "steps": [
+        {"give": {"ref": "demon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "The Legend of Kyoshi", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Legend of Kyoshi"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 6 life"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Legend of Kyoshi", "equals": 1},
+        {"expectLife": "Alice", "equals": 14}
+      ],
+      "skip": "Missing card definition: The Legend of Kyoshi"
+    }
+  ],
+  "base": "public class DemonOfFatesDesignTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "demon",
+      "type": "String",
+      "value": "Demon of Fate's Design",
+      "declaration": "private static final String demon = \"Demon of Fate's Design\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

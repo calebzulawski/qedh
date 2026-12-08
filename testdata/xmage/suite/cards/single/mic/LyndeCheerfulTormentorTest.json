@@ -1,0 +1,119 @@
+{
+  "class": "org.mage.test.cards.single.mic.LyndeCheerfulTormentorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mic/LyndeCheerfulTormentorTest.java"
+  },
+  "tests": [
+    {
+      "name": "onlyBringsBackCursesFromGraveyard",
+      "lines": [29, 85],
+      "steps": [
+        {"let": "curse", "type": "String", "value": "Curse of Bloodletting"},
+        {"let": "disenchant", "type": "String", "value": "Disenchant"},
+        {"let": "bog", "type": "String", "value": "Bojuka Bog"},
+        {"let": "mountain", "type": "String", "value": "Mountain"},
+        {"let": "plains", "type": "String", "value": "Plains"},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lynde"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "disenchant"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "bog"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "plains"}, "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "disenchant"}, "options": [{"ref": "curse"}]},
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [2]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "after disenchant", "arguments": [{"player": "Alice"}, {"ref": "curse"}, 0]},
+        {"turn": 2, "at": "first main", "check": "checkGraveyardCount", "label": "after disenchant", "arguments": [{"player": "Alice"}, {"ref": "curse"}, 1]},
+        {"turn": 2, "at": "first main", "player": "Bob", "playLand": {"ref": "bog"}},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 2, "at": "first main", "check": "checkGraveyardCount", "label": "after bog", "arguments": [{"player": "Alice"}, {"ref": "curse"}, 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "after bog", "arguments": [{"player": "Alice"}, {"ref": "curse"}, 1]},
+        {
+          "turn": 2,
+          "at": "end step",
+          "check": "checkStackObject",
+          "label": "at end step",
+          "arguments": [
+            {"player": "Alice"},
+            "At the beginning of the next end step, return it to the battlefield attached to you",
+            1
+          ]
+        },
+        {"turn": 2, "at": "end step", "waitForStack": true, "options": [1]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "curse"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "curse"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    },
+    {
+      "name": "copyCardTarget",
+      "lines": [91, 159],
+      "steps": [
+        {"let": "curse", "type": "String", "value": "Curse of the Pierced Heart"},
+        {"let": "copy", "type": "String", "value": "Clever Impersonator"},
+        {"let": "sac", "type": "String", "value": "Claws of Gix"},
+        {"let": "island", "type": "String", "value": "Island"},
+        {"let": "mountain", "type": "String", "value": "Mountain"},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "copy"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "lynde"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "sac"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "island"}, "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"player": "Bob", "choose": false},
+        {"turn": 2, "at": "first main", "check": "checkLife", "label": "Turn 2 Upkeep", "arguments": [{"player": "Bob"}, {"expression": "20 - 1"}]},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "copy"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "curse"}},
+        {"player": "Bob", "choose": {"read": "getName", "on": {"player": "Alice"}, "args": []}},
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "After copy", "arguments": [{"player": "Alice"}, {"ref": "curse"}, 1]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "After copy", "arguments": [{"player": "Bob"}, {"ref": "curse"}, 1]},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Bob", "choose": {"ref": "curse"}},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkStackObject",
+          "label": "After sac",
+          "arguments": [
+            {"player": "Bob"},
+            "Whenever a Curse is put into your graveyard from the battlefield",
+            1
+          ]
+        },
+        {"turn": 2, "at": "first main", "waitForStack": true, "options": [2]},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": {"ref": "curse"}},
+        {"player": "Bob", "choose": "At the beginning of enchanted"},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "curse"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "curse"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    }
+  ],
+  "base": "public class LyndeCheerfulTormentorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "lynde",
+      "type": "String",
+      "value": "Lynde, Cheerful Tormentor",
+      "declaration": "private static final String lynde = \"Lynde, Cheerful Tormentor\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

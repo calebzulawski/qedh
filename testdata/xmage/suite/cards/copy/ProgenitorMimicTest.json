@@ -1,0 +1,191 @@
+{
+  "class": "org.mage.test.cards.copy.ProgenitorMimicTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/ProgenitorMimicTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCloneTriggered",
+      "lines": [20, 57],
+      "steps": [
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Progenitor Mimic", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Progenitor Mimic"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Runeclaw Bear", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Runeclaw Bear", "equals": 2},
+        {"let": "tokens", "type": "int", "value": 0},
+        {"let": "nonTokens", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllPermanents())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getControllerId().equals(playerB.getId()))",
+                    {
+                      "do": [
+                        {
+                          "control": "if",
+                          "parts": [
+                            "if (permanent.isCreature(currentGame))",
+                            {
+                              "do": [
+                                {
+                                  "control": "if",
+                                  "parts": [
+                                    "if (permanent instanceof PermanentToken)",
+                                    {"do": [{"upstream": "update_expression", "source": "tokens++"}]},
+                                    "else",
+                                    {"do": [{"upstream": "update_expression", "source": "nonTokens++"}]}
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": ["Only one non token permanent ", 1, {"ref": "nonTokens"}]},
+        {"assert": "Then equal", "arguments": ["Only one token permanent ", 1, {"ref": "tokens"}]}
+      ],
+      "skip": "Missing card definition: Progenitor Mimic"
+    },
+    {
+      "name": "testTwoMimic",
+      "lines": [84, 137],
+      "steps": [
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Narrow Escape", "to": "Alice", "in": "hand"},
+        {"give": "Progenitor Mimic", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Progenitor Mimic"},
+        {"player": "Bob", "choose": "Runeclaw Bear"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Narrow Escape", "target": "Runeclaw Bear"},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Progenitor Mimic"},
+        {"player": "Bob", "choose": "Runeclaw Bear"},
+        {"stopAt": {"turn": 6, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 24},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Narrow Escape", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Runeclaw Bear", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Runeclaw Bear", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Runeclaw Bear", "equals": 6},
+        {"let": "tokens", "type": "int", "value": 0},
+        {"let": "nonTokens", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllPermanents())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getControllerId().equals(playerB.getId()))",
+                    {
+                      "do": [
+                        {
+                          "control": "if",
+                          "parts": [
+                            "if (permanent.isCreature(currentGame))",
+                            {
+                              "do": [
+                                {
+                                  "control": "if",
+                                  "parts": [
+                                    "if (permanent instanceof PermanentToken)",
+                                    {"do": [{"upstream": "update_expression", "source": "tokens++"}]},
+                                    "else",
+                                    {"do": [{"upstream": "update_expression", "source": "nonTokens++"}]}
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": ["Two non token permanents ", 2, {"ref": "nonTokens"}]},
+        {"assert": "Then equal", "arguments": ["Four token permanents", 4, {"ref": "tokens"}]}
+      ],
+      "skip": "Missing card definition: Narrow Escape"
+    },
+    {
+      "name": "testChangeControl",
+      "lines": [150, 186],
+      "steps": [
+        {"give": "Captivating Vampire", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Child of Night", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Progenitor Mimic", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Bloodrage Vampire", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Progenitor Mimic"},
+        {"player": "Bob", "choose": "Captivating Vampire"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "Tap five untapped Vampire", "options": ["Captivating Vampire[only copy]"]},
+        {"player": "Alice", "choose": "Captivating Vampire"},
+        {"player": "Alice", "choose": "Child of Night"},
+        {"player": "Alice", "choose": "Child of Night"},
+        {"player": "Alice", "choose": "Child of Night"},
+        {"player": "Alice", "choose": "Child of Night"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Captivating Vampire", "equals": 2},
+        {"expectStats": "Bloodrage Vampire", "controller": "Bob", "power": 3, "toughness": 1},
+        {"expectStats": "Captivating Vampire", "controller": "Alice", "power": 3, "toughness": 3, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {"expectStats": "Child of Night", "controller": "Alice", "power": 4, "toughness": 3, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Missing card definition: Captivating Vampire"
+    },
+    {
+      "name": "testDeadbridgeChant",
+      "lines": [192, 219],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Deadbridge Chant", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Progenitor Mimic", "to": "Alice", "in": "library", "count": 10},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deadbridge Chant"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Deadbridge Chant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Progenitor Mimic", "equals": 9}
+      ],
+      "skip": "Missing card definition: Deadbridge Chant"
+    }
+  ],
+  "base": "public class ProgenitorMimicTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

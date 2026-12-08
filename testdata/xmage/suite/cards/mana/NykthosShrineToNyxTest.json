@@ -1,0 +1,184 @@
+{
+  "class": "org.mage.test.cards.mana.NykthosShrineToNyxTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/NykthosShrineToNyxTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalUse",
+      "lines": [16, 37],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Nykthos, Shrine to Nyx", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Kiora's Follower", "to": "Alice", "in": "battlefield"},
+        {"give": "Kalonian Tusker", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Omnath, Locus of Mana", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Green"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "message",
+            6,
+            {"read": "getGreen", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expectStats": "Omnath, Locus of Mana", "controller": "Alice", "power": 7, "toughness": 7}
+      ],
+      "skip": "Missing card definition: Nykthos, Shrine to Nyx"
+    },
+    {
+      "name": "testDoubleUse",
+      "lines": [39, 65],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Nykthos, Shrine to Nyx", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Kiora's Follower", "to": "Alice", "in": "battlefield"},
+        {"give": "Kalonian Tusker", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Omnath, Locus of Mana", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Untap another target permanent.", "options": ["Nykthos, Shrine to Nyx"]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Green"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "amount of green mana",
+            10,
+            {"read": "getGreen", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expectStats": "Omnath, Locus of Mana", "controller": "Alice", "power": 11, "toughness": 11}
+      ],
+      "skip": "Missing card definition: Nykthos, Shrine to Nyx"
+    },
+    {
+      "name": "testDoubleUseWithKruphix",
+      "lines": [70, 96],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Nykthos, Shrine to Nyx", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Kiora's Follower", "to": "Alice", "in": "battlefield"},
+        {"give": "Kalonian Tusker", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Kruphix, God of Horizons", "to": "Alice", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Untap another target permanent.", "options": ["Nykthos, Shrine to Nyx"]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Green"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "amount of colorless mana",
+            10,
+            {"read": "getColorless", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expectStats": "Kruphix, God of Horizons", "controller": "Alice", "power": 4, "toughness": 7}
+      ],
+      "skip": "Missing card definition: Nykthos, Shrine to Nyx"
+    },
+    {
+      "name": "testNormalUseWithTokens",
+      "lines": [98, 131],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Nykthos, Shrine to Nyx", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Omnath, Locus of Mana", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Simic Guildmage", "to": "Alice", "in": "battlefield"},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart"},
+        {"player": "Alice", "chooseTarget": "Simic Guildmage"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Green"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Simic Guildmage", "equals": 2},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "amount of green mana",
+            5,
+            {"read": "getGreen", "on": {"read": "getManaPool", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expectStats": "Omnath, Locus of Mana", "controller": "Alice", "power": 6, "toughness": 6}
+      ],
+      "skip": "Missing card definition: Nykthos, Shrine to Nyx"
+    },
+    {
+      "name": "testNykthosDevotionAccurate",
+      "lines": [133, 197],
+      "steps": [
+        {"let": "nykthos", "type": "String", "value": "Nykthos, Shrine to Nyx"},
+        {"let": "sAssassin", "type": "String", "value": "Stronghold Assassin"},
+        {"let": "gHarvest", "type": "String", "value": "Graf Harvest"},
+        {"let": "erebos", "type": "String", "value": "Erebos, God of the Dead"},
+        {"let": "pObliterator", "type": "String", "value": "Phyrexian Obliterator"},
+        {"give": {"ref": "nykthos"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sAssassin"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gHarvest"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "erebos"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "pObliterator"}, "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activateManaAbility": "{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color."
+        },
+        {"player": "Alice", "choose": "Black"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pObliterator"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Wastes", true, 2]},
+        {"expectTapped": {"ref": "nykthos"}, "equals": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "pObliterator"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pObliterator"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class NykthosShrineToNyxTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

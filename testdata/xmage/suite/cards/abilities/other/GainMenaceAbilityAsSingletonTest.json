@@ -1,0 +1,57 @@
+{
+  "class": "org.mage.test.cards.abilities.other.GainMenaceAbilityAsSingletonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/GainMenaceAbilityAsSingletonTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SingletonNonMultiInstances",
+      "lines": [17, 57],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Sethron, Hurloon General", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "5 + 3 * 3"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sethron, Hurloon General"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "token", "arguments": [{"player": "Alice"}, "Minotaur", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{B/R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "boost 1", "arguments": [{"player": "Alice"}, "Minotaur", {"expression": "2 + 1"}, 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{B/R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "boost 2", "arguments": [{"player": "Alice"}, "Minotaur", {"expression": "2 + 1 * 2"}, 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{B/R}"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "boost 3", "arguments": [{"player": "Alice"}, "Minotaur", {"expression": "2 + 1 * 3"}, 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": "Minotaur", "controllerId": {"player": "Alice"}}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "must have only 1 Menace instance",
+            1,
+            {
+              "read": "count",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                "args": [
+                  {"expression": "MenaceAbility.class::isInstance"}
+                ]
+              },
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class GainMenaceAbilityAsSingletonTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

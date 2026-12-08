@@ -1,0 +1,89 @@
+{
+  "class": "org.mage.test.cards.replacement.prevent.DeflectingPalmTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/prevent/DeflectingPalmTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPreventDamageFromSpell",
+      "lines": [21, 42],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Deflecting Palm", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Deflecting Palm", "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"player": "Bob", "choose": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Deflecting Palm", "equals": 1}
+      ],
+      "skip": "Missing card definition: Deflecting Palm"
+    },
+    {
+      "name": "testPreventDamageWithDromokasCommand",
+      "lines": [49, 91],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dromoka's Command", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Deflecting Palm", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Deflecting Palm"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dromoka's Command", "options": [{"expression": "null"}, "Deflecting Palm"]},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Deflecting Palm"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "player": "Alice", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Deflecting Palm", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dromoka's Command", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Dromoka's Command"
+    },
+    {
+      "name": "testDamageInPlayer",
+      "lines": [98, 130],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Deflecting Palm", "to": "Alice", "in": "hand"},
+        {"give": "Satyr Firedancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deflecting Palm", "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deflecting Palm", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Deflecting Palm"
+    }
+  ],
+  "base": "public class DeflectingPalmTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

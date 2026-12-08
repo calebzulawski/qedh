@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.single.spm.MaximumCarnageTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/spm/MaximumCarnageTest.java"
+  },
+  "tests": [
+    {
+      "name": "testMaximumCarnage",
+      "lines": [36, 49],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "maximumCarnage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bearCub"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "bearCub"}, "to": "Dana", "in": "battlefield"},
+        {"player": "Dana", "chooseTarget": {"player": "Charlie"}},
+        {"player": "Bob", "chooseTarget": {"player": "Dana"}},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding maximumCarnage"
+    },
+    {
+      "name": "testMaximumCarnageCantAttackController",
+      "lines": [51, 68],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "maximumCarnage"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bearCub"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "bearCub"}, "to": "Dana", "in": "battlefield"},
+        {"player": "Dana", "chooseTarget": {"player": "Alice"}},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (AssertionError e)",
+            {
+              "do": [
+                {
+                  "assert": "assertTrue",
+                  "arguments": [
+                    "Shouldn't be able to attack playerA",
+                    {"read": "contains", "on": {"read": "getMessage", "on": {"ref": "e"}, "args": []}, "args": ["[targetPlayer=PlayerA], but not used"]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding maximumCarnage"
+    }
+  ],
+  "base": "public class MaximumCarnageTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [25, 25],
+      "name": "maximumCarnage",
+      "type": "String",
+      "value": "Maximum Carnage",
+      "declaration": "private static final String maximumCarnage = \"Maximum Carnage\";"
+    },
+    {"lines": [34, 34], "name": "bearCub", "type": "String", "value": "Bear Cub", "declaration": "private static final String bearCub = \"Bear Cub\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

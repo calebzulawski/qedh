@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.damage.SpitefulShadowsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/damage/SpitefulShadowsTest.java"
+  },
+  "tests": [
+    {
+      "name": "SpitefulShadowsPoisonTest",
+      "lines": [18, 38],
+      "steps": [
+        {"give": "Glistener Elf", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Spiteful Shadows", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spiteful Shadows", "target": "Glistener Elf"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Glistener Elf"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}},
+        {"expectLife": "Bob", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 3]}
+      ],
+      "skip": "Missing card definition: Glistener Elf"
+    },
+    {
+      "name": "SpitefulShadowsRegularTest",
+      "lines": [40, 59],
+      "steps": [
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Spiteful Shadows", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spiteful Shadows", "target": "Craw Wurm"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Craw Wurm"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "currentGame.getStartingLife() - 3"}},
+        {"expectLife": "Bob", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 0]}
+      ],
+      "skip": "Missing card definition: Spiteful Shadows"
+    },
+    {
+      "name": "SpitefulShadowsMultiDamageTest",
+      "lines": [61, 92],
+      "steps": [
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Agent of Stromgald", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Chandra's Spitfire", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spiteful Shadows", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spiteful Shadows", "target": "Craw Wurm"},
+        {"turn": 1, "player": "Alice", "attackWith": "Craw Wurm", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Craw Wurm", "with": "Memnite"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Craw Wurm", "with": "Agent of Stromgald"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "currentGame.getStartingLife() - 2"}},
+        {"expectLife": "Bob", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectStats": "Chandra's Spitfire", "controller": "Bob", "power": 4, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Agent of Stromgald"
+    }
+  ],
+  "base": "public class SpitefulShadowsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

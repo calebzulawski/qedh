@@ -1,0 +1,117 @@
+{
+  "class": "org.mage.test.cards.continuous.ErsatzGnomesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/ErsatzGnomesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testColorlessSpellCreatesColorlessPermanent",
+      "lines": [23, 42],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Ersatz Gnomes", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target spell", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectTapped": "Ersatz Gnomes", "equals": true},
+        {"let": "lion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isColorless", "on": {"read": "getColor", "on": {"ref": "lion"}, "args": [{"ref": "currentGame"}]}, "args": []},
+          "equals": true,
+          "message": "Silvercoat lion has to be colorless"
+        }
+      ],
+      "skip": "Missing card definition: Ersatz Gnomes"
+    },
+    {
+      "name": "testColorlessSpellCreatesColorlessPermanentUntilItBattlefieldLeft",
+      "lines": [44, 72],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Ersatz Gnomes", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target spell", "options": ["Silvercoat Lion"]},
+        {"turn": 1, "at": "end of combat", "player": "Bob", "cast": "Unsummon", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unsummon", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectTapped": "Ersatz Gnomes", "equals": true},
+        {"let": "lion", "type": "Permanent", "value": {"permanent": "Silvercoat Lion", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isWhite", "on": {"read": "getColor", "on": {"ref": "lion"}, "args": [{"ref": "currentGame"}]}, "args": []},
+          "equals": true,
+          "message": "Silvercoat lion has to be white"
+        }
+      ],
+      "skip": "Missing card definition: Ersatz Gnomes"
+    },
+    {
+      "name": "testChangeColorOfBestowSpell",
+      "lines": [74, 102],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand"},
+        {"give": "Ersatz Gnomes", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon using bestow", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target spell", "options": ["Hopeful Eidolon"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Hopeful Eidolon", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectTapped": "Ersatz Gnomes", "equals": true},
+        {"let": "eidolon", "type": "Permanent", "value": {"permanent": "Hopeful Eidolon", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isColorless", "on": {"read": "getColor", "on": {"ref": "eidolon"}, "args": [{"ref": "currentGame"}]}, "args": []},
+          "equals": true,
+          "message": "Hopeful Eidolon Enchantment has to be colorless"
+        }
+      ],
+      "skip": "Missing card definition: Hopeful Eidolon"
+    },
+    {
+      "name": "testChangeColorOfBestowSpellUnsummon",
+      "lines": [104, 135],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hopeful Eidolon", "to": "Alice", "in": "hand"},
+        {"give": "Ersatz Gnomes", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hopeful Eidolon"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target spell", "options": ["Hopeful Eidolon"]},
+        {"turn": 1, "at": "end of combat", "player": "Bob", "cast": "Unsummon", "target": "Hopeful Eidolon"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Hopeful Eidolon"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unsummon", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hopeful Eidolon", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hopeful Eidolon", "equals": 1},
+        {"expectTapped": "Ersatz Gnomes", "equals": true},
+        {"let": "lion", "type": "Permanent", "value": {"permanent": "Hopeful Eidolon", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isWhite", "on": {"read": "getColor", "on": {"ref": "lion"}, "args": [{"ref": "currentGame"}]}, "args": []},
+          "equals": true,
+          "message": "Hopeful Eidolon has to be white"
+        }
+      ],
+      "skip": "Missing card definition: Hopeful Eidolon"
+    }
+  ],
+  "base": "public class ErsatzGnomesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

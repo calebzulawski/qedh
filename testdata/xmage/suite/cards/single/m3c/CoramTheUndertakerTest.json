@@ -1,0 +1,196 @@
+{
+  "class": "org.mage.test.cards.single.m3c.CoramTheUndertakerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m3c/CoramTheUndertakerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DoubleMode",
+      "lines": [23, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Taiga", "to": "Alice", "in": "graveyard"},
+        {"give": "Ornithopter", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "coram"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "1: Coram is 0/5", "arguments": [{"player": "Alice"}, {"ref": "coram"}, 0, 5]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "coram"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "2: Coram is 2/5", "arguments": [{"player": "Alice"}, {"ref": "coram"}, 2, 5]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "3: can not play Taiga, was not milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Taiga",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "3: can play Plains, was milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Plains",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "3: can not cast Ornithopter, was not milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Ornithopter",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "3: can cast Grizzly Bears, was milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Plains"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "coram"}, "controller": "Alice", "power": 0, "toughness": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_CantDoublePlayLand",
+      "lines": [58, 80],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Plains", "to": "Bob", "in": "library"},
+        {"give": "Taiga", "to": "Alice", "in": "library"},
+        {"give": {"ref": "coram"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Exploration", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "coram"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: can play Taiga, was milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Taiga",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: can play Plains, was milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Plains",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Plains"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "2: can not play Taiga, limit 1/turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Taiga",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_CantDoubleCastSpell",
+      "lines": [82, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Bear Cub", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": {"ref": "coram"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "coram"}, "defender": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: can cast Bear Cub, was milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bear Cub",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "1: can cast Grizzly Bears, was milled",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Bear Cub"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "2: can not cast Grizzly Bears, limit 1/turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bear Cub", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bear Cub"
+    }
+  ],
+  "base": "public class CoramTheUndertakerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "coram",
+      "type": "String",
+      "value": "Coram, the Undertaker",
+      "declaration": "private static final String coram = \"Coram, the Undertaker\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

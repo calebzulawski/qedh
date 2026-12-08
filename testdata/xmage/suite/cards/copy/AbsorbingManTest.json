@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.copy.AbsorbingManTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/AbsorbingManTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAbsorbingManCopiesEnchantment",
+      "lines": [12, 37],
+      "steps": [
+        {"give": "Absorbing Man", "to": "Alice", "in": "battlefield"},
+        {"give": "Impostor Syndrome", "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"player": "Alice", "chooseTarget": "Impostor Syndrome"},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Absorbing Man", "equals": 1},
+        {"assert": "assertType", "arguments": ["Absorbing Man", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": ["Absorbing Man", {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Absorbing Man", {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": ["Absorbing Man", {"expression": "SubType.VILLAIN"}]},
+        {"expectStats": "Absorbing Man", "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Absorbing Man"
+    },
+    {
+      "name": "test_BlinkInResponse_NoCopy",
+      "lines": [39, 57],
+      "steps": [
+        {"give": "Absorbing Man", "to": "Alice", "in": "battlefield"},
+        {"give": "Impostor Syndrome", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"player": "Alice", "chooseTarget": "Impostor Syndrome"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": ["Absorbing Man", "becomes a copy"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1},
+        {"assert": "assertType", "arguments": ["Absorbing Man", {"expression": "CardType.ENCHANTMENT"}, false]}
+      ],
+      "skip": "Missing card definition: Absorbing Man"
+    }
+  ],
+  "base": "public class AbsorbingManTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

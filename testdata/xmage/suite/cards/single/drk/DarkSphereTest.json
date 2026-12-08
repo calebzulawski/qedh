@@ -1,0 +1,66 @@
+{
+  "class": "org.mage.test.cards.single.drk.DarkSphereTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/drk/DarkSphereTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DamageOnCreature_NoPrevent",
+      "lines": [20, 37],
+      "steps": [
+        {"give": {"ref": "sphere"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Goblin Piker", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 2]}
+      ],
+      "skip": "Missing card definition: Caelorna, Coral Tyrant"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent",
+      "lines": [39, 54],
+      "steps": [
+        {"give": {"ref": "sphere"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice"},
+        {"player": "Alice", "choose": "Craw Wurm"},
+        {"turn": 2, "player": "Bob", "attackWith": "Craw Wurm", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Requires the scripted card binding sphere"
+    },
+    {
+      "name": "test_DoubleStrike_Prevent_ThenConsumedAndNoPrevent",
+      "lines": [56, 72],
+      "steps": [
+        {"give": {"ref": "sphere"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blade Historian", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}, Sacrifice"},
+        {"player": "Alice", "choose": "Blade Historian"},
+        {"turn": 2, "player": "Bob", "attackWith": "Blade Historian", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Blade Historian"
+    }
+  ],
+  "base": "public class DarkSphereTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [18, 18], "name": "sphere", "type": "String", "value": "Dark Sphere", "declaration": "private static final String sphere = \"Dark Sphere\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

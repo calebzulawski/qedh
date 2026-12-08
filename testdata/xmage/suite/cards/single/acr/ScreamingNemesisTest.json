@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.acr.ScreamingNemesisTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/acr/ScreamingNemesisTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_PreventGainLife",
+      "lines": [22, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nemesis"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Angel's Mercy", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "options": [{"ref": "nemesis"}]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Angel's Mercy"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Angel's Mercy", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "nemesis"}, 2]}
+      ],
+      "skip": "Missing card definition: Angel's Mercy"
+    },
+    {
+      "name": "test_Trigger_Permanent_NoPreventGainLife",
+      "lines": [47, 72],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nemesis"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Angel's Mercy", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "options": [{"ref": "nemesis"}]},
+        {"player": "Alice", "chooseTarget": "Centaur Courser"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Angel's Mercy"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 7"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Angel's Mercy", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "nemesis"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Centaur Courser", 2]}
+      ],
+      "skip": "Missing card definition: Angel's Mercy"
+    }
+  ],
+  "base": "public class ScreamingNemesisTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "nemesis",
+      "type": "String",
+      "value": "Screaming Nemesis",
+      "declaration": "private static final String nemesis = \"Screaming Nemesis\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

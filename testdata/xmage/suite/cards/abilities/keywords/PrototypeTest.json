@@ -1,0 +1,873 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PrototypeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PrototypeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormal",
+      "lines": [86, 98],
+      "steps": [
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [false]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testPrototype",
+      "lines": [100, 113],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"call": "showAvailableAbilities", "arguments": ["before", 1, "first main", {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true]}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testLeavesBattlefield",
+      "lines": [115, 140],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 1"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {"read": "getCards", "on": {"read": "getGraveyard", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "c", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "c"}, "args": []}, "arguments": [{"ref": "automaton"}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {
+          "expect": {"read": "isColorless", "on": {"read": "getColor", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "args": []},
+          "equals": true,
+          "message": "Card should be colorless"
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Card should have 6 power",
+            6,
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "card"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Card should have 4 toughness",
+            4,
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "card"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testBlink",
+      "lines": [142, 157],
+      "steps": [
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 1"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "cloudshift"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "cloudshift"}, "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [false]}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testTriggerColorlessSpell",
+      "lines": [159, 173],
+      "steps": [
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"call": "makeTester", "arguments": [{"expression": "ColorlessPredicate.instance"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testTriggerRedSpell",
+      "lines": [175, 189],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"call": "makeTester", "arguments": [{"expression": "new ColorPredicate(ObjectColor.RED)"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testTrigger64Spell",
+      "lines": [191, 208],
+      "steps": [
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {
+          "call": "makeTester",
+          "arguments": [
+            {"expression": "new PowerPredicate(ComparisonType.EQUAL_TO, 6)"},
+            {"expression": "new ToughnessPredicate(ComparisonType.EQUAL_TO, 4)"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testTrigger32Spell",
+      "lines": [210, 227],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {
+          "call": "makeTester",
+          "arguments": [
+            {"expression": "new PowerPredicate(ComparisonType.EQUAL_TO, 3)"},
+            {"expression": "new ToughnessPredicate(ComparisonType.EQUAL_TO, 2)"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testTrigger7MVSpell",
+      "lines": [229, 243],
+      "steps": [
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"call": "makeTester", "arguments": [{"expression": "new ManaValuePredicate(ComparisonType.EQUAL_TO, 7)"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testTrigger3MVSpell",
+      "lines": [245, 259],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"call": "makeTester", "arguments": [{"expression": "new ManaValuePredicate(ComparisonType.EQUAL_TO, 3)"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testCloneRegular",
+      "lines": [261, 277],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "7 + 4"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "clone"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "clone"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [false, 2]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testClonePrototype",
+      "lines": [279, 295],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 4"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "clone"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "clone"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true, 2]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testTokenCopyRegular",
+      "lines": [297, 311],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "7 + 3"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "counterpart"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "counterpart"}, "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [false, 2]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testTokenCopyPrototype",
+      "lines": [313, 327],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 3"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "counterpart"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "counterpart"}, "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true, 2]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testTokenCopyRegularLKI",
+      "lines": [329, 349],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "7 + 6"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "epiphany"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "epiphany"}},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseMode": "4"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "automaton"}},
+        {"player": "Alice", "chooseTarget": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"check": "checkAutomaton", "arguments": [false, 1]}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testTokenCopyPrototypeLKI",
+      "lines": [351, 371],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 6"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "epiphany"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "epiphany"}},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseMode": "4"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "automaton"}},
+        {"player": "Alice", "chooseTarget": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"check": "checkAutomaton", "arguments": [true, 1]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testStackToughnessPrototyped",
+      "lines": [373, 391],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Stern Scolding", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Stern Scolding"},
+        {"player": "Bob", "chooseTarget": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"check": "checkAutomaton", "arguments": [true, 0]}
+      ],
+      "skip": "Missing card definition: Stern Scolding"
+    },
+    {
+      "name": "testStackColorPrototyped",
+      "lines": [393, 411],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Douse", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{1}{U}: Counter target red spell"},
+        {"player": "Bob", "chooseTarget": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"check": "checkAutomaton", "arguments": [true, 0]}
+      ],
+      "skip": "Missing card definition: Douse"
+    },
+    {
+      "name": "testStackManaValueRegular",
+      "lines": [413, 431],
+      "steps": [
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": {"ref": "denied"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "denied"}, "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Thopter Token", "equals": 7},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"check": "checkAutomaton", "arguments": [false, 0]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testStackManaValuePrototype",
+      "lines": [433, 451],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": {"ref": "denied"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "denied"}, "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Thopter Token", "equals": 3},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"check": "checkAutomaton", "arguments": [true, 0]}
+      ],
+      "skip": "Requires the scripted card binding automaton"
+    },
+    {
+      "name": "testManaValueWhenCasting",
+      "lines": [453, 483],
+      "steps": [
+        {"let": "winnower", "type": "String", "value": "Void Winnower"},
+        {"let": "evenRegOddProto", "type": "String", "value": "Fallaji Dragon Engine"},
+        {"let": "oddRegEvenProto", "type": "String", "value": "Boulderbranch Golem"},
+        {"give": {"ref": "winnower"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "evenRegOddProto"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "oddRegEvenProto"}, "to": "Alice", "in": "hand"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Taiga", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "cast odd reg", "arguments": [{"player": "Alice"}, "Cast Boulderbranch", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Taiga"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "cast odd proto",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast Fallaji Dragon Engine\"+withPrototype"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "evenRegOddProto+withPrototype"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "evenRegOddProto"}, "controller": "Alice", "power": 1, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Wastes"
+    },
+    {
+      "name": "testCopyOnStack",
+      "lines": [484, 498],
+      "steps": [
+        {"give": "Frontier Bivouac", "to": "Alice", "in": "battlefield", "count": {"expression": "3+2"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Double Major", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true, 2]}
+      ],
+      "skip": "Missing card definition: Frontier Bivouac"
+    },
+    {
+      "name": "testHumility",
+      "lines": [499, 519],
+      "steps": [
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": {"expression": "4+3+2"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Humility", "to": "Alice", "in": "hand"},
+        {"give": "Disenchant", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Humility"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Humility with Prototype",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "automaton"},
+            1,
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disenchant", "target": "Humility"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true]}
+      ],
+      "skip": "Missing card definition: Humility"
+    },
+    {
+      "name": "testColorCostReduction",
+      "lines": [520, 534],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Ruby Medallion", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Ruby Medallion"
+    },
+    {
+      "name": "testAbilityRemovalPre",
+      "lines": [535, 549],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Dress Down", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": "Dress Down"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testAbilityRemovalPost",
+      "lines": [550, 564],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Dress Down", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Dress Down"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testEssenceOfWild",
+      "lines": [565, 580],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Essence of the Wild", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Pyroclasm", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Pyroclasm"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Essence of the Wild", "equals": 2}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testChainer",
+      "lines": [581, 598],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Chainer, Nightmare Adept", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard a card:"},
+        {"player": "Alice", "choose": "Plains"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testMetamorphCopyA",
+      "lines": [599, 617],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3+9"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Hulking Metamorph", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Hulking Metamorph"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": 3, "toughness": 2},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": 7, "toughness": 7}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testMetamorphCopyB",
+      "lines": [618, 636],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "7+4"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Hulking Metamorph", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "\"Hulking Metamorph\"+withPrototype"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "automaton"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": 6, "toughness": 4},
+        {"expectStats": {"ref": "automaton"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testReflectionA",
+      "lines": [637, 655],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3+6+6"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Goring Warplow", "to": "Alice", "in": "hand"},
+        {"give": "Infinite Reflection", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Infinite Reflection", "options": [{"ref": "automaton"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Goring Warplow"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true, 2]}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testReflectionB",
+      "lines": [656, 674],
+      "steps": [
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": {"expression": "7+6+2"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Goring Warplow", "to": "Alice", "in": "hand"},
+        {"give": "Infinite Reflection", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automaton"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Infinite Reflection", "options": [{"ref": "automaton"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "\"Goring Warplow\"+withPrototype"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [false, 2]}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "testProgenitor",
+      "lines": [675, 692],
+      "steps": [
+        {"give": "Frontier Bivouac", "to": "Alice", "in": "battlefield", "count": {"expression": "3+6"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Progenitor Mimic", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Progenitor Mimic"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": {"ref": "automaton"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [true, 3]}
+      ],
+      "skip": "Missing card definition: Frontier Bivouac"
+    },
+    {
+      "name": "testInstantaneousLKI",
+      "lines": [693, 715],
+      "steps": [
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3+2"}},
+        {"give": "Flowstone Surge", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Drizzt Do'Urden", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Warstorm Surge", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Slimebind", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Slimebind", "target": "Drizzt Do'Urden"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPT", "label": "Drizzt is shrunk", "arguments": [{"player": "Alice"}, "Drizzt Do'Urden", 1, 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"player": "Alice", "choose": "Whenever a creature you control enters"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": "Drizzt Do'Urden", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "automaton"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20-5"}}
+      ],
+      "skip": "Missing card definition: Volcanic Island"
+    },
+    {
+      "name": "testReanimate",
+      "lines": [716, 733],
+      "steps": [
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": {"expression": "3+1+1"}},
+        {"give": {"ref": "automaton"}, "to": "Alice", "in": "hand"},
+        {"give": "Cut Down", "to": "Alice", "in": "hand"},
+        {"give": "Reanimate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "automatonWithPrototype"}},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Cut Down", "options": [{"ref": "automaton"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Reanimate", "options": [{"ref": "automaton"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"check": "checkAutomaton", "arguments": [false]},
+        {"expectLife": "Alice", "equals": {"expression": "20-7"}}
+      ],
+      "skip": "Missing card definition: Badlands"
+    }
+  ],
+  "base": "public class PrototypeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [30, 30],
+      "name": "automaton",
+      "type": "String",
+      "value": "Blitz Automaton",
+      "declaration": "private static final String automaton = \"Blitz Automaton\";"
+    },
+    {
+      "lines": [31, 31],
+      "name": "withPrototype",
+      "type": "String",
+      "value": " using Prototype",
+      "declaration": "private static final String withPrototype = \" using Prototype\";"
+    },
+    {
+      "lines": [32, 32],
+      "name": "automatonWithPrototype",
+      "type": "String",
+      "value": {"expression": "automaton+withPrototype"},
+      "declaration": "private static final String automatonWithPrototype = automaton+withPrototype;"
+    },
+    {"lines": [34, 34], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [35, 35],
+      "name": "cloudshift",
+      "type": "String",
+      "value": "Cloudshift",
+      "declaration": "private static final String cloudshift = \"Cloudshift\";"
+    },
+    {"lines": [36, 36], "name": "clone", "type": "String", "value": "Clone", "declaration": "private static final String clone = \"Clone\";"},
+    {
+      "lines": [37, 37],
+      "name": "counterpart",
+      "type": "String",
+      "value": "Cackling Counterpart",
+      "declaration": "private static final String counterpart = \"Cackling Counterpart\";"
+    },
+    {
+      "lines": [38, 38],
+      "name": "epiphany",
+      "type": "String",
+      "value": "Sublime Epiphany",
+      "declaration": "private static final String epiphany = \"Sublime Epiphany\";"
+    },
+    {"lines": [39, 39], "name": "denied", "type": "String", "value": "Access Denied", "declaration": "private static final String denied = \"Access Denied\";"},
+    {
+      "helper": "private void checkAutomaton(boolean prototyped)",
+      "lines": [41, 43],
+      "steps": [
+        {"check": "checkAutomaton", "arguments": [{"ref": "prototyped"}, 1]}
+      ]
+    },
+    {
+      "helper": "private void checkAutomaton(boolean prototyped, int count)",
+      "lines": [45, 63],
+      "steps": [
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "automaton"}, "equals": {"ref": "count"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getActivePermanents(\n                StaticFilters.FILTER_PERMANENT, playerA.getId(), currentGame\n        ))",
+            {
+              "do": [
+                {"control": "if", "parts": ["if (!permanent.getName().equals(automaton))", {"do": [{"upstream": "continue_statement", "source": "continue;"}]}]},
+                {
+                  "expect": {
+                    "read": "contains",
+                    "on": {"read": "getAbilities", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]},
+                    "args": [
+                      {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}
+                    ]
+                  },
+                  "equals": true,
+                  "message": "Needs haste"
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Power is wrong",
+                    {"expression": "prototyped ? 3 : 6"},
+                    {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Toughness is wrong",
+                    {"expression": "prototyped ? 2 : 4"},
+                    {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "expect": {
+                    "expression": "prototyped\n                    ? permanent.getColor(currentGame).isRed()\n                    : permanent.getColor(currentGame).isColorless()"
+                  },
+                  "equals": true,
+                  "message": "Color is wrong"
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Mana cost is wrong",
+                    {"expression": "prototyped ? \"{2}{R}\" : \"{7}\""},
+                    {"read": "getText", "on": {"read": "getManaCost", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Mana value is wrong",
+                    {"expression": "prototyped ? 3 : 7"},
+                    {"read": "getManaValue", "on": {"ref": "permanent"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void makeTester(Predicate<? super MageObject>... predicates)",
+      "lines": [65, 84],
+      "steps": [
+        {"let": "filterA", "type": "FilterSpell", "value": {"expression": "new FilterSpell()"}},
+        {"let": "filterB", "type": "FilterPermanent", "value": {"expression": "new FilterPermanent()"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Predicate<? super MageObject> predicate : predicates)",
+            {
+              "do": [
+                {"call": "add", "on": {"ref": "filterA"}, "arguments": [{"ref": "predicate"}]},
+                {"call": "add", "on": {"ref": "filterB"}, "arguments": [{"ref": "predicate"}]}
+              ]
+            }
+          ]
+        },
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Alice"},
+            {"expression": "new SpellCastControllerTriggeredAbility(\n                        new GainLifeEffect(1), filterA, false\n                )"}
+          ]
+        },
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Bob"},
+            {"expression": "new EntersBattlefieldAllTriggeredAbility(\n                        new GainLifeEffect(1), filterB, false\n                )"}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,220 @@
+{
+  "class": "org.mage.test.cards.single.mh3.NethergoyfTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/NethergoyfTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Escape_Two_DualTypes",
+      "lines": [23, 42],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"give": "Bitterblossom", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can escape",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nethergoyf + \" with Escape\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "nethergoyf + \" with Escape\""}},
+        {"player": "Alice", "choose": "Memnite^Bitterblossom"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nethergoyf"}, "equals": 1},
+        {"expectStats": {"ref": "nethergoyf"}, "controller": "Alice", "power": 0, "toughness": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_AI_Escape_Two_DualTypes",
+      "lines": [44, 62],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard"},
+        {"give": "Bitterblossom", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can escape",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nethergoyf + \" with Escape\""},
+            true
+          ]
+        },
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nethergoyf"}, "equals": 1},
+        {"expectStats": {"ref": "nethergoyf"}, "controller": "Alice", "power": 0, "toughness": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_Escape_MoreCardsThanNeeded",
+      "lines": [64, 85],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard", "count": 5},
+        {"give": "Bitterblossom", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can escape",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nethergoyf + \" with Escape\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "nethergoyf + \" with Escape\""}},
+        {"player": "Alice", "choose": "Memnite^Memnite^Memnite^Memnite^Bitterblossom"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nethergoyf"}, "equals": 1},
+        {"expectStats": {"ref": "nethergoyf"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"expectCount": "exile", "player": "Alice", "equals": 5},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_AI_Escape_MoreCardsThanNeeded",
+      "lines": [87, 105],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Bitterblossom", "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard", "count": 5},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nethergoyf"}, "equals": 1},
+        {"expectStats": {"ref": "nethergoyf"}, "controller": "Alice", "power": 0, "toughness": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 6},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Bitterblossom"
+    },
+    {
+      "name": "test_AI_CantEscape_Without4TypesInGraveyard",
+      "lines": [126, 143],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Taiga", "to": "Alice", "in": "graveyard"},
+        {"give": "Bitterblossom", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't escape",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nethergoyf + \" with Escape\""},
+            false
+          ]
+        },
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 3}
+      ],
+      "skip": "Missing card definition: Taiga"
+    },
+    {
+      "name": "test_DynamicGameType",
+      "lines": [145, 171],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Taiga", "to": "Alice", "in": "graveyard"},
+        {"give": "Grist, the Hunger Tide", "to": "Alice", "in": "graveyard"},
+        {"give": "Encroaching Mycosynth", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "1: can't escape",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nethergoyf + \" with Escape\""},
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Encroaching Mycosynth", "waitForResolution": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "2: can",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + nethergoyf + \" with Escape\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "nethergoyf + \" with Escape\""}},
+        {"player": "Alice", "choose": "Taiga^Grist, the Hunger Tide"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nethergoyf"}, "equals": 1},
+        {"expectStats": {"ref": "nethergoyf"}, "controller": "Alice", "power": 0, "toughness": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    },
+    {
+      "name": "test_AI_DynamicGameType",
+      "lines": [173, 195],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "nethergoyf"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Taiga", "to": "Alice", "in": "graveyard"},
+        {"give": "Grist, the Hunger Tide", "to": "Alice", "in": "graveyard"},
+        {"give": "Encroaching Mycosynth", "to": "Alice", "in": "hand"},
+        {"call": "aiPlayStep", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "nethergoyf"}, "equals": 1},
+        {"expectStats": {"ref": "nethergoyf"}, "controller": "Alice", "power": 0, "toughness": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Underground Sea"
+    }
+  ],
+  "base": "public class NethergoyfTest extends CardTestPlayerBaseWithAIHelps",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "nethergoyf",
+      "type": "String",
+      "value": "Nethergoyf",
+      "declaration": "private static final String nethergoyf = \"Nethergoyf\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

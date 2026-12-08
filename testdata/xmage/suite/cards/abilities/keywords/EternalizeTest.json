@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.EternalizeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/EternalizeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEternalize",
+      "lines": [17, 28],
+      "steps": [
+        {"give": {"ref": "sentinel"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Eternalize"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sentinel"}, "equals": 1},
+        {"expectStats": {"ref": "sentinel"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sentinel"},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding sentinel"
+    },
+    {
+      "name": "testEternalizeAndFatalPush",
+      "lines": [30, 50],
+      "steps": [
+        {"give": {"ref": "sentinel"}, "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Fatal Push", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Eternalize"},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Fatal Push", "options": [{"ref": "sentinel"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Fatal Push", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sentinel"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "sentinel"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Fatal Push"
+    }
+  ],
+  "base": "public class EternalizeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "sentinel",
+      "type": "String",
+      "value": "Steadfast Sentinel",
+      "declaration": "private final String sentinel = \"Steadfast Sentinel\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,165 @@
+{
+  "class": "org.mage.test.cards.abilities.enters.ValakutTheMoltenPinnacleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/enters/ValakutTheMoltenPinnacleTest.java"
+  },
+  "tests": [
+    {
+      "name": "onlyFourMountainsNoDamage",
+      "lines": [21, 36],
+      "steps": [
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valakut, the Molten Pinnacle", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 5},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Valakut, the Molten Pinnacle"
+    },
+    {
+      "name": "fiveMountainsDamageToPlayerB",
+      "lines": [38, 57],
+      "steps": [
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 3, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valakut, the Molten Pinnacle", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 6},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Valakut, the Molten Pinnacle"
+    },
+    {
+      "name": "enteringMountainLeavesBeforeResolution",
+      "lines": [63, 83],
+      "steps": [
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Stomping Ground", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Boomerang", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Stomping Ground"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Boomerang", "options": ["Stomping Ground", "Whenever a Mountain"]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Stomping Ground", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Valakut, the Molten Pinnacle"
+    },
+    {
+      "name": "sixEnterWithScapeshiftDamageToPlayerB",
+      "lines": [88, 115],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 10},
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Scapeshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scapeshift"},
+        {"player": "Alice", "choose": "Forest^Forest^Forest^Forest^Forest^Forest"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Mountain^Mountain^Mountain^Mountain^Mountain^Mountain"},
+        {"player": "Alice", "choose": "Whenever a Mountain", "times": {"expression": "6 - 1"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}, "times": 6},
+        {"player": "Alice", "choose": true, "times": 6},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valakut, the Molten Pinnacle", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 6},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 6},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 18"}}
+      ],
+      "skip": "Missing card definition: Valakut, the Molten Pinnacle"
+    },
+    {
+      "name": "sixAndValakutEnterWithScapeshiftDamageToPlayerB",
+      "lines": [117, 142],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 6},
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Scapeshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scapeshift"},
+        {"player": "Alice", "choose": "Forest^Forest^Forest^Forest^Forest^Forest^Forest"},
+        {"player": "Alice", "chooseTarget": "Mountain^Mountain^Mountain^Mountain^Mountain^Mountain^Valakut, the Molten Pinnacle"},
+        {"player": "Alice", "choose": "Whenever", "times": 5},
+        {"player": "Alice", "choose": true, "times": 6},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}, "times": 6},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valakut, the Molten Pinnacle", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 7},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 6},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Valakut, the Molten Pinnacle"
+    },
+    {
+      "name": "sixWithShocklandsAndValakutEnterWithScapeshiftDamageToPlayerB",
+      "lines": [145, 174],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Stomping Ground", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Scapeshift", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scapeshift"},
+        {"player": "Alice", "choose": "Forest^Forest^Forest^Forest^Forest^Forest^Forest"},
+        {"player": "Alice", "chooseTarget": "Mountain^Mountain^Mountain^Stomping Ground^Stomping Ground^Stomping Ground^Valakut, the Molten Pinnacle"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": "Whenever", "times": 5},
+        {"player": "Alice", "choose": true, "times": 6},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}, "times": 6},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valakut, the Molten Pinnacle", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 7},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stomping Ground", "equals": 3},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Stomping Ground"
+    },
+    {
+      "name": "withPrismaticOmen",
+      "lines": [182, 206],
+      "steps": [
+        {"give": "Valakut, the Molten Pinnacle", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Prismatic Omen", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Valakut, the Molten Pinnacle"
+    }
+  ],
+  "base": "public class ValakutTheMoltenPinnacleTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

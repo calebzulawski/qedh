@@ -1,0 +1,61 @@
+{
+  "class": "org.mage.test.cards.single.bok.UmezawasJitteTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bok/UmezawasJitteTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTrampleSingleDamageTrigger",
+      "lines": [21, 49],
+      "steps": [
+        {"give": {"ref": "jitte"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "attacker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "defender1"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "defender2"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "attacker"}]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "attacker"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "attacker"}, "with": {"ref": "defender1"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "attacker"}, "with": {"ref": "defender2"}},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "X=1"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "defender1"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "defender2"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "jitte"}, {"expression": "CounterType.CHARGE"}, 2]}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class UmezawasJitteTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "jitte",
+      "type": "String",
+      "value": "Umezawa's Jitte",
+      "declaration": "private static final String jitte = \"Umezawa's Jitte\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "attacker",
+      "type": "String",
+      "value": "Spiked Baloth",
+      "declaration": "private static final String attacker = \"Spiked Baloth\";"
+    },
+    {"lines": [18, 18], "name": "defender1", "type": "String", "value": "Memnite", "declaration": "private static final String defender1 = \"Memnite\";"},
+    {
+      "lines": [19, 19],
+      "name": "defender2",
+      "type": "String",
+      "value": "Darksteel Myr",
+      "declaration": "private static final String defender2 = \"Darksteel Myr\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

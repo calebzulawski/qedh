@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.single.soi.FlamebladeAngelTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/soi/FlamebladeAngelTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDamageToCreature",
+      "lines": [25, 44],
+      "steps": [
+        {"give": "Flameblade Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shock"},
+        {"player": "Bob", "chooseTarget": "Wall of Roots"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "roots", "type": "Permanent", "value": {"permanent": "Wall of Roots", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then equal", "arguments": ["Wall of Roots should have 2 damage dealt to it", 2, {"read": "getDamage", "on": {"ref": "roots"}, "args": []}]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Shock", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 19}
+      ],
+      "skip": "Missing card definition: Flameblade Angel"
+    },
+    {
+      "name": "testDamageToMultipleCreatures",
+      "lines": [49, 72],
+      "steps": [
+        {"give": "Flameblade Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Shock", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shock"},
+        {"player": "Bob", "chooseTarget": "Wall of Roots"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shock"},
+        {"player": "Bob", "chooseTarget": "Grizzly Bears"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "roots", "type": "Permanent", "value": {"permanent": "Wall of Roots", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then equal", "arguments": ["Wall of Roots should have 2 damage dealt to it", 2, {"read": "getDamage", "on": {"ref": "roots"}, "args": []}]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Shock", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Flameblade Angel"
+    },
+    {
+      "name": "testCombatDamageToCreatures",
+      "lines": [77, 100],
+      "steps": [
+        {"give": "Flameblade Angel", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Roots", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elite Vanguard"},
+        {"turn": 2, "player": "Bob", "attackWith": "Hill Giant"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Hill Giant", "with": "Wall of Roots"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elite Vanguard", "with": "Grizzly Bears"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"let": "roots", "type": "Permanent", "value": {"permanent": "Wall of Roots", "controllerId": {"player": "Alice"}}},
+        {"assert": "Then equal", "arguments": ["Wall of Roots should have 3 damage dealt to it", 3, {"read": "getDamage", "on": {"ref": "roots"}, "args": []}]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elite Vanguard", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18}
+      ],
+      "skip": "Missing card definition: Flameblade Angel"
+    }
+  ],
+  "base": "public class FlamebladeAngelTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

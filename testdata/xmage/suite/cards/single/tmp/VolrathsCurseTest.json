@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.single.tmp.VolrathsCurseTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tmp/VolrathsCurseTest.java"
+  },
+  "tests": [
+    {
+      "name": "testActivation",
+      "lines": [20, 44],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "soulmender"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "options": [{"ref": "soulmender"}]},
+        {"turn": 2, "at": "upkeep", "check": "checkPlayableAbility", "label": "can't activate", "arguments": [{"player": "Bob"}, "{T}: You gain", false]},
+        {"turn": 2, "at": "beginning of combat", "player": "Bob", "activate": "Sacrifice"},
+        {"player": "Bob", "choose": "Mountain"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "{T}: You gain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 21},
+        {"expectTapped": {"ref": "soulmender"}, "equals": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, {"ref": "curse"}, {"ref": "soulmender"}, true]}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    }
+  ],
+  "base": "public class VolrathsCurseTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "curse",
+      "type": "String",
+      "value": "Volrath's Curse",
+      "declaration": "private static final String curse = \"Volrath's Curse\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "soulmender",
+      "type": "String",
+      "value": "Soulmender",
+      "declaration": "private static final String soulmender = \"Soulmender\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single.e10.PithingNeedleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/e10/PithingNeedleTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestPithingNeedle",
+      "lines": [23, 69],
+      "steps": [
+        {"give": "Pithing Needle", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Proteus Staff", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Charlie", "in": "battlefield", "count": 3},
+        {"give": "Proteus Staff", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": "Wall of Air", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": "Wind Drake", "to": "Charlie", "in": "library", "count": 2},
+        {"give": "Island", "to": "Dana", "in": "battlefield", "count": 3},
+        {"give": "Eager Cadet", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Storm Crow", "to": "Dana", "in": "library", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pithing Needle"},
+        {"player": "Alice", "choose": "Proteus Staff"},
+        {"turn": 3, "at": "first main", "player": "Charlie", "activate": "{2}{U}", "options": ["Eager Cadet"]},
+        {"turn": 4, "at": "first main", "player": "Bob", "activate": "{2}{U}", "options": ["Wall of Air"]},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: {2}{U}$target=Wall of Air\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have thrown an error about PlayerB not being able to use the staff to target Wall of Air, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Dana", "card": "Eager Cadet", "equals": 0},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Storm Crow", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Wall of Air", "equals": 1},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Wind Drake", "equals": 0}
+      ],
+      "skip": "Missing card definition: Pithing Needle"
+    }
+  ],
+  "base": "public class PithingNeedleTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

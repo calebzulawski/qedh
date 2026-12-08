@@ -1,0 +1,115 @@
+{
+  "class": "org.mage.test.cards.single.j22.AgrusKosEternalSoldierTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/j22/AgrusKosEternalSoldierTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTriggerCopiesAbility",
+      "lines": [22, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "agrus"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "turtle"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "firewalker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sparkmage"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}: {this} deals", "options": [{"ref": "agrus"}]},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "sparkmage"}, "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Plateau", true, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "agrus"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "turtle"}, 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "firewalker"}, 0]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding agrus"
+    },
+    {
+      "name": "testTriggerDoesntCopySpell",
+      "lines": [47, 69],
+      "steps": [
+        {"strictChoices": true},
+        {"let": "shock", "type": "String", "value": "Shock"},
+        {"give": {"ref": "agrus"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "turtle"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "firewalker"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "shock"}, "to": "Bob", "in": "hand"},
+        {"give": "Plateau", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "shock"}, "options": [{"ref": "agrus"}]},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "agrus"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "turtle"}, 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "firewalker"}, 0]},
+        {"expectLife": "Alice", "equals": 21},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding agrus"
+    },
+    {
+      "name": "testCopiedTriggerAbility",
+      "lines": [71, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "agrus"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "turtle"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "firewalker"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Plateau", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Smoldering Werewolf", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Smoldering Werewolf"},
+        {"player": "Bob", "choose": true},
+        {"player": "Alice", "choose": "When {this} enters, it deals"},
+        {"player": "Alice", "chooseTarget": {"ref": "agrus"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"ref": "agrus"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Bob", "choose": "Whenever {this} becomes"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "agrus"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "turtle"}, 2]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, {"ref": "firewalker"}, 0]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 21}
+      ],
+      "skip": "Missing card definition: Smoldering Werewolf"
+    }
+  ],
+  "base": "public class AgrusKosEternalSoldierTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "agrus",
+      "type": "String",
+      "value": "Agrus Kos, Eternal Soldier",
+      "declaration": "private static final String agrus = \"Agrus Kos, Eternal Soldier\";"
+    },
+    {
+      "lines": [17, 17],
+      "name": "sparkmage",
+      "type": "String",
+      "value": "Cunning Sparkmage",
+      "declaration": "private static final String sparkmage = \"Cunning Sparkmage\";"
+    },
+    {"lines": [18, 18], "name": "turtle", "type": "String", "value": "Horned Turtle", "declaration": "private static final String turtle = \"Horned Turtle\";"},
+    {
+      "lines": [19, 19],
+      "name": "firewalker",
+      "type": "String",
+      "value": "Kor Firewalker",
+      "declaration": "private static final String firewalker = \"Kor Firewalker\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

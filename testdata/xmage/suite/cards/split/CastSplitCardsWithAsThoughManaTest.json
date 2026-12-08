@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.split.CastSplitCardsWithAsThoughManaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/split/CastSplitCardsWithAsThoughManaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AsThoughMana_Simple",
+      "lines": [13, 39],
+      "steps": [
+        {"give": "Dire Fleet Daredevil", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dire Fleet Daredevil"},
+        {"player": "Alice", "chooseTarget": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Dire Fleet Daredevil"
+    },
+    {
+      "name": "test_AsThoughMana_Split_WearTear",
+      "lines": [41, 72],
+      "steps": [
+        {"give": "Dire Fleet Daredevil", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wear // Tear", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Bident of Thassa", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Bow of Nylea", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dire Fleet Daredevil"},
+        {"player": "Alice", "chooseTarget": "Wear // Tear"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wear", "target": "Bident of Thassa"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Bident of Thassa", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Bow of Nylea", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dire Fleet Daredevil"
+    },
+    {
+      "name": "test_AsThoughMana_Split_CatchRelease",
+      "lines": [74, 104],
+      "steps": [
+        {"give": "Dire Fleet Daredevil", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Catch // Release", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dire Fleet Daredevil"},
+        {"player": "Alice", "chooseTarget": "Catch // Release"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Catch", "target": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Dire Fleet Daredevil"
+    }
+  ],
+  "base": "public class CastSplitCardsWithAsThoughManaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

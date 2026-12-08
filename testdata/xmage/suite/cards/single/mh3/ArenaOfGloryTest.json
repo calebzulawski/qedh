@@ -1,0 +1,116 @@
+{
+  "class": "org.mage.test.cards.single.mh3.ArenaOfGloryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/ArenaOfGloryTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NormalManaNoHaste",
+      "lines": [23, 39],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dwarven Trader", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "arena"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Dwarven Trader", "waitForResolution": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Dwarven Trader doesn't have haste",
+          "arguments": [
+            {"player": "Alice"},
+            "Dwarven Trader",
+            {"expression": "HasteAbility.class"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "arena"}, "equals": false},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dwarven Trader", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Dwarven Trader",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Dwarven Trader"
+    },
+    {
+      "name": "test_TwoCreatureHaste",
+      "lines": [41, 68],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Dwarven Trader", "to": "Alice", "in": "hand"},
+        {"give": "Mons's Goblin Raiders", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "arena"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activateManaAbility": "{R}"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Dwarven Trader", "waitForResolution": true},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Mons's Goblin Raiders", "waitForResolution": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Dwarven Trader has haste",
+          "arguments": [
+            {"player": "Alice"},
+            "Dwarven Trader",
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "Mons's Goblin Raiders has haste",
+          "arguments": [
+            {"player": "Alice"},
+            "Mons's Goblin Raiders",
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": "Dwarven Trader", "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": "Mons's Goblin Raiders", "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "arena"}, "equals": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dwarven Trader", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Dwarven Trader",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mons's Goblin Raiders", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Mons's Goblin Raiders",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Dwarven Trader"
+    }
+  ],
+  "base": "public class ArenaOfGloryTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "arena", "type": "String", "value": "Arena of Glory", "declaration": "private static final String arena = \"Arena of Glory\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

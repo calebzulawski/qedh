@@ -1,0 +1,176 @@
+{
+  "class": "org.mage.test.cards.single.mir.ShadowbaneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mir/ShadowbaneTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DamageOnCreature_Prevent_SourceNotBlack",
+      "lines": [19, 38],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Goblin Piker", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 0]},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Caelorna, Coral Tyrant"
+    },
+    {
+      "name": "test_DamageOnCreature_Prevent_SourceBlack",
+      "lines": [40, 59],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Cabal Evangel", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}},
+        {"player": "Alice", "choose": "Cabal Evangel"},
+        {"turn": 2, "player": "Bob", "attackWith": "Cabal Evangel", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Cabal Evangel", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 0]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Cabal Evangel"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent_SourceNotBlack",
+      "lines": [61, 77],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding shadowbane"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent_SourceBlack",
+      "lines": [79, 95],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Cabal Evangel", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}},
+        {"player": "Alice", "choose": "Cabal Evangel"},
+        {"turn": 2, "player": "Bob", "attackWith": "Cabal Evangel", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Cabal Evangel"
+    },
+    {
+      "name": "test_SpellDamage_Prevent_SourceNotBlack",
+      "lines": [97, 113],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}, "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding shadowbane"
+    },
+    {
+      "name": "test_SpellDamage_Prevent_SourceBlack",
+      "lines": [115, 132],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Agonizing Syphon", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Agonizing Syphon", "target": {"player": "Alice"}},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}, "options": [{"expression": "null"}, "Agonizing Syphon"]},
+        {"player": "Alice", "choose": "Agonizing Syphon"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 + 3"}}
+      ],
+      "skip": "Missing card definition: Agonizing Syphon"
+    },
+    {
+      "name": "test_SpellDamage_Prevent_Famine_SourceBlack",
+      "lines": [134, 155],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Famine", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Ageless Guardian", "to": "Alice", "in": "battlefield"},
+        {"give": "Dune Beetle", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Famine"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}, "options": [{"expression": "null"}, "Famine"]},
+        {"player": "Alice", "choose": "Famine"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Ageless Guardian", 0]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Dune Beetle", 3]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3 * 2"}}
+      ],
+      "skip": "Missing card definition: Famine"
+    },
+    {
+      "name": "test_SpellDamage_Prevent_FieryConfluence",
+      "lines": [157, 176],
+      "steps": [
+        {"give": {"ref": "shadowbane"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Fiery Confluence", "to": "Bob", "in": "hand", "count": 3},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Fiery Confluence"},
+        {"player": "Bob", "chooseMode": "2"},
+        {"player": "Bob", "chooseMode": "2"},
+        {"player": "Bob", "chooseMode": "2"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": {"ref": "shadowbane"}, "options": [{"expression": "null"}, "Fiery Confluence"]},
+        {"player": "Alice", "choose": "Fiery Confluence"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2 * 2"}}
+      ],
+      "skip": "Missing card definition: Fiery Confluence"
+    }
+  ],
+  "base": "public class ShadowbaneTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "shadowbane",
+      "type": "String",
+      "value": "Shadowbane",
+      "declaration": "private static final String shadowbane = \"Shadowbane\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

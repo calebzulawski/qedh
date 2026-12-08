@@ -1,0 +1,108 @@
+{
+  "class": "org.mage.test.cards.abilities.enters.ClementTheWorrywortTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/enters/ClementTheWorrywortTest.java"
+  },
+  "tests": [
+    {
+      "name": "castBounce",
+      "lines": [17, 33],
+      "steps": [
+        {"give": {"ref": "frog"}, "to": "Alice", "in": "hand"},
+        {"give": "Spore Frog", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "frog"}},
+        {"player": "Alice", "chooseTarget": "Spore Frog"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 4},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Spore Frog"
+    },
+    {
+      "name": "castNoTarget",
+      "lines": [35, 50],
+      "steps": [
+        {"give": {"ref": "frog"}, "to": "Alice", "in": "hand"},
+        {"give": "Haze Frog", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "frog"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 5},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Haze Frog"
+    },
+    {
+      "name": "castOther",
+      "lines": [52, 68],
+      "steps": [
+        {"give": "Haze Frog", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "frog"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Haze Frog"},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "chooseTarget": {"ref": "frog"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 6},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Haze Frog"
+    },
+    {
+      "name": "castOtherNoTarget",
+      "lines": [70, 84],
+      "steps": [
+        {"give": "Spore Frog", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "frog"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spore Frog"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 7},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Spore Frog"
+    },
+    {
+      "name": "otherPlayerCast",
+      "lines": [86, 104],
+      "steps": [
+        {"give": {"ref": "frog"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 2},
+        {"assert": "assertChoicesCount", "arguments": [{"player": "Alice"}, 0]},
+        {"assert": "assertChoicesCount", "arguments": [{"player": "Bob"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding frog"
+    }
+  ],
+  "base": "public class ClementTheWorrywortTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "frog",
+      "type": "String",
+      "value": "Clement, the Worrywort",
+      "declaration": "private final String frog = \"Clement, the Worrywort\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

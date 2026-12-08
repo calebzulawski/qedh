@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.single.ths.PurphorosGodOfTheForgeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ths/PurphorosGodOfTheForgeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFacedownNotCountedForDevotion1",
+      "lines": [20, 54],
+      "steps": [
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Reach of Shadows", "to": "Bob", "in": "hand"},
+        {"give": "Purphoros, God of the Forge", "to": "Alice", "in": "battlefield"},
+        {"give": "Eidolon of the Great Revel", "to": "Alice", "in": "battlefield"},
+        {"give": "Ashcloud Phoenix", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Reach of Shadows", "target": "Ashcloud Phoenix"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Reach of Shadows", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ashcloud Phoenix", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"let": "purphorosGodOfTheForge", "type": "Permanent", "value": {"permanent": "Purphoros, God of the Forge", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isCreature", "on": {"ref": "purphorosGodOfTheForge"}, "args": [{"ref": "currentGame"}]},
+          "equals": false,
+          "message": "Purphoros may not be a creature but it is"
+        }
+      ],
+      "skip": "Missing card definition: Reach of Shadows"
+    },
+    {
+      "name": "testFacedownNotCountedForDevotion2",
+      "lines": [56, 88],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Purphoros, God of the Forge", "to": "Alice", "in": "battlefield"},
+        {"give": "Eidolon of the Great Revel", "to": "Alice", "in": "battlefield"},
+        {"give": "Ashcloud Phoenix", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ashcloud Phoenix using Morph"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ashcloud Phoenix", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 18},
+        {"let": "purphorosGodOfTheForge", "type": "Permanent", "value": {"permanent": "Purphoros, God of the Forge", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isCreature", "on": {"ref": "purphorosGodOfTheForge"}, "args": [{"ref": "currentGame"}]},
+          "equals": false,
+          "message": "Purphoros may not be a creature but it is"
+        }
+      ],
+      "skip": "Missing card definition: Purphoros, God of the Forge"
+    },
+    {
+      "name": "testHybridManaCostsForDevotion",
+      "lines": [90, 109],
+      "steps": [
+        {"give": "Purphoros, God of the Forge", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Guide", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Boros Reckoner", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boros Reckoner"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"let": "purphorosGodOfTheForge", "type": "Permanent", "value": {"permanent": "Purphoros, God of the Forge", "controllerId": {"player": "Alice"}}},
+        {
+          "expect": {"read": "isCreature", "on": {"ref": "purphorosGodOfTheForge"}, "args": [{"ref": "currentGame"}]},
+          "equals": true,
+          "message": "Purphoros should be a creature now but is not"
+        }
+      ],
+      "skip": "Missing card definition: Purphoros, God of the Forge"
+    }
+  ],
+  "base": "public class PurphorosGodOfTheForgeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

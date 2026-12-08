@@ -1,0 +1,125 @@
+{
+  "class": "org.mage.test.cards.single.ori.ThopterSpyNetworkTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ori/ThopterSpyNetworkTest.java"
+  },
+  "tests": [
+    {
+      "name": "Simple",
+      "lines": [28, 41],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "network"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding network"
+    },
+    {
+      "name": "NotArtifactNoTrigger",
+      "lines": [43, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "network"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "squire"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "squire"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding network"
+    },
+    {
+      "name": "TwoAttackOneTrigger",
+      "lines": [58, 72],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "network"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Requires the scripted card binding network"
+    },
+    {
+      "name": "BlockedNoTrigger",
+      "lines": [74, 89],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "network"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "ornithopter"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "memnite"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": {"ref": "memnite"}, "with": {"ref": "ornithopter"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding network"
+    },
+    {
+      "name": "BeingDamageNoTrigger",
+      "lines": [91, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "network"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "memnite"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding network"
+    },
+    {
+      "name": "BlockedDamageNoTrigger",
+      "lines": [106, 121],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "network"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "memnite"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": {"ref": "memnite"}, "with": {"ref": "memnite"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding network"
+    }
+  ],
+  "base": "public class ThopterSpyNetworkTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "network",
+      "type": "String",
+      "value": "Thopter Spy Network",
+      "declaration": "private static final String network = \"Thopter Spy Network\";"
+    },
+    {"lines": [23, 23], "name": "memnite", "type": "String", "value": "Memnite", "declaration": "private static final String memnite = \"Memnite\";"},
+    {
+      "lines": [24, 24],
+      "name": "ornithopter",
+      "type": "String",
+      "value": "Ornithopter",
+      "declaration": "private static final String ornithopter = \"Ornithopter\";"
+    },
+    {"lines": [26, 26], "name": "squire", "type": "String", "value": "Squire", "declaration": "private static final String squire = \"Squire\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

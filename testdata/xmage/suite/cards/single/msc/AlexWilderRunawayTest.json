@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.msc.AlexWilderRunawayTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/AlexWilderRunawayTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoBonus_WhenCastFromHand",
+      "lines": [14, 26],
+      "steps": [
+        {"give": {"ref": "alex"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "alex"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "alex"}, "controller": "Alice", "power": 1, "toughness": 3},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "alex"}, {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, false]}
+      ],
+      "skip": "Requires the scripted card binding alex"
+    },
+    {
+      "name": "test_Bonus_WhenAnotherCreatureCastFromNonHand",
+      "lines": [28, 43],
+      "steps": [
+        {"give": {"ref": "alex"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "skywayRobber"}, "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "graveyard", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "skywayRobber + \" with Escape\""}},
+        {"player": "Alice", "choose": "Mountain^Mountain^Mountain^Mountain^Mountain"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "skywayRobber"}, "controller": "Alice", "power": 5, "toughness": 3},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "skywayRobber"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding alex"
+    }
+  ],
+  "base": "public class AlexWilderRunawayTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [11, 11],
+      "name": "alex",
+      "type": "String",
+      "value": "Alex Wilder, Runaway",
+      "declaration": "private static final String alex = \"Alex Wilder, Runaway\";"
+    },
+    {
+      "lines": [12, 12],
+      "name": "skywayRobber",
+      "type": "String",
+      "value": "Skyway Robber",
+      "declaration": "private static final String skywayRobber = \"Skyway Robber\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

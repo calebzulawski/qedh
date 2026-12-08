@@ -1,0 +1,153 @@
+{
+  "class": "org.mage.test.cards.triggers.dies.TidehollowScullerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/dies/TidehollowScullerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastOneCardFromHandWillBeExiled",
+      "lines": [17, 49],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tidehollow Sculler", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Bloodflow Connoisseur", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "upkeep", "check": "checkHandCardCount", "label": "B hand must have blood", "arguments": [{"player": "Bob"}, "Bloodflow Connoisseur", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tidehollow Sculler"},
+        {"player": "Alice", "choose": "Bloodflow Connoisseur"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkHandCardCount",
+          "label": "B hand must lost blood",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "end of combat",
+          "check": "checkPermanentCount",
+          "label": "A must have tide",
+          "arguments": [
+            {"player": "Alice"},
+            "Tidehollow Sculler",
+            1
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Tidehollow Sculler"},
+        {"turn": 1, "at": "end step", "check": "checkPermanentCount", "label": "A must lost tide", "arguments": [{"player": "Alice"}, "Tidehollow Sculler", 0]},
+        {"turn": 1, "at": "end step", "check": "checkHandCardCount", "label": "B must return blood", "arguments": [{"player": "Bob"}, "Bloodflow Connoisseur", 1]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Bloodflow Connoisseur", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tidehollow Sculler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Tidehollow Sculler"
+    },
+    {
+      "name": "test_CastTwoCardFromHandWillBeExiled",
+      "lines": [51, 97],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Tidehollow Sculler@tide", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Bloodflow Connoisseur", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "upkeep", "check": "checkHandCardCount", "label": "B hand must have blood", "arguments": [{"player": "Bob"}, "Bloodflow Connoisseur", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tidehollow Sculler"},
+        {"player": "Alice", "choose": "Bloodflow Connoisseur"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkHandCardCount",
+          "label": "B hand must lost blood",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            0
+          ]
+        },
+        {"turn": 1, "at": "end of combat", "check": "checkHandCardCount", "label": "B hand must have lion", "arguments": [{"player": "Bob"}, "Silvercoat Lion", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Tidehollow Sculler"},
+        {"player": "Alice", "choose": "Silvercoat Lion"},
+        {"turn": 1, "at": "end step", "check": "checkHandCardCount", "label": "B hand must lost lion", "arguments": [{"player": "Bob"}, "Silvercoat Lion", 0]},
+        {"turn": 2, "at": "upkeep", "check": "checkPermanentCount", "label": "A must have 2 tide", "arguments": [{"player": "Alice"}, "Tidehollow Sculler", 2]},
+        {
+          "turn": 2,
+          "at": "upkeep",
+          "check": "checkHandCardCount",
+          "label": "B hand must have 0 blood",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            0
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "@tide.1"},
+        {
+          "turn": 2,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "A must have 1 tide",
+          "arguments": [
+            {"player": "Alice"},
+            "Tidehollow Sculler",
+            1
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "beginning of combat",
+          "check": "checkHandCardCount",
+          "label": "B hand must have 1 blood",
+          "arguments": [
+            {"player": "Bob"},
+            "Bloodflow Connoisseur",
+            1
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "end of combat",
+          "check": "checkPermanentCount",
+          "label": "A must have 1 tide",
+          "arguments": [
+            {"player": "Alice"},
+            "Tidehollow Sculler",
+            1
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "end of combat",
+          "check": "checkHandCardCount",
+          "label": "B hand must have 0 lion",
+          "arguments": [
+            {"player": "Bob"},
+            "Silvercoat Lion",
+            0
+          ]
+        },
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "@tide.2"},
+        {"turn": 2, "at": "end step", "check": "checkPermanentCount", "label": "A must have 0 tide", "arguments": [{"player": "Alice"}, "Tidehollow Sculler", 0]},
+        {"turn": 2, "at": "end step", "check": "checkHandCardCount", "label": "B hand must have 1 lion", "arguments": [{"player": "Bob"}, "Silvercoat Lion", 1]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Tidehollow Sculler@tide"
+    }
+  ],
+  "base": "public class TidehollowScullerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

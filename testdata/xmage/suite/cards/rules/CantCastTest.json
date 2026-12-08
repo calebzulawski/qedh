@@ -1,0 +1,271 @@
+{
+  "class": "org.mage.test.cards.rules.CantCastTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/CantCastTest.java"
+  },
+  "tests": [
+    {
+      "name": "testVoidWinnowerEvenSpell",
+      "lines": [22, 45],
+      "steps": [
+        {"give": "Void Winnower", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Jayemdae Tome", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Jayemdae Tome"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Jayemdae Tome\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not have throw error about bad targets, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "testVoidWinnowerEvenSpellWithX",
+      "lines": [50, 80],
+      "steps": [
+        {"give": "Void Winnower", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Blaze", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Blaze$targetPlayer=PlayerA\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not have throw error about bad targets, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "card": "Blaze", "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ]
+    },
+    {
+      "name": "testVoidWinnowerUnevenSpellWithX",
+      "lines": [85, 107],
+      "steps": [
+        {"give": "Void Winnower", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Blaze", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blaze", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=4"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Blaze", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blaze", "equals": 1},
+        {"expectLife": "Bob", "equals": 16}
+      ]
+    },
+    {
+      "name": "testVoidWinnowerWithMorph",
+      "lines": [112, 141],
+      "steps": [
+        {"give": "Void Winnower", "to": "Bob", "in": "battlefield"},
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Pine Walker\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not have throw error about bad targets, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "hand", "player": "Alice", "card": "Pine Walker", "equals": 1}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testVoidWinnowerZero",
+      "lines": [146, 168],
+      "steps": [
+        {"give": "Void Winnower", "to": "Bob", "in": "battlefield"},
+        {"give": "Mox Opal", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mox Opal"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Mox Opal\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not have throw error about bad targets, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "card": "Mox Opal", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mox Opal"
+    },
+    {
+      "name": "testPanic",
+      "lines": [173, 197],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Panic", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Akroan Conscriptor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "not in precombat", "arguments": [{"player": "Alice"}, "Cast Panic", false]},
+        {"turn": 1, "player": "Alice", "attackWith": "Akroan Conscriptor"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Panic", "target": "Silvercoat Lion"},
+        {
+          "turn": 1,
+          "at": "declare blockers",
+          "check": "checkPlayableAbility",
+          "label": "not on declare blockers",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Panic",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "not in postcombat", "arguments": [{"player": "Alice"}, "Cast Panic", false]},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Panic", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Panic", "equals": 1}
+      ],
+      "skip": "Missing card definition: Panic"
+    },
+    {
+      "name": "testEtherswornCanonist",
+      "lines": [208, 251],
+      "steps": [
+        {"give": "Ethersworn Canonist", "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Aether Vial", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Abrupt Decay", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Llanowar Elves"},
+        {"turn": 4, "at": "first main", "player": "Alice", "activate": "{T}: You"},
+        {"player": "Bob", "choose": "Ethersworn Canonist"},
+        {"turn": 4, "at": "second main", "player": "Bob", "cast": "Abrupt Decay", "target": "Ethersworn Canonist"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Abrupt Decay$target=Ethersworn Canonist\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not have throw error about bad targets, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Aether Vial", {"expression": "CounterType.CHARGE"}, 2]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ethersworn Canonist", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Abrupt Decay", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ethersworn Canonist"
+    },
+    {
+      "name": "testAlhammarret",
+      "lines": [257, 281],
+      "steps": [
+        {"give": "Alhammarret, High Arbiter", "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Damnation", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Alhammarret, High Arbiter"},
+        {"player": "Alice", "chooseTarget": "Damnation"},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "damnation check", "arguments": [{"player": "Bob"}, "Cast Damnation", false]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Alhammarret, High Arbiter", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Damnation", "equals": 1}
+      ],
+      "skip": "Missing card definition: Alhammarret, High Arbiter"
+    }
+  ],
+  "base": "public class CantCastTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

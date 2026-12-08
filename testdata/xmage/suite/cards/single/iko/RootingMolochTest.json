@@ -1,0 +1,53 @@
+{
+  "class": "org.mage.test.cards.single.iko.RootingMolochTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/iko/RootingMolochTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MayPlayUntilEndOfYourNextTurn",
+      "lines": [13, 37],
+      "steps": [
+        {"give": "Rooting Moloch", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Renewed Faith", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rooting Moloch"},
+        {"player": "Alice", "chooseTarget": "Renewed Faith"},
+        {"turn": 2, "at": "second main", "check": "checkPlayableAbility", "label": "opponent turn", "arguments": [{"player": "Alice"}, "Cast Renewed Faith", true]},
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPlayableAbility",
+          "label": "end of your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Renewed Faith",
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after your next turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Renewed Faith",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Renewed Faith", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rooting Moloch"
+    }
+  ],
+  "base": "public class RootingMolochTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

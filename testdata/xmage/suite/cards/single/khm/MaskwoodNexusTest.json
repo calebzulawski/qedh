@@ -1,0 +1,86 @@
+{
+  "class": "org.mage.test.cards.single.khm.MaskwoodNexusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/khm/MaskwoodNexusTest.java"
+  },
+  "tests": [
+    {
+      "name": "magdaSearch",
+      "lines": [27, 51],
+      "steps": [
+        {"give": {"ref": "magda"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "library"},
+        {"give": {"ref": "maskwood"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pMonk"}, "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Treasure Vault", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{X}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": "X=5"},
+        {"player": "Alice", "choose": "Treasure Token", "times": 5},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Sacrifice five Treasures:"},
+        {"player": "Alice", "chooseTarget": {"ref": "pMonk"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pMonk"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "magda"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Sol Ring"
+    },
+    {
+      "name": "maskwoodAndJadeOrbCounterTest",
+      "lines": [53, 69],
+      "steps": [
+        {"give": {"ref": "pMonk"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "maskwood"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "jadeOrb"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "pMonk"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": {"ref": "jadeOrb"}, "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "pMonk"}, {"expression": "CounterType.P1P1"}, 1]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "pMonk"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding pMonk"
+    }
+  ],
+  "base": "public class MaskwoodNexusTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "maskwood",
+      "type": "String",
+      "value": "Maskwood Nexus",
+      "declaration": "private static final String maskwood = \"Maskwood Nexus\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "magda",
+      "type": "String",
+      "value": "Magda, Brazen Outlaw",
+      "declaration": "private static final String magda = \"Magda, Brazen Outlaw\";"
+    },
+    {"lines": [24, 24], "name": "pMonk", "type": "String", "value": "Pinnacle Monk", "declaration": "private static final String pMonk = \"Pinnacle Monk\";"},
+    {
+      "lines": [25, 25],
+      "name": "jadeOrb",
+      "type": "String",
+      "value": "Jade Orb of Dragonkind",
+      "declaration": "private static final String jadeOrb = \"Jade Orb of Dragonkind\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

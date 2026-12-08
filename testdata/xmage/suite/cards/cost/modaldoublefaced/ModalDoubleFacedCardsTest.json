@@ -1,0 +1,2116 @@
+{
+  "class": "org.mage.test.cards.cost.modaldoublefaced.ModalDoubleFacedCardsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modaldoublefaced/ModalDoubleFacedCardsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Playable_AsCreature",
+      "lines": [31, 63],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "6 - 1"}},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before land left",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before land right",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before land both",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior // Akoum Teeth",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after land left",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after land right",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after land both",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior // Akoum Teeth",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "hand after", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_Playable_AsLand",
+      "lines": [65, 91],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before play", "arguments": [{"player": "Alice"}, "{T}: Add {R}", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before play", "arguments": [{"player": "Alice"}, "Play Mountain", true]},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "before play", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "hand after", "arguments": [{"player": "Alice"}, {"expression": "2 - 1"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after play", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after play", "arguments": [{"player": "Alice"}, "Akoum Teeth", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after play", "arguments": [{"player": "Alice"}, "{T}: Add {R}", false]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play second land",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Mountain",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_CostModification",
+      "lines": [93, 114],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "6 - 3"}},
+        {"call": "addCustomEffect_SpellCostModification", "arguments": [{"player": "Alice"}, {"expression": "-3"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "hand after", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_PlayFromNonHand_LibraryByBolassCitadel",
+      "lines": [116, 145],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "library"},
+        {"give": "Bolas's Citadel", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkLibraryCount", "label": "library before", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play as creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can play as land", "arguments": [{"player": "Alice"}, "Play Akoum Teeth", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkLibraryCount", "label": "library after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 6"}}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_PlayFromNonHand_SecondSideAsLand_ByRadhaHeartOfKeld",
+      "lines": [147, 173],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Radha, Heart of Keld", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkLibraryCount", "label": "library before", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play as creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can play as land", "arguments": [{"player": "Alice"}, "Play Akoum Teeth", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "check": "checkLibraryCount", "label": "library after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Teeth", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_PlayFromNonHand_SecondSideAsLand_CrucibleOfWorlds",
+      "lines": [175, 201],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Crucible of Worlds", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "graveyard before", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play as creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can play as land", "arguments": [{"player": "Alice"}, "Play Akoum Teeth", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "check": "checkLibraryCount", "label": "library after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Teeth", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_PlayFromNonHand_GraveyardByYawgmothsAgenda",
+      "lines": [203, 230],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Yawgmoth's Agenda", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "grave before", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play as land",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play as creature",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "grave after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_PlayFromNonHand_GraveyardByFlashback",
+      "lines": [295, 334],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Emeria's Call", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Snapcaster Mage", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "grave before", "arguments": [{"player": "Alice"}, "Emeria's Call", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play as sorcery",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Emeria's Call",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play as land",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Emeria, Shattered Skyclave",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Snapcaster Mage"},
+        {"player": "Alice", "chooseTarget": "Emeria's Call"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "grave before cast", "arguments": [{"player": "Alice"}, "Emeria's Call", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can play", "arguments": [{"player": "Alice"}, "Flashback", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Flashback"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exile after", "arguments": [{"player": "Alice"}, "Emeria's Call", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Emeria's Call", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Emeria, Shattered Skyclave", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Snapcaster Mage", "equals": 1}
+      ],
+      "skip": "Missing card definition: Emeria's Call"
+    },
+    {
+      "name": "test_Zones_AfterCast_1",
+      "lines": [336, 362],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []},
+                "args": [
+                  {"parameters": "p", "do": [{"call": "haveSameNames", "on": {"ref": "CardUtil"}, "arguments": [{"ref": "p"}, "Akoum Warrior", {"ref": "currentGame"}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "card"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "permanent card must be on battlefield",
+            "battlefield",
+            {"read": "getZone", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"ref": "card"}}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "main permanent card must be on battlefield",
+            "battlefield",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getMainCard", "on": {"ref": "card"}, "args": []}}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "half card must be on battlefield",
+            "battlefield",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getCard", "on": {"expression": "((PermanentCard) card)"}, "args": []}}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "main card must be on battlefield",
+            "battlefield",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getMainCard", "on": {"read": "getCard", "on": {"expression": "((PermanentCard) card)"}, "args": []}, "args": []}}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_Zones_AfterCast_2",
+      "lines": [364, 395],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"give": "Ondu Inversion", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Ondu Skyruins"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Ondu Skyruins", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []},
+                "args": [
+                  {"parameters": "p", "do": [{"call": "haveSameNames", "on": {"ref": "CardUtil"}, "arguments": [{"ref": "p"}, "Ondu Skyruins", {"ref": "currentGame"}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "card"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "permanent card must be on battlefield",
+            "battlefield",
+            {"read": "getZone", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"ref": "card"}}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "main permanent card must be on battlefield",
+            "battlefield",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getMainCard", "on": {"ref": "card"}, "args": []}}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "half card must be on battlefield",
+            "battlefield",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getCard", "on": {"expression": "((PermanentCard) card)"}, "args": []}}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "main card must be on battlefield",
+            "battlefield",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getMainCard", "on": {"read": "getCard", "on": {"expression": "((PermanentCard) card)"}, "args": []}, "args": []}}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Ondu Inversion"
+    },
+    {
+      "name": "test_Zones_AfterExile",
+      "lines": [397, 434],
+      "steps": [
+        {"give": "Synod Sanctum", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, ", "options": ["Akoum Warrior"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {
+                    "read": "getAllCards",
+                    "on": {"read": "getExile", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                    "args": [
+                      {"ref": "currentGame"}
+                    ]
+                  },
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "p", "do": [{"call": "haveSameNames", "on": {"ref": "CardUtil"}, "arguments": [{"ref": "p"}, "Akoum Warrior", {"ref": "currentGame"}]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "card"}]},
+        {"expect": {"expression": "card instanceof ModalDoubleFacedCard"}, "equals": true, "message": "must be mdf card"},
+        {"let": "mdfCard", "type": "ModalDoubleFacedCard", "value": {"expression": "(ModalDoubleFacedCard) card"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "card must be on exile",
+            "exile",
+            {"read": "getZone", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"ref": "mdfCard"}}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "left part must be on exile",
+            "exile",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getLeftHalfCard", "on": {"ref": "mdfCard"}, "args": []}}
+              ]
+            }
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "right part must be on exile",
+            "exile",
+            {
+              "read": "getZone",
+              "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+              "args": [
+                {"idOf": {"read": "getRightHalfCard", "on": {"ref": "mdfCard"}, "args": []}}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Synod Sanctum"
+    },
+    {
+      "name": "test_ExileAndReturnToBattlefield_AsCreature",
+      "lines": [436, 473],
+      "steps": [
+        {"give": "Venser, the Sojourner", "to": "Alice", "in": "battlefield"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2:", "options": ["Akoum Warrior"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"call": "showBattlefield", "arguments": ["hmm b", 2, "first main", {"player": "Alice"}]},
+        {"call": "showExile", "arguments": ["hmm e", 2, "first main", {"player": "Alice"}]},
+        {"call": "showGraveyard", "arguments": ["hmm g", 2, "first main", {"player": "Alice"}]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Venser, the Sojourner"
+    },
+    {
+      "name": "test_ExileAndReturnToBattlefield_AsLand",
+      "lines": [475, 511],
+      "steps": [
+        {"give": "Venser, the Sojourner", "to": "Alice", "in": "battlefield"},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2:", "options": ["Akoum Warrior"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Venser, the Sojourner"
+    },
+    {
+      "name": "test_ExileAsSecondSideAndReturnAsMainSide",
+      "lines": [513, 550],
+      "steps": [
+        {"give": "Flickerwisp", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Teeth", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flickerwisp"},
+        {"player": "Alice", "chooseTarget": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exile", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"turn": 2, "at": "first main", "check": "checkExileCount", "label": "return", "arguments": [{"player": "Alice"}, "Akoum Teeth", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Flickerwisp"
+    },
+    {
+      "name": "test_ChooseName_AsCreature",
+      "lines": [552, 587],
+      "steps": [
+        {"give": "Conjurer's Ban", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play creature before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play land before",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Conjurer's Ban"},
+        {"player": "Alice", "choose": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play creature after",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play land after",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play creature again",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play land again",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Conjurer's Ban"
+    },
+    {
+      "name": "test_ChooseName_AsLand",
+      "lines": [589, 624],
+      "steps": [
+        {"give": "Conjurer's Ban", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play creature before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play land before",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Conjurer's Ban"},
+        {"player": "Alice", "choose": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play creature after",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't play land after",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play creature again",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Akoum Warrior",
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can play land again",
+          "arguments": [
+            {"player": "Alice"},
+            "Play Akoum Teeth",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Conjurer's Ban"
+    },
+    {
+      "name": "test_Single_MalakirRebirth",
+      "lines": [626, 651],
+      "steps": [
+        {"give": "Malakir Rebirth", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Malakir Rebirth", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "before", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Balduvian Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Balduvian Bears", 1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "after", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Malakir Rebirth"
+    },
+    {
+      "name": "test_Single_GlasspoolMimic_NormalPlay",
+      "lines": [653, 673],
+      "steps": [
+        {"give": "Glasspool Mimic", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glasspool Mimic"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 2}
+      ],
+      "skip": "Missing card definition: Glasspool Mimic"
+    },
+    {
+      "name": "test_Single_GlasspoolMimic_PutToHand",
+      "lines": [675, 706],
+      "steps": [
+        {"give": "Glasspool Mimic", "to": "Alice", "in": "hand"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Aether Vial", "to": "Alice", "in": "battlefield", "count": 1},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"turn": 5, "at": "first main", "player": "Alice", "activate": "{T}: You may put a creature card"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Glasspool Mimic"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 2}
+      ],
+      "skip": "Missing card definition: Glasspool Mimic"
+    },
+    {
+      "name": "test_Single_HostageTaker_CastFromExile",
+      "lines": [708, 745],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Hostage Taker", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hostage Taker"},
+        {"player": "Alice", "chooseTarget": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "after exile", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akoum Warrior", "equals": 1}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_ETB_OnlySideCardsCanAddAbilitiesToGame",
+      "lines": [747, 765],
+      "steps": [
+        {"give": "Skyclave Cleric", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Skyclave Cleric"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Skyclave Cleric"
+    },
+    {
+      "name": "test_ETB_OnlyActualSideCardCanRaiseTriggers",
+      "lines": [767, 787],
+      "steps": [
+        {"give": "Kazandu Mammoth", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Kazandu Valley"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no triggers", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Kazandu Mammoth"
+    },
+    {
+      "name": "test_Cascade_ValkiGodOfLies",
+      "lines": [789, 818],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Bloodbraid Elf", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Valki, God of Lies", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodbraid Elf"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valki, God of Lies", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodbraid Elf"
+    },
+    {
+      "name": "test_Cascade_CosimaGodOfTheVoyage",
+      "lines": [820, 849],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "Bloodbraid Elf", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Cosima, God of the Voyage", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bloodbraid Elf"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast The Omenkeel"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Omenkeel", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bloodbraid Elf"
+    },
+    {
+      "name": "test_SramsExpertise_ValkiGodOfLies",
+      "lines": [851, 866],
+      "steps": [
+        {"give": "Sram's Expertise", "to": "Alice", "in": "hand"},
+        {"give": "Valki, God of Lies", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sram's Expertise"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valki, God of Lies", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Servo Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Sram's Expertise"
+    },
+    {
+      "name": "test_SramsExpertise_CosimaGodOfTheVoyage",
+      "lines": [868, 884],
+      "steps": [
+        {"give": "Sram's Expertise", "to": "Alice", "in": "hand"},
+        {"give": "Cosima, God of the Voyage", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sram's Expertise"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast The Omenkeel"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Omenkeel", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Servo Token", "equals": 3}
+      ],
+      "skip": "Missing card definition: Sram's Expertise"
+    },
+    {
+      "name": "test_Copy_AsSpell",
+      "lines": [886, 910],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Double Major", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": ["Akoum Warrior", "Akoum Warrior"]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "before copy spell", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy spell", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_Copy_AsSpell_Backside",
+      "lines": [912, 936],
+      "steps": [
+        {"give": "Alrund, God of the Cosmos", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Double Major", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hakka, Whispering Raven"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Double Major", "options": ["Hakka, Whispering Raven", "Hakka, Whispering Raven"]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "before copy spell", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy spell", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Hakka, Whispering Raven", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Alrund, God of the Cosmos"
+    },
+    {
+      "name": "test_Copy_AsCloneFromPermanent",
+      "lines": [938, 962],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Clone", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_Copy_AsCloneFromCard_ZamWesell",
+      "lines": [964, 983],
+      "steps": [
+        {"give": "Zam Wesell", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Akoum Warrior", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zam Wesell"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Zam Wesell"
+    },
+    {
+      "name": "test_Copy_AsCloneFromCard_ValkiGodOfLies",
+      "lines": [985, 1011],
+      "steps": [
+        {"give": "Valki, God of Lies", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3"}},
+        {"give": "Birgi, God of Storytelling", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Valki, God of Lies"},
+        {"player": "Alice", "choose": "Birgi, God of Storytelling"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}:"},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Birgi, God of Storytelling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Valki, God of Lies", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Birgi, God of Storytelling", "equals": 1}
+      ],
+      "skip": "Missing card definition: Valki, God of Lies"
+    },
+    {
+      "name": "test_Copy_TokenFromPermanent_MainSide",
+      "lines": [1013, 1054],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Replication Technique", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Replication Technique"},
+        {"player": "Alice", "chooseTarget": "Akoum Warrior"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Akoum Warrior", 2]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "must copy main side",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "permanent",
+                  "type": "PermanentToken",
+                  "value": {
+                    "expression": "(PermanentToken) game.getBattlefield().getAllPermanents()\n                    .stream()\n                    .filter(p -> p.getName().equals(\"Akoum Warrior\"))\n                    .filter(p -> p instanceof PermanentToken)\n                    .findFirst()\n                    .orElse(null)"
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+                {"assert": "Then equal", "arguments": [{"expression": "info + \" - name\""}, "Akoum Warrior", {"read": "getName", "on": {"ref": "permanent"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - color\""},
+                    "R",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - power\""},
+                    4,
+                    {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - toughness\""},
+                    5,
+                    {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [{"expression": "info + \" - mana value\""}, 6, {"read": "getManaValue", "on": {"ref": "permanent"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - card type\""},
+                    "[Creature]",
+                    {"read": "toString", "on": {"read": "getCardType", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - card subtype\""},
+                    "[Minotaur, Warrior]",
+                    {"read": "toString", "on": {"read": "getSubtype", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_Copy_TokenFromPermanent_SecondSide",
+      "lines": [1056, 1094],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Replication Technique", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Akoum Teeth"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Replication Technique"},
+        {"player": "Alice", "chooseTarget": "Akoum Teeth"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Akoum Teeth", 2]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "must copy second side",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "permanent",
+                  "type": "PermanentToken",
+                  "value": {
+                    "expression": "(PermanentToken) game.getBattlefield().getAllPermanents()\n                    .stream()\n                    .filter(p -> p.getName().equals(\"Akoum Teeth\"))\n                    .filter(p -> p instanceof PermanentToken)\n                    .findFirst()\n                    .orElse(null)"
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+                {"assert": "Then equal", "arguments": [{"expression": "info + \" - name\""}, "Akoum Teeth", {"read": "getName", "on": {"ref": "permanent"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - color\""},
+                    "",
+                    {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - power\""},
+                    0,
+                    {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - toughness\""},
+                    0,
+                    {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "permanent"}, "args": []}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": [{"expression": "info + \" - mana value\""}, 0, {"read": "getManaValue", "on": {"ref": "permanent"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - card type\""},
+                    "[Land]",
+                    {"read": "toString", "on": {"read": "getCardType", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - card subtype\""},
+                    "[]",
+                    {"read": "toString", "on": {"read": "getSubtype", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_Copy_TokenFromCard_MustIgnoreSecondSide",
+      "lines": [1096, 1217],
+      "steps": [
+        {"give": "Feldon of the Third Path", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Tergrid, God of Fright", "to": "Alice", "in": "graveyard", "count": 1},
+        {"let": "imageData", "type": "Map<String, String>", "value": {"expression": "new HashMap<>()"}},
+        {"call": "put", "on": {"ref": "imageData"}, "arguments": ["set code", ""]},
+        {"call": "put", "on": {"ref": "imageData"}, "arguments": ["card number", ""]},
+        {"call": "put", "on": {"ref": "imageData"}, "arguments": ["image number", ""]},
+        {"call": "put", "on": {"ref": "imageData"}, "arguments": ["use var art", ""]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "collect",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"assert": "Then equal", "arguments": [1, {"read": "size", "on": {"read": "getGraveyard", "on": {"player": "Alice"}, "args": []}, "args": []}]},
+                {
+                  "let": "card",
+                  "type": "Card",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "stream",
+                        "on": {"read": "getCards", "on": {"read": "getGraveyard", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "game"}]},
+                        "args": []
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "card"}]},
+                {"call": "put", "on": {"ref": "imageData"}, "arguments": ["set code", {"read": "getExpansionSetCode", "on": {"ref": "card"}, "args": []}]},
+                {"call": "put", "on": {"ref": "imageData"}, "arguments": ["card number", {"read": "getCardNumber", "on": {"ref": "card"}, "args": []}]},
+                {
+                  "call": "put",
+                  "on": {"ref": "imageData"},
+                  "arguments": [
+                    "image number",
+                    {"read": "valueOf", "on": {"ref": "String"}, "args": [{"read": "getImageNumber", "on": {"ref": "card"}, "args": []}]}
+                  ]
+                },
+                {
+                  "call": "put",
+                  "on": {"ref": "imageData"},
+                  "arguments": [
+                    "use var art",
+                    {"read": "valueOf", "on": {"ref": "String"}, "args": [{"read": "getUsesVariousArt", "on": {"ref": "card"}, "args": []}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{R}, {T}: Create a token"},
+        {"player": "Alice", "chooseTarget": "Tergrid, God of Fright"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkType",
+          "label": "server must use side 1 - type",
+          "arguments": [
+            {"player": "Alice"},
+            "Tergrid, God of Fright",
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkSubType",
+          "label": "server must use side 1 - subtype",
+          "arguments": [
+            {"player": "Alice"},
+            "Tergrid, God of Fright",
+            {"expression": "SubType.GOD"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "server must use side 1 - PT",
+          "arguments": [
+            {"player": "Alice"},
+            "Tergrid, God of Fright",
+            4,
+            5
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "server must use side 1 - menace ability",
+          "arguments": [
+            {"player": "Alice"},
+            "Tergrid, God of Fright",
+            {"expression": "MenaceAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkType",
+          "label": "server must use effect - artifact",
+          "arguments": [
+            {"player": "Alice"},
+            "Tergrid, God of Fright",
+            {"expression": "CardType.ARTIFACT"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "server must use effect - haste ability",
+          "arguments": [
+            {"player": "Alice"},
+            "Tergrid, God of Fright",
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check side 2",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "permanent",
+                  "type": "PermanentToken",
+                  "value": {
+                    "expression": "(PermanentToken) game.getBattlefield().getAllPermanents()\n                    .stream()\n                    .filter(p -> p.getName().equals(\"Tergrid, God of Fright\"))\n                    .findFirst()\n                    .orElse(null)"
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"ref": "permanent"}]},
+                {"let": "rules", "type": "List<String>", "value": {"read": "getRules", "on": {"ref": "permanent"}, "args": [{"ref": "game"}]}},
+                {
+                  "expect": {
+                    "read": "noneMatch",
+                    "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+                    "args": [
+                      {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["Untap"]}]}
+                    ]
+                  },
+                  "equals": true,
+                  "message": "server must ignore side 2 - untap ability"
+                },
+                {
+                  "expect": {
+                    "read": "noneMatch",
+                    "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+                    "args": [
+                      {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["Target player loses"]}]}
+                    ]
+                  },
+                  "equals": true,
+                  "message": "server must ignore side 2 - target player ability"
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server image data - set code",
+                    {"read": "get", "on": {"ref": "imageData"}, "args": ["set code"]},
+                    {"read": "getExpansionSetCode", "on": {"ref": "permanent"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server image data - card number",
+                    {"read": "get", "on": {"ref": "imageData"}, "args": ["card number"]},
+                    {"read": "getCardNumber", "on": {"ref": "permanent"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server image data - image number",
+                    {"read": "get", "on": {"ref": "imageData"}, "args": ["image number"]},
+                    {"read": "valueOf", "on": {"ref": "String"}, "args": [{"read": "getImageNumber", "on": {"ref": "permanent"}, "args": []}]}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "server image data - use var art",
+                    {"read": "get", "on": {"ref": "imageData"}, "args": ["use var art"]},
+                    {"read": "valueOf", "on": {"ref": "String"}, "args": [{"read": "getUsesVariousArt", "on": {"ref": "permanent"}, "args": []}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Tergrid, God of Fright", "controller": "Alice", "power": 4, "toughness": 5},
+        {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+        {
+          "let": "permanentView",
+          "type": "PermanentView",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"read": "getMyPlayer", "on": {"ref": "gameView"}, "args": []}, "args": []}, "args": []},
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "p", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": ["Tergrid, God of Fright"]}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "permanentView"}]},
+        {"let": "rules", "type": "List<String>", "value": {"read": "getRules", "on": {"ref": "permanentView"}, "args": []}},
+        {
+          "expect": {"read": "contains", "on": {"read": "getTypeText", "on": {"ref": "permanentView"}, "args": []}, "args": ["Creature"]},
+          "equals": true,
+          "message": "client must use side 1 - type"
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getSubTypes", "on": {"ref": "permanentView"}, "args": []}, "args": [{"expression": "SubType.GOD"}]},
+          "equals": true,
+          "message": "client must use side 1 - subtype"
+        },
+        {"assert": "Then equal", "arguments": ["client must use side 1 - P", "4", {"read": "getPower", "on": {"ref": "permanentView"}, "args": []}]},
+        {"assert": "Then equal", "arguments": ["client must use side 1 - T", "5", {"read": "getToughness", "on": {"ref": "permanentView"}, "args": []}]},
+        {"assert": "Then equal", "arguments": ["client must use side 1 - MV", 5, {"read": "getManaValue", "on": {"ref": "permanentView"}, "args": []}]},
+        {
+          "expect": {
+            "read": "anyMatch",
+            "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+            "args": [
+              {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["Menace"]}]}
+            ]
+          },
+          "equals": true,
+          "message": "client must use side 1 - menace ability"
+        },
+        {
+          "expect": {"read": "contains", "on": {"read": "getTypeText", "on": {"ref": "permanentView"}, "args": []}, "args": ["Artifact"]},
+          "equals": true,
+          "message": "client must use effect - artifact"
+        },
+        {
+          "expect": {
+            "read": "anyMatch",
+            "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+            "args": [
+              {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["Haste"]}]}
+            ]
+          },
+          "equals": true,
+          "message": "client must use effect - haste ability"
+        },
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+            "args": [
+              {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["Untap"]}]}
+            ]
+          },
+          "equals": true,
+          "message": "client must ignore side 2 - untap ability"
+        },
+        {
+          "expect": {
+            "read": "noneMatch",
+            "on": {"read": "stream", "on": {"ref": "rules"}, "args": []},
+            "args": [
+              {"parameters": "r", "do": [{"call": "contains", "on": {"ref": "r"}, "arguments": ["Target player loses"]}]}
+            ]
+          },
+          "equals": true,
+          "message": "client must ignore side 2 - target player ability"
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "client image data - set code",
+            {"read": "get", "on": {"ref": "imageData"}, "args": ["set code"]},
+            {"read": "getExpansionSetCode", "on": {"ref": "permanentView"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "client image data - card number",
+            {"read": "get", "on": {"ref": "imageData"}, "args": ["card number"]},
+            {"read": "getCardNumber", "on": {"ref": "permanentView"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "client image data - image number",
+            {"read": "get", "on": {"ref": "imageData"}, "args": ["image number"]},
+            {"read": "valueOf", "on": {"ref": "String"}, "args": [{"read": "getImageNumber", "on": {"ref": "permanentView"}, "args": []}]}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "client image data - use var art",
+            {"read": "get", "on": {"ref": "imageData"}, "args": ["use var art"]},
+            {"read": "valueOf", "on": {"ref": "String"}, "args": [{"read": "getUsesVariousArt", "on": {"ref": "permanentView"}, "args": []}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Feldon of the Third Path"
+    },
+    {
+      "name": "test_FindMovedPermanentByCard",
+      "lines": [1220, 1245],
+      "steps": [
+        {"give": "Sneak Attack", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Akoum Warrior", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}:"},
+        {"player": "Alice", "choose": "Akoum Warrior"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after move", "arguments": [{"player": "Alice"}, "Akoum Warrior", 1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "must have haste after etb",
+          "arguments": [
+            {"player": "Alice"},
+            "Akoum Warrior",
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "after sacrifice", "arguments": [{"player": "Alice"}, "Akoum Warrior", 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Sneak Attack"
+    },
+    {
+      "name": "test_Battlefield_MustHaveAbilitiesFromOneSideOnly",
+      "lines": [1247, 1274],
+      "steps": [
+        {"give": "Reidane, God of the Worthy", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Snow-Covered Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Snow-Covered Forest"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertTappedCount", "arguments": ["Snow-Covered Forest", true, 1]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Reidane, God of the Worthy"
+    },
+    {
+      "name": "test_Graveyard_MustApplyCardTypes",
+      "lines": [1277, 1293],
+      "steps": [
+        {"give": "Akoum Warrior", "to": "Alice", "in": "graveyard"},
+        {"give": "Biotransference", "to": "Alice", "in": "battlefield"},
+        {"give": "Refurbish", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Refurbish"},
+        {"player": "Alice", "chooseTarget": "Akoum Warrior"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akoum Warrior", "equals": 1},
+        {"assert": "assertType", "arguments": ["Akoum Warrior", {"expression": "CardType.ARTIFACT"}, true]}
+      ],
+      "skip": "Missing card definition: Akoum Warrior"
+    },
+    {
+      "name": "test_ManaValue_MDFC_FrontFace",
+      "lines": [1303, 1318],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Esika, God of the Tree"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Esika, God of the Tree", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "MDFC front face on battlefield must have its own mana value",
+            3,
+            {"read": "getManaValue", "on": {"permanent": "Esika, God of the Tree", "controllerId": {"player": "Alice"}}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_ManaValue_MDFC_BackFace",
+      "lines": [1320, 1339],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Prismatic Bridge"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Prismatic Bridge", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "MDFC back face on battlefield must have back face mana value (712.8f)",
+            5,
+            {"read": "getManaValue", "on": {"permanent": "The Prismatic Bridge", "controllerId": {"player": "Alice"}}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_ManaValue_MDFC_TargetingWithManaValueFilter_FrontSide",
+      "lines": [1349, 1367],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Eliminate", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Esika, God of the Tree"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Eliminate", "target": "Esika, God of the Tree"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Esika, God of the Tree", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Esika, God of the Tree", "equals": 1}
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_ManaValue_MDFC_TargetingWithManaValueFilter_BackSide",
+      "lines": [1370, 1392],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Eliminate", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Prismatic Bridge"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Eliminate must not be castable (no valid target)",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Eliminate",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Prismatic Bridge", "equals": 1}
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_ManaValue_MDFC_OnStack_FrontSide",
+      "lines": [1402, 1423],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Esika, God of the Tree"},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "on stack", "arguments": [{"player": "Alice"}, "Cast Esika, God of the Tree", 1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check mana value on stack",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "spell", "type": "Spell", "value": {"expression": "(Spell) game.getStack().getFirstOrNull()"}},
+                {"assert": "Then non-null", "arguments": [{"ref": "spell"}]},
+                {"assert": "Then equal", "arguments": ["Esika, God of the Tree", {"read": "getName", "on": {"ref": "spell"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "MDFC front face on stack must have its own mana value (712.8f)",
+                    3,
+                    {"read": "getManaValue", "on": {"ref": "spell"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Esika, God of the Tree", "equals": 1}
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_ManaValue_MDFC_OnStack_BackSide",
+      "lines": [1425, 1450],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Prismatic Bridge"},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "on stack", "arguments": [{"player": "Alice"}, "Cast The Prismatic Bridge", 1]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check mana value on stack",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "spell", "type": "Spell", "value": {"expression": "(Spell) game.getStack().getFirstOrNull()"}},
+                {"assert": "Then non-null", "arguments": [{"ref": "spell"}]},
+                {"assert": "Then equal", "arguments": ["The Prismatic Bridge", {"read": "getName", "on": {"ref": "spell"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "MDFC back face on stack must have back face mana value (712.8f)",
+                    5,
+                    {"read": "getManaValue", "on": {"ref": "spell"}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "The Prismatic Bridge", "equals": 1}
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_ManaValue_MDFC_OtherZones",
+      "lines": [1460, 1494],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Naturalize", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Prismatic Bridge"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "back face on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            "The Prismatic Bridge",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Naturalize", "target": "The Prismatic Bridge"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Esika, God of the Tree", "equals": 1},
+        {
+          "let": "graveyardCard",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {"read": "getCards", "on": {"read": "getGraveyard", "on": {"player": "Alice"}, "args": []}, "args": [{"ref": "currentGame"}]},
+                  "args": []
+                },
+                "args": [
+                  {
+                    "parameters": "c",
+                    "do": [
+                      {"call": "haveSameNames", "on": {"ref": "CardUtil"}, "arguments": [{"ref": "c"}, "Esika, God of the Tree", {"ref": "currentGame"}]}
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": ["Card must be in graveyard", {"ref": "graveyardCard"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "MDFC in graveyard must use front face mana value (712.8g)",
+            3,
+            {"read": "getManaValue", "on": {"ref": "graveyardCard"}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    },
+    {
+      "name": "test_Single_Moonmist_MustTransformAllDFC",
+      "lines": [1513, 1567],
+      "steps": [
+        {"give": "Esika, God of the Tree", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arcane Adaptation", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Moonmist", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"give": "Reckless Waif", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Prismatic Bridge"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcane Adaptation"},
+        {"player": "Alice", "choose": "Human"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "must resolve as back side",
+          "arguments": [
+            {"player": "Alice"},
+            "The Prismatic Bridge",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkType",
+          "label": "bridge must be creature from Opalescence",
+          "arguments": [
+            {"player": "Alice"},
+            "The Prismatic Bridge",
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkSubType",
+          "label": "bridge must be Human from Arcane Adaptation",
+          "arguments": [
+            {"player": "Alice"},
+            "The Prismatic Bridge",
+            {"expression": "SubType.HUMAN"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "bridge must be 5/5 from Opalescence",
+          "arguments": [
+            {"player": "Alice"},
+            "The Prismatic Bridge",
+            5,
+            5
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Moonmist"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "moonmist must transform TDFC",
+          "arguments": [
+            {"player": "Alice"},
+            "Merciless Predator",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "front side must be gone", "arguments": [{"player": "Alice"}, "Reckless Waif", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "moonmist must transform MDFC since spiderman",
+          "arguments": [
+            {"player": "Alice"},
+            "Esika, God of the Tree",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "mmoonmist must transform MDFC since spiderman",
+          "arguments": [
+            {"player": "Alice"},
+            "The Prismatic Bridge",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "Now Esika must be 1/4 again",
+          "arguments": [
+            {"player": "Alice"},
+            "Esika, God of the Tree",
+            1,
+            4
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Esika, God of the Tree"
+    }
+  ],
+  "base": "public class ModalDoubleFacedCardsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

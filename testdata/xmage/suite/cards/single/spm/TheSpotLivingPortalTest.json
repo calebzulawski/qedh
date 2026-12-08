@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.cards.single.spm.TheSpotLivingPortalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/spm/TheSpotLivingPortalTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExilePermanentAndGraveyardCard_ReturnOnDies",
+      "lines": [14, 42],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"give": "The Spot, Living Portal", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Bear Cub", "to": "Alice", "in": "graveyard"},
+        {"give": "Fugitive Wizard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Spot, Living Portal"},
+        {"player": "Alice", "chooseTarget": "Fugitive Wizard"},
+        {"player": "Alice", "chooseTarget": "Bear Cub"},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "target destroy"},
+        {"player": "Bob", "chooseTarget": "The Spot, Living Portal"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Bear Cub", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Fugitive Wizard", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "The Spot, Living Portal", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Spot, Living Portal"
+    },
+    {
+      "name": "test_ExileGraveyardCardOnly_ReturnOnDies",
+      "lines": [44, 72],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"give": "The Spot, Living Portal", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Bear Cub", "to": "Alice", "in": "graveyard"},
+        {"give": "Fugitive Wizard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Spot, Living Portal"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Bear Cub"},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "target destroy"},
+        {"player": "Bob", "chooseTarget": "The Spot, Living Portal"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Bear Cub", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Fugitive Wizard", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "The Spot, Living Portal", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Spot, Living Portal"
+    },
+    {
+      "name": "test_ExilePermanentOnly_ReturnOnDies",
+      "lines": [74, 102],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Bob"}]},
+        {"give": "The Spot, Living Portal", "to": "Alice", "in": "hand"},
+        {"give": "Scrubland", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Bear Cub", "to": "Alice", "in": "graveyard"},
+        {"give": "Fugitive Wizard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "The Spot, Living Portal"},
+        {"player": "Alice", "chooseTarget": "Fugitive Wizard"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "target destroy"},
+        {"player": "Bob", "chooseTarget": "The Spot, Living Portal"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Fugitive Wizard", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Bear Cub", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "The Spot, Living Portal", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Spot, Living Portal"
+    }
+  ],
+  "base": "public class TheSpotLivingPortalTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

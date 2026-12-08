@@ -1,0 +1,128 @@
+{
+  "class": "org.mage.test.cards.continuous.LayerTests",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/LayerTests.java"
+  },
+  "tests": [
+    {
+      "name": "testMultipleLayeredDependency",
+      "lines": [27, 54],
+      "steps": [
+        {"give": "Conspiracy", "to": "Alice", "in": "hand"},
+        {"give": "Opalescence", "to": "Alice", "in": "hand"},
+        {"give": "Enchanted Evening", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Conspiracy", "waitForResolution": true},
+        {"player": "Alice", "choose": "Advisor"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Opalescence", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enchanted Evening"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Swamp", {"expression": "CardType.LAND"}, {"expression": "SubType.ADVISOR"}]},
+        {"expectStats": "Swamp", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertType", "arguments": ["Enchanted Evening", {"expression": "CardType.ENCHANTMENT"}, {"expression": "SubType.ADVISOR"}]},
+        {"expectStats": "Enchanted Evening", "controller": "Alice", "power": 6, "toughness": 6}
+      ],
+      "skip": "Missing card definition: Conspiracy"
+    },
+    {
+      "name": "testMycosynthLatticeAndMarchOfTheMachinesAndHumility",
+      "lines": [63, 85],
+      "steps": [
+        {"give": "Mycosynth Lattice", "to": "Alice", "in": "hand"},
+        {"give": "March of the Machines", "to": "Alice", "in": "hand"},
+        {"give": "Humility", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Humility", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of the Machines", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mycosynth Lattice"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Humility", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "March of the Machines", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mycosynth Lattice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 0}
+      ],
+      "skip": "Missing card definition: Mycosynth Lattice"
+    },
+    {
+      "name": "complexExampleFromLayersArticle",
+      "lines": [106, 139],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Bog Wraith", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lignify", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Figure of Destiny", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mirrorweave", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 20},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 20},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 20},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lignify", "target": "Bog Wrath"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R/W}:"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R/W}{R/W}{R/W}:"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R/W}{R/W}{R/W}{R/W}{R/W}{R/W}:"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mirrorweave", "target": "Figure of Destiny"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Figure of Destiny", "equals": 3},
+        {"expectStats": "Figure of Destiny", "controller": "Alice", "power": 4, "toughness": 4, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {"expectStats": "Figure of Destiny", "controller": "Alice", "power": 8, "toughness": 8, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {"expectStats": "Figure of Destiny", "controller": "Alice", "power": 0, "toughness": 4, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "testUrborgWithAnimateLandAndOvinize",
+      "lines": [141, 161],
+      "steps": [
+        {"give": "Animate Land", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Ovinize", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Urborg, Tomb of Yawgmoth", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Animate Land", "target": "Urborg, Tomb of Yawgmoth"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Ovinize", "target": "Urborg, Tomb of Yawgmoth"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": ["Urborg, Tomb of Yawgmoth", {"expression": "CardType.CREATURE"}, {"expression": "SubType.SWAMP"}]},
+        {"expectStats": "Urborg, Tomb of Yawgmoth", "controller": "Alice", "power": 0, "toughness": 1}
+      ]
+    },
+    {
+      "name": "testFromAnArticle",
+      "lines": [163, 191],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Scourge of the Nobilis", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Inside Out", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Battlegate Mimic", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Wilderness Hypnotist", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Scourge of the Nobilis", "target": "Battlegate Mimic"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}:", "options": ["Battlegate Mimic"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Inside Out", "target": "Battlegate Mimic"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{T}:", "options": ["Battlegate Mimic"]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": "Battlegate Mimic", "controller": "Alice", "power": 4, "toughness": 2}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class LayerTests extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

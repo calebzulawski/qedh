@@ -1,0 +1,500 @@
+{
+  "class": "org.mage.test.cards.continuous.PlayerLeavesGameTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/PlayerLeavesGameTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayerLeaveGame",
+      "lines": [27, 44],
+      "steps": [
+        {"turn": 1, "at": "first main", "check": "checkPlayerInGame", "label": "turn 1", "arguments": [{"player": "Dana"}, {"player": "Alice"}, true]},
+        {"turn": 2, "at": "first main", "check": "checkPlayerInGame", "label": "turn 2", "arguments": [{"player": "Dana"}, {"player": "Alice"}, true]},
+        {"turn": 3, "at": "first main", "check": "checkPlayerInGame", "label": "turn 3 before", "arguments": [{"player": "Dana"}, {"player": "Alice"}, true]},
+        {"call": "concede", "arguments": [3, "second main", {"player": "Alice"}]},
+        {"turn": 3, "at": "end step", "check": "checkPlayerInGame", "label": "turn 3 after", "arguments": [{"player": "Dana"}, {"player": "Alice"}, false]},
+        {"turn": 4, "at": "first main", "check": "checkPlayerInGame", "label": "turn 4", "arguments": [{"player": "Dana"}, {"player": "Alice"}, false]},
+        {"stopAt": {"turn": 4, "step": "cleanup"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires scheduled check checkPlayerInGame"
+    },
+    {
+      "name": "test_PlayerLeaveGameWithOwnPermanent",
+      "lines": [46, 70],
+      "steps": [
+        {"give": {"ref": "cardBear2"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayerInGame", "label": "turn 1", "arguments": [{"player": "Dana"}, {"player": "Alice"}, true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 1",
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            1
+          ]
+        },
+        {"turn": 2, "at": "first main", "check": "checkPlayerInGame", "label": "turn 2", "arguments": [{"player": "Dana"}, {"player": "Alice"}, true]},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 2",
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkPlayerInGame", "label": "turn 3 before", "arguments": [{"player": "Dana"}, {"player": "Alice"}, true]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 3 before",
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            1
+          ]
+        },
+        {"call": "concede", "arguments": [3, "second main", {"player": "Alice"}]},
+        {"turn": 3, "at": "end step", "check": "checkPlayerInGame", "label": "turn 3 after", "arguments": [{"player": "Dana"}, {"player": "Alice"}, false]},
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPermanentCount",
+          "label": "turn 3 after",
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            0
+          ]
+        },
+        {"turn": 4, "at": "first main", "check": "checkPlayerInGame", "label": "turn 4", "arguments": [{"player": "Dana"}, {"player": "Alice"}, false]},
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "turn 4",
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            0
+          ]
+        },
+        {"stopAt": {"turn": 4, "step": "cleanup"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding cardBear2"
+    },
+    {
+      "name": "test_PlayerLeaveGameWithOwnPermanentAndWhileOnBattlefieldEffect",
+      "lines": [117, 120],
+      "steps": [
+        {"call": "prepareAndRunLeaveGameWithLongEffectTest", "arguments": [{"expression": "Duration.WhileOnBattlefield"}]}
+      ],
+      "skip": "Requires upstream helper prepareAndRunLeaveGameWithLongEffectTest"
+    },
+    {
+      "name": "test_PlayerLeaveGameWithOwnPermanentAndEndOfGameEffect",
+      "lines": [122, 125],
+      "steps": [
+        {"call": "prepareAndRunLeaveGameWithLongEffectTest", "arguments": [{"expression": "Duration.EndOfGame"}]}
+      ],
+      "skip": "Requires upstream helper prepareAndRunLeaveGameWithLongEffectTest"
+    },
+    {
+      "name": "test_PlayerLeaveGameWithOwnPermanentAndUntilSourceLeavesBattlefielEffect",
+      "lines": [127, 130],
+      "steps": [
+        {"call": "prepareAndRunLeaveGameWithLongEffectTest", "arguments": [{"expression": "Duration.UntilSourceLeavesBattlefield"}]}
+      ],
+      "skip": "Requires upstream helper prepareAndRunLeaveGameWithLongEffectTest"
+    },
+    {
+      "name": "test_EndOfTurnMultiLeave",
+      "lines": [132, 152],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "boost",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(Zone.ALL, new BoostAllEffect(1, 1, Duration.EndOfTurn))"}
+          ]
+        },
+        {"give": {"ref": "cardBear2"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Dana", "in": "battlefield", "count": 1},
+        {"call": "concede", "arguments": [1, "second main", {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "turn 1", "arguments": [{"player": "Dana"}, {"ref": "cardBear2"}, 3, 3]},
+        {"turn": 1, "at": "second main", "check": "checkPT", "label": "turn 1", "arguments": [{"player": "Dana"}, {"ref": "cardBear2"}, 3, 3]},
+        {"turn": 1, "at": "end step", "check": "checkPT", "label": "turn 1", "arguments": [{"player": "Dana"}, {"ref": "cardBear2"}, 3, 3]},
+        {"turn": 2, "at": "first main", "check": "checkPT", "label": "turn 2", "arguments": [{"player": "Dana"}, {"ref": "cardBear2"}, 2, 2]},
+        {"stopAt": {"turn": 2, "step": "cleanup"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding cardBear2"
+    },
+    {
+      "name": "test_UntilYourNextTurnMultiLeave",
+      "lines": [185, 188],
+      "steps": [
+        {"call": "prepareAndRunUntilYourTurnLeaveTest", "arguments": [{"expression": "Duration.UntilYourNextTurn"}]}
+      ],
+      "skip": "Requires upstream helper prepareAndRunUntilYourTurnLeaveTest"
+    },
+    {
+      "name": "test_UntilEndOfYourNextTurnMultiLeave",
+      "lines": [190, 193],
+      "steps": [
+        {"call": "prepareAndRunUntilYourTurnLeaveTest", "arguments": [{"expression": "Duration.UntilEndOfYourNextTurn"}]}
+      ],
+      "skip": "Requires upstream helper prepareAndRunUntilYourTurnLeaveTest"
+    }
+  ],
+  "base": "public class PlayerLeavesGameTest extends CardTestMultiPlayerBaseWithRangeAll",
+  "context": [
+    {"lines": [25, 25], "name": "cardBear2", "type": "String", "value": "Balduvian Bears", "declaration": "String cardBear2 = \"Balduvian Bears\";"},
+    {
+      "helper": "private void prepareAndRunLeaveGameWithLongEffectTest(Duration duration)",
+      "lines": [72, 106],
+      "steps": [
+        {"give": {"ref": "cardBear2"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Dana", "in": "battlefield", "count": 1},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "effect",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(new BoostAllEffect(1, 1, duration))"}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayerInGame",
+          "label": {"expression": "duration.toString() + \" - turn 1\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - turn 1\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 1\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayerInGame",
+          "label": {"expression": "duration.name() + \" - turn 2\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            true
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - turn 2\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            1
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 2\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayerInGame",
+          "label": {"expression": "duration.name() + \" - turn 3 before\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            true
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - turn 3 before\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            1
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 3 before\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {"call": "concede", "arguments": [3, "second main", {"player": "Alice"}]},
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPlayerInGame",
+          "label": {"expression": "duration.name() + \" - turn 3 after\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            false
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - turn 3 after\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "end step",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 3 after\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            2,
+            2
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPlayerInGame",
+          "label": {"expression": "duration.name() + \" - turn 4\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            false
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - turn 4\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            {"ref": "cardBear2"},
+            0
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 4\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            2,
+            2
+          ]
+        },
+        {"stopAt": {"turn": 4, "step": "cleanup"}},
+        {"strictChoices": true},
+        {"run": true}
+      ]
+    },
+    {
+      "helper": "private void prepareAndRunUntilYourTurnLeaveTest(Duration duration)",
+      "lines": [155, 183],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "boost",
+            {"player": "Alice"},
+            {"expression": "new SimpleStaticAbility(Zone.ALL, new BoostAllEffect(1, 1, duration))"}
+          ]
+        },
+        {"give": {"ref": "cardBear2"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Charlie", "in": "battlefield", "count": 1},
+        {"give": {"ref": "cardBear2"}, "to": "Dana", "in": "battlefield", "count": 1},
+        {"call": "concede", "arguments": [1, "second main", {"player": "Alice"}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 1 pre\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - perm A must exists before leave\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            "boost",
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 1 post\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": {"expression": "duration.name() + \" - perm A must removed after leave\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"player": "Alice"},
+            "boost",
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "end step",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 1 end\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 2\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 3\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 4,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 4\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            3,
+            3
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "first main",
+          "check": "checkPT",
+          "label": {"expression": "duration.name() + \" - turn 5 (possible A)\""},
+          "arguments": [
+            {"player": "Dana"},
+            {"ref": "cardBear2"},
+            2,
+            2
+          ]
+        },
+        {"stopAt": {"turn": 5, "step": "cleanup"}},
+        {"strictChoices": true},
+        {"run": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBaseWithRangeAll;"]
+}

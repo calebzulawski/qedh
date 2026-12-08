@@ -1,0 +1,61 @@
+{
+  "class": "org.mage.test.cards.single.mir.TombstoneStairwellTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mir/TombstoneStairwellTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_LeavesTheBattlefield",
+      "lines": [13, 58],
+      "steps": [
+        {"call": "addCustomEffect_TargetDestroy", "arguments": [{"player": "Alice"}]},
+        {"give": "Tombstone Stairwell", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "graveyard", "count": 3},
+        {"player": "Alice", "choose": "Cumulative upkeep"},
+        {"player": "Alice", "choose": "Yes"},
+        {"turn": 1, "at": "first main", "check": "checkPermanentTapped", "label": "turn 1 - pays done", "arguments": [{"player": "Alice"}, "Swamp", true, 2]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "turn 1 - tokens A", "arguments": [{"player": "Alice"}, "Tombspawn", 2]},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "turn 1 - tokens B", "arguments": [{"player": "Bob"}, "Tombspawn", 3]},
+        {"turn": 1, "at": "end step", "waitForStack": true},
+        {"turn": 1, "at": "end step", "check": "checkPermanentCount", "label": "turn 1 end - tokens A", "arguments": [{"player": "Alice"}, "Tombspawn", 0]},
+        {"turn": 1, "at": "end step", "check": "checkPermanentCount", "label": "turn 1 end - tokens B", "arguments": [{"player": "Bob"}, "Tombspawn", 0]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "turn 2 - tokens A", "arguments": [{"player": "Alice"}, "Tombspawn", 2]},
+        {"turn": 2, "at": "first main", "check": "checkPermanentCount", "label": "turn 2 - tokens B", "arguments": [{"player": "Bob"}, "Tombspawn", 3]},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "activate": "target destroy", "options": ["Tombstone Stairwell"]},
+        {"turn": 2, "at": "beginning of combat", "waitForStack": true},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "turn 2 after destroy - tokens A",
+          "arguments": [
+            {"player": "Alice"},
+            "Tombspawn",
+            0
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "turn 2 after destroy - tokens B",
+          "arguments": [
+            {"player": "Bob"},
+            "Tombspawn",
+            0
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Tombstone Stairwell"
+    }
+  ],
+  "base": "public class TombstoneStairwellTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

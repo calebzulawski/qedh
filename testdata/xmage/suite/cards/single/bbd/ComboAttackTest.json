@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.bbd.ComboAttackTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bbd/ComboAttackTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Normal",
+      "lines": [20, 37],
+      "steps": [
+        {"give": {"ref": "combo"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fortress Crab", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "combo"}, "target": "Memnite^Runeclaw Bear^Fortress Crab"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "combo"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Fortress Crab", 3]}
+      ],
+      "skip": "Missing card definition: Fortress Crab"
+    },
+    {
+      "name": "test_IllegalFirst",
+      "lines": [39, 61],
+      "steps": [
+        {"give": {"ref": "combo"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fortress Crab", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "combo"}, "target": "Memnite^Runeclaw Bear^Fortress Crab"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Unsummon", "options": ["Memnite", {"ref": "combo"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "combo"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unsummon", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Fortress Crab", 2]}
+      ],
+      "skip": "Missing card definition: Fortress Crab"
+    },
+    {
+      "name": "test_IllegalSecond",
+      "lines": [63, 85],
+      "steps": [
+        {"give": {"ref": "combo"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fortress Crab", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "combo"}, "target": "Memnite^Runeclaw Bear^Fortress Crab"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Unsummon", "options": ["Runeclaw Bear", {"ref": "combo"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "combo"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unsummon", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Runeclaw Bear", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Fortress Crab", 1]}
+      ],
+      "skip": "Missing card definition: Fortress Crab"
+    }
+  ],
+  "base": "public class ComboAttackTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [18, 18], "name": "combo", "type": "String", "value": "Combo Attack", "declaration": "private static final String combo = \"Combo Attack\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

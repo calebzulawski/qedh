@@ -1,0 +1,153 @@
+{
+  "class": "org.mage.test.cards.single.mkm.TenthDistrictHeroTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/TenthDistrictHeroTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstAblityOnly",
+      "lines": [20, 38],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "hero"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "hero"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertSubtype", "arguments": [{"ref": "hero"}, {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "hero"}, {"expression": "SubType.DETECTIVE"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "hero"},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mileva"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding hero"
+    },
+    {
+      "name": "testSecondAblityOnly",
+      "lines": [40, 59],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "hero"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "hero"}, "controller": "Alice", "power": 2, "toughness": 3},
+        {"assert": "assertSubtype", "arguments": [{"ref": "hero"}, {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertNotSubtype", "arguments": [{"ref": "hero"}, {"expression": "SubType.DETECTIVE"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "hero"},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            false
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hero"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mileva"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding hero"
+    },
+    {
+      "name": "testBothAbilities",
+      "lines": [61, 87],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3"}},
+        {"give": {"ref": "hero"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "graveyard", "count": {"expression": "1 + 1"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{2}"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "mileva"}, "controller": "Alice", "power": 5, "toughness": 5},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mileva"}, {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "mileva"}, {"expression": "SubType.DETECTIVE"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "mileva"},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mileva"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "hero"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding hero"
+    },
+    {
+      "name": "testBothAbilitiesReversed",
+      "lines": [89, 114],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 3"}},
+        {"give": {"ref": "hero"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "graveyard", "count": {"expression": "1 + 1"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}"},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "hero"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertSubtype", "arguments": [{"ref": "hero"}, {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "hero"}, {"expression": "SubType.DETECTIVE"}]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "hero"},
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mileva"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding hero"
+    }
+  ],
+  "base": "public class TenthDistrictHeroTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "hero",
+      "type": "String",
+      "value": "Tenth District Hero",
+      "declaration": "private static final String hero = \"Tenth District Hero\";"
+    },
+    {"lines": [17, 17], "name": "giant", "type": "String", "value": "Hill Giant", "declaration": "private static final String giant = \"Hill Giant\";"},
+    {
+      "lines": [18, 18],
+      "name": "mileva",
+      "type": "String",
+      "value": "Mileva, the Stalwart",
+      "declaration": "private static final String mileva = \"Mileva, the Stalwart\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

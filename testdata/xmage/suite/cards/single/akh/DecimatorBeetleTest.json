@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.single.akh.DecimatorBeetleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/akh/DecimatorBeetleTest.java"
+  },
+  "tests": [
+    {
+      "name": "targetOpponentCreatureWithDecimator",
+      "lines": [25, 51],
+      "steps": [
+        {"give": {"ref": "decimator"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "hillGiant"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "decimator"}},
+        {"player": "Alice", "chooseTarget": {"ref": "grizzly"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "decimator"}},
+        {"player": "Alice", "chooseTarget": {"ref": "grizzly"}},
+        {"player": "Alice", "chooseTarget": {"ref": "hillGiant"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "hillGiant"}, "controller": "Bob", "power": 2, "toughness": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "grizzly"}, {"expression": "CounterType.M1M1"}, 0]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "hillGiant"}, {"expression": "CounterType.M1M1"}, 1]},
+        {"expectLife": "Bob", "equals": 16}
+      ],
+      "skip": "Requires the scripted card binding decimator"
+    },
+    {
+      "name": "declineOptionalTargetWithDecimator",
+      "lines": [53, 79],
+      "steps": [
+        {"give": {"ref": "decimator"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "hillGiant"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "decimator"}},
+        {"player": "Alice", "chooseTarget": {"ref": "grizzly"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "decimator"}},
+        {"player": "Alice", "chooseTarget": {"ref": "decimator"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "decimator"}, "controller": "Alice", "power": 4, "toughness": 5},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectStats": {"ref": "hillGiant"}, "controller": "Bob", "power": 3, "toughness": 3},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "grizzly"}, {"expression": "CounterType.M1M1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"ref": "hillGiant"}, {"expression": "CounterType.M1M1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding decimator"
+    }
+  ],
+  "base": "public class DecimatorBeetleTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "decimator",
+      "type": "String",
+      "value": "Decimator Beetle",
+      "declaration": "private final String decimator = \"Decimator Beetle\";"
+    },
+    {"lines": [22, 22], "name": "grizzly", "type": "String", "value": "Grizzly Bears", "declaration": "private final String grizzly = \"Grizzly Bears\";"},
+    {"lines": [23, 23], "name": "hillGiant", "type": "String", "value": "Hill Giant", "declaration": "private final String hillGiant = \"Hill Giant\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

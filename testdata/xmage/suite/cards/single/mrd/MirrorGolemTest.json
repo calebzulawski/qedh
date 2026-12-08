@@ -1,0 +1,62 @@
+{
+  "class": "org.mage.test.cards.single.mrd.MirrorGolemTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mrd/MirrorGolemTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ProtectionSorcery",
+      "lines": [22, 43],
+      "steps": [
+        {"give": {"ref": "golem"}, "to": "Alice", "in": "hand"},
+        {"give": "Pyroclasm", "to": "Alice", "in": "hand"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "golem"}},
+        {"player": "Alice", "chooseTarget": "Divination"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pyroclasm"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Divination", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pyroclasm", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "golem"}, 0]}
+      ],
+      "skip": "Missing card definition: Pyroclasm"
+    },
+    {
+      "name": "test_TokenCopy",
+      "lines": [45, 69],
+      "steps": [
+        {"give": {"ref": "golem"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Relm's Sketching", "to": "Alice", "in": "hand"},
+        {"give": "Storm's Wrath", "to": "Alice", "in": "hand"},
+        {"give": "Divination", "to": "Alice", "in": "graveyard"},
+        {"give": "Volcanic Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Relm's Sketching", "options": [{"ref": "golem"}]},
+        {"player": "Alice", "chooseTarget": "Divination"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Storm's Wrath"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Divination", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Storm's Wrath", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "golem"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "golem"}, "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, {"ref": "golem"}, 0]}
+      ],
+      "skip": "Missing card definition: Relm's Sketching"
+    }
+  ],
+  "base": "public class MirrorGolemTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "golem", "type": "String", "value": "Mirror Golem", "declaration": "private static final String golem = \"Mirror Golem\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.cards.single.mor.SharedAnimosityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mor/SharedAnimosityTest.java"
+  },
+  "tests": [
+    {
+      "name": "attackingAlone",
+      "lines": [25, 38],
+      "steps": [
+        {"let": "silvar", "type": "String", "value": "Silvar, Devourer of the Free"},
+        {"give": {"ref": "sharedAnimosity"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "silvar"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "silvar"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "silvar"}, "controller": "Alice", "power": 4, "toughness": 2},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding sharedAnimosity"
+    },
+    {
+      "name": "attackingWithOthers",
+      "lines": [45, 72],
+      "steps": [
+        {"let": "silvar", "type": "String", "value": "Silvar, Devourer of the Free"},
+        {"let": "ajanisPridemate", "type": "String", "value": "Ajani's Pridemate"},
+        {"let": "gloomPangolin", "type": "String", "value": "Gloom Pangolin"},
+        {"give": {"ref": "sharedAnimosity"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ajanisPridemate"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "gloomPangolin"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "silvar"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "silvar"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ajanisPridemate"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "gloomPangolin"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "silvar"}, "controller": "Alice", "power": {"expression": "4+2"}, "toughness": 2},
+        {"expectStats": {"ref": "ajanisPridemate"}, "controller": "Alice", "power": {"expression": "2+1"}, "toughness": 2},
+        {"expectStats": {"ref": "gloomPangolin"}, "controller": "Alice", "power": {"expression": "1+1"}, "toughness": 5},
+        {"expectLife": "Bob", "equals": {"expression": "20 - (4+2) - (2+1) - (1+1)"}}
+      ],
+      "skip": "Requires the scripted card binding sharedAnimosity"
+    }
+  ],
+  "base": "public class SharedAnimosityTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "sharedAnimosity",
+      "type": "String",
+      "value": "Shared Animosity",
+      "declaration": "private static final String sharedAnimosity = \"Shared Animosity\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

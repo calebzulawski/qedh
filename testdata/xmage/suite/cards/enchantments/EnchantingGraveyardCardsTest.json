@@ -1,0 +1,218 @@
+{
+  "class": "org.mage.test.cards.enchantments.EnchantingGraveyardCardsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/EnchantingGraveyardCardsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellweaverVoluteNormal",
+      "lines": [25, 54],
+      "steps": [
+        {"give": {"ref": "SPELLWEAVER_VOLUTE"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "SPELLWEAVER_VOLUTE"}, "options": [{"ref": "LIGHTNING_BOLT"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "LIGHTNING_BOLT"}, "equals": 1},
+        {"let": "spellweaver", "type": "Permanent", "value": {"permanent": {"ref": "SPELLWEAVER_VOLUTE"}}},
+        {"let": "attachedToCard", "type": "Card", "value": {"expression": "null"}},
+        {
+          "control": "if",
+          "parts": [
+            "if (spellweaver != null)",
+            {"do": [{"upstream": "assignment_expression", "source": "attachedToCard = playerB.getGraveyard().get(spellweaver.getAttachedTo(), currentGame)"}]}
+          ]
+        },
+        {
+          "expect": {"expression": "attachedToCard != null && attachedToCard.getName().equals(LIGHTNING_BOLT)"},
+          "equals": true,
+          "message": {"expression": "SPELLWEAVER_VOLUTE + \" has to be attached to Lightning Bolt in graveyard\""}
+        }
+      ],
+      "skip": "Requires the scripted card binding SPELLWEAVER_VOLUTE"
+    },
+    {
+      "name": "testSpellweaverVoluteAndSorcery",
+      "lines": [60, 101],
+      "steps": [
+        {"give": {"ref": "SPELLWEAVER_VOLUTE"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Cloak of Feathers", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Aerial Volley", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "SPELLWEAVER_VOLUTE"}, "target": {"ref": "LIGHTNING_BOLT"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloak of Feathers", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloak of Feathers", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Aerial Volley", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "LIGHTNING_BOLT"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        },
+        {"let": "spellweaver", "type": "Permanent", "value": {"permanent": {"ref": "SPELLWEAVER_VOLUTE"}}},
+        {"let": "attachedToCard", "type": "Card", "value": {"expression": "null"}},
+        {
+          "control": "if",
+          "parts": [
+            "if (spellweaver != null)",
+            {"do": [{"upstream": "assignment_expression", "source": "attachedToCard = playerA.getGraveyard().get(spellweaver.getAttachedTo(), currentGame)"}]}
+          ]
+        },
+        {
+          "expect": {"expression": "attachedToCard != null && attachedToCard.getName().equals(\"Aerial Volley\")"},
+          "equals": true,
+          "message": {"expression": "SPELLWEAVER_VOLUTE + \" has to be attached to Aerial Volley in graveyard\""}
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cloak of Feathers"
+    },
+    {
+      "name": "testSpellweaverVoluteAndSorceryWithoutNewTarget",
+      "lines": [107, 149],
+      "steps": [
+        {"give": {"ref": "SPELLWEAVER_VOLUTE"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Cloak of Feathers", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "SPELLWEAVER_VOLUTE"}, "target": {"ref": "LIGHTNING_BOLT"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloak of Feathers", "target": "Silvercoat Lion"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloak of Feathers", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "LIGHTNING_BOLT"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Silvercoat Lion",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(LIGHTNING_BOLT))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                          "equals": true,
+                          "message": {"expression": "LIGHTNING_BOLT + \" may not have any attachments\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cloak of Feathers"
+    },
+    {
+      "name": "testSpellweaverVoluteAndReturnToHand",
+      "lines": [155, 193],
+      "steps": [
+        {"give": {"ref": "SPELLWEAVER_VOLUTE"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Boomerang", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "SPELLWEAVER_VOLUTE"}, "options": [{"ref": "LIGHTNING_BOLT"}]},
+        {"turn": 1, "at": "beginning of combat", "player": "Bob", "cast": "Boomerang", "options": [{"ref": "SPELLWEAVER_VOLUTE"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boomerang", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "SPELLWEAVER_VOLUTE"}, "equals": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerB.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(LIGHTNING_BOLT))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "args": []},
+                          "equals": true,
+                          "message": {"expression": "LIGHTNING_BOLT + \" may not have any attachments\""}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Boomerang"
+    }
+  ],
+  "base": "public class EnchantingGraveyardCardsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "LIGHTNING_BOLT",
+      "type": "String",
+      "value": "Lightning Bolt",
+      "declaration": "static final String LIGHTNING_BOLT = \"Lightning Bolt\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "SPELLWEAVER_VOLUTE",
+      "type": "String",
+      "value": "Spellweaver Volute",
+      "declaration": "static final String SPELLWEAVER_VOLUTE = \"Spellweaver Volute\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

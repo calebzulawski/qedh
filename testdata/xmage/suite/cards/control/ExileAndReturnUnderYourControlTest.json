@@ -1,0 +1,149 @@
+{
+  "class": "org.mage.test.cards.control.ExileAndReturnUnderYourControlTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/ExileAndReturnUnderYourControlTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPermanentControlEffect",
+      "lines": [22, 38],
+      "steps": [
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Elite Vanguard"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cloudshift", "target": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1}
+      ]
+    },
+    {
+      "name": "testVillainousWealthExilesCourser",
+      "lines": [40, 71],
+      "steps": [
+        {"give": "Villainous Wealth", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Courser of Kruphix", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Villainous Wealth", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Villainous Wealth", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"expectCount": "exile", "card": "Courser of Kruphix", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Courser of Kruphix", "equals": 1},
+        {"expect": {"read": "isTopCardRevealed", "on": {"player": "Alice"}, "args": []}, "equals": true, "message": "player A should play with top card revealed"},
+        {
+          "expect": {"read": "isTopCardRevealed", "on": {"player": "Bob"}, "args": []},
+          "equals": false,
+          "message": "player B should play NOT with top card revealed"
+        }
+      ],
+      "skip": "Missing card definition: Villainous Wealth"
+    },
+    {
+      "name": "testVillainousWealthExilesBoost",
+      "lines": [73, 110],
+      "steps": [
+        {"give": "Villainous Wealth", "to": "Alice", "in": "hand"},
+        {"give": "Master of Pearls", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Secret Plans", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Master of Pearls using Morph", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Villainous Wealth", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Villainous Wealth", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"expectCount": "exile", "card": "Secret Plans", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Secret Plans", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 3
+        }
+      ],
+      "skip": "Missing card definition: Villainous Wealth"
+    },
+    {
+      "name": "testVillainousWealthExilesSylvanLibrary",
+      "lines": [117, 150],
+      "steps": [
+        {"give": "Villainous Wealth", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sylvan Library", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Villainous Wealth", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Villainous Wealth", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 2},
+        {"expectCount": "exile", "card": "Sylvan Library", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sylvan Library", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 3},
+        {"expectLife": "Alice", "equals": 12},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Villainous Wealth"
+    },
+    {
+      "name": "testVillainousWealthAndQuicken",
+      "lines": [160, 204],
+      "steps": [
+        {"give": "Villainous Wealth", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mox Emerald", "to": "Bob", "in": "library"},
+        {"give": "Quicken", "to": "Bob", "in": "library"},
+        {"give": "Mox Sapphire", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Villainous Wealth", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "X=3"},
+        {"player": "Alice", "choose": "Mox Emerald"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Mox Sapphire"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Yes"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Villainous Wealth", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mox Emerald", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mox Sapphire", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Quicken", "equals": 1}
+      ],
+      "skip": "Missing card definition: Villainous Wealth"
+    }
+  ],
+  "base": "public class ExileAndReturnUnderYourControlTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

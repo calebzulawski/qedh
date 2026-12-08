@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.watchers.GoblinCohortTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/GoblinCohortTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCanAttack",
+      "lines": [21, 34],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Goblin Cohort", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Goblin Roughrider"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Cohort"},
+        {"stopAt": {"turn": 2, "step": "declare blockers"}},
+        {"run": true},
+        {"assert": "assertAttacking", "arguments": ["Goblin Cohort", true]}
+      ],
+      "skip": "Missing card definition: Goblin Cohort"
+    },
+    {
+      "name": "testCannotAttack",
+      "lines": [39, 59],
+      "steps": [
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Goblin Cohort", "to": "Bob", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Bob", "in": "hand"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Cohort"},
+        {"stopAt": {"turn": 2, "step": "declare blockers"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Player PlayerB must have 0 actions but found 1\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"must not have throw error about cannot have action, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertAttacking", "arguments": ["Goblin Cohort", false]}
+      ],
+      "skip": "Missing card definition: Goblin Cohort"
+    }
+  ],
+  "base": "public class GoblinCohortTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

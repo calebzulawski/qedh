@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.watchers.HallOfTheBanditLordTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/HallOfTheBanditLordTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainsHaste",
+      "lines": [24, 37],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hall of the Bandit Lord", "to": "Alice", "in": "battlefield"},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Goblin Roughrider"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Goblin Roughrider",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Hall of the Bandit Lord"
+    },
+    {
+      "name": "testNotGainsHaste",
+      "lines": [40, 52],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Hall of the Bandit Lord", "to": "Alice", "in": "battlefield"},
+        {"give": "Ember Hauler", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ember Hauler"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Ember Hauler", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, false]}
+      ],
+      "skip": "Missing card definition: Hall of the Bandit Lord"
+    },
+    {
+      "name": "testGainsHasteCopied",
+      "lines": [54, 78],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Hall of the Bandit Lord", "to": "Alice", "in": "battlefield"},
+        {"give": "Mirror Gallery", "to": "Alice", "in": "battlefield"},
+        {"give": "Vesuva", "to": "Alice", "in": "hand"},
+        {"give": "Goblin Piker", "to": "Alice", "in": "hand"},
+        {"give": "Feral Maaka", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Vesuva"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Hall of the Bandit Lord"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Goblin Piker"},
+        {"turn": 3, "at": "second main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": "Feral Maaka"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Goblin Piker", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Feral Maaka", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Hall of the Bandit Lord"
+    }
+  ],
+  "base": "public class HallOfTheBanditLordTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

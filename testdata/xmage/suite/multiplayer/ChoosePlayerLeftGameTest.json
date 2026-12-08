@@ -1,0 +1,168 @@
+{
+  "class": "org.mage.test.multiplayer.ChoosePlayerLeftGameTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/ChoosePlayerLeftGameTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ChooseAnOpponent_OpponentLeftThisTurn",
+      "lines": [56, 94],
+      "steps": [
+        {"give": "Black Vise", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "expect": {"read": "hasLeft", "on": {"player": "Bob"}, "args": []},
+                  "equals": true,
+                  "message": {"expression": "info + \" - playerB must leave the game\""}
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Black Vise"},
+        {"player": "Alice", "choose": "PlayerC"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "possible opponents",
+            1,
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "ability",
+                  "type": "Ability",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {
+                          "read": "stream",
+                          "on": {"read": "getAbilities", "on": {"permanent": "Black Vise", "controllerId": {"ref": "player"}}, "args": [{"ref": "game"}]},
+                          "args": []
+                        },
+                        "args": [
+                          {"expression": "AsEntersBattlefieldAbility.class::isInstance"}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "Then non-null", "arguments": [{"expression": "info + \" - must have the choose ability\""}, {"ref": "ability"}]},
+                {
+                  "let": "possibleTargets",
+                  "type": "Set<UUID>",
+                  "value": {"read": "possibleTargets", "on": {"expression": "new TargetOpponent(true)"}, "args": [{"idOf": {"ref": "player"}}, {"ref": "ability"}, {"ref": "game"}]}
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {"expression": "info + \" - only opponents still in the game\""},
+                    {"expression": "new HashSet<>(Arrays.asList(playerC.getId(), playerD.getId()))"},
+                    {"ref": "possibleTargets"}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Black Vise", "equals": 1}
+      ],
+      "skip": "Missing card definition: Black Vise"
+    },
+    {
+      "name": "test_OpponentSeparatesPiles_TwoOpponentsLeftThisTurn",
+      "lines": [96, 126],
+      "steps": [
+        {"give": "Fact or Fiction", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 3},
+        {"call": "concede", "arguments": [1, "upkeep", {"player": "Dana"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB and playerD left",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "expect": {"read": "hasLeft", "on": {"player": "Bob"}, "args": []},
+                  "equals": true,
+                  "message": {"expression": "info + \" - playerB must leave the game\""}
+                },
+                {
+                  "expect": {"read": "hasLeft", "on": {"player": "Dana"}, "args": []},
+                  "equals": true,
+                  "message": {"expression": "info + \" - playerD must leave the game\""}
+                }
+              ]
+            }
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fact or Fiction"},
+        {"player": "Charlie", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": {"expression": "1 + 1 + 5"}}
+      ],
+      "skip": "Missing card definition: Fact or Fiction"
+    },
+    {
+      "name": "test_PlayerToYourRight_LeftThisTurn",
+      "lines": [128, 151],
+      "steps": [
+        {"give": "Hithlain Rope", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"startingLife": "Bob", "amount": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}: Draw a card"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hithlain Rope", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Hithlain Rope", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hithlain Rope"
+    }
+  ],
+  "base": "public class ChoosePlayerLeftGameTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

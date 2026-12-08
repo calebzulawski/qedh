@@ -1,0 +1,299 @@
+{
+  "class": "org.mage.test.cards.rules.ManaAbilityActivationRuleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/ManaAbilityActivationRuleTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CanActivateSameManaAbilityAgainAfterResolution_EnergyRefractor",
+      "lines": [70, 94],
+      "steps": [
+        {"give": "Energy Refractor", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{2}: Add one mana of any color"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{2}: Add one mana of any color"},
+        {"player": "Alice", "choose": "White"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Savannah Lions"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Savannah Lions", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 4]}
+      ],
+      "skip": "Missing card definition: Energy Refractor"
+    },
+    {
+      "name": "test_CannotActivateSameGrantedManaAbilityToPayForItself_MarvinMurderousMimic",
+      "lines": [128, 181],
+      "steps": [
+        {"give": "Three Tree Mascot", "to": "Alice", "in": "battlefield"},
+        {"give": "Marvin, Murderous Mimic", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Savannah Lions", "to": "Alice", "in": "hand"},
+        {"player": "Alice", "choose": "White"},
+        {
+          "call": "runCode",
+          "arguments": [
+            "use Three Tree Mascot explicitly, then verify Marvin's granted mana ability cannot pay for itself",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "mascot", "type": "Permanent", "value": {"permanent": "Three Tree Mascot", "controllerId": {"player": "Alice"}}},
+                {
+                  "let": "mascotAbility",
+                  "type": "ActivatedManaAbilityImpl",
+                  "value": {
+                    "read": "next",
+                    "on": {
+                      "read": "iterator",
+                      "on": {"read": "getActivatedManaAbilities", "on": {"read": "getAbilities", "on": {"ref": "mascot"}, "args": [{"ref": "game"}]}, "args": ["battlefield"]},
+                      "args": []
+                    },
+                    "args": []
+                  }
+                },
+                {
+                  "expect": {"read": "activateAbility", "on": {"ref": "player"}, "args": [{"ref": "mascotAbility"}, {"ref": "game"}]},
+                  "equals": true,
+                  "message": "Three Tree Mascot should activate using Mountain"
+                },
+                {
+                  "let": "lions",
+                  "type": "Card",
+                  "value": {
+                    "read": "next",
+                    "on": {"read": "iterator", "on": {"read": "getCards", "on": {"read": "getHand", "on": {"ref": "player"}, "args": []}, "args": [{"ref": "game"}]}, "args": []},
+                    "args": []
+                  }
+                },
+                {
+                  "expect": {"read": "activateAbility", "on": {"ref": "player"}, "args": [{"read": "getSpellAbility", "on": {"ref": "lions"}, "args": []}, {"ref": "game"}]},
+                  "equals": true,
+                  "message": "Savannah Lions should be cast using the white mana from Three Tree Mascot"
+                },
+                {"let": "marvin", "type": "Permanent", "value": {"permanent": "Marvin, Murderous Mimic", "controllerId": {"player": "Alice"}}},
+                {
+                  "let": "grantedAbility",
+                  "type": "ActivatedManaAbilityImpl",
+                  "value": {
+                    "read": "next",
+                    "on": {
+                      "read": "iterator",
+                      "on": {"read": "getActivatedManaAbilities", "on": {"read": "getAbilities", "on": {"ref": "marvin"}, "args": [{"ref": "game"}]}, "args": ["battlefield"]},
+                      "args": []
+                    },
+                    "args": []
+                  }
+                },
+                {
+                  "expect": {
+                    "read": "canActivate",
+                    "on": {"read": "canActivate", "on": {"ref": "mascotAbility"}, "args": [{"idOf": {"player": "Alice"}}, {"ref": "game"}]},
+                    "args": []
+                  },
+                  "equals": false,
+                  "message": "Three Tree Mascot's once-per-turn activation must now be used up"
+                },
+                {
+                  "expect": {
+                    "read": "canActivate",
+                    "on": {"read": "canActivate", "on": {"ref": "grantedAbility"}, "args": [{"idOf": {"player": "Alice"}}, {"ref": "game"}]},
+                    "args": []
+                  },
+                  "equals": true,
+                  "message": "Marvin's own granted activation must still be available before trying"
+                },
+                {
+                  "expect": {"read": "activateAbility", "on": {"ref": "player"}, "args": [{"ref": "grantedAbility"}, {"ref": "game"}]},
+                  "equals": false,
+                  "message": "Marvin's granted mana ability cannot pay for itself"
+                },
+                {
+                  "expect": {
+                    "read": "canActivate",
+                    "on": {"read": "canActivate", "on": {"ref": "grantedAbility"}, "args": [{"idOf": {"player": "Alice"}}, {"ref": "game"}]},
+                    "args": []
+                  },
+                  "equals": true,
+                  "message": "reversed activation must leave Marvin's granted mana ability activatable"
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Savannah Lions", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]}
+      ],
+      "skip": "Missing card definition: Three Tree Mascot"
+    },
+    {
+      "name": "test_CanActivateGrantedManaAbilityAlongsideOriginal_MarvinMurderousMimic",
+      "lines": [183, 203],
+      "steps": [
+        {"give": "Three Tree Mascot", "to": "Alice", "in": "battlefield"},
+        {"give": "Marvin, Murderous Mimic", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Savannah Lions", "to": "Alice", "in": "hand"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Savannah Lions", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Three Tree Mascot"
+    },
+    {
+      "name": "test_CanActivateDifferentManaAbilityOnSamePermanent_SkyshroudElf",
+      "lines": [227, 243],
+      "steps": [
+        {"give": "Skyshroud Elf", "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raging Goblin"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Raging Goblin", "equals": 1},
+        {"expectTapped": "Skyshroud Elf", "equals": true}
+      ],
+      "skip": "Missing card definition: Skyshroud Elf"
+    },
+    {
+      "name": "test_CannotActivateSameManaAbilityWhenOtherAbilityUnavailable_SkyshroudElf",
+      "lines": [245, 271],
+      "steps": [
+        {"give": "Skyshroud Elf", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "trying to cast Raging Goblin when only Skyshroud Elf's filter abilities are available must fail cleanly",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "goblin",
+                  "type": "Card",
+                  "value": {
+                    "read": "next",
+                    "on": {"read": "iterator", "on": {"read": "getCards", "on": {"read": "getHand", "on": {"ref": "player"}, "args": []}, "args": [{"ref": "game"}]}, "args": []},
+                    "args": []
+                  }
+                },
+                {
+                  "expect": {"read": "activateAbility", "on": {"ref": "player"}, "args": [{"read": "getSpellAbility", "on": {"ref": "goblin"}, "args": []}, {"ref": "game"}]},
+                  "equals": false,
+                  "message": "cannot cast Raging Goblin without real mana"
+                }
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Raging Goblin", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Raging Goblin", "equals": 1}
+      ],
+      "skip": "Missing card definition: Skyshroud Elf"
+    },
+    {
+      "name": "test_CanActivateManaAbilityForOwnNonManaAbility_MidnightClock",
+      "lines": [273, 294],
+      "steps": [
+        {"give": "Midnight Clock", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U}: Put an hour counter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Midnight Clock", {"expression": "CounterType.HOUR"}, {"expression": "1 + 1"}]},
+        {"expectTapped": "Midnight Clock", "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Midnight Clock"
+    },
+    {
+      "name": "test_CanActivateChainedManaAbilities_DimirSignetAndSunkenRuins",
+      "lines": [296, 316],
+      "steps": [
+        {"give": "Dimir Signet", "to": "Alice", "in": "battlefield"},
+        {"give": "Sunken Ruins", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lord of Atlantis", "to": "Alice", "in": "hand"},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lord of Atlantis", "equals": 1},
+        {"expectTapped": "Dimir Signet", "equals": true},
+        {"expectTapped": "Sunken Ruins", "equals": true},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]}
+      ],
+      "skip": "Missing card definition: Dimir Signet"
+    },
+    {
+      "name": "test_CannotActivateSameManaAbilityWhileResolving",
+      "lines": [318, 345],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "Mana Filter",
+            {"player": "Alice"},
+            {"expression": "new SimpleManaAbility(Zone.BATTLEFIELD, new AssertNotActivatableWhileResolvingManaEffect(), new GenericManaCost(1))"}
+          ]
+        },
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"give": "Elvish Mystic", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{1}: Add {G}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "first resolution added {G}", "arguments": [{"player": "Alice"}, "G", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{1}: Add {G}"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkManaPool",
+          "label": "second resolution added {G} after first resolved",
+          "arguments": [
+            {"player": "Alice"},
+            "G",
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elvish Mystic"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Mystic", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]}
+      ],
+      "skip": "Missing card definition: Elvish Mystic"
+    }
+  ],
+  "base": "public class ManaAbilityActivationRuleTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

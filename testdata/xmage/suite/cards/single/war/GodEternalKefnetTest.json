@@ -1,0 +1,141 @@
+{
+  "class": "org.mage.test.cards.single.war.GodEternalKefnetTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/war/GodEternalKefnetTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Reduce_NormalSpell",
+      "lines": [13, 43],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "God-Eternal Kefnet", "to": "Alice", "in": "battlefield"},
+        {"give": "Precision Bolt", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Precision Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Precision Bolt", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: God-Eternal Kefnet"
+    },
+    {
+      "name": "test_Reduce_Split",
+      "lines": [45, 76],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "God-Eternal Kefnet", "to": "Alice", "in": "battlefield"},
+        {"give": "Fire // Ice", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"call": "showAvailableMana", "arguments": ["before", 1, "first main", {"player": "Alice"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Fire"},
+        {"player": "Alice", "assignTo": {"player": "Bob"}, "amount": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Fire // Ice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fire // Ice", "equals": 0},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: God-Eternal Kefnet"
+    },
+    {
+      "name": "test_ReplaceFirstDrawWithAbundance_StillTriggersOnNextDraw",
+      "lines": [78, 124],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "God-Eternal Kefnet", "to": "Alice", "in": "battlefield"},
+        {"give": "Abundance", "to": "Alice", "in": "battlefield"},
+        {"give": "Divination", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Precision Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Divination"},
+        {"player": "Alice", "choose": "Abundance"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "God-Eternal Kefnet"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Precision Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: God-Eternal Kefnet"
+    },
+    {
+      "name": "test_DeclineRevealWithOtherReplacement_NotAskedAgain",
+      "lines": [126, 157],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "God-Eternal Kefnet", "to": "Alice", "in": "battlefield"},
+        {"give": "Abundance", "to": "Alice", "in": "battlefield"},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Precision Bolt", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"player": "Alice", "choose": "God-Eternal Kefnet"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Precision Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: God-Eternal Kefnet"
+    },
+    {
+      "name": "test_Reduce_Adventure",
+      "lines": [159, 187],
+      "steps": [
+        {"empty": "hand", "of": "Alice"},
+        {"empty": "library", "of": "Alice"},
+        {"shuffleBeforePlay": false},
+        {"give": "God-Eternal Kefnet", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "The First Doctor", "to": "Alice", "in": "library"},
+        {"give": "Twice Upon a Time", "to": "Alice", "in": "library"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cast Unlikely Meeting"},
+        {"player": "Alice", "chooseTarget": "The First Doctor"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Twice Upon a Time", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "The First Doctor", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Twice Upon a Time", "equals": 0}
+      ],
+      "skip": "Missing card definition: God-Eternal Kefnet"
+    }
+  ],
+  "base": "public class GodEternalKefnetTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

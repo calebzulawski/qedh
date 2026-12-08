@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.ecl.DoseOfDawnglowTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ecl/DoseOfDawnglowTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BlightOutsideMainPhase",
+      "lines": [20, 43],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dose"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "cast": {"ref": "dose"}, "options": [{"ref": "bears"}]},
+        {"player": "Alice", "choose": {"ref": "giant"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bears"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "giant"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "giant"}, {"expression": "CounterType.M1M1"}, 2]},
+        {"expectStats": {"ref": "giant"}, "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Requires the scripted card binding dose"
+    },
+    {
+      "name": "test_NoBlightDuringMainPhase",
+      "lines": [49, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "dose"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "giant"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "dose"}, "options": [{"ref": "bears"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bears"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bears"}, "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "giant"}, {"expression": "CounterType.M1M1"}, 0]},
+        {"expectStats": {"ref": "giant"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding dose"
+    }
+  ],
+  "base": "public class DoseOfDawnglowTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "dose",
+      "type": "String",
+      "value": "Dose of Dawnglow",
+      "declaration": "private static final String dose = \"Dose of Dawnglow\";"
+    },
+    {"lines": [17, 17], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [18, 18], "name": "giant", "type": "String", "value": "Hill Giant", "declaration": "private static final String giant = \"Hill Giant\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

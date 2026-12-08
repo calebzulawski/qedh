@@ -1,0 +1,110 @@
+{
+  "class": "org.mage.test.cards.single.ltr.TaleOfTinuvielTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/TaleOfTinuvielTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SimplePlay",
+      "lines": [24, 55],
+      "steps": [
+        {"give": {"ref": "tale"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "tale"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "after I, Grizzly Bears indestructible",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "IndestructibleAbility.class"},
+            true
+          ]
+        },
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {
+          "turn": 5,
+          "at": "upkeep",
+          "check": "checkAbility",
+          "label": "before III, Grizzly Bears indestructible",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "IndestructibleAbility.class"},
+            true
+          ]
+        },
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {
+          "turn": 5,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "after III, Grizzly Bears not indestructible",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "IndestructibleAbility.class"},
+            false
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "after III, Grizzly Bears lifelink",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"expression": "LifelinkAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 5,
+          "at": "second main",
+          "check": "checkAbility",
+          "label": "after III, Memnite lifelink",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "LifelinkAbility.class"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 6, "step": "first main"}},
+        {"run": true},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Grizzly Bears",
+            {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []},
+            false
+          ]
+        },
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Memnite", {"read": "getInstance", "on": {"ref": "LifelinkAbility"}, "args": []}, false]}
+      ],
+      "skip": "Requires the scripted card binding tale"
+    }
+  ],
+  "base": "public class TaleOfTinuvielTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "tale",
+      "type": "String",
+      "value": "Tale of Tinuviel",
+      "declaration": "private static final String tale = \"Tale of Tinuviel\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

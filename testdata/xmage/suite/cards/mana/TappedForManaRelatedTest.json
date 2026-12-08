@@ -1,0 +1,132 @@
+{
+  "class": "org.mage.test.cards.mana.TappedForManaRelatedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/TappedForManaRelatedTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestCradleWithWildGrowthNoCreatures",
+      "lines": [28, 49],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Gaea's Cradle", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wild Growth", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wild Growth", "target": "Gaea's Cradle"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wild Growth", "equals": 1},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Gaea's Cradle"
+    },
+    {
+      "name": "TestCradleWithWildGrowthTwoCreatures",
+      "lines": [51, 73],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Gaea's Cradle", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wild Growth", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wild Growth", "target": "Gaea's Cradle"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wild Growth", "equals": 1},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}{G}{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Gaea's Cradle"
+    },
+    {
+      "name": "TestWildGrowth",
+      "lines": [75, 95],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wild Growth", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wild Growth", "target": "Forest"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Wild Growth", "equals": 1},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Wild Growth"
+    },
+    {
+      "name": "TestCalciformPools2CounterAndTrigger",
+      "lines": [134, 160],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Calciform Pools", "to": "Alice", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, "Calciform Pools", {"expression": "CounterType.STORAGE"}, 2]},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield", "count": 1},
+        {"player": "Alice", "choose": "White"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Calciform Pools", {"expression": "CounterType.STORAGE"}, 2]},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 4, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{W}{W}{W}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{W}{W}{U}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{U}{U}", {"ref": "manaOptions"}]},
+        {"assert": "Then mana options include", "arguments": ["{C}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Calciform Pools"
+    },
+    {
+      "name": "TestViridianJoiner",
+      "lines": [254, 278],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Viridian Joiner", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Viridian Joiner"},
+        {"turn": 3, "at": "first main", "player": "Bob", "cast": "Giant Growth", "target": "Viridian Joiner"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Giant Growth", "equals": 1},
+        {"expectStats": "Viridian Joiner", "controller": "Alice", "power": 4, "toughness": 5},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{G}{G}{G}{G}{G}{G}{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Viridian Joiner"
+    },
+    {
+      "name": "TestParadiseMantle",
+      "lines": [299, 325],
+      "uses": ["org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Paradise Mantle", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pili-Pala", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip"},
+        {"player": "Alice", "chooseTarget": "Pili-Pala"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "pp", "type": "Permanent", "value": {"permanent": "Pili-Pala"}},
+        {"expect": {"expression": "pp.getAttachments().size() == 1"}, "equals": true, "message": "Pili-Pala has 1 attachment"},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 1, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"assert": "Then mana options include", "arguments": ["{Any}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Paradise Mantle"
+    }
+  ],
+  "base": "public class TappedForManaRelatedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;", "import static org.mage.test.utils.ManaOptionsTestUtils.assertManaOptions;"]
+}

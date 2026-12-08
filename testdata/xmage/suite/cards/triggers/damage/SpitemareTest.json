@@ -1,0 +1,84 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.SpitemareTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/SpitemareTest.java"
+  },
+  "tests": [
+    {
+      "name": "combatDamageTargetCreature",
+      "lines": [17, 39],
+      "steps": [
+        {"give": "Bronze Sable", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spitemare", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Bronze Sable"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Bronze Sable", "with": "Spitemare"},
+        {"player": "Bob", "chooseTarget": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Bronze Sable", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spitemare", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bronze Sable"
+    },
+    {
+      "name": "nonCombatDamageTargetCreature",
+      "lines": [44, 66],
+      "steps": [
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spitemare", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Spitemare"},
+        {"player": "Bob", "chooseTarget": "Hill Giant"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Spitemare", "equals": 1}
+      ],
+      "skip": "Missing card definition: Spitemare"
+    },
+    {
+      "name": "combatDamageTargetPlayer",
+      "lines": [68, 90],
+      "steps": [
+        {"give": "Bronze Sable", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spitemare", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Bronze Sable"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Bronze Sable", "with": "Spitemare"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Bronze Sable", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spitemare", "equals": 1},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Bronze Sable"
+    },
+    {
+      "name": "nonCombatDamageTargetPlayer",
+      "lines": [92, 114],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spitemare", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Spitemare"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Spitemare", "equals": 1},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Spitemare"
+    }
+  ],
+  "base": "public class SpitemareTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,92 @@
+{
+  "class": "org.mage.test.cards.triggers.GodEternalDiesTriggeredAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/GodEternalDiesTriggeredAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "dyingTriggers",
+      "lines": [22, 37],
+      "steps": [
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "godEternalBontu"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder", "options": [{"ref": "godEternalBontu"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 0},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "getCard",
+            "on": {"ref": "currentGame"},
+            "args": [
+              {"read": "get", "on": {"read": "getCardList", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}, "args": [2]}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": [{"read": "getName", "on": {"ref": "card"}, "args": []}, {"ref": "godEternalBontu"}]}
+      ],
+      "skip": "Requires the scripted card binding godEternalBontu"
+    },
+    {
+      "name": "exilingTriggers",
+      "lines": [42, 58],
+      "steps": [
+        {"give": "Anguished Unmaking", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "godEternalBontu"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Anguished Unmaking", "options": [{"ref": "godEternalBontu"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 0},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "getCard",
+            "on": {"ref": "currentGame"},
+            "args": [
+              {"read": "get", "on": {"read": "getCardList", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}, "args": [2]}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": [{"read": "getName", "on": {"ref": "card"}, "args": []}, {"ref": "godEternalBontu"}]}
+      ],
+      "skip": "Missing card definition: Anguished Unmaking"
+    },
+    {
+      "name": "bounceDoesNotTrigger",
+      "lines": [63, 80],
+      "steps": [
+        {"give": "Absorb Identity", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "godEternalBontu"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Absorb Identity", "options": [{"ref": "godEternalBontu"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": {"ref": "godEternalBontu"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Absorb Identity"
+    }
+  ],
+  "base": "public class GodEternalDiesTriggeredAbilityTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [17, 17],
+      "name": "godEternalBontu",
+      "type": "String",
+      "value": "God-Eternal Bontu",
+      "declaration": "private static final String godEternalBontu = \"God-Eternal Bontu\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

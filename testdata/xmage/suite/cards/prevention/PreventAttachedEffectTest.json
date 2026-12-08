@@ -1,0 +1,38 @@
+{
+  "class": "org.mage.test.cards.prevention.PreventAttachedEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/prevention/PreventAttachedEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDamageToPlayerPrevented",
+      "lines": [19, 52],
+      "steps": [
+        {"give": "Kaervek the Merciless", "to": "Alice", "in": "battlefield"},
+        {"give": "Temporal Isolation", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Temporal Isolation", "target": "Kaervek the Merciless"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Pillarfield Ox"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kaervek the Merciless", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Temporal Isolation", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Kaervek the Merciless"
+    }
+  ],
+  "base": "public class PreventAttachedEffectTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

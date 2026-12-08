@@ -1,0 +1,173 @@
+{
+  "class": "org.mage.test.cards.watchers.KiraGreatGlassSpinnerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/KiraGreatGlassSpinnerTest.java"
+  },
+  "tests": [
+    {
+      "name": "counterFirst",
+      "lines": [24, 38],
+      "steps": [
+        {"give": {"ref": "ugin"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "kira"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2: {this} deals 3 damage", "options": [{"ref": "kira"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kira"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ugin"}, {"expression": "CounterType.LOYALTY"}, 9]}
+      ],
+      "skip": "Requires the scripted card binding ugin"
+    },
+    {
+      "name": "counterFirstResolveSecond",
+      "lines": [40, 59],
+      "steps": [
+        {"give": {"ref": "ugin"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Unsummon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "kira"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2: {this} deals 3 damage", "options": [{"ref": "kira"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unsummon", "options": [{"ref": "kira"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kira"}, "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ugin"}, {"expression": "CounterType.LOYALTY"}, 9]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Unsummon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Unsummon"
+    },
+    {
+      "name": "counterFirstThisTurn_counterFirstOnNextTurn",
+      "lines": [61, 76],
+      "steps": [
+        {"give": {"ref": "ugin"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "kira"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2: {this} deals 3 damage to", "options": [{"ref": "kira"}]},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "+2: {this} deals 3 damage to", "options": [{"ref": "kira"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kira"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ugin"}, {"expression": "CounterType.LOYALTY"}, 11]}
+      ],
+      "skip": "Requires the scripted card binding ugin"
+    },
+    {
+      "name": "testKiraGreatGlassSpinnerFirstSpellTurn",
+      "lines": [79, 93],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "kira"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "kira"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "kira"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testKiraGreatGlassSpinnerRightAbility",
+      "lines": [95, 114],
+      "steps": [
+        {"give": "Steadfast Guard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Angelic Benediction", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kira"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Steadfast Guard", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "chooseTarget": {"ref": "kira"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectTapped": {"ref": "kira"}, "equals": false}
+      ],
+      "skip": "Missing card definition: Angelic Benediction"
+    },
+    {
+      "name": "testKiraGreatGlassSpinnerRightAbilityOtherOrder",
+      "lines": [116, 135],
+      "steps": [
+        {"give": "Steadfast Guard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Angelic Benediction", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "kira"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Steadfast Guard", "defender": {"player": "Bob"}},
+        {"player": "Alice", "choose": "exalted"},
+        {"player": "Alice", "chooseTarget": {"ref": "kira"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectTapped": {"ref": "kira"}, "equals": false}
+      ],
+      "skip": "Missing card definition: Angelic Benediction"
+    },
+    {
+      "name": "counterFirstBlinkCounterNext",
+      "lines": [137, 157],
+      "steps": [
+        {"give": {"ref": "ugin"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Shock", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "kira"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+2: {this} deals 3 damage", "options": [{"ref": "kira"}]},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Cloudshift", "options": [{"ref": "kira"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Shock", "options": [{"ref": "kira"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kira"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ugin"}, {"expression": "CounterType.LOYALTY"}, 9]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shock", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cloudshift", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding ugin"
+    },
+    {
+      "name": "counterCorrectlyMultipleOnStack",
+      "lines": [159, 177],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Battlegrowth", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Dragonscale Boon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "kira"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Battlegrowth", "options": [{"ref": "kira"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dragonscale Boon", "options": [{"ref": "kira"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kira"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Battlegrowth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dragonscale Boon", "equals": 1},
+        {"expectStats": {"ref": "kira"}, "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Battlegrowth"
+    }
+  ],
+  "base": "public class KiraGreatGlassSpinnerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "kira",
+      "type": "String",
+      "value": "Kira, Great Glass-Spinner",
+      "declaration": "private static final String kira = \"Kira, Great Glass-Spinner\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "ugin",
+      "type": "String",
+      "value": "Ugin, the Spirit Dragon",
+      "declaration": "private static final String ugin = \"Ugin, the Spirit Dragon\";"
+    },
+    {"lines": [22, 22], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

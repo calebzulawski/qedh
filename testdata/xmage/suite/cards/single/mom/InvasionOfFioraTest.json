@@ -1,0 +1,135 @@
+{
+  "class": "org.mage.test.cards.single.mom.InvasionOfFioraTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mom/InvasionOfFioraTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSiege",
+      "lines": [32, 91],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"startingLife": "Alice", "amount": 20},
+        {"give": {"ref": "invasion"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bruiser"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "researcher"}, "to": "Bob", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": {"ref": "emrakul"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": {"ref": "caress"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "invasion"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "Battle on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "invasion"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "Emrakul destroyed", "arguments": [{"player": "Bob"}, {"ref": "emrakul"}, 0]},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "bruiser"}, "defender": {"ref": "invasion"}},
+        {"player": "Alice", "choose": true},
+        {
+          "turn": 1,
+          "at": "end step",
+          "check": "checkPermanentCount",
+          "label": "Marchesa on battlefield",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "marchesa"},
+            1
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "caress"}, "options": [{"ref": "bruiser"}]},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {
+          "turn": 2,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "Researcher gained one counter",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "researcher"},
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "researcher"}},
+        {"turn": 2, "at": "end step", "check": "checkLife", "label": "PlayerA life after turn 2", "arguments": [{"player": "Alice"}, 17]},
+        {"turn": 2, "at": "end step", "check": "checkHandCount", "label": "PlayerA hand after turn 2", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 3, "at": "first main", "check": "checkHandCount", "label": "PlayerA hand after turn 3 draw", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 3, "at": "first main", "check": "checkLife", "label": "PlayerA life after turn 3 draw", "arguments": [{"player": "Alice"}, 17]},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "marchesa"}},
+        {"player": "Alice", "chooseTarget": {"ref": "researcher"}},
+        {
+          "turn": 3,
+          "at": "end of combat",
+          "check": "checkPermanentCounters",
+          "label": "Researcher lost its counter",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "researcher"},
+            {"expression": "CounterType.P1P1"},
+            0
+          ]
+        },
+        {"call": "attackSkip", "arguments": [4, {"player": "Bob"}]},
+        {"turn": 5, "at": "first main", "check": "checkHandCount", "label": "PlayerA hand in turn 5 precombat main", "arguments": [{"player": "Alice"}, 3]},
+        {"turn": 5, "at": "first main", "check": "checkLife", "label": "PlayerA life in turn 5 precombat main", "arguments": [{"player": "Alice"}, 16]},
+        {"stopAt": {"turn": 5, "step": "declare attackers"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding invasion"
+    }
+  ],
+  "base": "public class InvasionOfFioraTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "invasion",
+      "type": "String",
+      "value": "Invasion of Fiora",
+      "declaration": "private static final String invasion = \"Invasion of Fiora\";"
+    },
+    {
+      "lines": [14, 14],
+      "name": "marchesa",
+      "type": "String",
+      "value": "Marchesa, Resolute Monarch",
+      "declaration": "private static final String marchesa = \"Marchesa, Resolute Monarch\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "bruiser",
+      "type": "String",
+      "value": "Bellowing Bruiser",
+      "declaration": "private static final String bruiser = \"Bellowing Bruiser\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "emrakul",
+      "type": "String",
+      "value": "Emrakul, the Promised End",
+      "declaration": "private static final String emrakul = \"Emrakul, the Promised End\";"
+    },
+    {
+      "lines": [29, 29],
+      "name": "researcher",
+      "type": "String",
+      "value": "Blood Researcher",
+      "declaration": "private static final String researcher = \"Blood Researcher\";"
+    },
+    {"lines": [30, 30], "name": "caress", "type": "String", "value": "Lich's Caress", "declaration": "private static final String caress = \"Lich's Caress\";"}
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

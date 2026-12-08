@@ -1,0 +1,95 @@
+{
+  "class": "org.mage.test.cards.single.m12.GrandAbolisherTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m12/GrandAbolisherTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MakeSureItWorksFromBattlefieldOnly",
+      "lines": [13, 53],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"let": "castAbility", "type": "String", "value": "Cast Consider"},
+        {"give": "Grand Abolisher", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Consider", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"let": "info", "type": "String", "value": "turn 1 (opponent, in library - no restriction)"},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": {"ref": "info"}, "arguments": [{"player": "Bob"}, "Grand Abolisher", 0]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "castAbility"},
+            true
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "info = \"turn 2 (own, in hand - no restriction)\""},
+        {"turn": 2, "at": "first main", "check": "checkHandCardCount", "label": {"ref": "info"}, "arguments": [{"player": "Bob"}, "Grand Abolisher", 1]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "castAbility"},
+            true
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "info = \"turn 3 (opponent, in hand - no restriction)\""},
+        {"turn": 3, "at": "first main", "check": "checkHandCardCount", "label": {"ref": "info"}, "arguments": [{"player": "Bob"}, "Grand Abolisher", 1]},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "castAbility"},
+            true
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "info = \"turn 4 (own, in battlefield - must have restriction)\""},
+        {"turn": 4, "at": "first main", "player": "Bob", "cast": "Grand Abolisher"},
+        {"turn": 4, "at": "first main", "waitForStack": true},
+        {"turn": 4, "at": "first main", "check": "checkPermanentCount", "label": {"ref": "info"}, "arguments": [{"player": "Bob"}, "Grand Abolisher", 1]},
+        {
+          "turn": 4,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "castAbility"},
+            false
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "info = \"turn 5 (opponent, in battlefield - no restriction)\""},
+        {"turn": 5, "at": "first main", "check": "checkPermanentCount", "label": {"ref": "info"}, "arguments": [{"player": "Bob"}, "Grand Abolisher", 1]},
+        {
+          "turn": 5,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": {"ref": "info"},
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "castAbility"},
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Grand Abolisher"
+    }
+  ],
+  "base": "public class GrandAbolisherTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

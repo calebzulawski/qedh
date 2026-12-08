@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.single.clb.NefariousImpTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/clb/NefariousImpTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TwoPermanentsLeave_OneTrigger",
+      "lines": [14, 33],
+      "steps": [
+        {"give": "Nefarious Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Echoing Truth", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echoing Truth", "target": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Grizzly Bears", "equals": 2}
+      ],
+      "skip": "Missing card definition: Nefarious Imp"
+    },
+    {
+      "name": "test_OpponentPermanentsLeave_NoTrigger",
+      "lines": [35, 52],
+      "steps": [
+        {"give": "Nefarious Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Echoing Truth", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echoing Truth", "target": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Grizzly Bears", "equals": 2}
+      ],
+      "skip": "Missing card definition: Nefarious Imp"
+    },
+    {
+      "name": "test_PermanentsLeaveToDifferentZones_OneTrigger",
+      "lines": [54, 81],
+      "steps": [
+        {"give": "Nefarious Imp", "to": "Alice", "in": "battlefield"},
+        {"give": "Dregscape Zombie", "to": "Alice", "in": "graveyard"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Barter in Blood", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Unearth"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barter in Blood"},
+        {"player": "Alice", "choose": "Dregscape Zombie^Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Dregscape Zombie", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Nefarious Imp"
+    }
+  ],
+  "base": "public class NefariousImpTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,110 @@
+{
+  "class": "org.mage.test.cards.control.DackFaydenTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/DackFaydenTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDackFaydenEmblem",
+      "lines": [11, 38],
+      "steps": [
+        {"give": "Dack Fayden", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield"},
+        {"give": "Gut Shot", "to": "Alice", "in": "hand"},
+        {
+          "control": "for",
+          "parts": [
+            "for(int i = 1; i < 8; i+= 2)",
+            {
+              "do": [
+                {
+                  "turn": {"ref": "i"},
+                  "at": "first main",
+                  "player": "Alice",
+                  "activate": "+1: Target player draws two cards, then discards two cards.",
+                  "options": [
+                    {"player": "Bob"}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 9,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "-6: You get an emblem with \"Whenever you cast a spell that targets one or more permanents, gain control of those permanents.\""
+        },
+        {"turn": 10, "at": "first main", "player": "Alice", "cast": "Gut Shot", "target": "Ornithopter"},
+        {"stopAt": {"turn": 10, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": ["Dack Fayden", {"expression": "CounterType.LOYALTY"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dack Fayden"
+    },
+    {
+      "name": "testDackFaydenEmblemAcrossZones",
+      "lines": [42, 72],
+      "steps": [
+        {"give": "Dack Fayden", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield"},
+        {"give": "Gut Shot", "to": "Alice", "in": "hand"},
+        {"give": "Unsummon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {
+          "control": "for",
+          "parts": [
+            "for(int i = 1; i < 8; i+= 2)",
+            {
+              "do": [
+                {
+                  "turn": {"ref": "i"},
+                  "at": "first main",
+                  "player": "Alice",
+                  "activate": "+1: Target player draws two cards, then discards two cards.",
+                  "options": [
+                    {"player": "Bob"}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "turn": 9,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "-6: You get an emblem with \"Whenever you cast a spell that targets one or more permanents, gain control of those permanents.\""
+        },
+        {"turn": 10, "at": "first main", "player": "Alice", "cast": "Gut Shot", "target": "Ornithopter"},
+        {
+          "turn": 10,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Unsummon",
+          "options": [
+            "Ornithopter",
+            "Gut Shot",
+            {"expression": "StackClause.WHILE_NOT_ON_STACK"}
+          ]
+        },
+        {"turn": 10, "at": "second main", "player": "Bob", "cast": "Ornithopter"},
+        {"stopAt": {"turn": 10, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": ["Dack Fayden", {"expression": "CounterType.LOYALTY"}, 1]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ornithopter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dack Fayden"
+    }
+  ],
+  "base": "public class DackFaydenTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

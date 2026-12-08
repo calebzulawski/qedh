@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.cards.abilities.enters.GreenbeltRampagerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/enters/GreenbeltRampagerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirstCast",
+      "lines": [15, 28],
+      "steps": [
+        {"give": "Greenbelt Rampager", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Greenbelt Rampager", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Greenbelt Rampager", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, 1]}
+      ],
+      "skip": "Missing card definition: Greenbelt Rampager"
+    },
+    {
+      "name": "testScondCast",
+      "lines": [30, 44],
+      "steps": [
+        {"give": "Greenbelt Rampager", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Greenbelt Rampager", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Greenbelt Rampager", "equals": 0},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, 2]}
+      ],
+      "skip": "Missing card definition: Greenbelt Rampager"
+    },
+    {
+      "name": "testThirdCast",
+      "lines": [46, 61],
+      "steps": [
+        {"give": "Greenbelt Rampager", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Greenbelt Rampager", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Greenbelt Rampager", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, 0]}
+      ],
+      "skip": "Missing card definition: Greenbelt Rampager"
+    },
+    {
+      "name": "testCastNotOwned",
+      "lines": [63, 90],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Gonti, Lord of Luxury", "to": "Alice", "in": "hand"},
+        {"give": "Greenbelt Rampager", "to": "Bob", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gonti, Lord of Luxury", "waitForResolution": true},
+        {"strictChoices": false},
+        {"player": "Alice", "choose": "Greenbelt Rampager"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Greenbelt Rampager"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.ENERGY"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Greenbelt Rampager", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Greenbelt Rampager", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Greenbelt Rampager", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gonti, Lord of Luxury"
+    }
+  ],
+  "base": "public class GreenbeltRampagerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

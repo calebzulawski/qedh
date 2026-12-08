@@ -1,0 +1,103 @@
+{
+  "class": "org.mage.test.cards.single.c17.CurseOfOpulenceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/c17/CurseOfOpulenceTest.java"
+  },
+  "tests": [
+    {
+      "name": "controllerAttacks",
+      "lines": [33, 50],
+      "steps": [
+        {"give": {"ref": "curseOfOpulence"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "baneHound"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseOfOpulence"}, "target": {"player": "Dana"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "baneHound"}, "defender": {"player": "Dana"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Dana", "equals": 19},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gold Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gold Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding curseOfOpulence"
+    },
+    {
+      "name": "opponentAttacks",
+      "lines": [55, 71],
+      "steps": [
+        {"give": {"ref": "curseOfOpulence"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "baneHound"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseOfOpulence"}, "target": {"player": "Alice"}},
+        {"turn": 4, "player": "Bob", "attackWith": {"ref": "baneHound"}, "defender": {"player": "Alice"}},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gold Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gold Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding curseOfOpulence"
+    },
+    {
+      "name": "rangeOfInfluence",
+      "lines": [80, 97],
+      "steps": [
+        {"give": {"ref": "curseOfOpulence"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "baneHound"}, "to": "Charlie", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseOfOpulence"}, "target": {"player": "Bob"}},
+        {"turn": 3, "player": "Charlie", "attackWith": {"ref": "baneHound"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gold Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gold Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding curseOfOpulence"
+    },
+    {
+      "name": "doesNotTriggerMoreThanOnce",
+      "lines": [102, 120],
+      "steps": [
+        {"give": {"ref": "curseOfOpulence"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "mountain"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "baneHound"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curseOfOpulence"}, "target": {"player": "Dana"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "baneHound"}, "defender": {"player": "Dana"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "baneHound"}, "defender": {"player": "Dana"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Dana", "equals": 18},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gold Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Gold Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gold Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding curseOfOpulence"
+    }
+  ],
+  "base": "public class CurseOfOpulenceTest extends CardTestMultiPlayerBase",
+  "context": [
+    {
+      "lines": [25, 25],
+      "name": "curseOfOpulence",
+      "type": "String",
+      "value": "Curse of Opulence",
+      "declaration": "private static final String curseOfOpulence = \"Curse of Opulence\";"
+    },
+    {"lines": [26, 26], "name": "mountain", "type": "String", "value": "Mountain", "declaration": "private static final String mountain = \"Mountain\";"},
+    {"lines": [28, 28], "name": "baneHound", "type": "String", "value": "Banehound", "declaration": "private static final String baneHound = \"Banehound\";"}
+  ],
+  "imports": [
+    "import org.mage.test.serverside.base.CardTestCommander4Players;",
+    "import org.mage.test.serverside.base.CardTestMultiPlayerBase;",
+    "import org.mage.test.serverside.base.CardTestMultiPlayerBaseWithRangeAll;"
+  ]
+}

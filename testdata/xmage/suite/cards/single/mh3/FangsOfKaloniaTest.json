@@ -1,0 +1,189 @@
+{
+  "class": "org.mage.test.cards.single.mh3.FangsOfKaloniaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/FangsOfKaloniaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Basic",
+      "lines": [22, 38],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "target": {"ref": "grizzly"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "First Fangs", "arguments": [{"player": "Alice"}, {"ref": "grizzly"}, 4, 4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "options": [{"ref": "grizzly"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 8, "toughness": 8}
+      ],
+      "skip": "Requires the scripted card binding fangs"
+    },
+    {
+      "name": "test_Overload",
+      "lines": [39, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "fangs + \" with overload\""}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 10, "toughness": 10}
+      ],
+      "skip": "Requires the scripted card binding fangs"
+    },
+    {
+      "name": "test_Vorinclex",
+      "lines": [56, 76],
+      "steps": [
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "7+2+2"}},
+        {"give": "Vorinclex, Monstrous Raider", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcbound"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Played arcbound", "arguments": [{"player": "Alice"}, {"ref": "arcbound"}, 2, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "target": {"ref": "grizzly"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "options": [{"ref": "arcbound"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Vorinclex, Monstrous Raider"
+    },
+    {
+      "name": "test_HardenedScales",
+      "lines": [77, 97],
+      "steps": [
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "7+2+2"}},
+        {"give": "Hardened Scales", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcbound"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Played arcbound", "arguments": [{"player": "Alice"}, {"ref": "arcbound"}, 5, 5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "target": {"ref": "grizzly"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "options": [{"ref": "arcbound"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 7, "toughness": 7},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 15, "toughness": 15}
+      ],
+      "skip": "Missing card definition: Hardened Scales"
+    },
+    {
+      "name": "test_DoubleReplacement1",
+      "lines": [98, 119],
+      "steps": [
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "7+2"}},
+        {"give": "Hardened Scales", "to": "Alice", "in": "battlefield"},
+        {"give": "Vorinclex, Monstrous Raider", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcbound"}},
+        {"player": "Alice", "choose": "Hardened Scales"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Played arcbound", "arguments": [{"player": "Alice"}, {"ref": "arcbound"}, 2, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "options": [{"ref": "arcbound"}]},
+        {"player": "Alice", "choose": "Hardened Scales"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Hardened Scales"
+    },
+    {
+      "name": "test_DoubleReplacement2",
+      "lines": [120, 141],
+      "steps": [
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "7+2"}},
+        {"give": "Hardened Scales", "to": "Alice", "in": "battlefield"},
+        {"give": "Vorinclex, Monstrous Raider", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcbound"}},
+        {"player": "Alice", "choose": "Vorinclex, Monstrous Raider"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Played arcbound", "arguments": [{"player": "Alice"}, {"ref": "arcbound"}, 3, 3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "fangs"}, "options": [{"ref": "arcbound"}]},
+        {"player": "Alice", "choose": "Vorinclex, Monstrous Raider"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Hardened Scales"
+    },
+    {
+      "name": "test_VorinclexOverload",
+      "lines": [143, 162],
+      "steps": [
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "7+6"}},
+        {"give": "Vorinclex, Monstrous Raider", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcbound"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Played arcbound", "arguments": [{"player": "Alice"}, {"ref": "arcbound"}, 2, 2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "fangs + \" with overload\""}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Vorinclex, Monstrous Raider"
+    },
+    {
+      "name": "test_HardenedScalesOverload",
+      "lines": [163, 182],
+      "steps": [
+        {"give": {"ref": "fangs"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "grizzly"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "arcbound"}, "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "7+6"}},
+        {"give": "Hardened Scales", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "arcbound"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "Played arcbound", "arguments": [{"player": "Alice"}, {"ref": "arcbound"}, 5, 5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "fangs + \" with overload\""}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectStats": {"ref": "grizzly"}, "controller": "Alice", "power": 7, "toughness": 7},
+        {"expectStats": {"ref": "arcbound"}, "controller": "Alice", "power": 15, "toughness": 15}
+      ],
+      "skip": "Missing card definition: Hardened Scales"
+    }
+  ],
+  "base": "public class FangsOfKaloniaTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "fangs",
+      "type": "String",
+      "value": "Fangs of Kalonia",
+      "declaration": "private static final String fangs = \"Fangs of Kalonia\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "grizzly",
+      "type": "String",
+      "value": "Grizzly Bears",
+      "declaration": "private static final String grizzly = \"Grizzly Bears\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "arcbound",
+      "type": "String",
+      "value": "Arcbound Lancer",
+      "declaration": "private static final String arcbound = \"Arcbound Lancer\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

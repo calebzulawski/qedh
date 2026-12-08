@@ -1,0 +1,36 @@
+{
+  "class": "org.mage.test.game.ends.PhageTheUntouchableTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/game/ends/PhageTheUntouchableTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestWithEndlessWhispers",
+      "lines": [17, 52],
+      "steps": [
+        {"give": "Endless Whispers", "to": "Alice", "in": "battlefield"},
+        {"give": "Hero's Downfall", "to": "Alice", "in": "hand"},
+        {"give": "Phage the Untouchable", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Phage the Untouchable", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hero's Downfall", "target": "Phage the Untouchable"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hero's Downfall", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phage the Untouchable", "equals": 1},
+        {"expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []}, "equals": true, "message": "Game has ended."},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"expect": {"expression": "currentGame.getTurnPhaseType() == TurnPhase.END"}, "equals": true, "message": "Game ist At end phase"}
+      ],
+      "skip": "Missing card definition: Endless Whispers"
+    }
+  ],
+  "base": "public class PhageTheUntouchableTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

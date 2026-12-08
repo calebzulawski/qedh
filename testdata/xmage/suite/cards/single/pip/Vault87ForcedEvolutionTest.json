@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.cards.single.pip.Vault87ForcedEvolutionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/pip/Vault87ForcedEvolutionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SimplePlay",
+      "lines": [24, 51],
+      "steps": [
+        {"give": {"ref": "vault"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vault"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPermanentCount",
+          "label": "after I: Memnite control by A",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            1
+          ]
+        },
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 5, "at": "upkeep", "check": "checkPermanentCount", "label": "before III: Memnite control by A", "arguments": [{"player": "Alice"}, "Memnite", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Memnite", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertSubtype", "arguments": ["Memnite", {"expression": "SubType.MUTANT"}]},
+        {"assert": "assertSubtype", "arguments": ["Memnite", {"expression": "SubType.CONSTRUCT"}]},
+        {"expectCount": "hand", "player": "Alice", "equals": 4}
+      ],
+      "skip": "Missing card definition: Tropical Island"
+    }
+  ],
+  "base": "public class Vault87ForcedEvolutionTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "vault",
+      "type": "String",
+      "value": "Vault 87: Forced Evolution",
+      "declaration": "private static final String vault = \"Vault 87: Forced Evolution\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

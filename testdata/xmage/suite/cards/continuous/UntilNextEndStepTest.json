@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.continuous.UntilNextEndStepTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/UntilNextEndStepTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSameTurnTrue",
+      "lines": [37, 40],
+      "steps": [
+        {"call": "doTest", "arguments": [1, "first main", 1, "second main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testSameTurnFalse",
+      "lines": [42, 45],
+      "steps": [
+        {"call": "doTest", "arguments": [1, "first main", 1, "end step", false]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testNextTurnTrue",
+      "lines": [47, 50],
+      "steps": [
+        {"call": "doTest", "arguments": [1, "end step", 2, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testNextTurnFalse",
+      "lines": [52, 55],
+      "steps": [
+        {"call": "doTest", "arguments": [1, "first main", 2, "first main", false]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTurnCycleTrue",
+      "lines": [57, 60],
+      "steps": [
+        {"call": "doTest", "arguments": [1, "end step", 3, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testTurnCycleFalse",
+      "lines": [62, 65],
+      "steps": [
+        {"call": "doTest", "arguments": [1, "end step", 3, "end step", false]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testOpponentTurnTrue",
+      "lines": [67, 70],
+      "steps": [
+        {"call": "doTest", "arguments": [2, "first main", 3, "first main", true]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    },
+    {
+      "name": "testOpponentTurnFalse",
+      "lines": [72, 75],
+      "steps": [
+        {"call": "doTest", "arguments": [2, "first main", 3, "end step", false]}
+      ],
+      "skip": "Requires upstream helper doTest"
+    }
+  ],
+  "base": "public class UntilNextEndStepTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "public void doTest(int startTurnNum, PhaseStep startPhaseStep, int endTurnNum, PhaseStep endPhaseStep, boolean stillActive)",
+      "lines": [18, 35],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "tester",
+            {"player": "Alice"},
+            {
+              "expression": "new SimpleActivatedAbility(new BoostSourceEffect(\n                        1, 1, Duration.UntilYourNextEndStep\n                ), new ManaCostsImpl<>(\"{0}\"))"
+            },
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {"turn": {"ref": "startTurnNum"}, "at": {"ref": "startPhaseStep"}, "player": "Alice", "activate": "{0}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": {"ref": "endTurnNum"}, "step": {"ref": "endPhaseStep"}}},
+        {"run": true},
+        {"let": "powerToughness", "type": "int", "value": {"expression": "stillActive ? 2 : 1"}},
+        {"expectStats": "tester", "controller": "Alice", "power": {"ref": "powerToughness"}, "toughness": {"ref": "powerToughness"}}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,307 @@
+{
+  "class": "org.mage.test.cards.single.bot.BlasterCombatDJTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bot/BlasterCombatDJTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_GrantedModular_EntersWithCounterAndMovesOnDeath",
+      "lines": [40, 80],
+      "steps": [
+        {"give": {"ref": "blaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "ornithopter"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "copter"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "memnite"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ornithopter"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "copter"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bears"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "memnite enters with one counter",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "memnite"},
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "vehicle enters with one counter",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "copter"},
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "non-artifact creature gets no counter",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"expression": "CounterType.P1P1"},
+            0
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "memnite has modular",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "memnite"},
+            {"expression": "ModularAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "bears has no modular",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"expression": "ModularAbility.class"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "blaster has no modular",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "blaster"},
+            {"expression": "ModularAbility.class"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "memnite"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "ornithopter"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "memnite"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ornithopter"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"expectStats": {"ref": "ornithopter"}, "controller": "Alice", "power": 2, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "blaster"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "blaster"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Requires the scripted card binding blaster"
+    },
+    {
+      "name": "test_ConvertsWhenCountersArePutOnIt",
+      "lines": [82, 103],
+      "steps": [
+        {"give": {"ref": "blaster"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "memnite"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "memnite"}]},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"ref": "blaster"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "blaster"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "booster"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "booster"}, {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding blaster"
+    },
+    {
+      "name": "test_CastFrontFace_NoCounters",
+      "lines": [105, 120],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "blaster"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "blaster"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "blaster"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "blaster"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": {"ref": "blaster"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding blaster"
+    },
+    {
+      "name": "test_MoreThanMeetsTheEye_EntersWithThreeCounters",
+      "lines": [122, 139],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "blaster"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "booster + \" using More than Meets the Eye\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "blaster"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "booster"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "booster"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Requires the scripted card binding blaster"
+    },
+    {
+      "name": "test_MoraleBooster_MoveCountersAndConvertWhenEmpty",
+      "lines": [141, 178],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ornithopter"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "blaster"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"expression": "booster + \" using More than Meets the Eye\""}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}, {T}: Move", "options": [{"ref": "memnite"}]},
+        {"player": "Alice", "choose": "X=2"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "memnite got two counters",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "memnite"},
+            {"expression": "CounterType.P1P1"},
+            2
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "memnite has haste",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "memnite"},
+            {"expression": "HasteAbility.class"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkAbility",
+          "label": "ornithopter has no haste",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "ornithopter"},
+            {"expression": "HasteAbility.class"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "one counter left",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "booster"},
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "not converted yet", "arguments": [{"player": "Alice"}, {"ref": "booster"}, 1]},
+        {
+          "turn": 3,
+          "at": "upkeep",
+          "check": "checkAbility",
+          "label": "haste ends at end of turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "memnite"},
+            {"expression": "HasteAbility.class"},
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{X}, {T}: Move", "options": [{"ref": "ornithopter"}]},
+        {"player": "Alice", "choose": "X=3"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "ornithopter"}, {"expression": "CounterType.P1P1"}, 1]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "ornithopter"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "memnite"}, {"expression": "CounterType.P1P1"}, 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "booster"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "blaster"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "blaster"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": {"ref": "blaster"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding memnite"
+    }
+  ],
+  "base": "public class BlasterCombatDJTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [31, 31],
+      "name": "blaster",
+      "type": "String",
+      "value": "Blaster, Combat DJ",
+      "declaration": "private static final String blaster = \"Blaster, Combat DJ\";"
+    },
+    {
+      "lines": [32, 32],
+      "name": "booster",
+      "type": "String",
+      "value": "Blaster, Morale Booster",
+      "declaration": "private static final String booster = \"Blaster, Morale Booster\";"
+    },
+    {"lines": [34, 34], "name": "memnite", "type": "String", "value": "Memnite", "declaration": "private static final String memnite = \"Memnite\";"},
+    {
+      "lines": [35, 35],
+      "name": "ornithopter",
+      "type": "String",
+      "value": "Ornithopter",
+      "declaration": "private static final String ornithopter = \"Ornithopter\";"
+    },
+    {
+      "lines": [36, 36],
+      "name": "copter",
+      "type": "String",
+      "value": "Smuggler's Copter",
+      "declaration": "private static final String copter = \"Smuggler's Copter\";"
+    },
+    {"lines": [37, 37], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [38, 38], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

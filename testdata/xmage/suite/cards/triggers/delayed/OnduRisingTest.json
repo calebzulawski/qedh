@@ -1,0 +1,84 @@
+{
+  "class": "org.mage.test.cards.triggers.delayed.OnduRisingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/delayed/OnduRisingTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLifelinkGained",
+      "lines": [23, 51],
+      "steps": [
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "onduRising"}, "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Ondu Rising with awaken"},
+        {"player": "Bob", "chooseTarget": "Mountain"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Mountain", "defender": {"player": "Alice"}},
+        {"player": "Bob", "choose": "Whenever "},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "onduRising"}, "equals": 1},
+        {"expectStats": "Mountain", "controller": "Bob", "power": 4, "toughness": 4},
+        {"expectLife": "Alice", "equals": 14},
+        {"expectLife": "Bob", "equals": 26}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    },
+    {
+      "name": "testNoFizzle",
+      "lines": [53, 85],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": {"ref": "onduRising"}, "to": "Bob", "in": "hand", "count": 1},
+        {"give": {"ref": "doomBlade"}, "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "activateManaAbility": {"ref": "addW"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Ondu Rising with awaken"},
+        {"player": "Bob", "chooseTarget": "Mountain"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Bob", "attackWith": "Mountain", "defender": {"player": "Alice"}},
+        {"player": "Bob", "choose": "Whenever "},
+        {"turn": 2, "at": "declare attackers", "player": "Alice", "cast": {"ref": "doomBlade"}, "target": "Mountain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "onduRising"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mountain", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "doomBlade"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 22}
+      ],
+      "skip": "Requires the scripted card binding lion"
+    }
+  ],
+  "base": "public class OnduRisingTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "onduRising",
+      "type": "String",
+      "value": "Ondu Rising",
+      "declaration": "private static final String onduRising = \"Ondu Rising\";"
+    },
+    {"lines": [19, 19], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [20, 20], "name": "doomBlade", "type": "String", "value": "Doom Blade", "declaration": "private static final String doomBlade = \"Doom Blade\";"},
+    {"lines": [21, 21], "name": "addW", "type": "String", "value": "{T}: Add {W}", "declaration": "private static final String addW = \"{T}: Add {W}\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

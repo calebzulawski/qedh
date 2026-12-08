@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.single.hob.BolgsCompanyTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/hob/BolgsCompanyTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ManaAbilityDoesNotUseTheStack",
+      "lines": [22, 39],
+      "steps": [
+        {"give": {"ref": "company"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}, Sacrifice another Goblin: Add {B}{R}."},
+        {"player": "Alice", "choose": {"ref": "piker"}},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no stack", "arguments": [{"player": "Alice"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "black", "arguments": [{"player": "Alice"}, "B", 1]},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "red", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "piker"}, "equals": 1},
+        {"expectTapped": {"ref": "company"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding company"
+    },
+    {
+      "name": "test_PaysWhileCastingASpell",
+      "lines": [41, 58],
+      "steps": [
+        {"give": {"ref": "company"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "piker"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Terminate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Terminate", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": {"ref": "piker"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "piker"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Terminate", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Terminate"
+    }
+  ],
+  "base": "public class BolgsCompanyTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "company",
+      "type": "String",
+      "value": "Bolg's Company",
+      "declaration": "private static final String company = \"Bolg's Company\";"
+    },
+    {"lines": [20, 20], "name": "piker", "type": "String", "value": "Goblin Piker", "declaration": "private static final String piker = \"Goblin Piker\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

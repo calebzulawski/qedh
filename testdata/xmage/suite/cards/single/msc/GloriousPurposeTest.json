@@ -1,0 +1,183 @@
+{
+  "class": "org.mage.test.cards.single.msc.GloriousPurposeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/GloriousPurposeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Connive_NonlandDiscarded",
+      "lines": [33, 52],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Echo Inspector", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echo Inspector"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Echo Inspector", {"expression": "CounterType.P1P1"}, {"expression": "1 + 1"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 1]}
+      ],
+      "skip": "Missing card definition: Echo Inspector"
+    },
+    {
+      "name": "test_Connive_LandDiscarded",
+      "lines": [54, 74],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Echo Inspector", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echo Inspector"},
+        {"player": "Alice", "choose": "Mountain"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Echo Inspector", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 1]}
+      ],
+      "skip": "Missing card definition: Echo Inspector"
+    },
+    {
+      "name": "test_Connive_OpponentsCreature_NoTrigger",
+      "lines": [76, 95],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Echo Inspector", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Echo Inspector"},
+        {"player": "Bob", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Echo Inspector", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 0]}
+      ],
+      "skip": "Missing card definition: Echo Inspector"
+    },
+    {
+      "name": "test_Connive_NoLongerCreature_NoTrigger",
+      "lines": [97, 124],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Echo Inspector", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Imprisoned in the Moon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Leyline of Anticipation", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echo Inspector"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Imprisoned in the Moon", "target": "Echo Inspector"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 0]}
+      ],
+      "skip": "Missing card definition: Echo Inspector"
+    },
+    {
+      "name": "test_Connive_CreatureLeftBattlefield_StillTriggers",
+      "lines": [126, 153],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Echo Inspector", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"give": "Unsummon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Echo Inspector"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Unsummon", "target": "Echo Inspector"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Echo Inspector", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 1]}
+      ],
+      "skip": "Missing card definition: Echo Inspector"
+    },
+    {
+      "name": "test_SixthPlanCounter_CastSpellsAndPutRestIntoHand",
+      "lines": [175, 205],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Hill Giant", "to": "Alice", "in": "library"},
+        {"give": "Island", "to": "Alice", "in": "library"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 6]},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "purpose"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding purpose"
+    },
+    {
+      "name": "test_SixthPlanCounter_CantSacrifice_NothingExiled",
+      "lines": [207, 228],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "purpose"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Disperse", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "purpose"}, {"expression": "CounterType.PLAN"}, 6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Disperse", "options": [{"ref": "purpose"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "purpose"}, "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Island", "equals": 4},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Disperse"
+    }
+  ],
+  "base": "public class GloriousPurposeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [31, 31],
+      "name": "purpose",
+      "type": "String",
+      "value": "Glorious Purpose",
+      "declaration": "private static final String purpose = \"Glorious Purpose\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

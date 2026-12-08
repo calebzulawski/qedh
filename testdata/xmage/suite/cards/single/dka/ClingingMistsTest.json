@@ -1,0 +1,68 @@
+{
+  "class": "org.mage.test.cards.single.dka.ClingingMistsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dka/ClingingMistsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCard",
+      "lines": [17, 31],
+      "steps": [
+        {"give": "White Knight", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Clinging Mists", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clinging Mists"},
+        {"turn": 1, "player": "Alice", "attackWith": "White Knight"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: White Knight"
+    },
+    {
+      "name": "testCardExile1",
+      "lines": [33, 49],
+      "steps": [
+        {"startingLife": "Alice", "amount": 5},
+        {"give": "Abbey Griffin", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Clinging Mists", "to": "Alice", "in": "hand"},
+        {"turn": 1, "player": "Alice", "attackWith": "Abbey Griffin"},
+        {"turn": 1, "at": "declare blockers", "player": "Alice", "cast": "Clinging Mists"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 5},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Abbey Griffin", "equals": true}
+      ],
+      "skip": "Missing card definition: Abbey Griffin"
+    },
+    {
+      "name": "testCardExile2",
+      "lines": [51, 78],
+      "steps": [
+        {"startingLife": "Alice", "amount": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Clinging Mists", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Abbey Griffin", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"turn": 2, "player": "Bob", "attackWith": "Abbey Griffin"},
+        {"turn": 2, "at": "declare blockers", "player": "Alice", "cast": "Clinging Mists"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"stopAt": {"turn": 6, "step": "draw"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 2},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectTapped": "Abbey Griffin", "equals": false},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Clinging Mists"
+    }
+  ],
+  "base": "public class ClingingMistsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

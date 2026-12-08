@@ -1,0 +1,136 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.EntwineTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/EntwineTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastWithoutEntwine",
+      "lines": [14, 37],
+      "steps": [
+        {"give": "Barbed Lightning", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barbed Lightning"},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]}
+      ],
+      "skip": "Missing card definition: Barbed Lightning"
+    },
+    {
+      "name": "test_CastEntwine_Normal",
+      "lines": [39, 62],
+      "steps": [
+        {"give": "Barbed Lightning", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 2"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barbed Lightning"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "3 + 2"}]}
+      ],
+      "skip": "Missing card definition: Barbed Lightning"
+    },
+    {
+      "name": "test_CastEntwine_CostReduction",
+      "lines": [64, 89],
+      "steps": [
+        {"call": "addCustomEffect_SpellCostModification", "arguments": [{"player": "Alice"}, {"expression": "-4"}]},
+        {"give": "Barbed Lightning", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barbed Lightning"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]}
+      ],
+      "skip": "Missing card definition: Barbed Lightning"
+    },
+    {
+      "name": "test_CastEntwine_CostIncreasing",
+      "lines": [91, 116],
+      "steps": [
+        {"call": "addCustomEffect_SpellCostModification", "arguments": [{"player": "Alice"}, 5]},
+        {"give": "Barbed Lightning", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 2 + 5"}},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barbed Lightning"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, {"expression": "3 + 2 + 5"}]}
+      ],
+      "skip": "Missing card definition: Barbed Lightning"
+    },
+    {
+      "name": "test_CastEntwine_FreeFromHand",
+      "lines": [118, 145],
+      "steps": [
+        {"give": "Omniscience", "to": "Alice", "in": "battlefield"},
+        {"give": "Barbed Lightning", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Barbed Lightning"},
+        {"player": "Alice", "choose": "Cast without paying its mana cost (source: Omniscience"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]}
+      ],
+      "skip": "Missing card definition: Omniscience"
+    },
+    {
+      "name": "test_ToothAndNail",
+      "lines": [147, 171],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Tooth and Nail", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tooth and Nail"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion^Pillarfield Ox"},
+        {"player": "Alice", "choose": "Silvercoat Lion^Pillarfield Ox"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pillarfield Ox", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tooth and Nail"
+    }
+  ],
+  "base": "public class EntwineTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

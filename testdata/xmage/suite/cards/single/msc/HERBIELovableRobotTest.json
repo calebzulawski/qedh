@@ -1,0 +1,105 @@
+{
+  "class": "org.mage.test.cards.single.msc.HERBIELovableRobotTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/HERBIELovableRobotTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoncreatureSpell_Surveil",
+      "lines": [23, 48],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "herbie"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "beginning of combat", "check": "checkStackSize", "label": "on trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding herbie"
+    },
+    {
+      "name": "test_CreatureSpell_NoTrigger",
+      "lines": [50, 71],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "herbie"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Memnite", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Memnite"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding herbie"
+    },
+    {
+      "name": "test_OpponentNoncreatureSpell_NoTrigger",
+      "lines": [73, 95],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "herbie"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "beginning of combat", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Alice"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding herbie"
+    },
+    {
+      "name": "test_OpponentTurn_NoTrigger",
+      "lines": [97, 119],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": {"ref": "herbie"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "beginning of combat", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Bob"}, 0]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "library", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding herbie"
+    }
+  ],
+  "base": "public class HERBIELovableRobotTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "herbie",
+      "type": "String",
+      "value": "H.E.R.B.I.E., Lovable Robot",
+      "declaration": "private static final String herbie = \"H.E.R.B.I.E., Lovable Robot\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

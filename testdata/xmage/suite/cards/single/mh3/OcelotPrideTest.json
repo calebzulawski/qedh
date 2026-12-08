@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.mh3.OcelotPrideTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh3/OcelotPrideTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_No_Trigger",
+      "lines": [22, 32],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ocelot"}, "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding ocelot"
+    },
+    {
+      "name": "test_Trigger_NoCitysBlessing",
+      "lines": [34, 63],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ocelot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Hard Evidence", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hard Evidence"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ocelot"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "1: before trigger, 1 Crab", "arguments": [{"player": "Alice"}, "Crab Token", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "1: before trigger, 0 Cat", "arguments": [{"player": "Alice"}, "Cat Token", 0]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "1: before trigger, 1 Clue", "arguments": [{"player": "Alice"}, "Clue Token", 1]},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "ocelot"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "3: before trigger, 1 Crab", "arguments": [{"player": "Alice"}, "Crab Token", 1]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "3: before trigger, 1 Cat", "arguments": [{"player": "Alice"}, "Cat Token", 1]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "3: before trigger, 1 Clue", "arguments": [{"player": "Alice"}, "Clue Token", 1]},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": {"expression": "4 + 1 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Crab Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cat Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Hard Evidence"
+    },
+    {
+      "name": "test_Trigger_CitysBlessing",
+      "lines": [65, 94],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "ocelot"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Hard Evidence", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hard Evidence"},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "ocelot"}, "defender": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "1: before trigger, 1 Crab", "arguments": [{"player": "Alice"}, "Crab Token", 1]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "1: before trigger, 0 Cat", "arguments": [{"player": "Alice"}, "Cat Token", 0]},
+        {"turn": 1, "at": "second main", "check": "checkPermanentCount", "label": "1: before trigger, 1 Clue", "arguments": [{"player": "Alice"}, "Clue Token", 1]},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "ocelot"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "3: before trigger, 2 Crab", "arguments": [{"player": "Alice"}, "Crab Token", 2]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "3: before trigger, 2 Cat", "arguments": [{"player": "Alice"}, "Cat Token", 2]},
+        {"turn": 3, "at": "second main", "check": "checkPermanentCount", "label": "3: before trigger, 2 Clue", "arguments": [{"player": "Alice"}, "Clue Token", 2]},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": {"expression": "(6 + 1) + 2 + 4 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Crab Token", "equals": {"expression": "1 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Cat Token", "equals": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Clue Token", "equals": {"expression": "1 + 1"}}
+      ],
+      "skip": "Missing card definition: Hard Evidence"
+    }
+  ],
+  "base": "public class OcelotPrideTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [20, 20], "name": "ocelot", "type": "String", "value": "Ocelot Pride", "declaration": "private static final String ocelot = \"Ocelot Pride\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

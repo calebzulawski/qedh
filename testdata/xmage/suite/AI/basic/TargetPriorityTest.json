@@ -1,0 +1,281 @@
+{
+  "class": "org.mage.test.AI.basic.TargetPriorityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/TargetPriorityTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Target_PriorityDamageToGoodOpponent",
+      "lines": [25, 43],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Ashcoat Bear"
+    },
+    {
+      "name": "test_Target_PriorityDamageToBadLowestCreature",
+      "lines": [45, 67],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ivory Mask", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": {"expression": "3 - 1"}}
+      ],
+      "skip": "Missing card definition: Ivory Mask"
+    },
+    {
+      "name": "test_Target_PriorityDamageToBiggestCreature",
+      "lines": [69, 99],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ivory Mask", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ivory Mask", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Golden Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"call": "showBattlefield", "arguments": ["as", 1, "first main", {"player": "Bob"}]},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ashcoat Bear", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Golden Bear", "equals": {"expression": "3 - 1"}}
+      ],
+      "skip": "Missing card definition: Ivory Mask"
+    },
+    {
+      "name": "test_target_PriorityKillByExtraPoints",
+      "lines": [101, 123],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Battering Sliver", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ashcoat Bear", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battering Sliver", "equals": 3}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_target_KillCreatureNotDamage",
+      "lines": [125, 153],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Burning Sun's Avatar", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1, "tapped": true},
+        {"give": "Ancient Brontodon", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Bob"}, "Balduvian Bears", {"expression": "CounterType.P1P1"}, 2]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "counters",
+          "arguments": [
+            {"player": "Bob"},
+            "Balduvian Bears",
+            {"expression": "CounterType.P1P1"},
+            2
+          ]
+        },
+        {"strictChoices": false},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Burning Sun's Avatar", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ancient Brontodon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Arbor Elf", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Arbor Elf", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "test_TargetAmount_PriorityKillByBigPT",
+      "lines": [184, 205],
+      "steps": [
+        {"give": "Flames of the Firebrand", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Golden Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Battering Sliver", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flames of the Firebrand"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ashcoat Bear", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Golden Bear", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battering Sliver", "equals": 3}
+      ],
+      "skip": "Missing card definition: Flames of the Firebrand"
+    },
+    {
+      "name": "test_TargetAmount_PriorityByKillByLowPT",
+      "lines": [207, 228],
+      "steps": [
+        {"give": "Flames of the Firebrand", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Battering Sliver", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flames of the Firebrand"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battering Sliver", "equals": 3}
+      ],
+      "skip": "Missing card definition: Flames of the Firebrand"
+    },
+    {
+      "name": "test_TargetAmount_PriorityKillByExtraPoints",
+      "lines": [230, 251],
+      "steps": [
+        {"give": "Flames of the Firebrand", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Battering Sliver", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flames of the Firebrand"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ashcoat Bear", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battering Sliver", "equals": 3}
+      ],
+      "skip": "Missing card definition: Flames of the Firebrand"
+    },
+    {
+      "name": "test_TargetAmount_NormalCase",
+      "lines": [253, 276],
+      "steps": [
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new DamageMultiEffect(), new ManaCostsImpl<>(\"{R}\"))"}
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetCreaturePermanentAmount(3, 0, 3)"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["damage 3", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Golden Bear", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Battering Sliver", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: "},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ashcoat Bear", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Golden Bear", "equals": {"expression": "3 - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battering Sliver", "equals": 3}
+      ],
+      "skip": "Missing card definition: Ashcoat Bear"
+    },
+    {
+      "name": "test_TargetAmount_BadCase",
+      "lines": [278, 306],
+      "steps": [
+        {"let": "spell", "type": "SpellAbility", "value": {"expression": "new SpellAbility(new ManaCostsImpl<>(\"{R}\"), \"damage 3\", Zone.HAND)"}},
+        {"let": "ability", "type": "Ability", "value": {"expression": "new EntersBattlefieldTriggeredAbility(new DamageMultiEffect())"}},
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetCreaturePermanentAmount(3, 0, 3)"}]},
+        {"call": "addCustomCardWithSpell", "arguments": [{"player": "Alice"}, {"ref": "spell"}, {"ref": "ability"}, {"expression": "CardType.ENCHANTMENT"}]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Ashcoat Bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Golden Bear", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Battering Sliver", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "damage 3"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ashcoat Bear", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Golden Bear", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Battering Sliver", "equals": 3}
+      ],
+      "skip": "Missing card definition: Ashcoat Bear"
+    },
+    {
+      "name": "test_TargetAmount_Performance",
+      "lines": [308, 334],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"let": "cardsMultiplier", "type": "int", "value": 3},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {"expression": "new SimpleActivatedAbility(Zone.ALL, new DamageMultiEffect(), new ManaCostsImpl<>(\"{R}\"))"}
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetCreaturePermanentAmount(3, 0, 3)"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["damage 3", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": {"expression": "1 * cardsMultiplier"}},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": {"expression": "1 * cardsMultiplier"}},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "battlefield", "count": {"expression": "1 * cardsMultiplier"}},
+        {"give": "Golden Bear", "to": "Bob", "in": "battlefield", "count": {"expression": "1 * cardsMultiplier"}},
+        {"give": "Battering Sliver", "to": "Bob", "in": "battlefield", "count": {"expression": "1 * cardsMultiplier"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: "},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": {"expression": "1 * cardsMultiplier"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Balduvian Bears", "equals": {"expression": "1 * cardsMultiplier"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ashcoat Bear", "equals": {"expression": "1 * cardsMultiplier"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Golden Bear", "equals": {"expression": "1 * cardsMultiplier - 1"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battering Sliver", "equals": {"expression": "1 * cardsMultiplier"}}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class TargetPriorityTest extends CardTestPlayerBaseAI",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseAI;"]
+}

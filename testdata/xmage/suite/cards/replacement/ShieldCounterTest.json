@@ -1,0 +1,76 @@
+{
+  "class": "org.mage.test.cards.replacement.ShieldCounterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/ShieldCounterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoncombatDamage",
+      "lines": [15, 30],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Disciplined Duelist", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt"},
+        {"player": "Alice", "chooseTarget": "Disciplined Duelist"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Disciplined Duelist", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Disciplined Duelist", {"expression": "CounterType.SHIELD"}, 0]}
+      ]
+    },
+    {
+      "name": "testCombatDamage",
+      "lines": [32, 47],
+      "steps": [
+        {"give": "Disciplined Duelist", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "player": "Alice", "attackWith": "Disciplined Duelist"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Disciplined Duelist", "with": "Hill Giant"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Disciplined Duelist", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Disciplined Duelist", {"expression": "CounterType.SHIELD"}, 0]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1}
+      ]
+    },
+    {
+      "name": "testDestroyEffect",
+      "lines": [49, 64],
+      "steps": [
+        {"give": "Disciplined Duelist", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Murder", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murder"},
+        {"player": "Alice", "chooseTarget": "Disciplined Duelist"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Disciplined Duelist", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Disciplined Duelist", {"expression": "CounterType.SHIELD"}, 0]}
+      ]
+    },
+    {
+      "name": "testDamagePrevention",
+      "lines": [68, 82],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Disciplined Duelist", "to": "Alice", "in": "battlefield"},
+        {"give": "Call In a Professional", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Call In a Professional"},
+        {"player": "Alice", "chooseTarget": "Disciplined Duelist"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disciplined Duelist", "equals": 1}
+      ],
+      "skip": "Missing card definition: Call In a Professional"
+    }
+  ],
+  "base": "public class ShieldCounterTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

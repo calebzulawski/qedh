@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.replacement.redirect.PalisadeGiantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/redirect/PalisadeGiantTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRedirectDamage",
+      "lines": [22, 52],
+      "steps": [
+        {"give": "Palisade Giant", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Palisade Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"let": "damage", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents(playerA.getId()))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(\"Palisade Giant\"))",
+                    {"do": [{"upstream": "assignment_expression", "source": "damage += permanent.getDamage()"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": ["Only 3 damage in sum should be dealt to the Palisade Giants", 3, {"ref": "damage"}]}
+      ],
+      "skip": "Missing card definition: Palisade Giant"
+    }
+  ],
+  "base": "public class PalisadeGiantTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

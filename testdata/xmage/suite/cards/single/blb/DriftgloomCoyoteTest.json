@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.blb.DriftgloomCoyoteTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/blb/DriftgloomCoyoteTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExiledCreatureHadPowerTwo",
+      "lines": [37, 43],
+      "steps": [
+        {"call": "castCoyoteOn", "arguments": ["Grizzly Bears"]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "coyote"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": {"ref": "coyote"}, "controller": "Alice", "power": 4, "toughness": 5}
+      ],
+      "skip": "Requires upstream helper castCoyoteOn"
+    },
+    {
+      "name": "test_ExiledCreatureHadPowerThree",
+      "lines": [45, 51],
+      "steps": [
+        {"call": "castCoyoteOn", "arguments": ["Hill Giant"]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "coyote"}, {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": {"ref": "coyote"}, "controller": "Alice", "power": 3, "toughness": 4}
+      ],
+      "skip": "Requires upstream helper castCoyoteOn"
+    }
+  ],
+  "base": "public class DriftgloomCoyoteTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "coyote",
+      "type": "String",
+      "value": "Driftgloom Coyote",
+      "declaration": "private static final String coyote = \"Driftgloom Coyote\";"
+    },
+    {
+      "helper": "private void castCoyoteOn(String target)",
+      "lines": [22, 35],
+      "steps": [
+        {"give": {"ref": "coyote"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "target"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "coyote"}},
+        {"player": "Alice", "chooseTarget": {"ref": "target"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "target"}, "equals": 1}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

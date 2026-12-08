@@ -1,0 +1,57 @@
+{
+  "class": "org.mage.test.cards.single.msc.ThorAsgardsAvengerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/ThorAsgardsAvengerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OtherSourceDealsOneMore_ThorItselfDoesNot",
+      "lines": [22, 38],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "thor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "thor"}, "defender": {"player": "Bob"}},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding thor"
+    },
+    {
+      "name": "test_OpponentPermanentGetsOneMore_OwnDoesNot",
+      "lines": [40, 60],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "thor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"give": "Shock", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Centaur Courser"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Shock", "target": "Hill Giant"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Centaur Courser", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding thor"
+    }
+  ],
+  "base": "public class ThorAsgardsAvengerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "thor",
+      "type": "String",
+      "value": "Thor, Asgard's Avenger",
+      "declaration": "private static final String thor = \"Thor, Asgard's Avenger\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

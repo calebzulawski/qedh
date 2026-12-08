@@ -1,0 +1,202 @@
+{
+  "class": "org.mage.test.cards.mana.WaterbendTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/WaterbendTest.java"
+  },
+  "tests": [
+    {
+      "name": "testJustMana",
+      "lines": [16, 31],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "waterbender"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "waterbend"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "waterbender"}, "controller": "Alice", "power": 5, "toughness": 2},
+        {"expectTapped": {"ref": "waterbender"}, "equals": false},
+        {"expectTapped": "Island", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding waterbender"
+    },
+    {
+      "name": "testNoMana",
+      "lines": [35, 51],
+      "steps": [
+        {"give": {"ref": "relic"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "waterbender"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "waterbend"},
+        {"player": "Alice", "choose": {"ref": "waterbender"}},
+        {"player": "Alice", "choose": {"ref": "relic"}, "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "waterbender"}, "controller": "Alice", "power": 5, "toughness": 2},
+        {"expectTapped": {"ref": "waterbender"}, "equals": true},
+        {"expectTapped": {"ref": "relic"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding relic"
+    },
+    {
+      "name": "testManaAndCreature",
+      "lines": [53, 67],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "waterbender"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "waterbend"},
+        {"player": "Alice", "choose": {"ref": "waterbender"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "waterbender"}, "controller": "Alice", "power": 5, "toughness": 2},
+        {"expectTapped": {"ref": "waterbender"}, "equals": true},
+        {"expectTapped": "Island", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding waterbender"
+    },
+    {
+      "name": "testX",
+      "lines": [71, 90],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "relic"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "katara"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "waterbend"},
+        {"player": "Alice", "choose": "X=4"},
+        {"player": "Alice", "choose": {"ref": "relic"}, "times": 2},
+        {"player": "Alice", "choose": {"ref": "katara"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "katara"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectTapped": {"ref": "relic"}, "equals": true},
+        {"expectTapped": {"ref": "katara"}, "equals": true},
+        {"expectTapped": "Island", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding relic"
+    },
+    {
+      "name": "testSpellCost",
+      "lines": [94, 111],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "relic"}, "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "spirit"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "spirit"}},
+        {"player": "Alice", "choose": {"ref": "relic"}, "times": 3},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Island", "equals": true},
+        {"expectTapped": {"ref": "relic"}, "equals": true},
+        {"expectTapped": {"ref": "spirit"}, "equals": false}
+      ],
+      "skip": "Requires the scripted card binding relic"
+    },
+    {
+      "name": "testCostReduction",
+      "lines": [113, 135],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Arcane Melee", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Spirit Water Revival", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spirit Water Revival"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Balduvian Bears"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 14}
+      ],
+      "skip": "Missing card definition: Spirit Water Revival"
+    },
+    {
+      "name": "test_WaterbendX_CastWithOmniscience_StillAnnouncesAndPaysWaterbendX",
+      "lines": [137, 159],
+      "steps": [
+        {"give": "Omniscience", "to": "Alice", "in": "battlefield"},
+        {"give": "Waterbender's Restoration", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Waterbender's Restoration"},
+        {"player": "Alice", "choose": "Cast without paying its mana cost"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears", "times": 2},
+        {"player": "Alice", "choose": "Grizzly Bears", "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Waterbender's Restoration", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Omniscience"
+    },
+    {
+      "name": "test_WaterbendX_CastWithMiracle_StillPaysWaterbendX",
+      "lines": [161, 193],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Lorehold, the Historian", "to": "Alice", "in": "battlefield"},
+        {"give": "Think Twice", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Waterbender's Restoration", "to": "Alice", "in": "library"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Think Twice"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears", "times": 2},
+        {"player": "Alice", "choose": "Grizzly Bears", "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Waterbender's Restoration", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 2]}
+      ],
+      "skip": "Missing card definition: Lorehold, the Historian"
+    }
+  ],
+  "base": "public class WaterbendTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "waterbender",
+      "type": "String",
+      "value": "Flexible Waterbender",
+      "declaration": "private static final String waterbender = \"Flexible Waterbender\";"
+    },
+    {
+      "lines": [33, 33],
+      "name": "relic",
+      "type": "String",
+      "value": "Darksteel Relic",
+      "declaration": "private static final String relic = \"Darksteel Relic\";"
+    },
+    {
+      "lines": [69, 69],
+      "name": "katara",
+      "type": "String",
+      "value": "Katara, Water Tribe's Hope",
+      "declaration": "private static final String katara = \"Katara, Water Tribe's Hope\";"
+    },
+    {
+      "lines": [92, 92],
+      "name": "spirit",
+      "type": "String",
+      "value": "Benevolent River Spirit",
+      "declaration": "private static final String spirit = \"Benevolent River Spirit\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

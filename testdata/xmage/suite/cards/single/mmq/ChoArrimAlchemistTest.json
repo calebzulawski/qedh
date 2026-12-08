@@ -1,0 +1,84 @@
+{
+  "class": "org.mage.test.cards.single.mmq.ChoArrimAlchemistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mmq/ChoArrimAlchemistTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DamageOnCreature_NoPrevent",
+      "lines": [21, 42],
+      "steps": [
+        {"give": {"ref": "alchemist"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{1}{W}{W}"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Goblin Piker", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 2]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Caelorna, Coral Tyrant"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent",
+      "lines": [44, 63],
+      "steps": [
+        {"give": {"ref": "alchemist"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{1}{W}{W}"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding alchemist"
+    },
+    {
+      "name": "test_DoubleStrike_Prevent_ThenConsumedAndNoPrevent",
+      "lines": [65, 85],
+      "steps": [
+        {"give": {"ref": "alchemist"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Blade Historian", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{1}{W}{W}"},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"player": "Alice", "choose": "Blade Historian"},
+        {"turn": 2, "player": "Bob", "attackWith": "Blade Historian", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectTapped": "Blade Historian", "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Blade Historian"
+    }
+  ],
+  "base": "public class ChoArrimAlchemistTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "alchemist",
+      "type": "String",
+      "value": "Cho-Arrim Alchemist",
+      "declaration": "private static final String alchemist = \"Cho-Arrim Alchemist\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

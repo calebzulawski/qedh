@@ -1,0 +1,94 @@
+{
+  "class": "org.mage.test.cards.copy.CryptoplasmTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/CryptoplasmTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTransform",
+      "lines": [17, 28],
+      "steps": [
+        {"give": "Cryptoplasm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Craw Wurm", "equals": 2}
+      ],
+      "skip": "Missing card definition: Cryptoplasm"
+    },
+    {
+      "name": "testFollowedFootsteps",
+      "lines": [42, 73],
+      "steps": [
+        {"give": "Sigiled Paladin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Followed Footsteps", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Cryptoplasm", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": "Sigiled Paladin"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Followed Footsteps"},
+        {"player": "Bob", "chooseTarget": "Sigiled Paladin[only copy]"},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Followed Footsteps", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Cryptoplasm", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Sigiled Paladin", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sigiled Paladin", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sigiled Paladin"
+    },
+    {
+      "name": "testDamageLifelink",
+      "lines": [104, 132],
+      "steps": [
+        {"startingLife": "Alice", "amount": 21},
+        {"startingLife": "Bob", "amount": 8},
+        {"give": "Divinity of Pride", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Cryptoplasm", "to": "Bob", "in": "battlefield", "count": 2},
+        {"player": "Bob", "chooseTarget": "Divinity of Pride"},
+        {"player": "Bob", "chooseTarget": "Divinity of Pride"},
+        {"turn": 3, "player": "Alice", "attackWith": "Divinity of Pride"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Divinity of Pride", "with": "Divinity of Pride:0"},
+        {"turn": 3, "player": "Bob", "attemptToBlock": "Divinity of Pride", "with": "Divinity of Pride:1"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Cryptoplasm", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Divinity of Pride", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Divinity of Pride", "equals": 1},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectLife": "Alice", "equals": 25}
+      ],
+      "skip": "Missing card definition: Divinity of Pride"
+    },
+    {
+      "name": "testTransformMultipleTime",
+      "lines": [134, 160],
+      "steps": [
+        {"give": "Cryptoplasm", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Craw Wurm", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": "Craw Wurm"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Craw Wurm", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cryptoplasm"
+    }
+  ],
+  "base": "public class CryptoplasmTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

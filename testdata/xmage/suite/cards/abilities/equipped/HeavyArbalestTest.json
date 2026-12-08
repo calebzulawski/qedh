@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.abilities.equipped.HeavyArbalestTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/equipped/HeavyArbalestTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNotUntapping",
+      "lines": [19, 39],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Heavy Arbalest", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {4}", "options": ["Elite Vanguard"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 2 damage", "options": [{"player": "Bob"}]},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18},
+        {"let": "eliteVanguard", "type": "Permanent", "value": {"permanent": "Elite Vanguard", "controlledBy": "Alice"}},
+        {"expect": {"expression": "!eliteVanguard.getAttachments().isEmpty()"}, "equals": true},
+        {"expectTapped": {"ref": "eliteVanguard"}, "equals": true}
+      ],
+      "skip": "Missing card definition: Heavy Arbalest"
+    },
+    {
+      "name": "testUntapsLater",
+      "lines": [44, 66],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Heavy Arbalest", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {4}", "options": ["Elite Vanguard"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 2 damage", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {4}", "options": ["Llanowar Elves"]},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 18},
+        {"let": "eliteVanguard", "type": "Permanent", "value": {"permanent": "Elite Vanguard", "controlledBy": "Alice"}},
+        {"expect": {"read": "isEmpty", "on": {"read": "getAttachments", "on": {"ref": "eliteVanguard"}, "args": []}, "args": []}, "equals": true},
+        {"expectTapped": {"ref": "eliteVanguard"}, "equals": false}
+      ],
+      "skip": "Missing card definition: Heavy Arbalest"
+    }
+  ],
+  "base": "public class HeavyArbalestTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

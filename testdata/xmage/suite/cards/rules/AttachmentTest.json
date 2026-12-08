@@ -1,0 +1,310 @@
+{
+  "class": "org.mage.test.cards.rules.AttachmentTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/AttachmentTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAttachNonAttachable",
+      "lines": [22, 42],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lion Sash", "to": "Alice", "in": "battlefield"},
+        {"give": "Vedalken Orrery", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Darksteel Mutation", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Lion Sash"]},
+        {"player": "Alice", "chooseTarget": {"ref": "codsworth"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Darksteel Mutation", "target": "Lion Sash"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Lion Sash", {"ref": "codsworth"}, false]},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Darksteel Mutation", "equals": 0},
+        {"assert": "assertType", "arguments": ["Lion Sash", {"expression": "CardType.CREATURE"}, true]}
+      ],
+      "skip": "Missing card definition: Lion Sash"
+    },
+    {
+      "name": "testProtectionPreventsAttachment",
+      "lines": [47, 71],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Candlestick", "to": "Alice", "in": "battlefield"},
+        {"give": "Agoraphobia", "to": "Alice", "in": "hand"},
+        {"give": "Bloated Toad", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "codsworth"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Agoraphobia", "options": [{"ref": "codsworth"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Candlestick"]},
+        {"player": "Alice", "chooseTarget": "Bloated Toad"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Agoraphobia"]},
+        {"player": "Alice", "chooseTarget": "Bloated Toad"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Candlestick", {"ref": "codsworth"}, true]},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Agoraphobia", {"ref": "codsworth"}, true]}
+      ],
+      "skip": "Missing card definition: Candlestick"
+    },
+    {
+      "name": "testProtectionShedsAttachments",
+      "lines": [76, 98],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Keeper of Kookus", "to": "Alice", "in": "battlefield"},
+        {"give": "Jackhammer", "to": "Alice", "in": "battlefield"},
+        {"give": "Agility", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Keeper of Kookus"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Agility", "target": "Keeper of Kookus"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}:"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Agility", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jackhammer", "equals": 1},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Jackhammer", "Keeper of Kookus", false]}
+      ],
+      "skip": "Missing card definition: Keeper of Kookus"
+    },
+    {
+      "name": "testDeniedMoveIllegalAuraTarget",
+      "lines": [104, 122],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Wild Growth", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wild Growth", "target": "Forest"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Wild Growth"]},
+        {"player": "Alice", "chooseTarget": {"ref": "codsworth"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Wild Growth", "equals": 0},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Wild Growth", "Forest", true]}
+      ],
+      "skip": "Missing card definition: Wild Growth"
+    },
+    {
+      "name": "testDeniedMoveIllegalEquipmentTarget",
+      "lines": [128, 150],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Bonesplitter", "to": "Alice", "in": "battlefield"},
+        {"give": "Bonebreaker Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Vedalken Orrery", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "One with the Stars", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": [{"ref": "codsworth"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Bonesplitter"]},
+        {"player": "Alice", "chooseTarget": "Bonebreaker Giant"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "One with the Stars", "target": "Bonebreaker Giant"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Bonesplitter", {"ref": "codsworth"}, true]},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Bonesplitter"
+    },
+    {
+      "name": "testDeniedMoveIllegalAuraTargetNotCardType",
+      "lines": [156, 176],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Captured by the Consulate", "to": "Alice", "in": "hand"},
+        {"give": "Pia Nalaar", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}.", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Captured by the Consulate", "target": "Pia Nalaar"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Captured by the Consulate"]},
+        {"player": "Alice", "chooseTarget": {"ref": "codsworth"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 0},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Bob"}, "Captured by the Consulate", "Pia Nalaar", true]}
+      ],
+      "skip": "Missing card definition: Captured by the Consulate"
+    },
+    {
+      "name": "testDeniedMoveIllegalPlayerAuraTarget",
+      "lines": [181, 200],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Psychic Possession", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}.", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Psychic Possession", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Psychic Possession"]},
+        {"player": "Alice", "chooseTarget": {"ref": "codsworth"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Psychic Possession", "equals": 0},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Psychic Possession", {"ref": "codsworth"}, false]}
+      ],
+      "skip": "Missing card definition: Psychic Possession"
+    },
+    {
+      "name": "testDeniedMoveIllegalCardAuraTarget",
+      "lines": [205, 225],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "codsworth"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Spellweaver Volute", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Counterspell", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}.", "options": [5]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spellweaver Volute", "target": "Counterspell"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Attach", "options": ["Spellweaver Volute"]},
+        {"player": "Alice", "chooseTarget": {"ref": "codsworth"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Spellweaver Volute", "equals": 0},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Spellweaver Volute", {"ref": "codsworth"}, false]}
+      ],
+      "skip": "Missing card definition: Spellweaver Volute"
+    },
+    {
+      "name": "testCurseFallsOffFromGainedProtection",
+      "lines": [230, 247],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Curse of Opulence", "to": "Alice", "in": "hand"},
+        {"give": "Runed Halo", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of Opulence", "target": {"player": "Bob"}},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Runed Halo"},
+        {"player": "Bob", "choose": "Curse of Opulence"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Curse of Opulence", "equals": 1}
+      ],
+      "skip": "Missing card definition: Curse of Opulence"
+    },
+    {
+      "name": "testCastAuraIllegalTarget",
+      "lines": [253, 270],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Arcane Flight", "to": "Alice", "in": "hand"},
+        {"give": "One with the Stars", "to": "Alice", "in": "hand"},
+        {"give": "Runeclaw Bear", "to": "Alice", "in": "battlefield"},
+        {"give": "Vedalken Orrery", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Arcane Flight", "target": "Runeclaw Bear"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "One with the Stars", "target": "Runeclaw Bear"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arcane Flight", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arcane Flight"
+    },
+    {
+      "name": "testAuraMoveFromHandWithNoAttachableObject",
+      "lines": [276, 294],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Show and Tell", "to": "Alice", "in": "hand"},
+        {"give": "Aether Tunnel", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Show and Tell"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Aether Tunnel"},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Aether Tunnel", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Aether Tunnel", "equals": 1}
+      ],
+      "skip": "Missing card definition: Show and Tell"
+    },
+    {
+      "name": "testAuraMoveFromGraveyardWithNoAttachableObject",
+      "lines": [300, 315],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Replenish", "to": "Alice", "in": "hand"},
+        {"give": "Divine Favor", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Replenish"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Divine Favor", "equals": 1},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Replenish"
+    },
+    {
+      "name": "testAuraMoveFromExileWithNoAttachableObject",
+      "lines": [321, 344],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Sudden Disappearance", "to": "Alice", "in": "hand"},
+        {"give": "Spiritual Visit", "to": "Alice", "in": "hand"},
+        {"give": "Divine Favor", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 9},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spiritual Visit"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Divine Favor", "target": "Spirit Token"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sudden Disappearance", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "end step", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 2, "step": "untap"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Divine Favor", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Divine Favor", "equals": 1},
+        {"expectLife": "Alice", "equals": 23}
+      ],
+      "skip": "Missing card definition: Sudden Disappearance"
+    },
+    {
+      "name": "testDreamLeashNoUntappedPermanents",
+      "lines": [349, 373],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Omniscience", "to": "Alice", "in": "battlefield"},
+        {"give": "Dream Leash", "to": "Alice", "in": "hand"},
+        {"give": "Show and Tell", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Show and Tell"},
+        {"player": "Alice", "choose": true, "times": 2},
+        {"player": "Bob", "choose": false},
+        {"player": "Alice", "chooseTarget": "Dream Leash"},
+        {"player": "Alice", "choose": "Omniscience"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Dream Leash", "equals": 0},
+        {"assert": "assertAttachedTo", "arguments": [{"player": "Alice"}, "Dream Leash", "Omniscience", true]},
+        {"expectCount": "hand", "player": "Alice", "card": "Dream Leash", "equals": 0}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class AttachmentTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "codsworth",
+      "type": "String",
+      "value": "Codsworth, Handy Helper",
+      "declaration": "private static final String codsworth = \"Codsworth, Handy Helper\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

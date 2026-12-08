@@ -1,0 +1,54 @@
+{
+  "class": "org.mage.test.commander.duel.TeferiMageOfZhalfirTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/TeferiMageOfZhalfirTest.java"
+  },
+  "tests": [
+    {
+      "name": "castCommanderWithFlash",
+      "lines": [25, 37],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Teferi, Mage of Zhalfir", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Daxos of Meletis"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 1}
+      ],
+      "skip": "Missing card definition: Teferi, Mage of Zhalfir"
+    },
+    {
+      "name": "testCommanderDamage",
+      "lines": [39, 75],
+      "steps": [
+        {"startingLife": "Alice", "amount": 20},
+        {"startingLife": "Bob", "amount": 20},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Angelic Destiny", "to": "Alice", "in": "hand"},
+        {"give": "Teferi, Mage of Zhalfir", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Daxos of Meletis"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angelic Destiny", "target": "Daxos of Meletis"},
+        {"turn": 3, "player": "Alice", "attackWith": "Daxos of Meletis"},
+        {"turn": 5, "player": "Alice", "attackWith": "Daxos of Meletis"},
+        {"turn": 7, "player": "Alice", "attackWith": "Daxos of Meletis"},
+        {"turn": 9, "player": "Alice", "attackWith": "Daxos of Meletis"},
+        {"turn": 9, "at": "first main", "check": "checkPT", "label": "before lost", "arguments": [{"player": "Alice"}, "Daxos of Meletis", 6, 6]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 9, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Daxos of Meletis", "equals": 1},
+        {"expectStats": "Daxos of Meletis", "controller": "Alice", "power": 6, "toughness": 6},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]}
+      ],
+      "skip": "Missing card definition: Teferi, Mage of Zhalfir"
+    }
+  ],
+  "base": "public class TeferiMageOfZhalfirTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

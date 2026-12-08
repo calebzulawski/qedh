@@ -1,0 +1,102 @@
+{
+  "class": "org.mage.test.cards.single.sos.AmbitiousAugmenterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/sos/AmbitiousAugmenterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Simple",
+      "lines": [32, 46],
+      "steps": [
+        {"give": {"ref": "augmenter"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "doomblade"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "doomblade"}, "options": [{"ref": "augmenter"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fractal Token", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Fractal Token", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding augmenter"
+    },
+    {
+      "name": "test_Condition",
+      "lines": [48, 66],
+      "steps": [
+        {"give": {"ref": "augmenter"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "doomblade"}, "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Cauldron of Essence", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": {"ref": "doomblade"}, "options": [{"ref": "augmenter"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fractal Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "augmenter"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Cauldron of Essence"
+    },
+    {
+      "name": "test_MultiCounters",
+      "lines": [68, 85],
+      "steps": [
+        {"give": {"ref": "augmenter"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "doomblade"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "grown"}, "to": "Alice", "in": "hand"},
+        {"give": "Bayou", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "grown"}, "target": {"ref": "augmenter"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "doomblade"}, "target": {"ref": "augmenter"}, "waitForResolution": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fractal Token", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Fractal Token", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Fractal Token", {"expression": "CounterType.TRAMPLE"}, 1]}
+      ],
+      "skip": "Missing card definition: Bayou"
+    },
+    {
+      "name": "test_MultiTokens",
+      "lines": [87, 104],
+      "steps": [
+        {"give": {"ref": "augmenter"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "doomblade"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "chatterfang"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "doomblade"}, "options": [{"ref": "augmenter"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Fractal Token", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Fractal Token", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Squirrel Token", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Squirrel Token", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding augmenter"
+    }
+  ],
+  "base": "public class AmbitiousAugmenterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "augmenter",
+      "type": "String",
+      "value": "Ambitious Augmenter",
+      "declaration": "private static final String augmenter = \"Ambitious Augmenter\";"
+    },
+    {
+      "lines": [25, 25],
+      "name": "chatterfang",
+      "type": "String",
+      "value": "Chatterfang, Squirrel General",
+      "declaration": "private static final String chatterfang = \"Chatterfang, Squirrel General\";"
+    },
+    {"lines": [28, 28], "name": "grown", "type": "String", "value": "Fully Grown", "declaration": "private static final String grown = \"Fully Grown\";"},
+    {"lines": [30, 30], "name": "doomblade", "type": "String", "value": "Doom Blade", "declaration": "private static final String doomblade = \"Doom Blade\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

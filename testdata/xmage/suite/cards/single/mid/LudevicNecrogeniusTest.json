@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.single.mid.LudevicNecrogeniusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mid/LudevicNecrogeniusTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TransformIntoCopyOfExiledCard",
+      "lines": [20, 53],
+      "steps": [
+        {"give": "Ludevic, Necrogenius", "to": "Alice", "in": "battlefield"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 4"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {"give": "Elvish Visionary", "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{U}{U}{B}{B}"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": "X=2"},
+        {"player": "Alice", "choose": "Grizzly Bears^Elvish Visionary"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Olag, Ludevic's Hubris", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": {"expression": "4 + 2"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Olag, Ludevic's Hubris", {"expression": "CounterType.P1P1"}, 2]},
+        {"assert": "assertSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.ZOMBIE"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.ELF"}]}
+      ],
+      "skip": "Missing card definition: Ludevic, Necrogenius"
+    },
+    {
+      "name": "test_PlayableWithEnoughManaForMinX",
+      "lines": [73, 97],
+      "steps": [
+        {"give": "Ludevic, Necrogenius", "to": "Alice", "in": "battlefield"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 4"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "enough mana for X=1",
+          "arguments": [
+            {"player": "Alice"},
+            "{X}{U}{U}{B}{B}",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{U}{U}{B}{B}"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Olag, Ludevic's Hubris", "controller": "Alice", "power": {"expression": "4 + 1"}, "toughness": {"expression": "4 + 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Olag, Ludevic's Hubris", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.ZOMBIE"}]},
+        {"assert": "assertTappedCount", "arguments": ["Underground Sea", true, 5]}
+      ],
+      "skip": "Missing card definition: Ludevic, Necrogenius"
+    },
+    {
+      "name": "test_PlayableWithCostReductionForMinX",
+      "lines": [99, 127],
+      "steps": [
+        {"give": "Ludevic, Necrogenius", "to": "Alice", "in": "battlefield"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Encroaching Mycosynth", "to": "Alice", "in": "battlefield"},
+        {"give": "Tezzeret, Betrayer of Flesh", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "graveyard"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "reduced X=1 is playable",
+          "arguments": [
+            {"player": "Alice"},
+            "{X}{U}{U}{B}{B}",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{X}{U}{U}{B}{B}"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "X=1"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Olag, Ludevic's Hubris", "controller": "Alice", "power": {"expression": "4 + 1"}, "toughness": {"expression": "4 + 1"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Olag, Ludevic's Hubris", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertSubtype", "arguments": ["Olag, Ludevic's Hubris", {"expression": "SubType.ZOMBIE"}]},
+        {"assert": "assertTappedCount", "arguments": ["Underground Sea", true, 4]}
+      ],
+      "skip": "Missing card definition: Ludevic, Necrogenius"
+    }
+  ],
+  "base": "public class LudevicNecrogeniusTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

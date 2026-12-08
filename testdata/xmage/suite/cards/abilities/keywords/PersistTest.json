@@ -1,0 +1,131 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PersistTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PersistTest.java"
+  },
+  "tests": [
+    {
+      "name": "testUndyingdoesntTriggerWithMinusCounter",
+      "lines": [25, 51],
+      "steps": [
+        {"give": "Safehold Elite", "to": "Alice", "in": "battlefield"},
+        {"give": "Virulent Wound", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Virulent Wound", "target": "Safehold Elite"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Safehold Elite"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Safehold Elite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Safehold Elite", "equals": 1},
+        {"assert": "Then equal", "arguments": [1, {"read": "getCountersCount", "on": {"player": "Alice"}, "args": [{"expression": "CounterType.POISON"}]}]}
+      ],
+      "skip": "Missing card definition: Safehold Elite"
+    },
+    {
+      "name": "testWontTriggerIfPersistCardIsRemovedFromGraveyard",
+      "lines": [57, 84],
+      "steps": [
+        {"give": "Safehold Elite", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Shadowfeed", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Safehold Elite"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Shadowfeed", "options": ["Safehold Elite", "persist"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 23},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Safehold Elite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Safehold Elite", "equals": 0}
+      ],
+      "skip": "Missing card definition: Safehold Elite"
+    },
+    {
+      "name": "testInteractionWithLifelink",
+      "lines": [86, 117],
+      "steps": [
+        {"give": "Kitchen Finks", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wurmcoil Engine", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Wurmcoil Engine"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Wurmcoil Engine", "with": "Kitchen Finks"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wurmcoil Engine", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kitchen Finks", "equals": 1},
+        {"expectStats": "Kitchen Finks", "controller": "Alice", "power": 2, "toughness": 1},
+        {"expectLife": "Alice", "equals": 22},
+        {"expectLife": "Bob", "equals": 26}
+      ]
+    },
+    {
+      "name": "testInteractionWithToporOrb",
+      "lines": [119, 152],
+      "steps": [
+        {"give": "Kitchen Finks", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Wurmcoil Engine", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Torpor Orb", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Wurmcoil Engine"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Wurmcoil Engine", "with": "Kitchen Finks:0"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Wurmcoil Engine", "with": "Kitchen Finks:1"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 26},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wurmcoil Engine", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phyrexian Wurm Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kitchen Finks", "equals": 2},
+        {"expectStats": "Kitchen Finks", "controller": "Alice", "power": 2, "toughness": 1, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Missing card definition: Torpor Orb"
+    },
+    {
+      "name": "testCopiedCreatureWithPersists",
+      "lines": [161, 189],
+      "steps": [
+        {"give": "Glen Elendra Archmage", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Supreme Verdict", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Clever Impersonator", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clever Impersonator"},
+        {"player": "Alice", "choose": "Glen Elendra Archmage"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Supreme Verdict"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Glen Elendra Archmage", "equals": 1},
+        {"expectStats": "Glen Elendra Archmage", "controller": "Bob", "power": 1, "toughness": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Clever Impersonator", "equals": 1}
+      ],
+      "skip": "Missing card definition: Glen Elendra Archmage"
+    },
+    {
+      "name": "testMeliraSylvokOutcast",
+      "lines": [191, 219],
+      "steps": [
+        {"give": "Melira, Sylvok Outcast", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Murderous Redcap", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Murderous Redcap"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Lightning Bolt", "target": "Murderous Redcap"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 2},
+        {"expectStats": "Murderous Redcap", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Melira, Sylvok Outcast"
+    }
+  ],
+  "base": "public class PersistTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

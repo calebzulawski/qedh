@@ -1,0 +1,116 @@
+{
+  "class": "org.mage.test.cards.copy.UltronArtificialMalevolenceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/UltronArtificialMalevolenceTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCopyNontokenArtifact",
+      "lines": [20, 49],
+      "steps": [
+        {"give": "Ultron, Artificial Malevolence", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Commander's Plate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Commander's Plate"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Commander's Plate", "equals": 2},
+        {"expectStats": "Commander's Plate", "controller": "Alice", "power": 2, "toughness": 2},
+        {"let": "robotVillainArtifacts", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent permanent : currentGame.getBattlefield().getAllActivePermanents(playerA.getId()))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (permanent.getName().equals(\"Commander's Plate\")\n                    && permanent.isCreature(currentGame)\n                    && permanent.hasSubtype(SubType.ROBOT, currentGame)\n                    && permanent.hasSubtype(SubType.VILLAIN, currentGame)\n                    && permanent.isArtifact(currentGame))",
+                    {"do": [{"upstream": "update_expression", "source": "robotVillainArtifacts++"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": ["Token copy should be a 2/2 Robot Villain artifact creature", 1, {"ref": "robotVillainArtifacts"}]}
+      ],
+      "skip": "Missing card definition: Ultron, Artificial Malevolence"
+    },
+    {
+      "name": "testCopyArtifactCreature",
+      "lines": [51, 68],
+      "steps": [
+        {"give": "Ultron, Artificial Malevolence", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Ultron Drone", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ultron Drone"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ultron Drone", "equals": 2},
+        {"expectStats": "Ultron Drone", "controller": "Alice", "power": 2, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Ultron, Artificial Malevolence"
+    },
+    {
+      "name": "testDontPayNoToken",
+      "lines": [70, 84],
+      "steps": [
+        {"give": "Ultron, Artificial Malevolence", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Commander's Plate", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Commander's Plate"},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Commander's Plate", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ultron, Artificial Malevolence"
+    },
+    {
+      "name": "testOpponentArtifactDoesNotTrigger",
+      "lines": [86, 101],
+      "steps": [
+        {"give": "Ultron, Artificial Malevolence", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Commander's Plate", "to": "Bob", "in": "hand"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Commander's Plate"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Commander's Plate", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Commander's Plate", "equals": 0}
+      ],
+      "skip": "Missing card definition: Ultron, Artificial Malevolence"
+    },
+    {
+      "name": "testCopyFromLastKnownInformation",
+      "lines": [103, 127],
+      "steps": [
+        {"give": "Ultron, Artificial Malevolence", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Commander's Plate", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Naturalize", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Commander's Plate"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Naturalize", "target": "Commander's Plate"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Commander's Plate", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 3]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Commander's Plate", "equals": 1},
+        {"expectStats": "Commander's Plate", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Ultron, Artificial Malevolence"
+    }
+  ],
+  "base": "public class UltronArtificialMalevolenceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

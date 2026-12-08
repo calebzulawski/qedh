@@ -1,0 +1,196 @@
+{
+  "class": "org.mage.test.cards.emblems.EmblemOfCardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/emblems/EmblemOfCardTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEmblemOfGriselbrand",
+      "lines": [16, 35],
+      "steps": [
+        {
+          "call": "addEmblem",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new EmblemOfCard(\n                CardRepository.instance.findCard(\"Griselbrand\", true).createMockCard()\n        )"}
+          ]
+        },
+        {"startingLife": "Alice", "amount": 20},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Pay 7 life: Draw"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 7},
+        {"expectLife": "Alice", "equals": 13},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ]
+    },
+    {
+      "name": "testEmblemOfYurlok",
+      "lines": [37, 63],
+      "steps": [
+        {
+          "call": "addEmblem",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new EmblemOfCard(\n                CardRepository.instance.findCard(\"Yurlok of Scorch Thrash\", true).createMockCard()\n        )"}
+          ]
+        },
+        {"startingLife": "Alice", "amount": 20},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}"},
+        {"turn": 1, "at": "first main", "check": "checkManaPool", "label": "after tapping Mountain", "arguments": [{"player": "Alice"}, "R", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can't tap emblem", "arguments": [{"player": "Alice"}, "{1}, {T}:", false]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"turn": 1, "at": "beginning of combat", "check": "checkLife", "label": "takes 1 point of mana burn", "arguments": [{"player": "Alice"}, 19]},
+        {"run": true},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ],
+      "skip": "Requires upstream helper addEmblem"
+    },
+    {
+      "name": "testEmblemOfOmniscience",
+      "lines": [65, 86],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addEmblem",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new EmblemOfCard(\n                CardRepository.instance.findCard(\"Omniscience\", true).createMockCard()\n        )"}
+          ]
+        },
+        {"give": "Colossal Dreadmaw", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Colossal Dreadmaw"},
+        {"player": "Alice", "choose": "Cast without paying its mana cost (source: Omniscience"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Colossal Dreadmaw", "equals": 1},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ],
+      "skip": "Missing card definition: Colossal Dreadmaw"
+    },
+    {
+      "name": "testEmblemOfParadoxEngine",
+      "lines": [88, 134],
+      "steps": [
+        {
+          "call": "addEmblem",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new EmblemOfCard(\n                CardRepository.instance.findCard(\"Paradox Engine\", true).createMockCard()\n        )"}
+          ]
+        },
+        {"give": "Mox Emerald", "to": "Alice", "in": "battlefield"},
+        {"give": "Sol Ring", "to": "Alice", "in": "hand"},
+        {"give": "Basalt Monolith", "to": "Alice", "in": "hand"},
+        {"give": "Book of Rass", "to": "Alice", "in": "hand"},
+        {"startingLife": "Alice", "amount": 20},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sol Ring"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Basalt Monolith"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Book of Rass"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, Pay"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, Pay"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, Pay"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 14},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ],
+      "skip": "Missing card definition: Mox Emerald"
+    },
+    {
+      "name": "testEmblemOfDoublingSeason",
+      "lines": [136, 190],
+      "steps": [
+        {
+          "call": "addEmblem",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new EmblemOfCard(\n                CardRepository.instance.findCard(\"Doubling Season\", true).createMockCard()\n        )"}
+          ]
+        },
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Elspeth, Sun's Champion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elspeth, Sun's Champion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "Elspeth's loyalty is doubled",
+          "arguments": [
+            {"player": "Alice"},
+            "Elspeth, Sun's Champion",
+            {"expression": "CounterType.LOYALTY"},
+            8
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Create"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't still activate Griselbrand",
+          "arguments": [
+            {"player": "Alice"},
+            "Pay 7 life:",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCounters",
+          "label": "+1 is not doubled",
+          "arguments": [
+            {"player": "Alice"},
+            "Elspeth, Sun's Champion",
+            {"expression": "CounterType.LOYALTY"},
+            9
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "Soldier tokens doubled", "arguments": [{"player": "Alice"}, "Soldier Token", 6]},
+        {"run": true},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ],
+      "skip": "Missing card definition: Elspeth, Sun's Champion"
+    },
+    {
+      "name": "testEmblemOfMaelstromNexus",
+      "lines": [192, 219],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "call": "addEmblem",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "new EmblemOfCard(\n                CardRepository.instance.findCard(\"Maelstrom Nexus\", true).createMockCard()\n        )"}
+          ]
+        },
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"shuffleBeforePlay": false},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertEmblemCount", "arguments": [{"player": "Alice"}, 1]}
+      ],
+      "skip": "Requires upstream helper addEmblem"
+    }
+  ],
+  "base": "public class EmblemOfCardTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

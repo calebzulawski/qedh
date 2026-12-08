@@ -1,0 +1,136 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DashTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DashTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDash",
+      "lines": [37, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Screamreach Brawler", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Screamreach Brawler"},
+        {"player": "Alice", "choose": "Cast with Dash alternative cost: {1}{R} (source: Screamreach Brawler"},
+        {"turn": 1, "player": "Alice", "attackWith": "Screamreach Brawler"},
+        {"stopAt": {"turn": 2, "step": "untap"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Screamreach Brawler", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Screamreach Brawler", "equals": 1}
+      ],
+      "skip": "Missing card definition: Screamreach Brawler"
+    },
+    {
+      "name": "testNoDash",
+      "lines": [57, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Screamreach Brawler", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Screamreach Brawler"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_NORMAL_COST"}},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "attack", "arguments": [{"player": "Alice"}, "attack: Scream", false]},
+        {"stopAt": {"turn": 2, "step": "untap"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Screamreach Brawler", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Screamreach Brawler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Screamreach Brawler"
+    },
+    {
+      "name": "testDashedCreatureDiesInCombat",
+      "lines": [82, 106],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Screamreach Brawler", "to": "Alice", "in": "hand"},
+        {"give": "Geist of the Moors", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Screamreach Brawler"},
+        {"player": "Alice", "choose": "Cast with Dash alternative cost: {1}{R} (source: Screamreach Brawler"},
+        {"turn": 1, "player": "Alice", "attackWith": "Screamreach Brawler"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Screamreach Brawler", "with": "Geist of the Moors"},
+        {"stopAt": {"turn": 2, "step": "untap"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Screamreach Brawler", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Screamreach Brawler", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Screamreach Brawler", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Geist of the Moors", "equals": 1}
+      ],
+      "skip": "Missing card definition: Screamreach Brawler"
+    },
+    {
+      "name": "testDashedCreatureDiesInCombatAndIsLaterRecast",
+      "lines": [111, 131],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Screamreach Brawler", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Screamreach Brawler"},
+        {"player": "Alice", "choose": "Cast with Dash alternative cost: {1}{R} (source: Screamreach Brawler"},
+        {"turn": 1, "player": "Alice", "attackWith": "Screamreach Brawler"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Screamreach Brawler"},
+        {"player": "Alice", "choose": "Cast with Dash alternative cost: {1}{R} (source: Screamreach Brawler"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Screamreach Brawler", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Screamreach Brawler", "equals": 0},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Screamreach Brawler",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Screamreach Brawler"
+    },
+    {
+      "name": "testWarbringerCostReduction",
+      "lines": [133, 149],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Warbringer", "to": "Alice", "in": "battlefield"},
+        {"give": "Warbringer", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Warbringer"},
+        {"player": "Alice", "choose": "Cast with Dash alternative cost: {2}{R} (source: Warbringer"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Warbringer", "equals": 2},
+        {"expectCount": "hand", "player": "Alice", "card": "Warbringer", "equals": 0}
+      ],
+      "skip": "Missing card definition: Warbringer"
+    },
+    {
+      "name": "testRegularCostReduction",
+      "lines": [151, 168],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ruby Medallion", "to": "Alice", "in": "battlefield"},
+        {"give": "Screamreach Brawler", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Screamreach Brawler"},
+        {"player": "Alice", "choose": "Cast with Dash alternative cost: {1}{R} (source: Screamreach Brawler"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ruby Medallion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Screamreach Brawler", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Screamreach Brawler", "equals": 0}
+      ],
+      "skip": "Missing card definition: Ruby Medallion"
+    }
+  ],
+  "base": "public class DashTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

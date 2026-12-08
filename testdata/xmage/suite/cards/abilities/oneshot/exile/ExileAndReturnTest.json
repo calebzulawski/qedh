@@ -1,0 +1,115 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.exile.ExileAndReturnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/exile/ExileAndReturnTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileAndReturn",
+      "lines": [15, 39],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Tawnos's Coffin", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tawnos's Coffin", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tawnos's Coffin", "equals": 1},
+        {"expectTapped": "Tawnos's Coffin", "equals": false},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tawnos's Coffin"
+    },
+    {
+      "name": "testExileAndReturnWithCounters",
+      "lines": [41, 69],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Tawnos's Coffin", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Battlegrowth", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tawnos's Coffin"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Battlegrowth", "target": "Silvercoat Lion"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "{3}, {T}", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tawnos's Coffin", "equals": 1},
+        {"expectTapped": "Tawnos's Coffin", "equals": false},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Battlegrowth", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Tawnos's Coffin"
+    },
+    {
+      "name": "testExileAndReturnWithCountersAndAuras",
+      "lines": [71, 120],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Tawnos's Coffin", "to": "Alice", "in": "hand"},
+        {"give": "Bramble Elemental", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Battlegrowth", "to": "Bob", "in": "hand"},
+        {"give": "Blanchwood Armor", "to": "Bob", "in": "hand"},
+        {"give": "Frog Tongue", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tawnos's Coffin", "waitForResolution": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Battlegrowth", "target": "Bramble Elemental"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Blanchwood Armor", "target": "Bramble Elemental"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Frog Tongue", "target": "Bramble Elemental"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "{3}, {T}", "options": ["Bramble Elemental"]},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tawnos's Coffin", "equals": 1},
+        {"expectTapped": "Tawnos's Coffin", "equals": false},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Battlegrowth", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Bramble Elemental", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Blanchwood Armor", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blanchwood Armor", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Frog Tongue", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Frog Tongue", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Saproling Token", "equals": 8},
+        {"expectStats": "Bramble Elemental", "controller": "Bob", "power": 10, "toughness": 10},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            "Bramble Elemental",
+            {"read": "getInstance", "on": {"ref": "ReachAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectCount": "hand", "player": "Bob", "equals": 3}
+      ],
+      "skip": "Missing card definition: Tawnos's Coffin"
+    },
+    {
+      "name": "testExileAndReturnIfTawnosLeftBattlefield",
+      "lines": [122, 151],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Tawnos's Coffin", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Disenchant", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tawnos's Coffin", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}", "options": ["Silvercoat Lion"]},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Disenchant", "target": "Tawnos's Coffin"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Disenchant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Tawnos's Coffin", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tawnos's Coffin", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tawnos's Coffin"
+    }
+  ],
+  "base": "public class ExileAndReturnTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

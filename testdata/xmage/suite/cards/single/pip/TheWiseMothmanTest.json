@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.single.pip.TheWiseMothmanTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/pip/TheWiseMothmanTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Trigger_3NonLand_1Land",
+      "lines": [25, 52],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "mothman"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Whetstone", "to": "Alice", "in": "battlefield"},
+        {"give": "Taiga", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Baneslayer Angel", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"player": "Alice", "chooseTarget": {"expression": "mothman + \"^Grizzly Bears\""}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Taiga", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Baneslayer Angel", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mothman"}, {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Elite Vanguard", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Whetstone"
+    },
+    {
+      "name": "test_NoTrigger_AllLands",
+      "lines": [54, 74],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "mothman"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Whetstone", "to": "Alice", "in": "battlefield"},
+        {"give": "Taiga", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Taiga", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"ref": "mothman"}, {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Whetstone"
+    }
+  ],
+  "base": "public class TheWiseMothmanTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "mothman",
+      "type": "String",
+      "value": "The Wise Mothman",
+      "declaration": "private static final String mothman = \"The Wise Mothman\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

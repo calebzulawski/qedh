@@ -1,0 +1,142 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.InfectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/InfectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNormalUse",
+      "lines": [32, 46],
+      "steps": [
+        {"give": "Tine Shrike", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Tine Shrike"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 2]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ]
+    },
+    {
+      "name": "testLoseInfectUse",
+      "lines": [48, 65],
+      "steps": [
+        {"give": "Melira, Sylvok Outcast", "to": "Alice", "in": "battlefield"},
+        {"give": "Tine Shrike", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Tine Shrike"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Melira, Sylvok Outcast"
+    },
+    {
+      "name": "testInkmothNexusLoseInfect",
+      "lines": [72, 102],
+      "steps": [
+        {"give": "Melira, Sylvok Outcast", "to": "Alice", "in": "battlefield"},
+        {"give": "Virulent Wound", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Inkmoth Nexus", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Virulent Wound", "target": "Melira, Sylvok Outcast"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{1}: {this} becomes"},
+        {"turn": 2, "player": "Bob", "attackWith": "Inkmoth Nexus"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Virulent Wound", "equals": 1},
+        {"expectStats": "Melira, Sylvok Outcast", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectTapped": "Plains", "equals": true},
+        {"expectTapped": "Inkmoth Nexus", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, {"expression": "CounterType.POISON"}, 0]},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Melira, Sylvok Outcast"
+    },
+    {
+      "name": "testInkmothPumpedByBecomeImmense1",
+      "lines": [104, 130],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Inkmoth Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Become Immense", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: {this} becomes"},
+        {"turn": 1, "player": "Alice", "attackWith": "Inkmoth Nexus"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Become Immense"},
+        {"player": "Alice", "chooseTarget": "Inkmoth Nexus"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Inkmoth Nexus", "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Become Immense", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 7]}
+      ],
+      "skip": "Missing card definition: Inkmoth Nexus"
+    },
+    {
+      "name": "testInkmothPumpedByBecomeImmense2",
+      "lines": [132, 168],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Inkmoth Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Become Immense", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mutagenic Growth", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Might of Old Krosa", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}: {this} becomes"},
+        {"turn": 1, "player": "Alice", "attackWith": "Inkmoth Nexus"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Mutagenic Growth"},
+        {"turn": 1, "at": "declare attackers", "player": "Alice", "cast": "Might of Old Krosa"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{1}: {this} becomes"},
+        {"turn": 3, "player": "Alice", "attackWith": "Inkmoth Nexus"},
+        {"turn": 3, "at": "declare attackers", "player": "Alice", "cast": "Become Immense"},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectTapped": "Inkmoth Nexus", "equals": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Become Immense", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Mutagenic Growth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Might of Old Krosa", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 12]}
+      ],
+      "skip": "Missing card definition: Inkmoth Nexus"
+    },
+    {
+      "name": "GainedInfectByEnchantment",
+      "lines": [176, 211],
+      "steps": [
+        {"give": "Phyrexian Obliterator", "to": "Bob", "in": "battlefield"},
+        {"give": "Corrupted Conscience", "to": "Alice", "in": "hand"},
+        {"give": "Enslave", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Corrupted Conscience", "target": "Phyrexian Obliterator"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enslave", "target": "Phyrexian Obliterator"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Phyrexian Obliterator", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Corrupted Conscience", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Enslave", "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Phyrexian Obliterator",
+            {"read": "getInstance", "on": {"ref": "InfectAbility"}, "args": []},
+            true
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 1]}
+      ],
+      "skip": "Missing card definition: Phyrexian Obliterator"
+    }
+  ],
+  "base": "public class InfectTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

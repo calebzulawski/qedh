@@ -1,0 +1,69 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ChampionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ChampionTest.java"
+  },
+  "tests": [
+    {
+      "name": "testChampionCreature",
+      "lines": [40, 56],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Crafter", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Crafter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Goblin Roughrider"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lightning Crafter", "equals": 1},
+        {"expectCount": "exile", "card": "Goblin Roughrider", "equals": 1}
+      ],
+      "skip": "Missing card definition: Goblin Roughrider"
+    },
+    {
+      "name": "testExiledCreatureReturns",
+      "lines": [58, 77],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Crafter", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Crafter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Goblin Roughrider"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: {this} deals 3 damage to ", "options": ["Lightning Crafter"]},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lightning Crafter", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Roughrider", "equals": 1},
+        {"expectCount": "exile", "card": "Goblin Roughrider", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Crafter", "equals": 1}
+      ],
+      "skip": "Missing card definition: Goblin Roughrider"
+    },
+    {
+      "name": "testMistbindClique",
+      "lines": [83, 107],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Zephyr Sprite", "to": "Alice", "in": "battlefield"},
+        {"give": "Mistbind Clique", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mistbind Clique"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Zephyr Sprite"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mistbind Clique", "equals": 1},
+        {"expectCount": "exile", "card": "Zephyr Sprite", "equals": 1},
+        {"expectTapped": "Plains", "equals": true}
+      ],
+      "skip": "Missing card definition: Zephyr Sprite"
+    }
+  ],
+  "base": "public class ChampionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

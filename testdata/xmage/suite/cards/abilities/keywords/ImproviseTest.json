@@ -1,0 +1,143 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ImproviseTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ImproviseTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PlayImprovise_Manual",
+      "lines": [18, 43],
+      "steps": [
+        {"give": "Bastion Inventor", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alpha Myr", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bastion Inventor"},
+        {"player": "Alice", "choose": "Blue", "times": 3},
+        {"player": "Alice", "choose": "Improvise"},
+        {"player": "Alice", "chooseTarget": "Alpha Myr^Alpha Myr"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": "Improvise"},
+        {"player": "Alice", "chooseTarget": "Alpha Myr"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bastion Inventor", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Alpha Myr", true, 3]}
+      ],
+      "skip": "Missing card definition: Bastion Inventor"
+    },
+    {
+      "name": "test_PlayImprovise_AI_AutoPay",
+      "lines": [45, 61],
+      "steps": [
+        {"give": "Bastion Inventor", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Alpha Myr", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bastion Inventor"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bastion Inventor", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bastion Inventor"
+    },
+    {
+      "name": "test_PlayImprovise_AI_TapsLeastValuableArtifacts",
+      "lines": [63, 81],
+      "steps": [
+        {"give": "Bastion Inventor", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Alpha Myr", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Darksteel Colossus", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bastion Inventor"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bastion Inventor", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Alpha Myr", true, 5]},
+        {"assert": "assertTappedCount", "arguments": ["Darksteel Colossus", false, 2]}
+      ],
+      "skip": "Missing card definition: Bastion Inventor"
+    },
+    {
+      "name": "test_PlayImprovise_AI_FullPlay",
+      "lines": [83, 98],
+      "steps": [
+        {"give": "Bastion Inventor", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Alpha Myr", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Bastion Inventor", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bastion Inventor"
+    },
+    {
+      "name": "test_PlayImprovise_CantPayColorless",
+      "lines": [100, 126],
+      "steps": [
+        {"give": "Matter Reshaper", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Inspiring Statuary", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 3},
+        {"call": "disableManaAutoPayment", "arguments": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Matter Reshaper"},
+        {"player": "Alice", "choose": "Improvise"},
+        {"player": "Alice", "chooseTarget": "Memnite^Memnite"},
+        {"player": "Alice", "choose": "Improvise"},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["improvise must not pay {C}"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't use choice in play mana: Improvise\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not offer improvise for {C}, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertTappedCount", "arguments": ["Memnite", true, 2]}
+      ],
+      "skip": "Missing card definition: Matter Reshaper"
+    },
+    {
+      "name": "test_PlayImprovise_CantPayCostOnResolution",
+      "lines": [128, 149],
+      "steps": [
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mana Leak", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Inspiring Statuary", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Tropical Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mana Leak", "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Memnite", false, 3]}
+      ],
+      "skip": "Missing card definition: Inspiring Statuary"
+    }
+  ],
+  "base": "public class ImproviseTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

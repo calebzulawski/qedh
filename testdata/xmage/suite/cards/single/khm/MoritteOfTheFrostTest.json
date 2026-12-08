@@ -1,0 +1,115 @@
+{
+  "class": "org.mage.test.cards.single.khm.MoritteOfTheFrostTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/khm/MoritteOfTheFrostTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MustBeAnyTypeInHand",
+      "lines": [15, 40],
+      "steps": [
+        {"give": "Myr Reservoir", "to": "Alice", "in": "battlefield"},
+        {"give": "Moritte of the Frost", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {C}{C}"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Moritte of the Frost", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Moritte of the Frost"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Moritte of the Frost", "equals": 1}
+      ],
+      "skip": "Missing card definition: Myr Reservoir"
+    },
+    {
+      "name": "test_MustBeAnyTypeOnBattlefield",
+      "lines": [42, 68],
+      "steps": [
+        {"give": "Myr Reservoir", "to": "Alice", "in": "battlefield"},
+        {"give": "Moritte of the Frost", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balthor the Defiled", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {C}{C}"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Moritte of the Frost", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Moritte of the Frost"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Moritte of the Frost", "equals": 1}
+      ],
+      "skip": "Missing card definition: Myr Reservoir"
+    },
+    {
+      "name": "test_MustBeAnyTypeAfterCopy",
+      "lines": [70, 108],
+      "steps": [
+        {"give": "Myr Reservoir", "to": "Alice", "in": "battlefield"},
+        {"give": "Moritte of the Frost", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Balthor the Defiled", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Add {C}{C}"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Moritte of the Frost", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Moritte of the Frost"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 2},
+        {
+          "let": "card",
+          "type": "Card",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {"read": "getAllActivePermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []},
+                  "args": []
+                },
+                "args": [
+                  {"parameters": "p", "do": [{"call": "isCopy", "on": {"ref": "p"}, "arguments": []}]}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": ["Can't find copy", {"ref": "card"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Copy power",
+            {"expression": "2 + 2 + 1"},
+            {"read": "getValue", "on": {"read": "getPower", "on": {"ref": "card"}, "args": []}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Copy Toughness",
+            {"expression": "2 + 2 + 1"},
+            {"read": "getValue", "on": {"read": "getToughness", "on": {"ref": "card"}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Myr Reservoir"
+    }
+  ],
+  "base": "public class MoritteOfTheFrostTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

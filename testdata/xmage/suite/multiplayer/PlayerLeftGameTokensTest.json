@@ -1,0 +1,167 @@
+{
+  "class": "org.mage.test.multiplayer.PlayerLeftGameTokensTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/PlayerLeftGameTokensTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EachOpponentCreates_OpponentLostThisTurn",
+      "lines": [40, 61],
+      "steps": [
+        {"give": "Slaughter Specialist", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"call": "killPlayerB", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Slaughter Specialist"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Human Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Human Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Human Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Human Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Slaughter Specialist"
+    },
+    {
+      "name": "test_EachPlayerCreates_OpponentLostThisTurn",
+      "lines": [63, 83],
+      "steps": [
+        {"give": "Party Dude", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"call": "killPlayerB", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Party Dude"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Food Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Party Dude"
+    },
+    {
+      "name": "test_LifeOfTheParty_OpponentLostThisTurn",
+      "lines": [85, 106],
+      "steps": [
+        {"give": "Life of the Party", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"call": "killPlayerB", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Life of the Party"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Life of the Party", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Life of the Party", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Life of the Party", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Life of the Party", "equals": 1}
+      ],
+      "skip": "Missing card definition: Life of the Party"
+    },
+    {
+      "name": "test_EiganjoUprising_OpponentLostThisTurn",
+      "lines": [108, 130],
+      "steps": [
+        {"give": "Eiganjo Uprising", "to": "Alice", "in": "hand"},
+        {"give": "Plateau", "to": "Alice", "in": "battlefield", "count": 5},
+        {"call": "killPlayerB", "arguments": []},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Eiganjo Uprising"},
+        {"player": "Alice", "choose": "X=3"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Samurai Token", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Samurai Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Samurai Token", "equals": 2},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Samurai Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: Eiganjo Uprising"
+    },
+    {
+      "name": "test_ErestorOfTheCouncil_OpponentLostAfterVoting",
+      "lines": [132, 172],
+      "steps": [
+        {"give": "Erestor of the Council", "to": "Alice", "in": "battlefield"},
+        {"give": "Lieutenants of the Guard", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Prodigal Pyromancer", "to": "Alice", "in": "battlefield"},
+        {"startingLife": "Bob", "amount": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lieutenants of the Guard"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Dana", "choose": "Yes"},
+        {"player": "Charlie", "choose": "Yes"},
+        {"player": "Bob", "choose": "Yes"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{T}: {this} deals 1 damage",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "each opponent who voted"
+          ]
+        },
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Lieutenants of the Guard", {"expression": "CounterType.P1P1"}, 4]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Treasure Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Charlie", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Treasure Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Erestor of the Council"
+    }
+  ],
+  "base": "public class PlayerLeftGameTokensTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "helper": "private void killPlayerB()",
+      "lines": [30, 38],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 20]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 20", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

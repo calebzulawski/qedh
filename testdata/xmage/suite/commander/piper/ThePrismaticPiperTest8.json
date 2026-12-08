@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.commander.piper.ThePrismaticPiperTest8",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/piper/ThePrismaticPiperTest8.java"
+  },
+  "tests": [
+    {
+      "name": "testColor",
+      "lines": [27, 41],
+      "uses": ["org.mage.test.commander.piper.ThePrismaticPiperBaseTest"],
+      "steps": [
+        {"player": "Alice", "choose": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "piper"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Companion"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, {"ref": "piper"}, "G", true]},
+        {"expectCount": "hand", "player": "Alice", "card": "Keruga, the Macrosage", "equals": 1}
+      ],
+      "skip": "Requires the XMage scheduled casting and target choices"
+    },
+    {
+      "name": "testManaOptions",
+      "lines": [43, 56],
+      "uses": ["org.mage.test.commander.piper.ThePrismaticPiperBaseTest", "org.mage.test.utils.ManaOptionsTestUtils"],
+      "steps": [
+        {"player": "Alice", "choose": true},
+        {"give": "Command Tower", "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {"assert": "Then equal", "arguments": ["mana variations don't fit", 3, {"read": "size", "on": {"ref": "manaOptions"}, "args": []}]},
+        {"call": "assertManaOptions", "on": {"ref": "ManaOptionsTestUtils"}, "arguments": ["{U}", {"ref": "manaOptions"}]},
+        {"call": "assertManaOptions", "on": {"ref": "ManaOptionsTestUtils"}, "arguments": ["{R}", {"ref": "manaOptions"}]},
+        {"call": "assertManaOptions", "on": {"ref": "ManaOptionsTestUtils"}, "arguments": ["{G}", {"ref": "manaOptions"}]}
+      ],
+      "skip": "Missing card definition: Command Tower"
+    }
+  ],
+  "base": "public class ThePrismaticPiperTest8 extends ThePrismaticPiperBaseTest",
+  "context": [
+    {"helper": "public ThePrismaticPiperTest8()", "lines": [23, 25], "steps": [{"upstream": "explicit_constructor_invocation", "source": "super(8);"}]}
+  ],
+  "imports": ["import org.mage.test.utils.ManaOptionsTestUtils;"]
+}

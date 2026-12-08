@@ -1,0 +1,217 @@
+{
+  "class": "org.mage.test.cards.single.dmu.SerraParagonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmu/SerraParagonTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLandGainsAbility",
+      "lines": [22, 38],
+      "steps": [
+        {"give": "Snow-Covered Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "sinkhole"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "swamp"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "sinkhole"}, "options": [{"ref": "swamp"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "swamp"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Snow-Covered Swamp"
+    },
+    {
+      "name": "testLandPlayedOnce",
+      "lines": [40, 58],
+      "steps": [
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swamp"}, "to": "Alice", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": {"ref": "swamp"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": {"ref": "swamp"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["Two lands were played"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: Play Swamp\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have had error about not being able to play land, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding paragon"
+    },
+    {
+      "name": "testNonlandGainsAbility",
+      "lines": [60, 77],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mox"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "naturalize"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mox"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "naturalize"}, "options": [{"ref": "mox"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "mox"}, "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "mox"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding paragon"
+    },
+    {
+      "name": "testNonlandPlayedOnce",
+      "lines": [79, 97],
+      "steps": [
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "mox"}, "to": "Alice", "in": "graveyard", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "mox"}},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "mox"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["Two spells were cast from graveyard"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Can't find ability to activate command: Cast Mox Pearl\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have had error about not being able to cast spell, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding paragon"
+    },
+    {
+      "name": "testChromaticStar",
+      "lines": [102, 123],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Chromatic Star", "to": "Alice", "in": "graveyard"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chromatic Star", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {W}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{1}, {T}, Sacrifice"},
+        {"player": "Alice", "choose": "Red"},
+        {"player": "Alice", "choose": "When this permanent is put into a graveyard from the battlefield, exile it and you gain 2 life."},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectCount": "exile", "player": "Alice", "card": "Chromatic Star", "equals": 1}
+      ],
+      "skip": "Missing card definition: Chromatic Star"
+    },
+    {
+      "name": "testAetherworksMarvel",
+      "lines": [129, 155],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Aetherworks Marvel", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "paragon"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Chromatic Star", "to": "Alice", "in": "graveyard"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Creeping Corrosion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chromatic Star", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Creeping Corrosion", "waitForResolution": true},
+        {"player": "Alice", "choose": "When this permanent is put into a graveyard from the battlefield, exile it and you gain 2 life."},
+        {"player": "Alice", "choose": "Whenever a permanent you control is put into a graveyard, you get {E}", "times": 2},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "energy counter is 2",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkEnergyCount", "arguments": [{"ref": "info"}, {"ref": "player"}, 2]}]}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Chromatic Star", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Aetherworks Marvel"
+    }
+  ],
+  "base": "public class SerraParagonTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "paragon",
+      "type": "String",
+      "value": "Serra Paragon",
+      "declaration": "private static final String paragon = \"Serra Paragon\";"
+    },
+    {"lines": [17, 17], "name": "swamp", "type": "String", "value": "Swamp", "declaration": "private static final String swamp = \"Swamp\";"},
+    {"lines": [18, 18], "name": "mox", "type": "String", "value": "Mox Pearl", "declaration": "private static final String mox = \"Mox Pearl\";"},
+    {"lines": [19, 19], "name": "sinkhole", "type": "String", "value": "Sinkhole", "declaration": "private static final String sinkhole = \"Sinkhole\";"},
+    {
+      "lines": [20, 20],
+      "name": "naturalize",
+      "type": "String",
+      "value": "Naturalize",
+      "declaration": "private static final String naturalize = \"Naturalize\";"
+    },
+    {
+      "helper": "private static void checkEnergyCount(String message, Player player, int expected)",
+      "lines": [125, 127],
+      "steps": [
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"ref": "message"},
+            {"ref": "expected"},
+            {"read": "getCountersCount", "on": {"ref": "player"}, "args": [{"expression": "CounterType.ENERGY"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

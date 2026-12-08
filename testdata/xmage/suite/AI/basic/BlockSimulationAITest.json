@@ -1,0 +1,289 @@
+{
+  "class": "org.mage.test.AI.basic.BlockSimulationAITest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/BlockSimulationAITest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Block_1_small_attacker_vs_1_big_blocker",
+      "lines": [29, 47],
+      "steps": [
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Arbor Elf"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 blocker", 1, {"player": "Bob"}, "Balduvian Bears"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arbor Elf", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_small_attacker_vs_2_big_blockers",
+      "lines": [49, 68],
+      "steps": [
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Arbor Elf"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Balduvian Bears"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arbor Elf", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_small_attacker_vs_1_small_blocker_same",
+      "lines": [70, 89],
+      "steps": [
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Arbor Elf"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 blocker", 1, {"player": "Bob"}, "Arbor Elf"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arbor Elf", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Arbor Elf", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_small_attacker_vs_1_small_blocker_better",
+      "lines": [91, 111],
+      "steps": [
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dregscape Zombie", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Arbor Elf"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arbor Elf", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dregscape Zombie", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_small_attacker_vs_1_small_blocker_better_but_player_die",
+      "lines": [113, 137],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 19]},
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dregscape Zombie", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 19", "options": [{"player": "Bob"}]},
+        {"turn": 1, "player": "Alice", "attackWith": "Arbor Elf"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 blocker", 1, {"player": "Bob"}, "Dregscape Zombie"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Arbor Elf", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Dregscape Zombie", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_big_attacker_vs_1_small_blocker",
+      "lines": [139, 158],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Arbor Elf", "equals": 0}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_2_big_attackers_vs_1_small_blocker",
+      "lines": [160, 182],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Deadbridge Goliath"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2 - 5"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deadbridge Goliath", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Arbor Elf", "equals": 0}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_2_big_attackers_vs_1_big_blocker_a",
+      "lines": [184, 206],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Colossal Dreadmaw", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Deadbridge Goliath"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Colossal Dreadmaw"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deadbridge Goliath", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Colossal Dreadmaw", "equals": 0}
+      ],
+      "skip": "Missing card definition: Colossal Dreadmaw"
+    },
+    {
+      "name": "test_Block_2_big_attackers_vs_1_big_blocker_b",
+      "lines": [208, 234],
+      "steps": [
+        {"give": "Arbor Elf", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Colossal Dreadmaw", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Arbor Elf"},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"turn": 1, "player": "Alice", "attackWith": "Deadbridge Goliath"},
+        {"turn": 1, "player": "Alice", "attackWith": "Colossal Dreadmaw"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Spectral Bears"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 5 - 6"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_attacker_vs_many_blockers",
+      "lines": [236, 259],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Colossal Dreadmaw", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Spectral Bears"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Spectral Bears", 2]}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_attacker_vs_first_strike",
+      "lines": [261, 285],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "White Knight", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Colossal Dreadmaw", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "White Knight"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "White Knight", 0]}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_1_attacker_vs_deathtouch",
+      "lines": [287, 311],
+      "steps": [
+        {"give": "Balduvian Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Arbor Elf", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Arashin Cleric", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Graveblade Marauder", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Deadbridge Goliath", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Colossal Dreadmaw", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Balduvian Bears"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["x1 optimal blocker", 1, {"player": "Bob"}, "Graveblade Marauder"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Graveblade Marauder", 2]}
+      ],
+      "skip": "Missing card definition: Arbor Elf"
+    },
+    {
+      "name": "test_Block_deathtouch_attacker_vs_menace",
+      "lines": [313, 354],
+      "steps": [
+        {"give": "Glissa Sunslayer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fynn, the Fangbearer", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bilious Skulldweller", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Furnace Punisher", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Glissa Sunslayer"},
+        {"turn": 1, "player": "Alice", "attackWith": "Fynn, the Fangbearer"},
+        {"turn": 1, "player": "Alice", "attackWith": "Bilious Skulldweller"},
+        {"player": "Alice", "choose": "Whenever a creature you control", "times": 2},
+        {"player": "Alice", "chooseMode": "1"},
+        {"call": "aiPlayStep", "arguments": [1, "declare blockers", {"player": "Bob"}]},
+        {"check": "checkBlockers", "arguments": ["no blockers", 1, {"player": "Bob"}, ""]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1 - 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3 - 1 - 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Glissa Sunslayer", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Glissa Sunslayer"
+    }
+  ],
+  "base": "public class BlockSimulationAITest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

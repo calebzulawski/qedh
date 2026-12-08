@@ -1,0 +1,210 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.PhasingLastKnownInformationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/PhasingLastKnownInformationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Damage_PhasedOutSource_DeathtouchAndLifelinkFromEquipment",
+      "lines": [23, 44],
+      "steps": [
+        {"give": "Basilisk Collar", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pyromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": [{"ref": "pyromancer"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ping"}, "options": ["Hill Giant"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "options": [{"ref": "pyromancer"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Basilisk Collar"
+    },
+    {
+      "name": "test_Damage_PhasedOutSource_InfectFromEquipmentToCreature",
+      "lines": [46, 66],
+      "steps": [
+        {"give": "Grafted Exoskeleton", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pyromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": [{"ref": "pyromancer"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ping"}, "options": ["Hill Giant"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "options": [{"ref": "pyromancer"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Hill Giant", {"expression": "CounterType.M1M1"}, 1]},
+        {"expectStats": "Hill Giant", "controller": "Bob", "power": {"expression": "3 - 1"}, "toughness": {"expression": "3 - 1"}}
+      ],
+      "skip": "Missing card definition: Grafted Exoskeleton"
+    },
+    {
+      "name": "test_Damage_PhasedOutSource_InfectFromEquipment",
+      "lines": [68, 87],
+      "steps": [
+        {"give": "Grafted Exoskeleton", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "pyromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {2}", "options": [{"ref": "pyromancer"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "ping"}, "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "options": [{"ref": "pyromancer"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, {"expression": "CounterType.POISON"}, 1]}
+      ],
+      "skip": "Missing card definition: Grafted Exoskeleton"
+    },
+    {
+      "name": "test_Explore_PhasedOutBeforeExploring",
+      "lines": [89, 116],
+      "steps": [
+        {"give": "Merfolk Branchwalker", "to": "Alice", "in": "hand"},
+        {"give": "Wildgrowth Walker", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"shuffleBeforePlay": false},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Merfolk Branchwalker"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "target": "Merfolk Branchwalker"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Wildgrowth Walker", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Merfolk Branchwalker", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Merfolk Branchwalker", "controller": "Alice", "power": 2, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Merfolk Branchwalker"
+    },
+    {
+      "name": "test_Connive_PhasedOutBeforeConniving",
+      "lines": [118, 143],
+      "steps": [
+        {"give": "Psychic Pickpocket", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Sol Ring", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Psychic Pickpocket"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "target": "Psychic Pickpocket"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Alice", "chooseTarget": "Sol Ring"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Sol Ring", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Psychic Pickpocket", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectStats": "Psychic Pickpocket", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Psychic Pickpocket"
+    },
+    {
+      "name": "test_Power_PhasedOutSource_CardOwnLookup",
+      "lines": [145, 166],
+      "steps": [
+        {"give": "Spikeshot Elder", "to": "Alice", "in": "battlefield"},
+        {"give": "Bonesplitter", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": ["Spikeshot Elder"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{1}{R}{R}: {this} deals damage", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "target": "Spikeshot Elder"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Spikeshot Elder"
+    },
+    {
+      "name": "test_Power_PhasedOutSource_SourcePermanentOrLKI",
+      "lines": [168, 189],
+      "steps": [
+        {"give": "Abyssal Hunter", "to": "Alice", "in": "battlefield"},
+        {"give": "Bonesplitter", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {1}", "options": ["Abyssal Hunter"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{B}, {T}: Tap target creature", "options": ["Hill Giant"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "target": "Abyssal Hunter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1}
+      ],
+      "skip": "Missing card definition: Abyssal Hunter"
+    },
+    {
+      "name": "test_Power_PhasedOutTarget_FixedTarget",
+      "lines": [191, 214],
+      "steps": [
+        {"give": "Hamletback Goliath", "to": "Alice", "in": "battlefield"},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "ripple"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ripple"}, "target": "Grizzly Bears"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hamletback Goliath", {"expression": "CounterType.P1P1"}, 3]},
+        {"expectStats": "Hamletback Goliath", "controller": "Alice", "power": {"expression": "6 + 1 + 3"}, "toughness": {"expression": "6 + 1 + 3"}}
+      ],
+      "skip": "Missing card definition: Hamletback Goliath"
+    }
+  ],
+  "base": "public class PhasingLastKnownInformationTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "ripple",
+      "type": "String",
+      "value": "Reality Ripple",
+      "declaration": "private static final String ripple = \"Reality Ripple\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "pyromancer",
+      "type": "String",
+      "value": "Prodigal Pyromancer",
+      "declaration": "private static final String pyromancer = \"Prodigal Pyromancer\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "ping",
+      "type": "String",
+      "value": "{T}: {this} deals 1 damage",
+      "declaration": "private static final String ping = \"{T}: {this} deals 1 damage\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

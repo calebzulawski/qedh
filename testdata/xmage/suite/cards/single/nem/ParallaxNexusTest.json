@@ -1,0 +1,132 @@
+{
+  "class": "org.mage.test.cards.single.nem.ParallaxNexusTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/nem/ParallaxNexusTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileAndReturn",
+      "lines": [24, 76],
+      "steps": [
+        {"give": {"ref": "nexus"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "crab"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "wurm"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "hand"},
+        {"give": {"ref": "hexmage"}, "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": {"ref": "conscripts"}, "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "nexus"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "5 fade",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "nexus"},
+            {"expression": "CounterType.FADE"},
+            5
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "Remove a fade"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "chooseTarget": {"ref": "bear"}},
+        {"turn": 1, "at": "end step", "check": "checkExileCount", "label": "bear", "arguments": [{"player": "Bob"}, {"ref": "bear"}, 1]},
+        {
+          "turn": 1,
+          "at": "end step",
+          "check": "checkPermanentCounters",
+          "label": "4 fade",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "nexus"},
+            {"expression": "CounterType.FADE"},
+            4
+          ]
+        },
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "conscripts"}},
+        {"player": "Bob", "chooseTarget": {"ref": "nexus"}},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "Remove a fade"},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": {"ref": "crab"}},
+        {"turn": 2, "at": "end step", "check": "checkExileCount", "label": "crab", "arguments": [{"player": "Alice"}, {"ref": "crab"}, 1]},
+        {
+          "turn": 2,
+          "at": "end step",
+          "check": "checkPermanentCounters",
+          "label": "3 fade",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "nexus"},
+            {"expression": "CounterType.FADE"},
+            3
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "draw",
+          "check": "checkPermanentCounters",
+          "label": "2 fade",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "nexus"},
+            {"expression": "CounterType.FADE"},
+            2
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Remove a fade"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "chooseTarget": {"ref": "wurm"}},
+        {"turn": 3, "at": "beginning of combat", "check": "checkExileCount", "label": "wurm", "arguments": [{"player": "Bob"}, {"ref": "wurm"}, 1]},
+        {
+          "turn": 3,
+          "at": "beginning of combat",
+          "check": "checkPermanentCounters",
+          "label": "1 fade",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "nexus"},
+            {"expression": "CounterType.FADE"},
+            1
+          ]
+        },
+        {"turn": 4, "at": "second main", "player": "Bob", "activate": "Sacrifice"},
+        {"player": "Bob", "chooseTarget": {"ref": "nexus"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "draw"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "nexus"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "hexmage"}, "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "crab"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": {"ref": "wurm"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nexus"
+    }
+  ],
+  "base": "public class ParallaxNexusTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [14, 14], "name": "nexus", "type": "String", "value": "Parallax Nexus", "declaration": "private static final String nexus = \"Parallax Nexus\";"},
+    {"lines": [18, 18], "name": "crab", "type": "String", "value": "Fortress Crab", "declaration": "private static final String crab = \"Fortress Crab\";"},
+    {"lines": [19, 19], "name": "wurm", "type": "String", "value": "Craw Wurm", "declaration": "private static final String wurm = \"Craw Wurm\";"},
+    {"lines": [20, 20], "name": "bear", "type": "String", "value": "Runeclaw Bear", "declaration": "private static final String bear = \"Runeclaw Bear\";"},
+    {
+      "lines": [21, 21],
+      "name": "hexmage",
+      "type": "String",
+      "value": "Vampire Hexmage",
+      "declaration": "private static final String hexmage = \"Vampire Hexmage\";"
+    },
+    {
+      "lines": [22, 22],
+      "name": "conscripts",
+      "type": "String",
+      "value": "Zealous Conscripts",
+      "declaration": "private static final String conscripts = \"Zealous Conscripts\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

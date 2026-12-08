@@ -1,0 +1,127 @@
+{
+  "class": "org.mage.test.cards.single.wth.TariffTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/wth/TariffTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SacrificeTiedCreature",
+      "lines": [14, 42],
+      "steps": [
+        {"give": "Tariff", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Watchwolf", "to": "Alice", "in": "battlefield"},
+        {"give": "Gray Ogre", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tariff"},
+        {"player": "Alice", "choose": "Watchwolf"},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": "Gray Ogre"},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Watchwolf", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tariff"
+    },
+    {
+      "name": "test_PayForTiedCreature",
+      "lines": [44, 69],
+      "steps": [
+        {"give": "Tariff", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Gray Ogre", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tariff"},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": "Centaur Courser"},
+        {"player": "Bob", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gray Ogre", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 3]}
+      ],
+      "skip": "Missing card definition: Tariff"
+    },
+    {
+      "name": "test_SacrificeTiedCreatureWithShroud",
+      "lines": [71, 93],
+      "steps": [
+        {"give": "Tariff", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Argothian Enchantress", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tariff"},
+        {"player": "Alice", "choose": "Argothian Enchantress"},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Argothian Enchantress", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tariff"
+    },
+    {
+      "name": "test_SacrificeAtTheSameTime",
+      "lines": [95, 123],
+      "steps": [
+        {"give": "Tariff", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Blood Artist", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tariff"},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": false},
+        {"player": "Alice", "choose": "Whenever"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blood Artist", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Tariff"
+    },
+    {
+      "name": "test_AI_SacrificeTiedCreature",
+      "lines": [125, 150],
+      "steps": [
+        {"give": "Tariff", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Watchwolf", "to": "Alice", "in": "battlefield"},
+        {"give": "Gray Ogre", "to": "Bob", "in": "battlefield"},
+        {"give": "Centaur Courser", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tariff"},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Watchwolf", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Gray Ogre", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Centaur Courser", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tariff"
+    }
+  ],
+  "base": "public class TariffTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

@@ -1,0 +1,180 @@
+{
+  "class": "org.mage.test.cards.watchers.TempleOfPowerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/TempleOfPowerTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_TransformRevert",
+      "lines": [24, 69],
+      "steps": [
+        {"give": "Ojer Axonil, Deepest Might", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "4 + 3"}},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 4},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Ojer Axonil, Deepest Might"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Ojer Axonil, Deepest Might"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after transform to back",
+          "arguments": [
+            {"player": "Alice"},
+            "Temple of Power",
+            1
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            3,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "before condition",
+          "arguments": [
+            {"player": "Alice"},
+            "Ojer Axonil, Deepest Might",
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before condition",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}{R}, {T}: Transform",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after condition",
+          "arguments": [
+            {"player": "Alice"},
+            "Ojer Axonil, Deepest Might",
+            0
+          ]
+        },
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after condition",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}{R}, {T}: Transform",
+            true
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            3,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}{R}, {T}: Transform"},
+        {"turn": 3, "at": "first main", "waitForStack": true},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPermanentCount",
+          "label": "after transform",
+          "arguments": [
+            {"player": "Alice"},
+            "Ojer Axonil, Deepest Might",
+            1
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkPermanentCount", "label": "after transform", "arguments": [{"player": "Alice"}, "Temple of Power ", 0]},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "after transform",
+          "arguments": [
+            {"player": "Alice"},
+            "{2}{R}, {T}: Transform",
+            false
+          ]
+        },
+        {
+          "call": "runCode",
+          "arguments": [
+            "check",
+            3,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"check": "checkGameView", "arguments": []}]}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ojer Axonil, Deepest Might", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ojer Axonil, Deepest Might"
+    }
+  ],
+  "base": "public class TempleOfPowerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void checkGameView()",
+      "lines": [15, 22],
+      "steps": [
+        {"let": "needWatcherKey", "type": "String", "value": "TempleOfPowerWatcher"},
+        {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+        {"assert": "Then non-null", "arguments": [{"ref": "gameView"}]},
+        {
+          "assert": "Then non-null",
+          "arguments": [
+            {"expression": "\"Watchers must be init with game card all the time, miss \" + needWatcherKey"},
+            {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"ref": "needWatcherKey"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

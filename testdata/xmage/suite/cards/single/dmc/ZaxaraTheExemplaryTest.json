@@ -1,0 +1,52 @@
+{
+  "class": "org.mage.test.cards.single.dmc.ZaxaraTheExemplaryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dmc/ZaxaraTheExemplaryTest.java"
+  },
+  "tests": [
+    {
+      "name": "triggersOfXSpells",
+      "lines": [24, 39],
+      "steps": [
+        {"let": "stonecoilSerpent", "type": "String", "value": "Stonecoil Serpent"},
+        {"give": {"ref": "stonecoilSerpent"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "zaxara"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "stonecoilSerpent"}},
+        {"player": "Alice", "choose": "X=2"},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hydra Token", "equals": 1},
+        {"expectStats": "Hydra Token", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding stonecoilSerpent"
+    },
+    {
+      "name": "DoesNotTriggerOfNonXSpells",
+      "lines": [45, 57],
+      "steps": [
+        {"let": "lighningBolt", "type": "String", "value": "Lightning Bolt"},
+        {"give": {"ref": "lighningBolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "zaxara"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lighningBolt"}, "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "Should not have triggered", "arguments": [{"player": "Alice"}, 0]},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding lighningBolt"
+    }
+  ],
+  "base": "public class ZaxaraTheExemplaryTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "zaxara",
+      "type": "String",
+      "value": "Zaxara, the Exemplary",
+      "declaration": "private static final String zaxara = \"Zaxara, the Exemplary\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

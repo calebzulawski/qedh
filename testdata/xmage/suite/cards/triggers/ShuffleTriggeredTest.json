@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.triggers.ShuffleTriggeredTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/ShuffleTriggeredTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWidespreadPanicDoesTrigger",
+      "lines": [15, 36],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Widespread Panic", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Untamed Wilds", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Widespread Panic", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Untamed Wilds"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Widespread Panic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Untamed Wilds", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 0}
+      ]
+    },
+    {
+      "name": "testWidespreadPanicDoesNotTriggerIfOpponentShufflesPlayersLibrary",
+      "lines": [45, 67],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 9},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Widespread Panic", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Knowledge Exploitation", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Widespread Panic", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Knowledge Exploitation", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Widespread Panic", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Knowledge Exploitation", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Knowledge Exploitation"
+    }
+  ],
+  "base": "public class ShuffleTriggeredTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

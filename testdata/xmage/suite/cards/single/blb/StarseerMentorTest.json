@@ -1,0 +1,210 @@
+{
+  "class": "org.mage.test.cards.single.blb.StarseerMentorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/blb/StarseerMentorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_NoTrigger",
+      "lines": [22, 32],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding mentor"
+    },
+    {
+      "name": "test_LifeGain_Trigger",
+      "lines": [34, 51],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_LifeLost_Trigger",
+      "lines": [53, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Serpent Warrior", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Serpent Warrior"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Serpent Warrior"
+    },
+    {
+      "name": "test_Trigger_CanDiscard_AndDiscard",
+      "lines": [72, 92],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Abandon Hope", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Abandon Hope"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Abandon Hope", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_Trigger_CanDiscard_AndDontDiscard",
+      "lines": [94, 113],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Abandon Hope", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Bob", "card": "Abandon Hope", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_Trigger_CanSacrifice_AndSacrifice",
+      "lines": [115, 135],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elite Vanguard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_Trigger_CanSacrifice_AndDontSacrifice",
+      "lines": [137, 156],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_Trigger_CanSacrificeOrDiscard_AndSacrifice",
+      "lines": [159, 182],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Abandon Hope", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": "Elite Vanguard"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Abandon Hope", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_Trigger_CanSacrificeOrDiscard_AndDiscard",
+      "lines": [184, 207],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Abandon Hope", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": false},
+        {"player": "Bob", "choose": "Abandon Hope"},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Abandon Hope", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    },
+    {
+      "name": "test_Trigger_CanSacrificeOrDiscard_AndDontPay",
+      "lines": [209, 230],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mentor"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Angel of Mercy", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Elite Vanguard", "to": "Bob", "in": "battlefield"},
+        {"give": "Abandon Hope", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angel of Mercy"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elite Vanguard", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Abandon Hope", "equals": 1}
+      ],
+      "skip": "Missing card definition: Angel of Mercy"
+    }
+  ],
+  "base": "public class StarseerMentorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "mentor",
+      "type": "String",
+      "value": "Starseer Mentor",
+      "declaration": "private static final String mentor = \"Starseer Mentor\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

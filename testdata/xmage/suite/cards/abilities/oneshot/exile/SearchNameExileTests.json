@@ -1,0 +1,114 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.exile.SearchNameExileTests",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/exile/SearchNameExileTests.java"
+  },
+  "tests": [
+    {
+      "name": "testSearchAndExileSplitCards",
+      "lines": [26, 53],
+      "steps": [
+        {"give": "Surgical Extraction", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Breaking // Entering", "to": "Bob", "in": "graveyard", "count": 2},
+        {"give": "Breaking // Entering", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Breaking // Entering", "to": "Bob", "in": "library", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Surgical Extraction", "target": "Breaking // Entering"},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": "Breaking // Entering^Breaking // Entering"},
+        {"player": "Alice", "choose": "Breaking // Entering"},
+        {"player": "Alice", "choose": "Breaking // Entering"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Surgical Extraction", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Breaking // Entering", "equals": 0},
+        {"expectCount": "library", "player": "Bob", "card": "Breaking // Entering", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Breaking // Entering", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Breaking // Entering", "equals": 4}
+      ],
+      "skip": "Missing card definition: Surgical Extraction"
+    },
+    {
+      "name": "testSearchAndExileSplitSpell",
+      "lines": [62, 91],
+      "steps": [
+        {"give": "Test of Talents", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ready // Willing", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Ready // Willing", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Ready // Willing", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Ready"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Test of Talents", "options": ["Ready", "Ready"]},
+        {"player": "Alice", "choose": "Ready // Willing^Ready // Willing"},
+        {"player": "Alice", "choose": "Ready // Willing"},
+        {"player": "Alice", "choose": "Ready // Willing"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Test of Talents", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ready // Willing", "equals": 0},
+        {"expectCount": "library", "player": "Bob", "card": "Ready // Willing", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Ready // Willing", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Ready // Willing", "equals": 4}
+      ],
+      "skip": "Missing card definition: Test of Talents"
+    },
+    {
+      "name": "testFailSearchAndExileMDFCSpell",
+      "lines": [93, 120],
+      "steps": [
+        {"give": "Test of Talents", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Flamescroll Celebrant", "to": "Bob", "in": "graveyard", "count": 1},
+        {"give": "Flamescroll Celebrant", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Flamescroll Celebrant", "to": "Bob", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Revel in Silence"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Test of Talents", "options": ["Revel in Silence", "Revel in Silence"]},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Flamescroll Celebrant", "equals": 2},
+        {"expectCount": "library", "player": "Bob", "card": "Flamescroll Celebrant", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Flamescroll Celebrant", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Flamescroll Celebrant", "equals": 0}
+      ],
+      "skip": "Missing card definition: Test of Talents"
+    },
+    {
+      "name": "testSearchAndExileSplitSpellNonstrict",
+      "lines": [123, 153],
+      "steps": [
+        {"give": "Test of Talents", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ready // Willing", "to": "Bob", "in": "graveyard", "count": 2},
+        {"give": "Ready // Willing", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Ready // Willing", "to": "Bob", "in": "library", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "fused Ready // Willing"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Test of Talents", "options": ["Ready // Willing", "Ready // Willing"]},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Test of Talents", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ready // Willing", "equals": 0},
+        {"expectCount": "library", "player": "Bob", "card": "Ready // Willing", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Ready // Willing", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Ready // Willing", "equals": 6}
+      ],
+      "skip": "Missing card definition: Test of Talents"
+    }
+  ],
+  "base": "public class SearchNameExileTests extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

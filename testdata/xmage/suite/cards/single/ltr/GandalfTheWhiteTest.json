@@ -1,0 +1,76 @@
+{
+  "class": "org.mage.test.cards.single.ltr.GandalfTheWhiteTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ltr/GandalfTheWhiteTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OneOrMoreArtifactsEnter_TriggersAdditionalTime",
+      "lines": [14, 38],
+      "steps": [
+        {"give": "Gandalf the White", "to": "Alice", "in": "battlefield"},
+        {"give": "Kambal, Profiteering Mayor", "to": "Alice", "in": "battlefield"},
+        {"give": "Servo Exhibition", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Servo Exhibition"},
+        {"player": "Alice", "choose": "Whenever one or more tokens you control enter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Servo Token", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}}
+      ],
+      "skip": "Missing card definition: Gandalf the White"
+    },
+    {
+      "name": "test_OneOrMoreArtifactsDie_TriggersAdditionalTime",
+      "lines": [40, 68],
+      "steps": [
+        {"give": "Gandalf the White", "to": "Alice", "in": "battlefield"},
+        {"give": "Chainsaw", "to": "Alice", "in": "battlefield"},
+        {"give": "Innocent Blood", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Innocent Blood"},
+        {"player": "Alice", "choose": "Ornithopter"},
+        {"player": "Bob", "choose": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Whenever one or more creatures die"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Chainsaw", {"expression": "CounterType.REV"}, 2]}
+      ],
+      "skip": "Missing card definition: Gandalf the White"
+    },
+    {
+      "name": "test_ArtifactDiesButNotCauseTrigger_NoAdditionalTrigger",
+      "lines": [70, 97],
+      "steps": [
+        {"give": "Gandalf the White", "to": "Alice", "in": "battlefield"},
+        {"give": "Vengeful Townsfolk", "to": "Alice", "in": "battlefield"},
+        {"give": "Innocent Blood", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Innocent Blood"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"player": "Bob", "choose": "Ornithopter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Ornithopter", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Vengeful Townsfolk", {"expression": "CounterType.P1P1"}, 1]}
+      ],
+      "skip": "Missing card definition: Gandalf the White"
+    }
+  ],
+  "base": "public class GandalfTheWhiteTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,148 @@
+{
+  "class": "org.mage.test.turnmod.ExtraTurnsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/turnmod/ExtraTurnsTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EmrakulMustGiveExtraTurn_OnOwnTurn",
+      "lines": [27, 53],
+      "steps": [
+        {"give": "Emrakul, the Promised End", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Island", "to": "Alice", "in": "graveyard", "count": 1},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Emrakul, the Promised End"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"check": "checkTurnControl", "arguments": [1, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [2, {"player": "Bob"}, false]},
+        {"check": "checkTurnControl", "arguments": [3, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [4, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [5, {"player": "Bob"}, true]},
+        {"check": "checkTurnControl", "arguments": [6, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [7, {"player": "Bob"}, false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 8, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Emrakul, the Promised End"
+    },
+    {
+      "name": "test_EmrakulMustGiveExtraTurn_OnOpponentTurn",
+      "lines": [55, 86],
+      "steps": [
+        {"give": "Emrakul, the Promised End", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 12},
+        {"give": "Island", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Teferi, Mage of Zhalfir", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Emrakul, the Promised End"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"check": "checkTurnControl", "arguments": [1, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [2, {"player": "Bob"}, false]},
+        {"check": "checkTurnControl", "arguments": [3, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [4, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [5, {"player": "Bob"}, true]},
+        {"check": "checkTurnControl", "arguments": [6, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [7, {"player": "Bob"}, false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 8, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Emrakul, the Promised End"
+    },
+    {
+      "name": "test_MiracledTemporalMastery_MustGives2ExtraTurnsWithCopy",
+      "lines": [97, 134],
+      "steps": [
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 7},
+        {"give": "God-Eternal Kefnet", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Temporal Mastery", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"player": "Bob", "choose": "God-Eternal Kefnet"},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "choose": false},
+        {"player": "Bob", "choose": false},
+        {"check": "checkTurnControl", "arguments": [1, {"player": "Alice"}, false]},
+        {"check": "checkTurnControl", "arguments": [2, {"player": "Bob"}, false]},
+        {"check": "checkTurnControl", "arguments": [3, {"player": "Bob"}, true]},
+        {"check": "checkTurnControl", "arguments": [4, {"player": "Bob"}, true]},
+        {"check": "checkTurnControl", "arguments": [5, {"player": "Alice"}, false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Temporal Mastery", "equals": 1}
+      ],
+      "skip": "Missing card definition: God-Eternal Kefnet"
+    }
+  ],
+  "base": "public class ExtraTurnsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void checkTurnControl(int turn, TestPlayer needTurnController, boolean isExtraTurn)",
+      "lines": [16, 25],
+      "steps": [
+        {
+          "call": "runCode",
+          "arguments": [
+            {"expression": "\"checking turn \" + turn"},
+            {"ref": "turn"},
+            "second main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {
+                  "let": "defaultTurnController",
+                  "type": "Player",
+                  "value": {"read": "getPlayer", "on": {"ref": "game"}, "args": [{"read": "getActivePlayerId", "on": {"ref": "game"}, "args": []}]}
+                },
+                {
+                  "let": "realTurnController",
+                  "type": "Player",
+                  "value": {"read": "getPlayer", "on": {"ref": "game"}, "args": [{"read": "getTurnControlledBy", "on": {"ref": "defaultTurnController"}, "args": []}]}
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {
+                      "read": "format",
+                      "on": {"ref": "String"},
+                      "args": [
+                        "turn %d must be controlled by %s",
+                        {"ref": "turn"},
+                        {"read": "getName", "on": {"ref": "needTurnController"}, "args": []}
+                      ]
+                    },
+                    {"read": "getName", "on": {"ref": "needTurnController"}, "args": []},
+                    {"read": "getName", "on": {"ref": "realTurnController"}, "args": []}
+                  ]
+                },
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    {
+                      "read": "format",
+                      "on": {"ref": "String"},
+                      "args": [
+                        "turn %d must be %s",
+                        {"ref": "turn"},
+                        {"expression": "(isExtraTurn ? \"extra turn\" : \"normal turn\")"}
+                      ]
+                    },
+                    {"ref": "isExtraTurn"},
+                    {"read": "isExtraTurn", "on": {"read": "getState", "on": {"ref": "game"}, "args": []}, "args": []}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

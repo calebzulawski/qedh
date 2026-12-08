@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.multiplayer.PlayerDiedStackTargetHandlingTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/multiplayer/PlayerDiedStackTargetHandlingTest.java"
+  },
+  "tests": [
+    {
+      "name": "TestDeadPlayerIsNoLongerValidTarget",
+      "lines": [43, 61],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Helix", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Helix", "target": {"player": "Dana"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Helix", "target": {"player": "Dana"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Helix", "equals": 2},
+        {
+          "expect": {"read": "equals", "on": {"read": "getActivePlayerId", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"player": "Charlie"}}]},
+          "equals": true,
+          "message": "Active player has to be player C"
+        },
+        {"expectLife": "Alice", "equals": 6}
+      ],
+      "skip": "Missing card definition: Lightning Helix"
+    },
+    {
+      "name": "TestDeadPlayerIsNoLongerValidTarget2",
+      "lines": [72, 95],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Tendrils of Agony", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tendrils of Agony", "target": {"player": "Dana"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"player": "Alice", "chooseTarget": {"player": "Dana"}},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tendrils of Agony", "equals": 1},
+        {
+          "expect": {"read": "equals", "on": {"read": "getActivePlayerId", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"player": "Charlie"}}]},
+          "equals": true,
+          "message": "Active player has to be player C"
+        },
+        {"expectLife": "Alice", "equals": 7}
+      ],
+      "skip": "Missing card definition: Tendrils of Agony"
+    }
+  ],
+  "base": "public class PlayerDiedStackTargetHandlingTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

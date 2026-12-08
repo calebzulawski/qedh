@@ -1,0 +1,37 @@
+{
+  "class": "org.mage.test.cards.single.mir.TeferisImpTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mir/TeferisImpTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Phasing_triggers",
+      "lines": [25, 50],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "imp"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "imp"}},
+        {"turn": 2, "at": "end step", "check": "checkHandCount", "label": "before discard", "arguments": [{"player": "Alice"}, 2]},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"turn": 3, "at": "upkeep", "waitForStack": true},
+        {"turn": 3, "at": "upkeep", "check": "checkHandCount", "label": "after discard", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 4, "at": "end step", "check": "checkHandCount", "label": "before draw", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 5, "at": "upkeep", "waitForStack": true},
+        {"turn": 5, "at": "upkeep", "check": "checkHandCount", "label": "after draw", "arguments": [{"player": "Alice"}, 3]},
+        {"stopAt": {"turn": 5, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding imp"
+    }
+  ],
+  "base": "public class TeferisImpTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [23, 23], "name": "imp", "type": "String", "value": "Teferi's Imp", "declaration": "private static final String imp = \"Teferi's Imp\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

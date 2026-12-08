@@ -1,0 +1,42 @@
+{
+  "class": "org.mage.test.cards.triggers.damage.DestroyPlaneswalkerWhenDamagedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/damage/DestroyPlaneswalkerWhenDamagedTest.java"
+  },
+  "tests": [
+    {
+      "name": "nullFilterTest",
+      "lines": [16, 35],
+      "steps": [
+        {
+          "call": "addCustomCardWithAbility",
+          "arguments": [
+            "nullFilterDPwD",
+            {"player": "Alice"},
+            {"expression": "new DestroyPlaneswalkerWhenDamagedTriggeredAbility()"},
+            {"expression": "null"},
+            {"expression": "CardType.CREATURE"},
+            "",
+            "battlefield"
+          ]
+        },
+        {"give": "Phyrexian Walker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Chandra, Acolyte of Flame", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "player": "Alice", "attackWith": "nullFilterDPwD", "defender": "Chandra, Acolyte of Flame"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "nullFilterDPwD", "with": "Phyrexian Walker"},
+        {"turn": 3, "player": "Alice", "attackWith": "nullFilterDPwD", "defender": "Chandra, Acolyte of Flame"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "nullFilterDPwD", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Phyrexian Walker", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Chandra, Acolyte of Flame", "equals": 1}
+      ],
+      "skip": "Missing card definition: Phyrexian Walker"
+    }
+  ],
+  "base": "public class DestroyPlaneswalkerWhenDamagedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

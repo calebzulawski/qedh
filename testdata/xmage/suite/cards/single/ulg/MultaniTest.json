@@ -1,0 +1,76 @@
+{
+  "class": "org.mage.test.cards.single.ulg.MultaniTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ulg/MultaniTest.java"
+  },
+  "tests": [
+    {
+      "name": "pathbreakerTrampleShouldOnlyLastUntilEOT",
+      "lines": [17, 68],
+      "steps": [
+        {"let": "multani", "type": "String", "value": "Multani, Maro-Sorcerer"},
+        {"let": "hBandit", "type": "String", "value": "Hall of the Bandit Lord"},
+        {"let": "pIbex", "type": "String", "value": "Pathbreaker Ibex"},
+        {"give": {"ref": "multani"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pIbex"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "hBandit"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "multani"}},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "multani"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "pIbex"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "multani"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "pIbex"}},
+        {"stopAt": {"turn": 4, "step": "first main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 14},
+        {"expectTapped": {"ref": "hBandit"}, "equals": true},
+        {"expectTapped": {"ref": "multani"}, "equals": true},
+        {"expectTapped": {"ref": "pIbex"}, "equals": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pIbex"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "multani"}, "equals": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, {"ref": "pIbex"}, {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "multani"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "multani"},
+            {"read": "getInstance", "on": {"ref": "ShroudAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "multani"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "pIbex"},
+            {"read": "getInstance", "on": {"ref": "TrampleAbility"}, "args": []},
+            false
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding multani"
+    }
+  ],
+  "base": "public class MultaniTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

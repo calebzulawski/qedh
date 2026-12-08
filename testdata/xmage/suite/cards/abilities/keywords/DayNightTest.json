@@ -1,0 +1,407 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DayNightTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DayNightTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRegularDay",
+      "lines": [51, 63],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testNightbound",
+      "lines": [100, 113],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [false]}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testDayToNightTransform",
+      "lines": [115, 128],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"call": "setDayNight", "arguments": [1, "second main", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [false]}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testNightToDayTransform",
+      "lines": [130, 144],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"call": "setDayNight", "arguments": [1, "second main", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testMoonmistFails",
+      "lines": [146, 162],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "outcasts"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "moonmist"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "moonmist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "outcasts"}, "equals": 0},
+        {"expectStats": {"ref": "wantons"}, "controller": "Alice", "power": 7, "toughness": 7}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testImmerwolfPreventsTransformation",
+      "lines": [164, 181],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "immerwolf"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"call": "setDayNight", "arguments": [1, "second main", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [true]},
+        {"expectStats": {"ref": "smasher"}, "controller": "Alice", "power": {"expression": "6 + 1"}, "toughness": {"expression": "5 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ruffian"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding immerwolf"
+    },
+    {
+      "name": "testImmerwolfRemoved",
+      "lines": [183, 208],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "immerwolf"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"call": "setDayNight", "arguments": [1, "beginning of combat", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [true]},
+        {"expectStats": {"ref": "smasher"}, "controller": "Alice", "power": {"expression": "6 + 1"}, "toughness": {"expression": "5 + 1"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ruffian"}, "equals": 0},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "immerwolf"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]}
+      ],
+      "skip": "Requires the scripted card binding immerwolf"
+    },
+    {
+      "name": "testNoSpellsBecomesNight",
+      "lines": [210, 232],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [false]}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testTwoSpellsBecomesDay",
+      "lines": [234, 261],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": {"ref": "ruffian"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ruffian"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bolt"}, "equals": 1},
+        {"assert": "assertRuffianSmasher", "arguments": [false]},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [true]},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertRuffianSmasher", "arguments": [false]}
+      ],
+      "skip": "Requires the scripted card binding ruffian"
+    },
+    {
+      "name": "testCurseOfLeechesRegular",
+      "lines": [263, 278],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [true]},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "curse"}}},
+        {
+          "expect": {"read": "isAttachedTo", "on": {"ref": "permanent"}, "args": [{"idOf": {"player": "Bob"}}]},
+          "equals": true,
+          "message": "Curse is attached to playerB"
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lurker"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    },
+    {
+      "name": "testCurseOfLeechesNightbound",
+      "lines": [280, 295],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [false]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "curse"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lurker"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    },
+    {
+      "name": "testCurseOfLeechesDayToNight",
+      "lines": [297, 312],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "target": {"player": "Bob"}},
+        {"call": "setDayNight", "arguments": [1, "second main", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [false]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "curse"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lurker"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    },
+    {
+      "name": "testCurseOfLeechesNightToDay",
+      "lines": [314, 332],
+      "steps": [
+        {"call": "setDaytime", "on": {"ref": "currentGame"}, "arguments": [false]},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "curse"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "curse"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"read": "getName", "on": {"player": "Bob"}, "args": []}},
+        {"call": "setDayNight", "arguments": [1, "second main", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [true]},
+        {"let": "permanent", "type": "Permanent", "value": {"permanent": {"ref": "curse"}}},
+        {
+          "expect": {"read": "isAttachedTo", "on": {"ref": "permanent"}, "args": [{"idOf": {"player": "Bob"}}]},
+          "equals": true,
+          "message": "Curse is attached to playerB"
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lurker"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding curse"
+    },
+    {
+      "name": "testBrimstoneVandalBecomeDay",
+      "lines": [334, 347],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "vandal"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vandal"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [true]},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Requires the scripted card binding vandal"
+    },
+    {
+      "name": "testBrimstoneVandalTrigger",
+      "lines": [349, 372],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "vandal"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "vandal"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "upkeep"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [false]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 4, "step": "upkeep"}},
+        {"run": true},
+        {"assert": "assertDayNight", "arguments": [true]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 3 - 3 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    }
+  ],
+  "base": "public class DayNightTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "ruffian",
+      "type": "String",
+      "value": "Tavern Ruffian",
+      "declaration": "private static final String ruffian = \"Tavern Ruffian\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "smasher",
+      "type": "String",
+      "value": "Tavern Smasher",
+      "declaration": "private static final String smasher = \"Tavern Smasher\";"
+    },
+    {"lines": [21, 21], "name": "moonmist", "type": "String", "value": "Moonmist", "declaration": "private static final String moonmist = \"Moonmist\";"},
+    {
+      "lines": [22, 22],
+      "name": "outcasts",
+      "type": "String",
+      "value": "Grizzled Outcasts",
+      "declaration": "private static final String outcasts = \"Grizzled Outcasts\";"
+    },
+    {
+      "lines": [23, 23],
+      "name": "wantons",
+      "type": "String",
+      "value": "Krallenhorde Wantons",
+      "declaration": "private static final String wantons = \"Krallenhorde Wantons\";"
+    },
+    {"lines": [24, 24], "name": "immerwolf", "type": "String", "value": "Immerwolf", "declaration": "private static final String immerwolf = \"Immerwolf\";"},
+    {"lines": [25, 25], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {
+      "lines": [26, 26],
+      "name": "curse",
+      "type": "String",
+      "value": "Curse of Leeches",
+      "declaration": "private static final String curse = \"Curse of Leeches\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "lurker",
+      "type": "String",
+      "value": "Leeching Lurker",
+      "declaration": "private static final String lurker = \"Leeching Lurker\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "vandal",
+      "type": "String",
+      "value": "Brimstone Vandal",
+      "declaration": "private static final String vandal = \"Brimstone Vandal\";"
+    },
+    {
+      "helper": "private void assertDayNight(boolean daytime)",
+      "lines": [30, 34],
+      "steps": [
+        {"expect": {"read": "hasDayNight", "on": {"ref": "currentGame"}, "args": []}, "equals": true, "message": "It should not be neither day nor night"},
+        {
+          "expect": {"read": "checkDayNight", "on": {"ref": "currentGame"}, "args": [{"ref": "daytime"}]},
+          "equals": true,
+          "message": {"expression": "\"It should be \" + (daytime ? \"day\" : \"night\")"}
+        },
+        {
+          "expect": {"read": "checkDayNight", "on": {"ref": "currentGame"}, "args": [{"expression": "!daytime"}]},
+          "equals": false,
+          "message": {"expression": "\"It should not be \" + (daytime ? \"night\" : \"day\")"}
+        }
+      ]
+    },
+    {
+      "helper": "private void assertRuffianSmasher(boolean daytime)",
+      "lines": [36, 45],
+      "steps": [
+        {"assert": "assertDayNight", "arguments": [{"ref": "daytime"}]},
+        {
+          "control": "if",
+          "parts": [
+            "if (daytime)",
+            {
+              "do": [
+                {"expectStats": {"ref": "ruffian"}, "controller": "Alice", "power": 2, "toughness": 5},
+                {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "smasher"}, "equals": 0}
+              ]
+            },
+            "else",
+            {
+              "do": [
+                {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ruffian"}, "equals": 0},
+                {"expectStats": {"ref": "smasher"}, "controller": "Alice", "power": 6, "toughness": 5}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void setDayNight(int turn, PhaseStep phaseStep, boolean daytime)",
+      "lines": [47, 49],
+      "steps": [
+        {
+          "call": "runCode",
+          "arguments": [
+            {"expression": "\"set game to \" + (daytime ? \"day\" : \"night\")"},
+            {"ref": "turn"},
+            {"ref": "phaseStep"},
+            {"player": "Alice"},
+            {"parameters": "(i, p, game)", "do": [{"call": "setDaytime", "on": {"ref": "game"}, "arguments": [{"ref": "daytime"}]}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

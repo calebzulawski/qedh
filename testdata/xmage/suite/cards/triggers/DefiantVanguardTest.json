@@ -1,0 +1,48 @@
+{
+  "class": "org.mage.test.cards.triggers.DefiantVanguardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/DefiantVanguardTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAllDestroyed",
+      "lines": [16, 32],
+      "steps": [
+        {"give": "Defiant Vanguard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bane Alley Blackguard", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Bane Alley Blackguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Bane Alley Blackguard", "with": "Defiant Vanguard"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Defiant Vanguard", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Bane Alley Blackguard", "equals": 1}
+      ],
+      "skip": "Missing card definition: Defiant Vanguard"
+    },
+    {
+      "name": "testSaveCreatureWithCloudshift",
+      "lines": [34, 58],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Defiant Vanguard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Bane Alley Blackguard", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Cloudshift", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 2, "player": "Bob", "attackWith": "Bane Alley Blackguard"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Bane Alley Blackguard", "with": "Defiant Vanguard"},
+        {"turn": 2, "at": "first combat damage", "player": "Bob", "cast": "Cloudshift", "target": "Bane Alley Blackguard"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Defiant Vanguard", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Cloudshift", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Bane Alley Blackguard", "equals": 1}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class DefiantVanguardTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

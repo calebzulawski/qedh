@@ -1,0 +1,384 @@
+{
+  "class": "org.mage.test.cards.asthough.PlayFromNonHandZoneTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/asthough/PlayFromNonHandZoneTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWorldheartPhoenixNormal",
+      "lines": [15, 31],
+      "steps": [
+        {"give": "Worldheart Phoenix", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Worldheart Phoenix"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectStats": "Worldheart Phoenix", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Worldheart Phoenix", {"expression": "CounterType.P1P1"}, 0]}
+      ],
+      "skip": "Missing card definition: Worldheart Phoenix"
+    },
+    {
+      "name": "testWorldheartPhoenixNoMana",
+      "lines": [33, 57],
+      "steps": [
+        {"give": "Worldheart Phoenix", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Worldheart Phoenix"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Worldheart Phoenix\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Must have thrown error about not being able to cast Worldheart Phoenix, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Worldheart Phoenix", "equals": 0}
+      ],
+      "skip": "Missing card definition: Worldheart Phoenix"
+    },
+    {
+      "name": "testWorldheartPhoenix",
+      "lines": [59, 79],
+      "steps": [
+        {"give": "Worldheart Phoenix", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Worldheart Phoenix"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Worldheart Phoenix", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Worldheart Phoenix", {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Missing card definition: Worldheart Phoenix"
+    },
+    {
+      "name": "testNarsetEnlightenedMaster",
+      "lines": [81, 129],
+      "steps": [
+        {"give": "Narset, Enlightened Master", "to": "Bob", "in": "battlefield", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "library"},
+        {"give": "Abzan Banner", "to": "Bob", "in": "library"},
+        {"give": "Dragon Grip", "to": "Bob", "in": "library"},
+        {"give": "Peach Garden Oath", "to": "Bob", "in": "library"},
+        {"give": "Plains", "to": "Bob", "in": "library"},
+        {"turn": 2, "player": "Bob", "attackWith": "Narset, Enlightened Master"},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast Silvercoat",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Silvercoat",
+            false
+          ]
+        },
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Abzan Banner", "waitForResolution": true},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Dragon Grip", "target": "Narset, Enlightened Master", "waitForResolution": true},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Peach Garden Oath"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Abzan Banner", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dragon Grip", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Peach Garden Oath", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Dragon Grip", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "card": "Dragon Grip", "equals": 0},
+        {"expectStats": "Narset, Enlightened Master", "controller": "Bob", "power": 5, "toughness": 2},
+        {"expectCount": "hand", "player": "Bob", "card": "Plains", "equals": 1},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 22}
+      ],
+      "skip": "Missing card definition: Narset, Enlightened Master"
+    },
+    {
+      "name": "testNarsetEnlightenedMasterAdditionalCost",
+      "lines": [131, 164],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Narset, Enlightened Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Cathartic Reunion", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Narset, Enlightened Master"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "must play", "arguments": [{"player": "Alice"}, "Cast Cathartic Reunion", true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Cathartic Reunion"},
+        {"player": "Alice", "choose": "Swamp^Forest"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cathartic Reunion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Narset, Enlightened Master"
+    },
+    {
+      "name": "testNarsetEnlightenedMasterAdditionalCost_AI",
+      "lines": [166, 196],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Alice"},
+        {"give": "Narset, Enlightened Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Cathartic Reunion", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 3},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Narset, Enlightened Master"},
+        {"call": "aiPlayPriority", "arguments": [1, "second main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swamp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cathartic Reunion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Narset, Enlightened Master"
+    },
+    {
+      "name": "testKessWithSpliCard",
+      "lines": [202, 225],
+      "steps": [
+        {"give": "Kess, Dissident Mage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Fire // Ice", "to": "Alice", "in": "graveyard"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fire", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {"expectCount": "exile", "player": "Alice", "card": "Fire // Ice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kess, Dissident Mage"
+    },
+    {
+      "name": "castSunderingWithGolosTest",
+      "lines": [231, 272],
+      "steps": [
+        {"give": "Golos, Tireless Pilgrim", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Karn's Temporal Sundering", "to": "Alice", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{W}{U}{B}{R}{G}: Exile"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Karn's Temporal Sundering"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": "Karn's Temporal Sundering", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"assert": "assertActivePlayer", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Missing card definition: Golos, Tireless Pilgrim"
+    },
+    {
+      "name": "castSunderingWithGolos2Test",
+      "lines": [278, 320],
+      "steps": [
+        {"give": "Golos, Tireless Pilgrim", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Karn's Temporal Sundering", "to": "Alice", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{W}{U}{B}{R}{G}: Exile"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Karn's Temporal Sundering"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "chooseTarget": "Golos, Tireless Pilgrim"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Karn's Temporal Sundering", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Golos, Tireless Pilgrim", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"assert": "assertActivePlayer", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Missing card definition: Golos, Tireless Pilgrim"
+    },
+    {
+      "name": "castFromExileButWithAdditionalCostTest",
+      "lines": [329, 374],
+      "steps": [
+        {"give": "Fallen Shinobi", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "hand"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "library"},
+        {"give": "Tormenting Voice", "to": "Alice", "in": "library"},
+        {"give": "Demon of Catastrophes", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "player": "Bob", "attackWith": "Fallen Shinobi"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Tormenting Voice", "waitForResolution": true},
+        {"player": "Bob", "choose": "Pillarfield Ox"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Demon of Catastrophes"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Fallen Shinobi", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tormenting Voice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Demon of Catastrophes", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 3},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Fallen Shinobi"
+    },
+    {
+      "name": "castFromExileButWithAdditionalCost2Test",
+      "lines": [377, 425],
+      "steps": [
+        {"give": "Fallen Shinobi", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "hand"},
+        {"give": "Amulet of Kroog", "to": "Alice", "in": "battlefield"},
+        {"give": "Tormenting Voice", "to": "Alice", "in": "library"},
+        {"give": "Angelic Purge", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "player": "Bob", "attackWith": "Fallen Shinobi"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Angelic Purge", "waitForResolution": true},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"player": "Bob", "chooseTarget": "Amulet of Kroog"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Tormenting Voice"},
+        {"player": "Bob", "choose": "Pillarfield Ox"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Fallen Shinobi", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Angelic Purge", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Tormenting Voice", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 3},
+        {"expectCount": "exile", "player": "Alice", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Amulet of Kroog", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fallen Shinobi"
+    },
+    {
+      "name": "castAdventureWithFallenShinobiTest",
+      "lines": [427, 485],
+      "steps": [
+        {"give": "Fallen Shinobi", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Amulet of Kroog", "to": "Alice", "in": "battlefield"},
+        {"give": "Curious Pair", "to": "Alice", "in": "library"},
+        {"give": "Angelic Purge", "to": "Alice", "in": "library"},
+        {"shuffleBeforePlay": false},
+        {"turn": 2, "player": "Bob", "attackWith": "Fallen Shinobi"},
+        {"turn": 2, "at": "second main", "check": "checkExileCount", "label": "after exile a", "arguments": [{"player": "Bob"}, "Angelic Purge", 1]},
+        {"turn": 2, "at": "second main", "check": "checkExileCount", "label": "after exile b", "arguments": [{"player": "Bob"}, "Curious Pair", 1]},
+        {
+          "turn": 2,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "after exile - can play purge",
+          "arguments": [
+            {"player": "Bob"},
+            "Cast Angelic Purge",
+            true
+          ]
+        },
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Angelic Purge", "waitForResolution": true},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"player": "Bob", "chooseTarget": "Amulet of Kroog"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Treats to Share"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Fallen Shinobi", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Angelic Purge", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Food Token", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Curious Pair", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 2},
+        {"expectCount": "exile", "player": "Alice", "card": "Amulet of Kroog", "equals": 1}
+      ],
+      "skip": "Missing card definition: Fallen Shinobi"
+    },
+    {
+      "name": "test_ActivateFromOpponentCreature",
+      "lines": [487, 514],
+      "steps": [
+        {"give": "Leonin Arbiter", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Acquire", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "5 * 2 + 2"}},
+        {"give": "Alpha Myr", "to": "Bob", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Acquire", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: Any player may"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Acquire", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Alpha Myr"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Alpha Myr", "equals": 1}
+      ],
+      "skip": "Missing card definition: Leonin Arbiter"
+    }
+  ],
+  "base": "public class PlayFromNonHandZoneTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.lci.TheMillenniumCalendarTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lci/TheMillenniumCalendarTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_untap_effect_not_triggering",
+      "lines": [24, 37],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "calendar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Aphetto Alchemist", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "{T}: Untap target artifact or creature.", "options": ["Aphetto Alchemist"]},
+        {"stopAt": {"turn": 1, "step": "draw"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "calendar"}, {"expression": "CounterType.TIME"}, 0]}
+      ],
+      "skip": "Missing card definition: Aphetto Alchemist"
+    },
+    {
+      "name": "test_untap_trigger",
+      "lines": [39, 55],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "calendar"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Raging Goblin", "to": "Alice", "in": "battlefield", "count": 10},
+        {
+          "control": "for",
+          "parts": [
+            "for (int i = 0; i < 10; ++i)",
+            {"do": [{"turn": 1, "player": "Alice", "attackWith": "Raging Goblin", "defender": {"player": "Bob"}}]}
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "draw"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "calendar"}, {"expression": "CounterType.TIME"}, 10]},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 10"}}
+      ],
+      "skip": "Requires the scripted card binding calendar"
+    }
+  ],
+  "base": "public class TheMillenniumCalendarTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "calendar",
+      "type": "String",
+      "value": "The Millennium Calendar",
+      "declaration": "private static final String calendar = \"The Millennium Calendar\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.control.PutIntoPlayEffectsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/PutIntoPlayEffectsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLordOfTheVoidDirectFromDeck",
+      "lines": [21, 47],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Oracle of Mul Daya", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Lord of the Void", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 2, "player": "Bob", "attackWith": "Lord of the Void", "defender": {"player": "Alice"}},
+        {"player": "Bob", "chooseTarget": "Oracle of Mul Daya"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 13},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Oracle of Mul Daya", "equals": 1},
+        {
+          "expect": {"read": "isTopCardRevealed", "on": {"player": "Alice"}, "args": []},
+          "equals": false,
+          "message": "Top card of the library of player A should not be reveled."
+        },
+        {
+          "expect": {"read": "isTopCardRevealed", "on": {"player": "Bob"}, "args": []},
+          "equals": true,
+          "message": "Top card of the library of player B should be reveled."
+        }
+      ],
+      "skip": "Missing card definition: Oracle of Mul Daya"
+    },
+    {
+      "name": "testLordOfTheVoidPreviouslyControlled",
+      "lines": [52, 78],
+      "steps": [
+        {"give": "Oracle of Mul Daya", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Lord of the Void", "to": "Bob", "in": "battlefield"},
+        {"give": "Griptide", "to": "Bob", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Griptide", "target": "Oracle of Mul Daya"},
+        {"turn": 2, "player": "Bob", "attackWith": "Lord of the Void", "defender": {"player": "Alice"}},
+        {"player": "Bob", "chooseTarget": "Oracle of Mul Daya"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 13},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Oracle of Mul Daya", "equals": 1},
+        {
+          "expect": {"read": "isTopCardRevealed", "on": {"player": "Bob"}, "args": []},
+          "equals": true,
+          "message": "Top card of the library of player B should be revealed."
+        },
+        {
+          "expect": {"read": "isTopCardRevealed", "on": {"player": "Alice"}, "args": []},
+          "equals": false,
+          "message": "Top card of the library of player A should not be revealed."
+        }
+      ],
+      "skip": "Missing card definition: Oracle of Mul Daya"
+    },
+    {
+      "name": "testBribery",
+      "lines": [84, 116],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Bribery", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Eye of Nowhere", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bribery", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Eye of Nowhere", "target": "Silvercoat Lion"},
+        {"turn": 2, "at": "second main", "player": "Bob", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Bribery", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Eye of Nowhere", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Bribery"
+    }
+  ],
+  "base": "public class PutIntoPlayEffectsTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

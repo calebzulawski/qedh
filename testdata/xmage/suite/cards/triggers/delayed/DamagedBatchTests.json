@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.triggers.delayed.DamagedBatchTests",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/delayed/DamagedBatchTests.java"
+  },
+  "tests": [
+    {
+      "name": "DamageBatchForOnePermanent2To1Test",
+      "lines": [17, 42],
+      "steps": [
+        {"give": "Donna Noble", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Expedition Envoy", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Donna Noble", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Donna Noble", "with": "Memnite"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Donna Noble", "with": "Expedition Envoy"},
+        {"player": "Alice", "choose": {"ref": "CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 3"}}
+      ],
+      "skip": "Missing card definition: Donna Noble"
+    },
+    {
+      "name": "DamageBatchForOnePermanent2EventTest",
+      "lines": [44, 69],
+      "steps": [
+        {"give": "Donna Noble", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Adorned Pouncer", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Donna Noble", "defender": {"player": "Bob"}},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Donna Noble", "with": "Adorned Pouncer"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"read": "getStartingLife", "on": {"ref": "currentGame"}, "args": []}},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 2"}}
+      ],
+      "skip": "Missing card definition: Donna Noble"
+    }
+  ],
+  "base": "public class DamagedBatchTests extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;", "import static org.mage.test.player.TestPlayer.CHOICE_SKIP;"]
+}

@@ -1,0 +1,123 @@
+{
+  "class": "org.mage.test.combat.AttackPlaneswalkerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/AttackPlaneswalkerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAttackPlaneswalker",
+      "lines": [19, 35],
+      "steps": [
+        {"give": "Kiora, the Crashing Wave", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Tortoise", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Giant Tortoise", "defender": "Kiora, the Crashing Wave"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kiora, the Crashing Wave", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Giant Tortoise", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Kiora, the Crashing Wave", {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: Kiora, the Crashing Wave"
+    },
+    {
+      "name": "testAttackPlaneswalkerWithHexproof",
+      "lines": [41, 71],
+      "steps": [
+        {"give": "Simic Charm", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Kiora, the Crashing Wave", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Tortoise", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Simic Charm"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"turn": 2, "player": "Bob", "attackWith": "Giant Tortoise", "defender": "Kiora, the Crashing Wave"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kiora, the Crashing Wave", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Giant Tortoise", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Kiora, the Crashing Wave", {"expression": "CounterType.LOYALTY"}, 1]}
+      ],
+      "skip": "Missing card definition: Simic Charm"
+    },
+    {
+      "name": "testAttackPlaneswalkerWithHexproofPrivilegedPosition",
+      "lines": [77, 104],
+      "steps": [
+        {"let": "pPosition", "type": "String", "value": "Privileged Position"},
+        {"let": "sorin", "type": "String", "value": "Sorin, Solemn Visitor"},
+        {"let": "memnite", "type": "String", "value": "Memnite"},
+        {"give": {"ref": "pPosition"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "sorin"}, "to": "Bob", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "memnite"}, "defender": {"ref": "sorin"}},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "pPosition"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "sorin"}, "equals": 1},
+        {"expectTapped": {"ref": "memnite"}, "equals": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "sorin"}, {"expression": "CounterType.LOYALTY"}, 3]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "sorin"},
+            {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding pPosition"
+    },
+    {
+      "name": "testAttackPlaneswalkerTriggers",
+      "lines": [110, 129],
+      "steps": [
+        {"give": "Kiora, the Crashing Wave", "to": "Alice", "in": "battlefield"},
+        {"give": "Silent Skimmer", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silent Skimmer", "defender": "Kiora, the Crashing Wave"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kiora, the Crashing Wave", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silent Skimmer", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": ["Kiora, the Crashing Wave", {"expression": "CounterType.LOYALTY"}, 2]}
+      ],
+      "skip": "Missing card definition: Kiora, the Crashing Wave"
+    },
+    {
+      "name": "testAttackedPlaneswalkerDestroyed",
+      "lines": [131, 155],
+      "steps": [
+        {"give": "Kiora, the Crashing Wave", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield"},
+        {"give": "Despark", "to": "Bob", "in": "hand"},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears", "defender": "Kiora, the Crashing Wave"},
+        {"turn": 2, "at": "declare attackers", "player": "Bob", "cast": "Despark"},
+        {"player": "Bob", "chooseTarget": "Kiora, the Crashing Wave"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Grizzly Bears", "with": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "player": "Alice", "card": "Kiora, the Crashing Wave", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Kiora, the Crashing Wave"
+    }
+  ],
+  "base": "public class AttackPlaneswalkerTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

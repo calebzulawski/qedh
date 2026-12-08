@@ -1,0 +1,61 @@
+{
+  "class": "org.mage.test.cards.single.tor.RadiateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/tor/RadiateTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Play_Manual",
+      "lines": [14, 45],
+      "steps": [
+        {"give": "Radiate", "to": "Alice", "in": "hand", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Radiate", "options": ["Lightning Bolt", "Lightning Bolt"]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "before radiate", "arguments": [{"player": "Alice"}, 2]},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after radiate", "arguments": [{"player": "Alice"}, {"expression": "1 + 5"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 6},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Radiate"
+    },
+    {
+      "name": "test_Play_AI",
+      "lines": [47, 75],
+      "steps": [
+        {"give": "Radiate", "to": "Alice", "in": "hand", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Kitesail Corsair", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Radiate", "options": ["Lightning Bolt", "Lightning Bolt"]},
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 6},
+        {"expectCount": "battlefield", "player": "Bob", "equals": 0},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}}
+      ],
+      "skip": "Missing card definition: Radiate"
+    }
+  ],
+  "base": "public class RadiateTest extends CardTestPlayerBaseWithAIHelps",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"]
+}

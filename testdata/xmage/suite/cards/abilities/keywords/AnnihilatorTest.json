@@ -1,0 +1,58 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.AnnihilatorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/AnnihilatorTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCardsSacrificedToAnnihilatorTrigger",
+      "lines": [10, 32],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Emrakul, the Aeons Torn", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Emrakul, the Aeons Torn"},
+        {"player": "Alice", "choose": "Island"},
+        {"player": "Alice", "choose": "Island"},
+        {"player": "Alice", "choose": "Island"},
+        {"player": "Alice", "choose": "Mountain"},
+        {"player": "Alice", "choose": "Mountain"},
+        {"player": "Alice", "choose": "Mountain"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 5},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Emrakul, the Aeons Torn"
+    },
+    {
+      "name": "testCardItThatBetrays",
+      "lines": [54, 85],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Cauldron Haze", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Academy Rector", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "It That Betrays", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 2, "player": "Bob", "attackWith": "It That Betrays"},
+        {"player": "Alice", "choose": "Academy Rector"},
+        {"player": "Alice", "choose": "Plains"},
+        {"turn": 2, "at": "declare attackers", "player": "Alice", "cast": "Cauldron Haze", "options": ["Academy Rector", "Annihilator"]},
+        {"player": "Bob", "choose": "Whenever an opponent"},
+        {"player": "Alice", "choose": "persist"},
+        {"player": "Alice", "choose": "No"},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cauldron Haze", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Academy Rector", "equals": 0},
+        {"expectStats": "Academy Rector", "controller": "Alice", "power": 0, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Cauldron Haze"
+    }
+  ],
+  "base": "public class AnnihilatorTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

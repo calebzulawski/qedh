@@ -1,0 +1,114 @@
+{
+  "class": "org.mage.test.cards.cost.sacrifice.SacrificeTargetCostTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/sacrifice/SacrificeTargetCostTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSimpleCost",
+      "lines": [16, 33],
+      "steps": [
+        {"give": "Marrow-Gnawer", "to": "Alice", "in": "battlefield"},
+        {"give": "Karumonix, the Rat King", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}"},
+        {"player": "Alice", "choose": "Karumonix, the Rat King"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Marrow-Gnawer", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rat Token", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Karumonix, the Rat King", "equals": 1}
+      ],
+      "skip": "Missing card definition: Marrow-Gnawer"
+    },
+    {
+      "name": "testSimpleCostOtherPlayerActivate",
+      "lines": [35, 51],
+      "steps": [
+        {"give": "Excavation", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Bob", "activate": "{1}"},
+        {"player": "Bob", "choose": "Forest"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Forest", "equals": 1}
+      ],
+      "skip": "Missing card definition: Excavation"
+    },
+    {
+      "name": "testDoUnlessSacrificeTrigger",
+      "lines": [53, 74],
+      "steps": [
+        {"give": "Demanding Dragon", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Demanding Dragon"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "No"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Demanding Dragon"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "Yes"},
+        {"player": "Bob", "choose": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Demanding Dragon"
+    },
+    {
+      "name": "testDoUnlessSacrificeActivated",
+      "lines": [76, 103],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Tergrid, God of Fright // Tergrid's Lantern", "to": "Alice", "in": "hand"},
+        {"give": "Memnarch", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Tergrid's Lantern", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target player"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "No"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: Target player"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "Yes"},
+        {"player": "Bob", "choose": "Yes"},
+        {"player": "Bob", "choose": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "currentGame.getStartingLife() - 3"}},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Memnarch", "equals": 1}
+      ],
+      "skip": "Missing card definition: Tergrid, God of Fright // Tergrid's Lantern"
+    },
+    {
+      "name": "SpecialActionTest",
+      "lines": [108, 131],
+      "steps": [
+        {"give": "Volrath's Curse", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Memnarch", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Volrath's Curse"},
+        {"player": "Alice", "chooseTarget": "Memnarch"},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "Sacrifice a "},
+        {"player": "Bob", "choose": "Memnite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnarch", "equals": 1}
+      ],
+      "skip": "Missing card definition: Volrath's Curse"
+    }
+  ],
+  "base": "public class SacrificeTargetCostTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

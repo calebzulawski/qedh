@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.rules.AlternativeCostRuleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/AlternativeCostRuleTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_PayLife",
+      "lines": [34, 54],
+      "steps": [
+        {"give": "Contagion", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Arrogant Vampire", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Ancient Bronze Dragon", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Contagion"},
+        {"player": "Alice", "choose": "Cast with alternative cost: Pay 1 life"},
+        {"player": "Alice", "assignTo": "Ancient Bronze Dragon", "amount": 2},
+        {"player": "Alice", "choose": "Arrogant Vampire"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": "Ancient Bronze Dragon", "controller": "Alice", "power": {"expression": "7 - 2 * 2"}, "toughness": {"expression": "7 - 1 * 2"}}
+      ],
+      "skip": "Missing card definition: Contagion"
+    },
+    {
+      "name": "test_AlternativeCostSourceAbility_OneCardMustNotAffectAnother",
+      "lines": [56, 81],
+      "steps": [
+        {"give": "Bringer of the Black Dawn", "to": "Alice", "in": "hand"},
+        {"give": "Alpha Tyrranax", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bringer of the Black Dawn",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Alpha Tyrranax", false]},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Forest"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "after",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bringer of the Black Dawn",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Alpha Tyrranax", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Bringer of the Black Dawn"
+    },
+    {
+      "name": "test_AlternativeCostSourceAbility_PlayerAlternativeCostMustAffectAllCards",
+      "lines": [83, 111],
+      "steps": [
+        {"give": "Fist of Suns", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Alpha Tyrranax", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Fist of Suns", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Alpha Tyrranax", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [3]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fist of Suns"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "after", "arguments": [{"player": "Alice"}, "Fist of Suns", 1]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Cast Alpha Tyrranax", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Fist of Suns"
+    }
+  ],
+  "base": "public class AlternativeCostRuleTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,103 @@
+{
+  "class": "org.mage.test.cards.enchantments.NowhereToRunTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/enchantments/NowhereToRunTest.java"
+  },
+  "tests": [
+    {
+      "name": "testWardPreventingOnOpponentsCreatures",
+      "lines": [15, 32],
+      "steps": [
+        {"give": "Waterfall Aerialist", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Nowhere to Run", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Nowhere to Run"},
+        {"player": "Alice", "chooseTarget": "Waterfall Aerialist"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Waterfall Aerialist", "equals": 0}
+      ],
+      "skip": "Missing card definition: Waterfall Aerialist"
+    },
+    {
+      "name": "testWardOnOwnCreatures",
+      "lines": [35, 54],
+      "steps": [
+        {"give": "Waterfall Aerialist", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Nowhere to Run", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swords to Plowshares", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Swords to Plowshares"},
+        {"player": "Bob", "chooseTarget": "Waterfall Aerialist"},
+        {"player": "Bob", "choose": false},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Waterfall Aerialist", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swords to Plowshares", "equals": 1}
+      ],
+      "skip": "Missing card definition: Waterfall Aerialist"
+    },
+    {
+      "name": "testHexproofOnCreatures",
+      "lines": [57, 75],
+      "steps": [
+        {"give": "Gladecover Scout", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Nowhere to Run", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Go for the Throat", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Go for the Throat"},
+        {"player": "Alice", "chooseTarget": "Gladecover Scout"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gladecover Scout", "equals": 0}
+      ],
+      "skip": "Missing card definition: Gladecover Scout"
+    },
+    {
+      "name": "testHexproofOnOtherPermanents",
+      "lines": [78, 104],
+      "steps": [
+        {"give": "Valgavoth's Lair", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Bob", "choose": "Red"},
+        {"give": "Nowhere to Run", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Stone Rain", "to": "Alice", "in": "hand", "count": 1},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stone Rain"},
+        {"player": "Alice", "chooseTarget": "Valgavoth's Lair"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Targets list was setup by addTarget with [Valgavoth's Lair], but not used\"))",
+                    {"do": [{"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must throw error about bad targets, but got:\\n\" + e.getMessage()"}]}]}
+                  ]
+                },
+                {"upstream": "return_statement", "source": "return;"}
+              ]
+            }
+          ]
+        },
+        {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}
+      ],
+      "skip": "Missing card definition: Valgavoth's Lair"
+    }
+  ],
+  "base": "public class NowhereToRunTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

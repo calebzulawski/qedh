@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.cost.modification.CostReductionConditionPlayableTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modification/CostReductionConditionPlayableTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AnotherSpellThisTurn_FocusTheMind",
+      "lines": [16, 31],
+      "steps": [
+        {"give": "Focus the Mind", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "5 - 2"}},
+        {"give": "Ornithopter", "to": "Alice", "in": "hand"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no other spell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Focus the Mind",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ornithopter"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "after other spell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Focus the Mind",
+            true
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Focus the Mind"
+    },
+    {
+      "name": "test_AnotherInstantOrSorceryThisTurn_MageDuel",
+      "lines": [59, 77],
+      "steps": [
+        {"give": "Mage Duel", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "3 - 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "no other spell", "arguments": [{"player": "Alice"}, "Cast Mage Duel", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "after instant", "arguments": [{"player": "Alice"}, "Cast Mage Duel", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Mage Duel"
+    },
+    {
+      "name": "test_ControlSpiritOrEnchantment_GeistlightSnare",
+      "lines": [79, 95],
+      "steps": [
+        {"give": "Geistlight Snare", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": {"expression": "3 - 1"}},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Grizzly Bears"},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "no spirit and enchantment",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Geistlight Snare",
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Geistlight Snare"
+    }
+  ],
+  "base": "public class CostReductionConditionPlayableTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

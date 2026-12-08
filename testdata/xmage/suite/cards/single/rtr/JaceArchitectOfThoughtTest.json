@@ -1,0 +1,107 @@
+{
+  "class": "org.mage.test.cards.single.rtr.JaceArchitectOfThoughtTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/rtr/JaceArchitectOfThoughtTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAbility1normal",
+      "lines": [24, 45],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Jace, Architect of Thought", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "+1: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn."
+        },
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Jace, Architect of Thought", {"expression": "CounterType.LOYALTY"}, 5]},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 2},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Jace, Architect of Thought"
+    },
+    {
+      "name": "test_DelayedTrigger_TriggerTwice",
+      "lines": [47, 70],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Jace, Architect of Thought", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "+1: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn."
+        },
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 2, "player": "Bob", "attackWith": "Grizzly Bears"},
+        {"player": "Alice", "choose": "Until"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Jace, Architect of Thought", {"expression": "CounterType.LOYALTY"}, 5]},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Jace, Architect of Thought"
+    },
+    {
+      "name": "testAbilit1lastOnlyUntilNextTurn",
+      "lines": [72, 94],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Jace, Architect of Thought", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "+1: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn."
+        },
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"turn": 4, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 4, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Jace, Architect of Thought", {"expression": "CounterType.LOYALTY"}, 5]},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 2, "toughness": 2},
+        {"expectLife": "Alice", "equals": 17},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Jace, Architect of Thought"
+    },
+    {
+      "name": "testAbility1AfterJacesWasExiled",
+      "lines": [99, 127],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Jace, Architect of Thought", "to": "Alice", "in": "battlefield"},
+        {"give": "Dreadbore", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: Until your next turn"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Dreadbore", "target": "Jace, Architect of Thought"},
+        {"turn": 2, "player": "Bob", "attackWith": "Silvercoat Lion"},
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 19},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Jace, Architect of Thought", "equals": 0},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": 1, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Jace, Architect of Thought"
+    }
+  ],
+  "base": "public class JaceArchitectOfThoughtTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,284 @@
+{
+  "class": "org.mage.test.cards.cost.modification.BattlefieldThaumaturgeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/modification/BattlefieldThaumaturgeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSingleTargetReduction",
+      "lines": [21, 47],
+      "steps": [
+        {"give": "Battlefield Thaumaturge", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Strike", "to": "Alice", "in": "hand"},
+        {"give": "Akroan Skyguard", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "second main", "player": "Alice", "cast": "Lightning Strike", "target": "Akroan Skyguard"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Battlefield Thaumaturge", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Akroan Skyguard", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Akroan Skyguard", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Island", false, 1]}
+      ],
+      "skip": "Missing card definition: Battlefield Thaumaturge"
+    },
+    {
+      "name": "testStriveTargetingReduction1",
+      "lines": [49, 90],
+      "steps": [
+        {"give": "Battlefield Thaumaturge", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Pharika's Chosen", "to": "Alice", "in": "battlefield"},
+        {"give": "Silence the Believers", "to": "Alice", "in": "hand"},
+        {"give": "Battlewise Hoplite", "to": "Bob", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Silence the Believers", "target": "Pharika's Chosen^Battlewise Hoplite"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "card": "Pharika's Chosen", "equals": 1},
+        {"expectCount": "exile", "card": "Battlewise Hoplite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pharika's Chosen", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Battlewise Hoplite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pharika's Chosen", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Battlewise Hoplite", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", true, 3]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Forest", false, 2]}
+      ],
+      "skip": "Missing card definition: Battlefield Thaumaturge"
+    },
+    {
+      "name": "testStriveTargetingReduction2",
+      "lines": [92, 137],
+      "steps": [
+        {
+          "let": "creatures",
+          "type": "String []",
+          "value": {"expression": "{\"Battlefield Thaumaturge\", \"Agent of Horizons\", \"Blood-Toll Harpy\", \"Anvilwrought Raptor\", \"Fleshmad Steed\" }"}
+        },
+        {"control": "enhanced_for", "parts": ["for(String creature : creatures)", {"do": [{"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield"}]}]},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Launch the Fleet", "to": "Alice", "in": "hand"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Launch the Fleet",
+          "options": [
+            {"read": "createTargetingString", "args": [{"ref": "creatures"}]}
+          ]
+        },
+        {"control": "enhanced_for", "parts": ["for(String creature : creatures)", {"do": [{"turn": 3, "player": "Alice", "attackWith": {"ref": "creature"}}]}]},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 16},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for(String creature : creatures)",
+            {"do": [{"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creature"}, "equals": 1}]}
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soldier Token", "equals": 5},
+        {"let": "battlefieldThaumaturge", "type": "Permanent", "value": {"permanent": "Battlefield Thaumaturge", "controlledBy": "Alice"}},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "battlefieldThaumaturge"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []}
+            ]
+          },
+          "equals": true,
+          "message": "Battlefield Thaumaturge must have hexproof"
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 4},
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 1]},
+        {"assert": "assertTappedCount", "arguments": ["Island", false, 5]}
+      ],
+      "skip": "Missing card definition: Launch the Fleet"
+    },
+    {
+      "name": "testVariableCostReduction",
+      "lines": [139, 180],
+      "steps": [
+        {"give": "Battlefield Thaumaturge", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Curse of the Swine", "to": "Alice", "in": "hand"},
+        {"let": "opponentsCreatures", "type": "String []", "value": {"expression": "{\"Fleecemane Lion\", \"Sedge Scorpion\", \"Boon Satyr\", \"Bronze Sable\"}"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for(String creature: opponentsCreatures)",
+            {"do": [{"give": {"ref": "creature"}, "to": "Bob", "in": "battlefield"}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Curse of the Swine"},
+        {"player": "Alice", "choose": "X=4"},
+        {"player": "Alice", "chooseTarget": {"read": "createTargetingString", "args": [{"ref": "opponentsCreatures"}]}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for(String creature: opponentsCreatures)",
+            {
+              "do": [
+                {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "creature"}, "equals": 0},
+                {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "creature"}, "equals": 0},
+                {"expectCount": "exile", "cardOrOwner": {"ref": "creature"}, "equals": 1}
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Boar Token", "equals": 4},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Plains", false, 4]}
+      ],
+      "skip": "Missing card definition: Battlefield Thaumaturge"
+    },
+    {
+      "name": "testMutipleTargetReduction",
+      "lines": [182, 234],
+      "steps": [
+        {"let": "playerACreatures", "type": "String []", "value": {"expression": "{\"Battlefield Thaumaturge\", \"Sedge Scorpion\", \"Boon Satyr\"}"}},
+        {"let": "playerBCreatures", "type": "String []", "value": {"expression": "{\"Agent of Horizons\", \"Blood-Toll Harpy\", \"Anvilwrought Raptor\"}"}},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for(String creature: playerACreatures)",
+            {"do": [{"give": {"ref": "creature"}, "to": "Alice", "in": "battlefield"}]}
+          ]
+        },
+        {"give": "Descent of the Dragons", "to": "Alice", "in": "hand"},
+        {"control": "enhanced_for", "parts": ["for(String creature: playerBCreatures)", {"do": [{"give": {"ref": "creature"}, "to": "Bob", "in": "battlefield"}]}]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Descent of the Dragons",
+          "options": [
+            {"expression": "createTargetingString(playerACreatures) + '^' + createTargetingString(playerBCreatures)"}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for(String creature: playerACreatures)",
+            {
+              "do": [
+                {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "creature"}, "equals": 0},
+                {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "creature"}, "equals": 1}
+              ]
+            }
+          ]
+        },
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for(String creature: playerBCreatures)",
+            {
+              "do": [
+                {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "creature"}, "equals": 0},
+                {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "creature"}, "equals": 1}
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dragon Token", "equals": 3},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Dragon Token", "equals": 3},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 2]},
+        {"assert": "assertTappedCount", "arguments": ["Swamp", false, 4]}
+      ],
+      "skip": "Missing card definition: Descent of the Dragons"
+    },
+    {
+      "name": "testTargetNonCreature",
+      "lines": [236, 261],
+      "steps": [
+        {"give": "Battlefield Thaumaturge", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Fade into Antiquity", "to": "Alice", "in": "hand"},
+        {"give": "Heliod, God of the Sun", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fade into Antiquity", "target": "Heliod, God of the Sun"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Battlefield Thaumaturge", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Heliod, God of the Sun", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Heliod, God of the Sun", "equals": 0},
+        {"expectCount": "exile", "card": "Heliod, God of the Sun", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 3]}
+      ],
+      "skip": "Missing card definition: Battlefield Thaumaturge"
+    },
+    {
+      "name": "testTargetWithAura",
+      "lines": [263, 286],
+      "steps": [
+        {"give": "Battlefield Thaumaturge", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Spectra Ward", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Spectra Ward", "target": "Battlefield Thaumaturge"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Battlefield Thaumaturge", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spectra Ward", "equals": 1},
+        {"let": "battlefieldThaumaturge", "type": "Permanent", "value": {"permanent": "Battlefield Thaumaturge", "controlledBy": "Alice"}},
+        {
+          "expect": {
+            "read": "contains",
+            "on": {"read": "getAbilities", "on": {"ref": "battlefieldThaumaturge"}, "args": []},
+            "args": [
+              {"read": "getInstance", "on": {"ref": "HexproofAbility"}, "args": []}
+            ]
+          },
+          "equals": true,
+          "message": "Battlefield Thaumaturge must have hexproof"
+        },
+        {"assert": "assertTappedCount", "arguments": ["Plains", true, 5]}
+      ],
+      "skip": "Missing card definition: Battlefield Thaumaturge"
+    }
+  ],
+  "base": "public class BattlefieldThaumaturgeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private String createTargetingString(String [] targets)",
+      "lines": [288, 297],
+      "steps": [
+        {"let": "targetBuilder", "type": "StringBuilder", "value": {"expression": "new StringBuilder()"}},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (String target : targets)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (targetBuilder.length() > 0)",
+                    {"do": [{"call": "append", "on": {"ref": "targetBuilder"}, "arguments": [{"expression": "'^'"}]}]}
+                  ]
+                },
+                {"call": "append", "on": {"ref": "targetBuilder"}, "arguments": [{"ref": "target"}]}
+              ]
+            }
+          ]
+        },
+        {"upstream": "return_statement", "source": "return targetBuilder.toString();"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

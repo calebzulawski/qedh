@@ -1,0 +1,111 @@
+{
+  "class": "org.mage.test.cards.single.neo.MindlinkMechTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/neo/MindlinkMechTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_BecomeCopyOfCrewer",
+      "lines": [16, 42],
+      "steps": [
+        {"give": "Mindlink Mech@mech", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Llanowar Elves"},
+        {"player": "Alice", "chooseTarget": "Llanowar Elves"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "copy", "arguments": [{"player": "Alice"}, "Mindlink Mech", 0]},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "copy", "arguments": [{"player": "Alice"}, "Llanowar Elves", 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "@mech", "controller": "Alice", "power": 4, "toughness": 3},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "@mech", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "@mech", {"expression": "new GreenManaAbility()"}, true]}
+      ],
+      "skip": "Missing card definition: Mindlink Mech@mech"
+    },
+    {
+      "name": "test_BecomeCopyOfCrewer_EndsWithTurn",
+      "lines": [44, 64],
+      "steps": [
+        {"give": "Mindlink Mech", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Llanowar Elves"},
+        {"player": "Alice", "chooseTarget": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mindlink Mech", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mindlink Mech"
+    },
+    {
+      "name": "test_LegendaryCrewerCantBeCopied",
+      "lines": [67, 87],
+      "steps": [
+        {"give": "Mindlink Mech", "to": "Alice", "in": "battlefield"},
+        {"give": "Isamaru, Hound of Konda", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Isamaru, Hound of Konda"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mindlink Mech", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Isamaru, Hound of Konda", "equals": 1},
+        {"expectStats": "Mindlink Mech", "controller": "Alice", "power": 4, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Mindlink Mech"
+    },
+    {
+      "name": "test_OnlyFirstCrewInTurnTriggers",
+      "lines": [89, 118],
+      "steps": [
+        {"give": "Mindlink Mech", "to": "Alice", "in": "battlefield"},
+        {"give": "Isamaru, Hound of Konda", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Isamaru, Hound of Konda"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mindlink Mech", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectStats": "Mindlink Mech", "controller": "Alice", "power": 4, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Mindlink Mech"
+    },
+    {
+      "name": "test_FirstCrewOfNextTurnTriggers",
+      "lines": [120, 149],
+      "steps": [
+        {"give": "Mindlink Mech@mech", "to": "Alice", "in": "battlefield"},
+        {"give": "Isamaru, Hound of Konda", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Isamaru, Hound of Konda"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "Crew 1"},
+        {"player": "Alice", "choose": "Llanowar Elves"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"player": "Alice", "chooseTarget": "Llanowar Elves"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mindlink Mech", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 2},
+        {"expectStats": "@mech", "controller": "Alice", "power": 4, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Mindlink Mech@mech"
+    }
+  ],
+  "base": "public class MindlinkMechTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

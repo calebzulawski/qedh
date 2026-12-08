@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.continuous.BoostEnchantedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/BoostEnchantedTest.java"
+  },
+  "tests": [
+    {
+      "name": "testFirebreathingNormal",
+      "lines": [15, 31],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Firebreathing", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Firebreathing", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: Enchanted creature"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Firebreathing", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Firebreathing"
+    },
+    {
+      "name": "testFirebreathingReturnToHand",
+      "lines": [45, 66],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Firebreathing", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Boomerang", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Firebreathing", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Boomerang", "target": "Firebreathing"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: Enchanted creature", "options": [{"expression": "TestPlayer.NO_TARGET"}, "Boomerang"]},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Firebreathing", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Boomerang", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 3, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Firebreathing"
+    },
+    {
+      "name": "testFirebreathingWithAuraGraft",
+      "lines": [72, 97],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Firebreathing", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Aura Graft", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Firebreathing", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: Enchanted creature"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Aura Graft", "options": ["Firebreathing", "{R}: Enchanted"]},
+        {"player": "Bob", "choose": "Pillarfield Ox"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Aura Graft", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Firebreathing", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 3, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Firebreathing"
+    }
+  ],
+  "base": "public class BoostEnchantedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

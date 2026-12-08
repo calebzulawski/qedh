@@ -1,0 +1,88 @@
+{
+  "class": "org.mage.test.cards.single.mh2.GristTheHungerTideTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mh2/GristTheHungerTideTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGristInExile",
+      "lines": [45, 65],
+      "steps": [
+        {"give": {"ref": "grist"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "imp"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "leyline"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Discard"},
+        {"player": "Alice", "choose": {"ref": "grist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getCards())",
+            {
+              "do": [
+                {"control": "if", "parts": ["if (!card.getName().equals(grist))", {"do": [{"upstream": "continue_statement", "source": "continue;"}]}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "",
+                    "exile",
+                    {"read": "getZone", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"idOf": {"ref": "card"}}]}
+                  ]
+                },
+                {"expect": {"read": "isCreature", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "Should be a creature in exile"}
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding grist"
+    },
+    {
+      "name": "testGristFromStackToBattlefield",
+      "lines": [67, 84],
+      "steps": [
+        {"give": "Bayou", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "bounty"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "grist"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "grist"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Beast Token", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "grist"}, "equals": 1},
+        {"assert": "assertType", "arguments": [{"ref": "grist"}, {"expression": "CardType.CREATURE"}, false]}
+      ],
+      "skip": "Missing card definition: Bayou"
+    }
+  ],
+  "base": "public class GristTheHungerTideTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "grist",
+      "type": "String",
+      "value": "Grist, the Hunger Tide",
+      "declaration": "private static final String grist = \"Grist, the Hunger Tide\";"
+    },
+    {"lines": [17, 17], "name": "imp", "type": "String", "value": "Putrid Imp", "declaration": "private static final String imp = \"Putrid Imp\";"},
+    {
+      "lines": [18, 18],
+      "name": "leyline",
+      "type": "String",
+      "value": "Leyline of the Void",
+      "declaration": "private static final String leyline = \"Leyline of the Void\";"
+    },
+    {
+      "lines": [19, 19],
+      "name": "bounty",
+      "type": "String",
+      "value": "Primeval Bounty",
+      "declaration": "private static final String bounty = \"Primeval Bounty\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

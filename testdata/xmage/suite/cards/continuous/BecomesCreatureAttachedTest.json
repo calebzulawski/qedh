@@ -1,0 +1,53 @@
+{
+  "class": "org.mage.test.cards.continuous.BecomesCreatureAttachedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/BecomesCreatureAttachedTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AttachToLandWithColorReplace",
+      "lines": [39, 60],
+      "steps": [
+        {"give": "Wind Zendikon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Dryad Arbor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Wind Zendikon", "target": "Dryad Arbor"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dryad Arbor", "equals": 1},
+        {"expectStats": "Dryad Arbor", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertType", "arguments": ["Dryad Arbor", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": ["Dryad Arbor", {"expression": "CardType.LAND"}, true]},
+        {"assert": "assertAbilities", "arguments": [{"player": "Alice"}, "Dryad Arbor", {"expression": "new AbilitiesImpl<>(FlyingAbility.getInstance())"}]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Dryad Arbor", "U", true]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Dryad Arbor", "WBGR", false]}
+      ],
+      "skip": "Missing card definition: Wind Zendikon"
+    },
+    {
+      "name": "test_AttachToLandWithColorAdd",
+      "lines": [62, 84],
+      "steps": [
+        {"give": "Deep Freeze", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Dryad Arbor", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deep Freeze", "target": "Dryad Arbor"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dryad Arbor", "equals": 1},
+        {"expectStats": "Dryad Arbor", "controller": "Alice", "power": 0, "toughness": 4},
+        {"assert": "assertType", "arguments": ["Dryad Arbor", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertType", "arguments": ["Dryad Arbor", {"expression": "CardType.LAND"}, true]},
+        {"assert": "assertType", "arguments": ["Dryad Arbor", {"expression": "CardType.LAND"}, {"expression": "SubType.WALL"}]},
+        {"assert": "assertAbilities", "arguments": [{"player": "Alice"}, "Dryad Arbor", {"expression": "new AbilitiesImpl<>(DefenderAbility.getInstance())"}]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Dryad Arbor", "UG", true]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Dryad Arbor", "WBR", false]}
+      ],
+      "skip": "Missing card definition: Deep Freeze"
+    }
+  ],
+  "base": "public class BecomesCreatureAttachedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

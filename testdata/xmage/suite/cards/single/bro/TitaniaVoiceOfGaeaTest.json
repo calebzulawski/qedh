@@ -1,0 +1,110 @@
+{
+  "class": "org.mage.test.cards.single.bro.TitaniaVoiceOfGaeaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/bro/TitaniaVoiceOfGaeaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_LandCardsMilled_OneTrigger",
+      "lines": [16, 40],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Titania, Voice of Gaea", "to": "Alice", "in": "battlefield"},
+        {"give": "Glimpse the Unthinkable", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glimpse the Unthinkable", "target": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 2},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 2"}}
+      ],
+      "skip": "Missing card definition: Titania, Voice of Gaea"
+    },
+    {
+      "name": "test_OpponentLandCardsMilled_NoTrigger",
+      "lines": [42, 65],
+      "steps": [
+        {"empty": "library", "of": "Bob"},
+        {"give": "Titania, Voice of Gaea", "to": "Alice", "in": "battlefield"},
+        {"give": "Glimpse the Unthinkable", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Glimpse the Unthinkable", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Forest", "equals": 2},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Titania, Voice of Gaea"
+    },
+    {
+      "name": "test_MeldWithArgoth_PreviewAndMeld",
+      "lines": [67, 110],
+      "steps": [
+        {"give": "Titania, Voice of Gaea", "to": "Alice", "in": "hand"},
+        {"give": "Argoth, Sanctum of Nature", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "graveyard", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Titania, Voice of Gaea"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "check meld back-face preview on both halves",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "argoth", "type": "Permanent", "value": {"permanent": "Argoth, Sanctum of Nature", "controllerId": {"player": "Alice"}}},
+                {"let": "argothView", "type": "CardView", "value": {"expression": "new CardView(argoth, game)"}},
+                {"expect": {"read": "canTransform", "on": {"ref": "argothView"}, "args": []}, "equals": true, "message": "Argoth must allow switching to melded preview"},
+                {"assert": "Then non-null", "arguments": ["Argoth must have melded second face", {"read": "getSecondCardFace", "on": {"ref": "argothView"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Titania, Gaea Incarnate",
+                    {"read": "getName", "on": {"read": "getSecondCardFace", "on": {"ref": "argothView"}, "args": []}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": ["Titania, Gaea Incarnate", {"read": "getAlternateName", "on": {"ref": "argothView"}, "args": []}]},
+                {"let": "titania", "type": "Permanent", "value": {"permanent": "Titania, Voice of Gaea", "controllerId": {"player": "Alice"}}},
+                {"let": "titaniaView", "type": "CardView", "value": {"expression": "new CardView(titania, game)"}},
+                {"expect": {"read": "canTransform", "on": {"ref": "titaniaView"}, "args": []}, "equals": true, "message": "Titania must allow switching to melded preview"},
+                {"assert": "Then non-null", "arguments": ["Titania must have melded second face", {"read": "getSecondCardFace", "on": {"ref": "titaniaView"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    "Titania, Gaea Incarnate",
+                    {"read": "getName", "on": {"read": "getSecondCardFace", "on": {"ref": "titaniaView"}, "args": []}, "args": []}
+                  ]
+                },
+                {"assert": "Then equal", "arguments": ["Titania, Gaea Incarnate", {"read": "getAlternateName", "on": {"ref": "titaniaView"}, "args": []}]}
+              ]
+            }
+          ]
+        },
+        {"player": "Alice", "choose": "Argoth, Sanctum of Nature"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Titania, Gaea Incarnate", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Titania, Voice of Gaea", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Argoth, Sanctum of Nature", "equals": 0}
+      ],
+      "skip": "Missing card definition: Titania, Voice of Gaea"
+    }
+  ],
+  "base": "public class TitaniaVoiceOfGaeaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

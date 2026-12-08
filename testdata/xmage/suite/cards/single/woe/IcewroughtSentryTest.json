@@ -1,0 +1,104 @@
+{
+  "class": "org.mage.test.cards.single.woe.IcewroughtSentryTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/woe/IcewroughtSentryTest.java"
+  },
+  "tests": [
+    {
+      "name": "triggerOnTapping",
+      "lines": [40, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fireIce"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "myr"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ice", "options": [{"ref": "myr"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "sentry"}, "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding fireIce"
+    },
+    {
+      "name": "doesNotTriggerOnAlreadyTapped",
+      "lines": [59, 77],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fireIce"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "myr"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ice", "options": [{"ref": "myr"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ice", "options": [{"ref": "myr"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "sentry"}, "controller": "Alice", "power": {"expression": "2 + 2"}, "toughness": {"expression": "3 + 1"}}
+      ],
+      "skip": "Requires the scripted card binding fireIce"
+    },
+    {
+      "name": "doesNotTriggerOnYourCreature",
+      "lines": [79, 94],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "fireIce"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ice", "options": [{"ref": "sentry"}]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "sentry"}, "controller": "Alice", "power": 2, "toughness": 3}
+      ],
+      "skip": "Requires the scripted card binding fireIce"
+    },
+    {
+      "name": "doesTriggerOncePerTappedOpponentCreature",
+      "lines": [96, 115],
+      "steps": [
+        {"strictChoices": true},
+        {"give": "Sleep", "to": "Alice", "in": "hand", "count": 1},
+        {"give": {"ref": "sentry"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "myr"}, "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sleep", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever you tap an untapped creature an opponent controls, {this} gets +2/+1 until end of turn.", "times": 2},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "sentry"}, "controller": "Alice", "power": {"expression": "2 + 2 * 3"}, "toughness": {"expression": "3 + 1 * 3"}}
+      ],
+      "skip": "Missing card definition: Sleep"
+    },
+    {
+      "name": "attackingDoesNotTrigger",
+      "lines": [117, 132],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "myr"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "sentry"}, "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "myr"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "sentry"}, "controller": "Bob", "power": 2, "toughness": 3},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectTapped": {"ref": "myr"}, "equals": true}
+      ],
+      "skip": "Requires the scripted card binding myr"
+    }
+  ],
+  "base": "public class IcewroughtSentryTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [24, 24],
+      "name": "sentry",
+      "type": "String",
+      "value": "Icewrought Sentry",
+      "declaration": "private static final String sentry = \"Icewrought Sentry\";"
+    },
+    {"lines": [35, 35], "name": "fireIce", "type": "String", "value": "Fire // Ice", "declaration": "private static final String fireIce = \"Fire // Ice\";"},
+    {"lines": [38, 38], "name": "myr", "type": "String", "value": "Alpha Myr", "declaration": "private static final String myr = \"Alpha Myr\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

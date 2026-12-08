@@ -1,0 +1,90 @@
+{
+  "class": "org.mage.test.cards.single.fut.DustOfMomentsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/fut/DustOfMomentsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testRemoveCounters",
+      "lines": [20, 37],
+      "steps": [
+        {"call": "initGame", "arguments": []},
+        {"player": "Alice", "chooseMode": "1"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {
+          "let": "activeCreatures",
+          "type": "final List<Permanent>",
+          "value": {
+            "read": "getAllActivePermanents",
+            "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"expression": "CardType.CREATURE"},
+              {"ref": "currentGame"}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": [2, {"read": "size", "on": {"ref": "activeCreatures"}, "args": []}]},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (final Permanent creature : activeCreatures)",
+            {
+              "do": [
+                {"assert": "Then equal", "arguments": ["Chronozoa", {"read": "getName", "on": {"ref": "creature"}, "args": []}]},
+                {
+                  "assert": "Then equal",
+                  "arguments": [
+                    3,
+                    {
+                      "read": "getCount",
+                      "on": {"read": "getCounters", "on": {"ref": "creature"}, "args": [{"ref": "currentGame"}]},
+                      "args": [
+                        {"expression": "CounterType.TIME"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "assertCounterOnExiledCardCount", "arguments": ["Deep-Sea Kraken", {"expression": "CounterType.TIME"}, 6]}
+      ],
+      "skip": "Missing card definition: Chronozoa"
+    },
+    {
+      "name": "testAddCounters",
+      "lines": [39, 48],
+      "steps": [
+        {"call": "initGame", "arguments": []},
+        {"player": "Alice", "chooseMode": "2"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": ["Chronozoa", {"expression": "CounterType.TIME"}, 4]},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": ["Deep-Sea Kraken", {"expression": "CounterType.TIME"}, 10]}
+      ],
+      "skip": "Missing card definition: Chronozoa"
+    }
+  ],
+  "base": "public class DustOfMomentsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void initGame()",
+      "lines": [50, 60],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Chronozoa", "to": "Alice", "in": "hand"},
+        {"give": "Deep-Sea Kraken", "to": "Alice", "in": "hand"},
+        {"give": "Dust of Moments", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Chronozoa", "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Suspend"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Dust of Moments"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

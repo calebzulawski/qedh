@@ -1,0 +1,225 @@
+{
+  "class": "org.mage.test.cards.single.mkc.FeatherRadiantArbiterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkc/FeatherRadiantArbiterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CopyForEachChosenCreature",
+      "lines": [15, 41],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2 * 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears^Silvercoat Lion"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}},
+        {"expectStats": "Silvercoat Lion", "controller": "Bob", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, {"expression": "1 + 2 * 2"}]}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_ChooseNoCreatures_NoCopies",
+      "lines": [43, 66],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_CantPay_NoCopies",
+      "lines": [68, 90],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 1"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_AllTargetsOnFeather_CopyTargetsChosenCreatureOnly",
+      "lines": [92, 124],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Seeds of Strength", "to": "Alice", "in": "hand"},
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Seeds of Strength"},
+        {"player": "Alice", "chooseTarget": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 3"}, "toughness": {"expression": "2 + 3"}}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_SpellTargetsAnotherObject_NoTrigger",
+      "lines": [126, 153],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Seeds of Strength", "to": "Alice", "in": "hand"},
+        {"give": "Savannah", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Seeds of Strength"},
+        {"player": "Alice", "chooseTarget": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 2"}, "toughness": {"expression": "3 + 2"}},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_SpellWithoutTargets_NoTrigger",
+      "lines": [155, 176],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Divination", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Divination"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_CreatureSpell_NoTrigger",
+      "lines": [178, 203],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Dreamtail Heron", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dreamtail Heron using Mutate", "target": "Feather, Radiant Arbiter"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Feather, Radiant Arbiter", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_OpponentCastsSpell_NoTrigger",
+      "lines": [205, 227],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Shock", "target": "Feather, Radiant Arbiter"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no trigger", "arguments": [{"player": "Bob"}, 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Feather, Radiant Arbiter", 2]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_CreatureThatSpellCantTarget_NotOffered",
+      "lines": [229, 252],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2"}},
+        {"give": "Gladecover Scout", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Feather, Radiant Arbiter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectStats": "Gladecover Scout", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_AuraSpell_CopyBecomesToken",
+      "lines": [254, 280],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Angelic Gift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Angelic Gift", "target": "Feather, Radiant Arbiter"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Angelic Gift", "equals": {"expression": "1 + 1"}},
+        {"assert": "assertTokenCount", "arguments": [{"player": "Alice"}, "Angelic Gift", 1]},
+        {"expectCount": "hand", "player": "Alice", "equals": {"expression": "1 + 1"}},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []}, true]}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    },
+    {
+      "name": "test_FeatherReturnedBeforeResolve_IsOtherCreature",
+      "lines": [282, 313],
+      "steps": [
+        {"give": "Feather, Radiant Arbiter", "to": "Alice", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "1 + 2"}},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Giant Growth", "target": "Feather, Radiant Arbiter"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": ["Feather, Radiant Arbiter", "Giant Growth"]},
+        {"player": "Alice", "chooseTarget": "Feather, Radiant Arbiter"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Feather, Radiant Arbiter", "controller": "Alice", "power": {"expression": "4 + 3"}, "toughness": {"expression": "3 + 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Giant Growth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Feather, Radiant Arbiter"
+    }
+  ],
+  "base": "public class FeatherRadiantArbiterTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

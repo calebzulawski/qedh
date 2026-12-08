@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.abilities.activated.LicidAbilityTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/activated/LicidAbilityTest.java"
+  },
+  "tests": [
+    {
+      "name": "BasicUsageTest",
+      "lines": [23, 40],
+      "steps": [
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield"},
+        {"give": "Enraging Licid", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "{R},", "options": ["Pillarfield Ox"]},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Pillarfield Ox", {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []}, true]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Enraging Licid",
+            {"expression": "new LicidAbility(new ColoredManaCost(ColoredManaSymbol.R), new ColoredManaCost(ColoredManaSymbol.R))"},
+            false
+          ]
+        },
+        {"assert": "assertType", "arguments": ["Enraging Licid", {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertType", "arguments": ["Enraging Licid", {"expression": "CardType.CREATURE"}, false]}
+      ],
+      "skip": "Missing card definition: Enraging Licid"
+    },
+    {
+      "name": "SpecialActionTest",
+      "lines": [45, 65],
+      "annotations": ["@Ignore(\"Test player can't activate special actions yet\")"],
+      "upstreamIgnore": ["@Ignore(\"Test player can't activate special actions yet\")"],
+      "steps": [
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield"},
+        {"give": "Enraging Licid", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "{R},", "options": ["Pillarfield Ox"]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{R}: End"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertActionsCount", "arguments": [{"player": "Alice"}, 0]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Pillarfield Ox",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            false
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Enraging Licid",
+            {"expression": "new LicidAbility(new ColoredManaCost(ColoredManaSymbol.R), new ColoredManaCost(ColoredManaSymbol.R))"},
+            true
+          ]
+        },
+        {"assert": "assertType", "arguments": ["Enraging Licid", {"expression": "CardType.ENCHANTMENT"}, false]},
+        {"assert": "assertType", "arguments": ["Enraging Licid", {"expression": "CardType.CREATURE"}, true]}
+      ],
+      "skip": "Upstream ignore: @Ignore(\"Test player can't activate special actions yet\")"
+    },
+    {
+      "name": "EnchantedCreatureDiesTest",
+      "lines": [70, 91],
+      "steps": [
+        {"give": "Pillarfield Ox", "to": "Alice", "in": "battlefield"},
+        {"give": "Enraging Licid", "to": "Alice", "in": "battlefield"},
+        {"give": "Doom Blade", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "upkeep", "player": "Alice", "activate": "{R},", "options": ["Pillarfield Ox"]},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Doom Blade", "target": "Pillarfield Ox"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Enraging Licid", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pillarfield Ox", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Enraging Licid", "equals": 1}
+      ],
+      "skip": "Missing card definition: Enraging Licid"
+    }
+  ],
+  "base": "public class LicidAbilityTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

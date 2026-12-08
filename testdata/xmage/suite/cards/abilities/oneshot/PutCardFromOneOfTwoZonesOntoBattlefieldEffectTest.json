@@ -1,0 +1,167 @@
+{
+  "class": "org.mage.test.cards.abilities.oneshot.PutCardFromOneOfTwoZonesOntoBattlefieldEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/oneshot/PutCardFromOneOfTwoZonesOntoBattlefieldEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNoMatches",
+      "lines": [37, 47],
+      "steps": [
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    },
+    {
+      "name": "testOnlyGraveyardHasMatches",
+      "lines": [52, 65],
+      "steps": [
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vorpal"}, "to": "Alice", "in": "graveyard"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2"},
+        {"player": "Alice", "choose": {"ref": "vorpal"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vorpal"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    },
+    {
+      "name": "testOnlyHandHasMatches",
+      "lines": [70, 83],
+      "steps": [
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vorpal"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2"},
+        {"player": "Alice", "choose": {"ref": "vorpal"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vorpal"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    },
+    {
+      "name": "testBothHandAndGraveyardHaveMatches",
+      "lines": [88, 102],
+      "steps": [
+        {"give": {"ref": "nahiri"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "vorpal"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "axe"}, "to": "Alice", "in": "graveyard"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "-2"},
+        {"player": "Alice", "choose": {"ref": "vorpal"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "vorpal"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nahiri"
+    },
+    {
+      "name": "testNissaCanPlay",
+      "lines": [111, 131],
+      "steps": [
+        {"give": {"ref": "nissa"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swift"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "-5"},
+        {"player": "Alice", "choose": {"ref": "swift"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "nissa"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "swift"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "swift"}, {"expression": "CounterType.P1P1"}, 2]}
+      ],
+      "skip": "Requires the scripted card binding nissa"
+    },
+    {
+      "name": "testNissaCantPlay",
+      "lines": [140, 156],
+      "steps": [
+        {"give": {"ref": "nissa"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swift"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "-5"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "nissa"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding nissa"
+    },
+    {
+      "name": "testSwiftWarkite",
+      "lines": [164, 187],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "swift"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "sliver"}, "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "swift"}},
+        {"player": "Alice", "choose": {"ref": "sliver"}},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sliver"}, "equals": 1},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "sliver"},
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "sliver"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding swift"
+    }
+  ],
+  "base": "public class PutCardFromOneOfTwoZonesOntoBattlefieldEffectTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [16, 16],
+      "name": "nissa",
+      "type": "String",
+      "value": "Nissa of Shadowed Boughs",
+      "declaration": "private static final String nissa = \"Nissa of Shadowed Boughs\";"
+    },
+    {"lines": [22, 22], "name": "swift", "type": "String", "value": "Swift Warkite", "declaration": "private static final String swift = \"Swift Warkite\";"},
+    {
+      "lines": [25, 25],
+      "name": "sliver",
+      "type": "String",
+      "value": "Metallic Sliver",
+      "declaration": "private static final String sliver = \"Metallic Sliver\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "nahiri",
+      "type": "String",
+      "value": "Nahiri, the Lithomancer",
+      "declaration": "private static final String nahiri = \"Nahiri, the Lithomancer\";"
+    },
+    {"lines": [31, 31], "name": "vorpal", "type": "String", "value": "Vorpal Sword", "declaration": "private static final String vorpal = \"Vorpal Sword\";"},
+    {
+      "lines": [32, 32],
+      "name": "axe",
+      "type": "String",
+      "value": "Bloodforged Battle-Axe",
+      "declaration": "private static final String axe = \"Bloodforged Battle-Axe\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,73 @@
+{
+  "class": "org.mage.test.cards.single.clb.BattleAngelsOfTyrTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/clb/BattleAngelsOfTyrTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MoreLands_CreatesTreasure",
+      "lines": [24, 42],
+      "steps": [
+        {"give": {"ref": "angels"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 7},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "angels"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}}
+      ],
+      "skip": "Requires the scripted card binding angels"
+    },
+    {
+      "name": "test_TiedLands_NoTreasure",
+      "lines": [44, 57],
+      "steps": [
+        {"give": {"ref": "angels"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "angels"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding angels"
+    },
+    {
+      "name": "test_MoreCardsAndLife_DrawsAndGainsLife",
+      "lines": [59, 76],
+      "steps": [
+        {"give": {"ref": "angels"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Bob", "in": "hand", "count": 2},
+        {"startingLife": "Bob", "amount": 30},
+        {"turn": 1, "player": "Alice", "attackWith": {"ref": "angels"}, "defender": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectLife": "Alice", "equals": {"expression": "20 + 3"}},
+        {"expectLife": "Bob", "equals": {"expression": "30 - 4"}},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding angels"
+    }
+  ],
+  "base": "public class BattleAngelsOfTyrTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "angels",
+      "type": "String",
+      "value": "Battle Angels of Tyr",
+      "declaration": "private static final String angels = \"Battle Angels of Tyr\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

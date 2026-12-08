@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.cards.single.ody.PilgrimOfJusticeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ody/PilgrimOfJusticeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_DamageOnCreature_Prevent",
+      "lines": [22, 41],
+      "steps": [
+        {"give": {"ref": "pilgrim"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Caelorna, Coral Tyrant", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Goblin Piker", "with": "Caelorna, Coral Tyrant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Caelorna, Coral Tyrant", 0]},
+        {"expectTapped": "Goblin Piker", "equals": true}
+      ],
+      "skip": "Missing card definition: Caelorna, Coral Tyrant"
+    },
+    {
+      "name": "test_DamageOnYou_Prevent",
+      "lines": [43, 60],
+      "steps": [
+        {"give": {"ref": "pilgrim"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{W}"},
+        {"player": "Alice", "choose": "Goblin Piker"},
+        {"turn": 2, "player": "Bob", "attackWith": "Goblin Piker", "defender": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectTapped": "Goblin Piker", "equals": true}
+      ],
+      "skip": "Requires the scripted card binding pilgrim"
+    }
+  ],
+  "base": "public class PilgrimOfJusticeTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "pilgrim",
+      "type": "String",
+      "value": "Pilgrim of Justice",
+      "declaration": "private static final String pilgrim = \"Pilgrim of Justice\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

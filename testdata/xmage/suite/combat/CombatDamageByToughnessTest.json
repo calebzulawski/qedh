@@ -1,0 +1,81 @@
+{
+  "class": "org.mage.test.combat.CombatDamageByToughnessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/combat/CombatDamageByToughnessTest.java"
+  },
+  "tests": [
+    {
+      "name": "testByToughnessAll",
+      "lines": [10, 25],
+      "steps": [
+        {"give": "Doran, the Siege Tower", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Kraken Hatchling", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Doran, the Siege Tower"},
+        {"turn": 2, "player": "Bob", "attackWith": "Kraken Hatchling"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 5"}}
+      ],
+      "skip": "Missing card definition: Doran, the Siege Tower"
+    },
+    {
+      "name": "testByToughnessControlled",
+      "lines": [27, 42],
+      "steps": [
+        {"give": "Belligerent Brontodon", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Maritime Guard", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Belligerent Brontodon"},
+        {"turn": 2, "player": "Bob", "attackWith": "Maritime Guard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 1"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 6"}}
+      ],
+      "skip": "Missing card definition: Belligerent Brontodon"
+    },
+    {
+      "name": "testByToughnessFilter",
+      "lines": [44, 58],
+      "steps": [
+        {"give": "Ancient Lumberknot", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Goblin Piker", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "player": "Alice", "attackWith": "Ancient Lumberknot"},
+        {"turn": 1, "player": "Alice", "attackWith": "Goblin Piker"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 - 2"}}
+      ],
+      "skip": "Missing card definition: Ancient Lumberknot"
+    },
+    {
+      "name": "testByToughnessTarget",
+      "lines": [60, 82],
+      "steps": [
+        {"give": "Walking Bulwark", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wild-Field Scarecrow", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Serra's Blessing", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Barony Vampire", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: Until", "options": ["Wild-Field Scarecrow"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Wild-Field Scarecrow"},
+        {"turn": 2, "player": "Bob", "attackWith": "Barony Vampire"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Barony Vampire", "with": "Wild-Field Scarecrow"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Bob"}, "Barony Vampire", 1]},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Wild-Field Scarecrow", 3]}
+      ],
+      "skip": "Missing card definition: Walking Bulwark"
+    }
+  ],
+  "base": "public class CombatDamageByToughnessTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

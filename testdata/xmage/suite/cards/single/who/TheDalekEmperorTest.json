@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.single.who.TheDalekEmperorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/who/TheDalekEmperorTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpponentLostThisTurn",
+      "lines": [22, 51],
+      "steps": [
+        {"give": "The Dalek Emperor", "to": "Alice", "in": "battlefield"},
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 20]},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Dana", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 20", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "playerB lost",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"expect": {"read": "hasLost", "on": {"player": "Bob"}, "args": []}, "equals": true, "message": "playerB must lose"}
+              ]
+            }
+          ]
+        },
+        {"player": "Dana", "choose": false},
+        {"player": "Charlie", "choose": true},
+        {"player": "Charlie", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "declare attackers"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dalek Token", "equals": 1},
+        {"expectCount": "graveyard", "player": "Charlie", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Dana", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: The Dalek Emperor"
+    }
+  ],
+  "base": "public class TheDalekEmperorTest extends CardTestCommander4Players",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

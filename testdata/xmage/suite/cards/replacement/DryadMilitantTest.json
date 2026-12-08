@@ -1,0 +1,269 @@
+{
+  "class": "org.mage.test.cards.replacement.DryadMilitantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/replacement/DryadMilitantTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OnResolve_MustWork",
+      "lines": [39, 55],
+      "steps": [
+        {"give": "Dryad Militant", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectCount": "exile", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dryad Militant"
+    },
+    {
+      "name": "test_DiesByDamage_MustWork",
+      "lines": [61, 77],
+      "steps": [
+        {"give": "Dryad Militant", "to": "Bob", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Dryad Militant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "exile", "card": "Lightning Bolt", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dryad Militant"
+    },
+    {
+      "name": "test_DiesByDestroy_MustNotWork",
+      "lines": [83, 102],
+      "steps": [
+        {"give": "Dryad Militant", "to": "Bob", "in": "battlefield"},
+        {"give": "Terminate", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Terminate", "target": "Dryad Militant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Terminate", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Terminate", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dryad Militant"
+    },
+    {
+      "name": "test_MadnessCreature_OnDiscard",
+      "lines": [133, 158],
+      "steps": [
+        {"call": "prepareGraveyardAndExileWatchers", "arguments": []},
+        {"give": "Gorgon Recluse", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Raven's Crime", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raven's Crime", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertReachesGraveyard", "arguments": [{"read": "asList", "on": {"ref": "Arrays"}, "args": ["Raven's Crime"]}]},
+        {"assert": "assertReachesExile", "arguments": [{"read": "asList", "on": {"ref": "Arrays"}, "args": ["Gorgon Recluse"]}]}
+      ],
+      "skip": "Missing card definition: Gorgon Recluse"
+    },
+    {
+      "name": "test_MadnessSorcery_OnDiscard",
+      "lines": [160, 196],
+      "steps": [
+        {"call": "prepareGraveyardAndExileWatchers", "arguments": []},
+        {"give": "Alchemist's Greeting", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Raven's Crime", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raven's Crime", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"call": "showGraveyard", "arguments": ["after grave", 1, "end step", {"player": "Alice"}]},
+        {"call": "showExile", "arguments": ["after exile", 1, "end step", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Alchemist's Greeting", "equals": 1},
+        {
+          "assert": "assertReachesGraveyard",
+          "arguments": [
+            {"read": "asList", "on": {"ref": "Arrays"}, "args": ["Raven's Crime", "Alchemist's Greeting", "Grizzly Bears"]}
+          ]
+        },
+        {"assert": "assertReachesExile", "arguments": [{"read": "asList", "on": {"ref": "Arrays"}, "args": ["Alchemist's Greeting"]}]}
+      ],
+      "skip": "Missing card definition: Alchemist's Greeting"
+    },
+    {
+      "name": "test_MadnessSorcery_OnDiscardWithDryadMilitant_BySpell",
+      "lines": [201, 243],
+      "steps": [
+        {"call": "prepareGraveyardAndExileWatchers", "arguments": []},
+        {"give": "Dryad Militant", "to": "Bob", "in": "battlefield"},
+        {"give": "Alchemist's Greeting", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Raven's Crime", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Raven's Crime", "target": {"player": "Alice"}},
+        {"player": "Alice", "choose": "Alchemist's Greeting"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Alchemist's Greeting", "equals": 1},
+        {"assert": "assertReachesGraveyard", "arguments": [{"read": "asList", "on": {"ref": "Arrays"}, "args": ["Grizzly Bears"]}]},
+        {
+          "assert": "assertReachesExile",
+          "arguments": [
+            {"read": "asList", "on": {"ref": "Arrays"}, "args": ["Raven's Crime", "Alchemist's Greeting", "Alchemist's Greeting"]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Dryad Militant"
+    },
+    {
+      "name": "test_MadnessSorcery_OnDiscardWithDryadMilitant_ByChandraAblaze",
+      "lines": [245, 286],
+      "steps": [
+        {"call": "prepareGraveyardAndExileWatchers", "arguments": []},
+        {"give": "Dryad Militant", "to": "Bob", "in": "battlefield"},
+        {"give": "Alchemist's Greeting", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Chandra Ablaze", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Alchemist's Greeting"},
+        {"player": "Alice", "choose": "Alchemist's Greeting"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Alchemist's Greeting", "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4"}},
+        {"assert": "assertReachesGraveyard", "arguments": [{"read": "asList", "on": {"ref": "Arrays"}, "args": ["Grizzly Bears"]}]},
+        {"assert": "assertReachesExile", "arguments": [{"read": "asList", "on": {"ref": "Arrays"}, "args": ["Alchemist's Greeting", "Alchemist's Greeting"]}]}
+      ],
+      "skip": "Missing card definition: Dryad Militant"
+    }
+  ],
+  "base": "public class DryadMilitantTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void prepareGraveyardAndExileWatchers()",
+      "lines": [104, 107],
+      "steps": [
+        {
+          "call": "addWatcher",
+          "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+          "arguments": [
+            {"expression": "new CardsPutIntoGraveyardWatcher()"}
+          ]
+        },
+        {
+          "call": "addWatcher",
+          "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+          "arguments": [
+            {"expression": "new CardsExiledThisTurnWatcher()"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void assertCardsList(String info, Collection<Card> currentList, Collection<String> needList)",
+      "lines": [109, 113],
+      "steps": [
+        {
+          "let": "current",
+          "type": "String",
+          "value": {
+            "read": "collect",
+            "on": {
+              "read": "sorted",
+              "on": {"read": "map", "on": {"read": "stream", "on": {"ref": "currentList"}, "args": []}, "args": [{"expression": "Card::getName"}]},
+              "args": []
+            },
+            "args": [
+              {"read": "joining", "on": {"ref": "Collectors"}, "args": ["; "]}
+            ]
+          }
+        },
+        {
+          "let": "need",
+          "type": "String",
+          "value": {
+            "read": "collect",
+            "on": {"read": "sorted", "on": {"read": "stream", "on": {"ref": "needList"}, "args": []}, "args": []},
+            "args": [
+              {"read": "joining", "on": {"ref": "Collectors"}, "args": ["; "]}
+            ]
+          }
+        },
+        {"assert": "Then equal", "arguments": [{"ref": "info"}, {"ref": "need"}, {"ref": "current"}]}
+      ]
+    },
+    {
+      "helper": "private void assertReachesGraveyard(Collection<String> needList)",
+      "lines": [115, 122],
+      "steps": [
+        {
+          "let": "graveyardWatcher",
+          "type": "CardsPutIntoGraveyardWatcher",
+          "value": {
+            "read": "getWatcher",
+            "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []},
+            "args": [
+              {"expression": "CardsPutIntoGraveyardWatcher.class"}
+            ]
+          }
+        },
+        {
+          "assert": "assertCardsList",
+          "arguments": [
+            {"expression": "\"graveyard must reaches \" + needList.size() + \" cards this turn\""},
+            {"read": "getCardsPutIntoGraveyardFromAnywhere", "on": {"ref": "graveyardWatcher"}, "args": [{"ref": "currentGame"}]},
+            {"ref": "needList"}
+          ]
+        }
+      ]
+    },
+    {
+      "helper": "private void assertReachesExile(Collection<String> needList)",
+      "lines": [124, 131],
+      "steps": [
+        {
+          "let": "exileWatcher",
+          "type": "CardsExiledThisTurnWatcher",
+          "value": {"read": "getWatcher", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": [{"expression": "CardsExiledThisTurnWatcher.class"}]}
+        },
+        {
+          "assert": "assertCardsList",
+          "arguments": [
+            {"expression": "\"exile must reaches \" + needList.size() + \" cards this turn\""},
+            {"read": "getCardsExiledThisTurn", "on": {"ref": "exileWatcher"}, "args": [{"ref": "currentGame"}]},
+            {"ref": "needList"}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,173 @@
+{
+  "class": "org.mage.test.cards.single.msc.MBakuJabariChieftainTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/msc/MBakuJabariChieftainTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_EndStep_NoMonarch_TargetOpponentBecomesMonarch",
+      "lines": [24, 37],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "second main", "check": "checkMonarch", "label": "no monarch yet", "arguments": [{"player": "Alice"}, {"expression": "null"}]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Bob"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    },
+    {
+      "name": "test_EndStep_MonarchExists_NoTrigger",
+      "lines": [39, 54],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sentinels"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentinels"}},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Alice"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    },
+    {
+      "name": "test_AttackMonarch_BoostAndTrample",
+      "lines": [56, 81],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "memnite"}, "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "bears"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "player": "Bob", "attemptToBlock": {"ref": "bears"}, "with": {"ref": "memnite"}},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 3, "at": "declare blockers", "check": "checkPT", "label": "boosted", "arguments": [{"player": "Alice"}, {"ref": "bears"}, 3, 3]},
+        {
+          "turn": 3,
+          "at": "declare blockers",
+          "check": "checkAbility",
+          "label": "trample",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"expression": "TrampleAbility.class"},
+            true
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "memnite"}, "equals": 1},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Alice"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    },
+    {
+      "name": "test_AttackOpponentNotMonarch_NoBoost",
+      "lines": [83, 104],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sentinels"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentinels"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "bears"}, "defender": {"player": "Bob"}},
+        {"turn": 3, "at": "declare blockers", "check": "checkPT", "label": "not boosted", "arguments": [{"player": "Alice"}, {"ref": "bears"}, 2, 2]},
+        {
+          "turn": 3,
+          "at": "declare blockers",
+          "check": "checkAbility",
+          "label": "no trample",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "bears"},
+            {"expression": "TrampleAbility.class"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Alice"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    },
+    {
+      "name": "test_CreatureAttackingYou_NoBoost",
+      "lines": [106, 128],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": {"ref": "sentinels"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lion"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sentinels"}},
+        {"turn": 2, "player": "Bob", "attackWith": {"ref": "lion"}, "defender": {"player": "Alice"}},
+        {"turn": 2, "at": "declare blockers", "check": "checkPT", "label": "not boosted", "arguments": [{"player": "Bob"}, {"ref": "lion"}, 2, 2]},
+        {
+          "turn": 2,
+          "at": "declare blockers",
+          "check": "checkAbility",
+          "label": "no trample",
+          "arguments": [
+            {"player": "Bob"},
+            {"ref": "lion"},
+            {"expression": "TrampleAbility.class"},
+            false
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 2"}},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Bob"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    },
+    {
+      "name": "test_AttackPlaneswalkerOfMonarch_NoBoost",
+      "lines": [130, 151],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "mbaku"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bears"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Jace Beleren", "to": "Bob", "in": "battlefield"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "player": "Alice", "attackWith": {"ref": "bears"}, "defender": "Jace Beleren"},
+        {"turn": 3, "at": "declare blockers", "check": "checkPT", "label": "not boosted", "arguments": [{"player": "Alice"}, {"ref": "bears"}, 2, 2]},
+        {"stopAt": {"turn": 3, "step": "end of combat"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Jace Beleren", {"expression": "CounterType.LOYALTY"}, 1]},
+        {"assert": "Then equal", "arguments": ["monarch", {"idOf": {"player": "Bob"}}, {"read": "getMonarchId", "on": {"ref": "currentGame"}, "args": []}]}
+      ],
+      "skip": "Requires the scripted card binding mbaku"
+    }
+  ],
+  "base": "public class MBakuJabariChieftainTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "mbaku",
+      "type": "String",
+      "value": "M'Baku, Jabari Chieftain",
+      "declaration": "private static final String mbaku = \"M'Baku, Jabari Chieftain\";"
+    },
+    {
+      "lines": [18, 18],
+      "name": "sentinels",
+      "type": "String",
+      "value": "Palace Sentinels",
+      "declaration": "private static final String sentinels = \"Palace Sentinels\";"
+    },
+    {"lines": [20, 20], "name": "bears", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bears = \"Grizzly Bears\";"},
+    {"lines": [21, 21], "name": "lion", "type": "String", "value": "Silvercoat Lion", "declaration": "private static final String lion = \"Silvercoat Lion\";"},
+    {"lines": [22, 22], "name": "memnite", "type": "String", "value": "Memnite", "declaration": "private static final String memnite = \"Memnite\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

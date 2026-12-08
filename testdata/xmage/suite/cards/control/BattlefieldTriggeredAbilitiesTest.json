@@ -1,0 +1,60 @@
+{
+  "class": "org.mage.test.cards.control.BattlefieldTriggeredAbilitiesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/BattlefieldTriggeredAbilitiesTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBeguilerofWillsAndPrimevalTitan",
+      "lines": [15, 61],
+      "steps": [
+        {"give": "Primeval Titan", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 10},
+        {"give": "Beguiler of Wills", "to": "Bob", "in": "battlefield"},
+        {"give": "Arrogant Bloodlord", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Bob", "in": "library", "count": 10},
+        {"turn": 2, "at": "first main", "player": "Bob", "activate": "{T}: Gain control", "options": ["Primeval Titan"]},
+        {"turn": 4, "player": "Bob", "attackWith": "Primeval Titan"},
+        {"stopAt": {"turn": 4, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 14},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Beguiler of Wills", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Arrogant Bloodlord", "equals": 5},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Primeval Titan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Mountain", "equals": 0},
+        {"let": "playerACount", "type": "int", "value": 0},
+        {"let": "playerBCount", "type": "int", "value": 0},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent p : currentGame.getBattlefield().getAllActivePermanents())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (p.isLand(currentGame))",
+                    {
+                      "do": [
+                        {"control": "if", "parts": ["if (p.getControllerId().equals(playerB.getId()))", {"do": [{"upstream": "update_expression", "source": "playerBCount++"}]}]},
+                        {"control": "if", "parts": ["if (p.getControllerId().equals(playerA.getId()))", {"do": [{"upstream": "update_expression", "source": "playerACount++"}]}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"assert": "Then equal", "arguments": [0, {"ref": "playerACount"}]},
+        {"assert": "Then equal", "arguments": [2, {"ref": "playerBCount"}]}
+      ],
+      "skip": "Missing card definition: Primeval Titan"
+    }
+  ],
+  "base": "public class BattlefieldTriggeredAbilitiesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

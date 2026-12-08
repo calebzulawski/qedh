@@ -1,0 +1,58 @@
+{
+  "class": "org.mage.test.cards.watchers.CardsPutIntoGraveyardWatcherTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/watchers/CardsPutIntoGraveyardWatcherTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_FromBattlefield_FaithsReward",
+      "lines": [20, 50],
+      "steps": [
+        {"give": "Faith's Reward", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Delver of Secrets", "to": "Alice", "in": "battlefield"},
+        {"give": "Kazandu Mammoth", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Delver of Secrets"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": "Kazandu Mammoth"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "dead", "arguments": [{"player": "Alice"}, "Delver of Secrets", 1]},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "dead", "arguments": [{"player": "Alice"}, "Kazandu Mammoth", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Faith's Reward"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Delver of Secrets", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kazandu Mammoth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Faith's Reward"
+    },
+    {
+      "name": "test_NotFromBattlefield_Banon",
+      "lines": [52, 76],
+      "steps": [
+        {"give": "Banon, the Returners' Leader", "to": "Alice", "in": "battlefield"},
+        {"give": "Kazandu Mammoth", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "3 + 3"}},
+        {"give": "Cancel", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kazandu Mammoth"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cancel", "options": ["Kazandu Mammoth", "Kazandu Mammoth"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkGraveyardCount", "label": "countered", "arguments": [{"player": "Alice"}, "Kazandu Mammoth", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Kazandu Mammoth"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kazandu Mammoth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Banon, the Returners' Leader"
+    }
+  ],
+  "base": "public class CardsPutIntoGraveyardWatcherTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

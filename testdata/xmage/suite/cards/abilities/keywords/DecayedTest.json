@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.DecayedTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/DecayedTest.java"
+  },
+  "tests": [
+    {
+      "name": "decayedToken",
+      "lines": [10, 23],
+      "steps": [
+        {"give": "Falcon Abomination", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Falcon Abomination"},
+        {"turn": 3, "player": "Alice", "attackWith": "Zombie Token"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Falcon Abomination", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zombie Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Falcon Abomination"
+    },
+    {
+      "name": "decayedPermanent",
+      "lines": [25, 48],
+      "steps": [
+        {"give": "Gisa, Glorious Resurrector", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Doom Blade", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Doom Blade"},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "Gisa Exile Ability", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {"turn": 5, "player": "Alice", "attackWith": "Grizzly Bears"},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Gisa, Glorious Resurrector", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "exile", "card": "Grizzly Bears", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gisa, Glorious Resurrector"
+    }
+  ],
+  "base": "public class DecayedTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

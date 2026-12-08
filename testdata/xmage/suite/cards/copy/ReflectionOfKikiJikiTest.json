@@ -1,0 +1,41 @@
+{
+  "class": "org.mage.test.cards.copy.ReflectionOfKikiJikiTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/ReflectionOfKikiJikiTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTokenNotSacrificedIfNotControlled",
+      "lines": [20, 50],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blustersquall", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Fable of the Mirror-Breaker", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Humble Defector", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 6, "at": "upkeep", "player": "Alice", "cast": "Blustersquall", "target": "Humble Defector"},
+        {
+          "turn": 6,
+          "at": "first main",
+          "player": "Bob",
+          "activate": "{1}, {T}: Create a token that's a copy of another target nonlegendary creature you control",
+          "options": ["Humble Defector"]
+        },
+        {"turn": 6, "at": "second main", "player": "Bob", "activate": "{T}: Draw two cards. Target opponent gains control"},
+        {"stopAt": {"turn": 7, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Bob", "equals": 5},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Blustersquall", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Humble Defector", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Humble Defector", "equals": 1}
+      ],
+      "skip": "Missing card definition: Blustersquall"
+    }
+  ],
+  "base": "public class ReflectionOfKikiJikiTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

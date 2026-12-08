@@ -1,0 +1,304 @@
+{
+  "class": "org.mage.test.cards.single.khm.DraugrNecromancerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/khm/DraugrNecromancerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExilesWithCounter",
+      "lines": [23, 37],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "bear"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": [{"ref": "bear"}, {"expression": "CounterType.ICE"}, 1]}
+      ],
+      "skip": "Requires the scripted card binding necromancer"
+    },
+    {
+      "name": "testCastFromExile",
+      "lines": [39, 56],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bear"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "bear"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding necromancer"
+    },
+    {
+      "name": "testCastFromExileWithSnow",
+      "lines": [58, 76],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Snow-Covered Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bear"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "bear"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Snow-Covered Swamp"
+    },
+    {
+      "name": "testCastFromExileWithoutSnow",
+      "lines": [78, 108],
+      "steps": [
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bear"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "bear"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "bear"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}, {"call": "fail", "on": {"ref": "Assert"}, "arguments": ["must throw exception on execute"]}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Grizzly Bears\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Needed error about PlayerA having too many actions, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "bear"}, "equals": 1},
+        {"assert": "assertCounterOnExiledCardCount", "arguments": [{"ref": "bear"}, {"expression": "CounterType.ICE"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bear"}, "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding bolt"
+    },
+    {
+      "name": "testCastAdventureCreatureFromExile",
+      "lines": [110, 128],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pair"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "pair"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "pair"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "pair"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pair"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding necromancer"
+    },
+    {
+      "name": "testCastAdventureSpellFromExile",
+      "lines": [130, 149],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pair"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "pair"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Treats to Share"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "pair"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "pair"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding necromancer"
+    },
+    {
+      "name": "testCastAdventureCreatureFromExileWithSnow",
+      "lines": [151, 169],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Snow-Covered Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pair"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "pair"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "pair"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "pair"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "pair"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Snow-Covered Swamp"
+    },
+    {
+      "name": "testCastAdventureSpellFromExileWithSnow",
+      "lines": [171, 190],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Snow-Covered Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "bolt"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "pair"}, "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bolt"}, "options": [{"ref": "pair"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Treats to Share"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "pair"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "pair"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Snow-Covered Swamp"
+    },
+    {
+      "name": "testCastMDFCFrontFromExile",
+      "lines": [192, 213],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "birgi"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "birgi"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "birgi"}]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": {"ref": "birgi"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "birgi"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "testCastMDFCBackFromExile",
+      "lines": [215, 237],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Badlands", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "birgi"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "birgi"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "birgi"}]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": {"ref": "harnfel"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "harnfel"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "birgi"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Badlands"
+    },
+    {
+      "name": "testCastMDFCFrontFromExileWithSnow",
+      "lines": [239, 260],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Snow-Covered Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "birgi"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "birgi"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "birgi"}]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": {"ref": "birgi"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "birgi"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Snow-Covered Swamp"
+    },
+    {
+      "name": "testCastMDFCBackFromExileWithSnow",
+      "lines": [262, 284],
+      "steps": [
+        {"give": {"ref": "necromancer"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Snow-Covered Swamp", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": {"ref": "murder"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "birgi"}, "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": {"ref": "birgi"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "murder"}, "options": [{"ref": "birgi"}]},
+        {"turn": 3, "at": "second main", "player": "Alice", "cast": {"ref": "harnfel"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "harnfel"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "birgi"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "card": {"ref": "birgi"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Snow-Covered Swamp"
+    }
+  ],
+  "base": "public class DraugrNecromancerTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "necromancer",
+      "type": "String",
+      "value": "Draugr Necromancer",
+      "declaration": "private static final String necromancer = \"Draugr Necromancer\";"
+    },
+    {"lines": [16, 16], "name": "bolt", "type": "String", "value": "Lightning Bolt", "declaration": "private static final String bolt = \"Lightning Bolt\";"},
+    {"lines": [17, 17], "name": "bear", "type": "String", "value": "Grizzly Bears", "declaration": "private static final String bear = \"Grizzly Bears\";"},
+    {"lines": [18, 18], "name": "murder", "type": "String", "value": "Murder", "declaration": "private static final String murder = \"Murder\";"},
+    {"lines": [19, 19], "name": "pair", "type": "String", "value": "Curious Pair", "declaration": "private static final String pair = \"Curious Pair\";"},
+    {
+      "lines": [20, 20],
+      "name": "birgi",
+      "type": "String",
+      "value": "Birgi, God of Storytelling",
+      "declaration": "private static final String birgi = \"Birgi, God of Storytelling\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "harnfel",
+      "type": "String",
+      "value": "Harnfel, Horn of Bounty",
+      "declaration": "private static final String harnfel = \"Harnfel, Horn of Bounty\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

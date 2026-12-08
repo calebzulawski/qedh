@@ -1,0 +1,51 @@
+{
+  "class": "org.mage.test.cards.mana.ManaSourceTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/mana/ManaSourceTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCantCastWithCreatureCard",
+      "lines": [19, 44],
+      "steps": [
+        {"give": "Simian Spirit Guide", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Myr Superion", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Manakin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activateManaAbility": "Exile"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Myr Superion"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Myr Superion\"))",
+                    {
+                      "do": [
+                        {"call": "fail", "on": {"ref": "Assert"}, "arguments": [{"expression": "\"must not have throw error about bad targets, but got:\\n\" + e.getMessage()"}]}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "exile", "card": "Simian Spirit Guide", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Myr Superion", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Myr Superion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Simian Spirit Guide"
+    }
+  ],
+  "base": "public class ManaSourceTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,214 @@
+{
+  "class": "org.mage.test.cards.abilities.other.SoulfireGrandMasterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/other/SoulfireGrandMasterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSpellsGainLifelink",
+      "lines": [19, 35],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 0},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectLife": "Alice", "equals": 23}
+      ],
+      "skip": "Missing card definition: Soulfire Grand Master"
+    },
+    {
+      "name": "testSpellsReturnToHand",
+      "lines": [37, 58],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U/R}{U/R}:"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Alice", "equals": 23},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Soulfire Grand Master"
+    },
+    {
+      "name": "testSearingBlood1",
+      "lines": [64, 85],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Searing Blood", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Searing Blood", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soulfire Grand Master", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Searing Blood", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectLife": "Alice", "equals": 25}
+      ],
+      "skip": "Missing card definition: Searing Blood"
+    },
+    {
+      "name": "testSearinBlood2",
+      "lines": [91, 116],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Searing Blood", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Searing Blood", "target": "Pillarfield Ox"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": "Pillarfield Ox"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soulfire Grand Master", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Searing Blood", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectLife": "Alice", "equals": 28}
+      ],
+      "skip": "Missing card definition: Searing Blood"
+    },
+    {
+      "name": "test_CopiesMustHaveGainedLifelink",
+      "lines": [121, 147],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Nivix Guildmage", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U}{R}:"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after copy", "arguments": [{"player": "Alice"}, 2]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soulfire Grand Master", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nivix Guildmage", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectLife": "Bob", "equals": 14},
+        {"expectLife": "Alice", "equals": 26}
+      ],
+      "skip": "Missing card definition: Soulfire Grand Master"
+    },
+    {
+      "name": "testActivatedAbility",
+      "lines": [152, 172],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Rod of Ruin", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{3}, {T}"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Soulfire Grand Master", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rod of Ruin", "equals": 1},
+        {"expectLife": "Bob", "equals": 19},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Soulfire Grand Master"
+    },
+    {
+      "name": "testSoulfireLeft",
+      "lines": [178, 201],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": "Soulfire Grand Master"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Soulfire Grand Master", "equals": 1},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Soulfire Grand Master"
+    },
+    {
+      "name": "testSoulfireStokeTheFlames",
+      "lines": [209, 232],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Whisperwood Elemental", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U/R}{U/R}:"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Stoke the Flames", "target": "Whisperwood Elemental"},
+        {"turn": 1, "at": "second main", "player": "Bob", "activate": "Sacrifice {this}", "options": [{"expression": "null"}, "{this} deals 4 damage"]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Stoke the Flames", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Whisperwood Elemental", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "testSoulfireCounteredSpellDontGoesBack",
+      "lines": [238, 263],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Stoke the Flames", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Counterspell", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Whisperwood Elemental", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}{U/R}{U/R}:"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Stoke the Flames", "target": "Whisperwood Elemental"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Counterspell", "target": "Stoke the Flames"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Stoke the Flames", "equals": 1},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Stoke the Flames"
+    },
+    {
+      "name": "testWithDeflectingPalm",
+      "lines": [271, 297],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Deflecting Palm", "to": "Alice", "in": "hand"},
+        {"give": "Soulfire Grand Master", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Lightning Bolt", "target": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Deflecting Palm", "options": [{"expression": "null"}, "Lightning Bolt"]},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Deflecting Palm", "equals": 1},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectLife": "Alice", "equals": 23}
+      ],
+      "skip": "Missing card definition: Deflecting Palm"
+    }
+  ],
+  "base": "public class SoulfireGrandMasterTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

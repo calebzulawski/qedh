@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single.jou.KruphixGodOfHorizonsTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/jou/KruphixGodOfHorizonsTest.java"
+  },
+  "tests": [
+    {
+      "name": "testKruphixNormal",
+      "lines": [18, 34],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "kruphix"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.COLORLESS"}, 3]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.GREEN"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kruphix"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding kruphix"
+    },
+    {
+      "name": "testKruphixRemoved",
+      "lines": [36, 59],
+      "steps": [
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": {"ref": "kruphix"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sliver"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "repeal"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "sliver"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "repeal"}, "options": [{"ref": "kruphix"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.COLORLESS"}, 0]},
+        {"assert": "assertManaPool", "arguments": [{"player": "Alice"}, {"expression": "ManaType.GREEN"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sliver"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "kruphix"}, "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Forest", true, 1]}
+      ],
+      "skip": "Requires the scripted card binding kruphix"
+    }
+  ],
+  "base": "public class KruphixGodOfHorizonsTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [14, 14],
+      "name": "kruphix",
+      "type": "String",
+      "value": "Kruphix, God of Horizons",
+      "declaration": "private static final String kruphix = \"Kruphix, God of Horizons\";"
+    },
+    {
+      "lines": [15, 15],
+      "name": "sliver",
+      "type": "String",
+      "value": "Metallic Sliver",
+      "declaration": "private static final String sliver = \"Metallic Sliver\";"
+    },
+    {"lines": [16, 16], "name": "repeal", "type": "String", "value": "Mystic Repeal", "declaration": "private static final String repeal = \"Mystic Repeal\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

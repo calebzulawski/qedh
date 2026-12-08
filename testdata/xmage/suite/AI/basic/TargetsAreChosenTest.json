@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.AI.basic.TargetsAreChosenTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/AI/basic/TargetsAreChosenTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNefashu",
+      "lines": [150, 169],
+      "steps": [
+        {"give": "Nefashu", "to": "Alice", "in": "battlefield"},
+        {"give": "Bellows Lizard", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Malakir Cullblade", "to": "Alice", "in": "battlefield", "count": 5},
+        {"call": "attackSkip", "arguments": [1, {"player": "Alice"}]},
+        {"turn": 3, "player": "Alice", "attackWith": "Nefashu"},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Bellows Lizard", "equals": 5},
+        {"expectStats": "Malakir Cullblade", "controller": "Alice", "power": 6, "toughness": 6, "options": [{"expression": "Filter.ComparisonScope.All"}]},
+        {"expectTapped": "Nefashu", "equals": true},
+        {"expectLife": "Bob", "equals": 15}
+      ],
+      "skip": "Missing card definition: Nefashu"
+    },
+    {
+      "name": "testRewind",
+      "lines": [174, 196],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Rewind", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Kytheon's Irregulars", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Kytheon's Irregulars"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Kytheon's Irregulars", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Kytheon's Irregulars", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rewind", "equals": 1},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 0]}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    },
+    {
+      "name": "testArchfiendOfDepravity",
+      "lines": [204, 216],
+      "steps": [
+        {"give": "Archfiend of Depravity", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield", "count": 3},
+        {"stopAt": {"turn": 2, "step": "untap"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2, "options": [{"expression": "Filter.ComparisonScope.All"}]}
+      ],
+      "skip": "Missing card definition: Archfiend of Depravity"
+    }
+  ],
+  "base": "public class TargetsAreChosenTest extends CardTestPlayerBaseAI",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBaseAI;"]
+}

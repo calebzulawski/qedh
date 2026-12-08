@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.cards.single.stx.ConspiracyTheoristTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/stx/ConspiracyTheoristTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileOneOfDiscardedAndCast",
+      "lines": [13, 43],
+      "steps": [
+        {"give": "Conspiracy Theorist", "to": "Alice", "in": "battlefield"},
+        {"give": "Cathartic Reunion", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cathartic Reunion"},
+        {"player": "Alice", "choose": "Lightning Bolt^Shock"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shock", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Conspiracy Theorist"
+    },
+    {
+      "name": "test_CastOnlyThisTurn",
+      "lines": [45, 73],
+      "steps": [
+        {"give": "Conspiracy Theorist", "to": "Alice", "in": "battlefield"},
+        {"give": "Cathartic Reunion", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Shock", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cathartic Reunion"},
+        {"player": "Alice", "choose": "Lightning Bolt^Shock"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Lightning Bolt"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "this turn", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", true]},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "next turn", "arguments": [{"player": "Alice"}, "Cast Lightning Bolt", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Shock", "equals": 1}
+      ],
+      "skip": "Missing card definition: Conspiracy Theorist"
+    }
+  ],
+  "base": "public class ConspiracyTheoristTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

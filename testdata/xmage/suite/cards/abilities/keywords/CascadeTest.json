@@ -1,0 +1,227 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.CascadeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/CascadeTest.java"
+  },
+  "tests": [
+    {
+      "name": "testGainsCascade",
+      "lines": [31, 49],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Maelstrom Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Predatory Advantage", "to": "Alice", "in": "hand"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Predatory Advantage"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Predatory Advantage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sejiri Merfolk", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lizard Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Maelstrom Nexus"
+    },
+    {
+      "name": "testLosesCascade",
+      "lines": [52, 75],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Maelstrom Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Predatory Advantage", "to": "Alice", "in": "hand"},
+        {"give": "Nacatl Outlander", "to": "Alice", "in": "hand"},
+        {"give": "Arbor Elf", "to": "Alice", "in": "library"},
+        {"give": "Sejiri Merfolk", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Predatory Advantage"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Nacatl Outlander"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Predatory Advantage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sejiri Merfolk", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nacatl Outlander", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Arbor Elf", "equals": 0}
+      ],
+      "skip": "Missing card definition: Maelstrom Nexus"
+    },
+    {
+      "name": "testEmptyLibraryCascasde",
+      "lines": [83, 105],
+      "steps": [
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 10},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ardent Plea", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ardent Plea"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ardent Plea", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "The 10 lands went back to library",
+            10,
+            {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expect": {"read": "isInGame", "on": {"player": "Alice"}, "args": []}, "equals": true, "message": "Player A is still in game"}
+      ],
+      "skip": "Missing card definition: Ardent Plea"
+    },
+    {
+      "name": "testEmptyLibraryCascasdeNexus",
+      "lines": [107, 130],
+      "steps": [
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Maelstrom Nexus", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Aven Skirmisher", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Aven Skirmisher"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Maelstrom Nexus", "equals": 1},
+        {"expect": {"read": "isInGame", "on": {"player": "Alice"}, "args": []}, "equals": true, "message": "Player A is still in game"},
+        {"expectCount": "hand", "player": "Alice", "card": "Aven Skirmisher", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Aven Skirmisher", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "The 2 lands went back to library",
+            2,
+            {"read": "size", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "args": []}
+          ]
+        },
+        {"expect": {"read": "isInGame", "on": {"player": "Alice"}, "args": []}, "equals": true, "message": "Player A is still in game"}
+      ],
+      "skip": "Missing card definition: Maelstrom Nexus"
+    },
+    {
+      "name": "testRecastCascadeCard",
+      "lines": [137, 165],
+      "steps": [
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Enlisted Wurm", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Unsummon", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enlisted Wurm"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Unsummon", "target": "Enlisted Wurm", "waitForResolution": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Enlisted Wurm"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Unsummon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 2},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Enlisted Wurm", "equals": 1}
+      ],
+      "skip": "Missing card definition: Enlisted Wurm"
+    },
+    {
+      "name": "testHaveToPayAdditionalCosts",
+      "lines": [172, 203],
+      "steps": [
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Promise of Power", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "library", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Enlisted Wurm", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Enlisted Wurm"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "chooseMode": "1"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 15},
+        {"expectCount": "hand", "player": "Alice", "equals": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Demon Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Enlisted Wurm", "equals": 1}
+      ],
+      "skip": "Missing card definition: Promise of Power"
+    },
+    {
+      "name": "testWithSplitSpell",
+      "lines": [210, 239],
+      "steps": [
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Breaking // Entering", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ardent Plea", "to": "Alice", "in": "hand"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ardent Plea"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ardent Plea", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Breaking // Entering", "equals": 0},
+        {"expectCount": "library", "player": "Alice", "card": "Breaking // Entering", "equals": 1}
+      ],
+      "skip": "Missing card definition: Breaking // Entering"
+    },
+    {
+      "name": "testWithXCost",
+      "lines": [242, 266],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Lotus Petal", "to": "Alice", "in": "library"},
+        {"give": "Dwarven Trader", "to": "Alice", "in": "library"},
+        {"give": "Fireball", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Maelstrom Nexus", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Fireball"},
+        {"player": "Alice", "choose": "X=4"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dwarven Trader", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Lotus Petal", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Fireball", "equals": 1},
+        {"expectLife": "Bob", "equals": 16}
+      ],
+      "skip": "Missing card definition: Lotus Petal"
+    },
+    {
+      "name": "testRemovedFromStack",
+      "lines": [268, 291],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"call": "clear", "on": {"read": "getLibrary", "on": {"player": "Alice"}, "args": []}, "arguments": []},
+        {"give": "Dwarven Trader", "to": "Alice", "in": "library"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Unsubstantiate", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Maelstrom Nexus", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Unsubstantiate"},
+        {"player": "Bob", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dwarven Trader", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Dwarven Trader"
+    }
+  ],
+  "base": "public class CascadeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,137 @@
+{
+  "class": "org.mage.test.cards.facedown.SummonersEggTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/facedown/SummonersEggTest.java"
+  },
+  "tests": [
+    {
+      "name": "testSummonersEggImprint",
+      "lines": [26, 52],
+      "steps": [
+        {"give": "Summoner's Egg", "to": "Alice", "in": "hand"},
+        {"give": "Maritime Guard", "to": "Alice", "in": "hand"},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Summoner's Egg"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Goblin Roughrider"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Maritime Guard", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Goblin Roughrider", "equals": 0},
+        {"expectCount": "exile", "card": "Goblin Roughrider", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Goblin Roughrider\"))",
+                    {
+                      "do": [
+                        {"expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "equals": true, "message": "Exiled card is not face down"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Summoner's Egg"
+    },
+    {
+      "name": "testSummonersEggDies",
+      "lines": [55, 88],
+      "steps": [
+        {"give": "Summoner's Egg", "to": "Alice", "in": "hand"},
+        {"give": "Maritime Guard", "to": "Alice", "in": "hand"},
+        {"give": "Goblin Roughrider", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Char", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Summoner's Egg"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Goblin Roughrider"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Char", "target": "Summoner's Egg"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Maritime Guard", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Goblin Roughrider", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Summoner's Egg", "equals": 1},
+        {"expectCount": "exile", "card": "Goblin Roughrider", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Roughrider", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Permanent p : currentGame.getBattlefield().getAllActivePermanents())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (p.getName().equals(\"Goblin Roughrider\"))",
+                    {"do": [{"expect": {"expression": "!p.isFaceDown(currentGame)"}, "equals": true, "message": "Permanent is not face up"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Summoner's Egg"
+    },
+    {
+      "name": "testSummonersEggDies2",
+      "lines": [91, 121],
+      "steps": [
+        {"give": "Summoner's Egg", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Char", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Summoner's Egg"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Forest"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Char", "target": "Summoner's Egg"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Summoner's Egg", "equals": 1},
+        {"expectCount": "exile", "card": "Forest", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Forest\"))",
+                    {"do": [{"expect": {"expression": "!card.isFaceDown(currentGame)"}, "equals": true, "message": "Exiled card is not face up"}]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Summoner's Egg"
+    }
+  ],
+  "base": "public class SummonersEggTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

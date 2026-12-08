@@ -1,0 +1,987 @@
+{
+  "class": "org.mage.test.cards.cost.splitcards.RoomCardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/cost/splitcards/RoomCardTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCardViewLeftHalf",
+      "lines": [38, 72],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {
+          "call": "runCode",
+          "arguments": [
+            "print card view",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+                {
+                  "let": "playerView",
+                  "type": "PlayerView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {"read": "findFirst", "on": {"read": "stream", "on": {"read": "getPlayers", "on": {"ref": "gameView"}, "args": []}, "args": []}, "args": []},
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "assertNotNull", "arguments": [{"ref": "playerView"}, "Player view must be found"]},
+                {
+                  "let": "cardView",
+                  "type": "CardView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"ref": "playerView"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "pv", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "pv"}, "args": []}, "arguments": [{"ref": "bottomlessPool"}]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "assertNotNull", "arguments": [{"ref": "cardView"}, "Locker Room card view must be found on battlefield"]},
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    3,
+                    {"read": "size", "on": {"read": "getRules", "on": {"ref": "cardView"}, "args": []}, "args": []},
+                    {"expression": "\"Locker Room must have 3 rules, has: \" + cardView.getRules().size()"}
+                  ]
+                },
+                {"assert": "assertEquals", "arguments": ["{U}", {"read": "getManaCostStr", "on": {"ref": "cardView"}, "args": []}, "Mana cost must be from left half"]},
+                {"let": "sb", "type": "StringBuilder", "value": {"expression": "new StringBuilder(\"\\n\" + cardView.getName())"}},
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Types: "]},
+                  "arguments": [
+                    {"read": "getCardTypes", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Subtypes: "]},
+                  "arguments": [
+                    {"read": "getSubTypes", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Mana Cost: "]},
+                  "arguments": [
+                    {"read": "getManaCostStr", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {"call": "append", "on": {"ref": "sb"}, "arguments": ["\n - Abilities: "]},
+                {
+                  "call": "forEach",
+                  "on": {"read": "getRules", "on": {"ref": "cardView"}, "args": []},
+                  "arguments": [
+                    {"parameters": "rule", "do": [{"call": "append", "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n   * "]}, "arguments": [{"ref": "rule"}]}]}
+                  ]
+                },
+                {"call": "info", "on": {"ref": "logger"}, "arguments": [{"read": "toString", "on": {"ref": "sb"}, "args": []}]}
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding bottomlessPoolLockerRoom"
+    },
+    {
+      "name": "testCardViewRightHalf",
+      "lines": [74, 107],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lockerRoom"}, "waitForResolution": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "print card view",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+                {
+                  "let": "playerView",
+                  "type": "PlayerView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {"read": "findFirst", "on": {"read": "stream", "on": {"read": "getPlayers", "on": {"ref": "gameView"}, "args": []}, "args": []}, "args": []},
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "assertNotNull", "arguments": [{"ref": "playerView"}, "Player view must be found"]},
+                {
+                  "let": "cardView",
+                  "type": "CardView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"ref": "playerView"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {"parameters": "pv", "do": [{"call": "equals", "on": {"read": "getName", "on": {"ref": "pv"}, "args": []}, "arguments": [{"ref": "lockerRoom"}]}]}
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "assertNotNull", "arguments": [{"ref": "cardView"}, "Locker Room card view must be found on battlefield"]},
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    3,
+                    {"read": "size", "on": {"read": "getRules", "on": {"ref": "cardView"}, "args": []}, "args": []},
+                    {"expression": "\"Locker Room must have 3 rules, has: \" + cardView.getRules().size()"}
+                  ]
+                },
+                {"assert": "assertEquals", "arguments": ["{4}{U}", {"read": "getManaCostStr", "on": {"ref": "cardView"}, "args": []}, "Mana cost must be from right half"]},
+                {"let": "sb", "type": "StringBuilder", "value": {"expression": "new StringBuilder(\"\\n\" + cardView.getName())"}},
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Types: "]},
+                  "arguments": [
+                    {"read": "getCardTypes", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Subtypes: "]},
+                  "arguments": [
+                    {"read": "getSubTypes", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Mana Cost: "]},
+                  "arguments": [
+                    {"read": "getManaCostStr", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {"call": "append", "on": {"ref": "sb"}, "arguments": ["\n - Abilities: "]},
+                {
+                  "call": "forEach",
+                  "on": {"read": "getRules", "on": {"ref": "cardView"}, "args": []},
+                  "arguments": [
+                    {"parameters": "rule", "do": [{"call": "append", "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n   * "]}, "arguments": [{"ref": "rule"}]}]}
+                  ]
+                },
+                {"call": "info", "on": {"ref": "logger"}, "arguments": [{"read": "toString", "on": {"ref": "sb"}, "args": []}]}
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding bottomlessPoolLockerRoom"
+    },
+    {
+      "name": "testCardViewBothHalves",
+      "lines": [109, 153],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}, "waitForResolution": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "call": "runCode",
+          "arguments": [
+            "print card view",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {
+              "parameters": "(info, player, game)",
+              "do": [
+                {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+                {
+                  "let": "playerView",
+                  "type": "PlayerView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {"read": "findFirst", "on": {"read": "stream", "on": {"read": "getPlayers", "on": {"ref": "gameView"}, "args": []}, "args": []}, "args": []},
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "assertNotNull", "arguments": [{"ref": "playerView"}, "Player view must be found"]},
+                {
+                  "let": "cardView",
+                  "type": "CardView",
+                  "value": {
+                    "read": "orElse",
+                    "on": {
+                      "read": "findFirst",
+                      "on": {
+                        "read": "filter",
+                        "on": {"read": "stream", "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"ref": "playerView"}, "args": []}, "args": []}, "args": []},
+                        "args": [
+                          {
+                            "parameters": "pv",
+                            "do": [
+                              {"call": "equals", "on": {"read": "getName", "on": {"ref": "pv"}, "args": []}, "arguments": [{"ref": "bottomlessPoolLockerRoom"}]}
+                            ]
+                          }
+                        ]
+                      },
+                      "args": []
+                    },
+                    "args": [
+                      {"expression": "null"}
+                    ]
+                  }
+                },
+                {"assert": "assertNotNull", "arguments": [{"ref": "cardView"}, "Locker Room card view must be found on battlefield"]},
+                {
+                  "let": "manaCost",
+                  "type": "String",
+                  "value": {
+                    "read": "reduce",
+                    "on": {
+                      "read": "map",
+                      "on": {"read": "stream", "on": {"read": "getManaCost", "on": {"permanent": {"ref": "bottomlessPoolLockerRoom"}}, "args": []}, "args": []},
+                      "args": [
+                        {"expression": "Objects::toString"}
+                      ]
+                    },
+                    "args": [
+                      "",
+                      {"expression": "String::concat"}
+                    ]
+                  }
+                },
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    3,
+                    {"read": "size", "on": {"read": "getRules", "on": {"ref": "cardView"}, "args": []}, "args": []},
+                    {"expression": "\"Locker Room must have 3 rules, has: \" + cardView.getRules().size()"}
+                  ]
+                },
+                {
+                  "assert": "assertEquals",
+                  "arguments": [
+                    {"ref": "manaCost"},
+                    {"read": "getManaCostStr", "on": {"ref": "cardView"}, "args": []},
+                    "Mana cost must be combined from both halves"
+                  ]
+                },
+                {"let": "sb", "type": "StringBuilder", "value": {"expression": "new StringBuilder(\"\\n\" + cardView.getName())"}},
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Types: "]},
+                  "arguments": [
+                    {"read": "getCardTypes", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Subtypes: "]},
+                  "arguments": [
+                    {"read": "getSubTypes", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {
+                  "call": "append",
+                  "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n - Mana Cost: "]},
+                  "arguments": [
+                    {"read": "getManaCostStr", "on": {"ref": "cardView"}, "args": []}
+                  ]
+                },
+                {"call": "append", "on": {"ref": "sb"}, "arguments": ["\n - Abilities: "]},
+                {
+                  "call": "forEach",
+                  "on": {"read": "getRules", "on": {"ref": "cardView"}, "args": []},
+                  "arguments": [
+                    {"parameters": "rule", "do": [{"call": "append", "on": {"read": "append", "on": {"ref": "sb"}, "args": ["\n   * "]}, "arguments": [{"ref": "rule"}]}]}
+                  ]
+                },
+                {"call": "info", "on": {"ref": "logger"}, "arguments": [{"read": "toString", "on": {"ref": "sb"}, "args": []}]}
+              ]
+            }
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true}
+      ],
+      "skip": "Requires the scripted card binding bottomlessPoolLockerRoom"
+    },
+    {
+      "name": "testBottomlessPoolETB",
+      "lines": [191, 223],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 2},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can cast Bottomless Pool",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Bottomless Pool",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 1},
+        {"assert": "assertType", "arguments": [{"ref": "bottomlessPool"}, {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "bottomlessPool"}, {"expression": "SubType.ROOM"}]}
+      ],
+      "skip": "Requires the scripted card binding bottomlessPoolLockerRoom"
+    },
+    {
+      "name": "testLockerRoomCombatDamageTrigger",
+      "lines": [227, 268],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lockerRoom"}},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite"},
+        {"turn": 1, "player": "Alice", "attackWith": "Memnite"},
+        {"turn": 1, "at": "combat damage", "check": "checkStackSize", "label": "Locker Room trigger must be on the stack", "arguments": [{"player": "Alice"}, 2]},
+        {
+          "turn": 1,
+          "at": "combat damage",
+          "check": "checkStackObject",
+          "label": "Locker Room trigger must be correct",
+          "arguments": [
+            {"player": "Alice"},
+            "Whenever a creature you control deals combat damage to an opponent, draw a card.",
+            2
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lockerRoom"}, "equals": 1},
+        {"assert": "assertType", "arguments": [{"ref": "lockerRoom"}, {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "lockerRoom"}, {"expression": "SubType.ROOM"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 2},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Plains", "equals": 2}
+      ],
+      "skip": "Requires the scripted card binding bottomlessPoolLockerRoom"
+    },
+    {
+      "name": "testBottomlessPoolUnlock",
+      "lines": [270, 306],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can unlock Bottomless Pool",
+          "arguments": [
+            {"player": "Alice"},
+            "{U}: Unlock the left half.",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}: Unlock the left half."},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1},
+        {"assert": "assertType", "arguments": [{"ref": "bottomlessPoolLockerRoom"}, {"expression": "CardType.ENCHANTMENT"}, true]},
+        {"assert": "assertSubtype", "arguments": [{"ref": "bottomlessPoolLockerRoom"}, {"expression": "SubType.ROOM"}]}
+      ],
+      "skip": "Requires the scripted card binding bottomlessPoolLockerRoom"
+    },
+    {
+      "name": "testFlickerNameAndManaCost",
+      "lines": [308, 353],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Felidar Guardian", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Felidar Guardian"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "equals": 1
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Felidar Guardian", "equals": 1},
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+            {"expression": "CardType.ENCHANTMENT"},
+            true
+          ]
+        },
+        {
+          "assert": "assertSubtype",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+            {"expression": "SubType.ROOM"}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Felidar Guardian"
+    },
+    {
+      "name": "testFlickerCanBeUnlockedAgain",
+      "lines": [355, 406],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Felidar Guardian", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Black Knight", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Felidar Guardian"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "playerA can unlock Bottomless Pool",
+          "arguments": [
+            {"player": "Alice"},
+            "{U}: Unlock the left half.",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}: Unlock the left half."},
+        {"player": "Alice", "chooseTarget": "Black Knight"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Black Knight", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Felidar Guardian", "equals": 1}
+      ],
+      "skip": "Missing card definition: Felidar Guardian"
+    },
+    {
+      "name": "testEerie",
+      "lines": [408, 443],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Erratic Apparition", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "choose": "When you unlock"},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Erratic Apparition", "equals": 1},
+        {"expectStats": "Erratic Apparition", "controller": "Alice", "power": 3, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Erratic Apparition"
+    },
+    {
+      "name": "testCopyOnStack",
+      "lines": [445, 480],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "See Double", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "See Double"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPool"}},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: See Double"
+    },
+    {
+      "name": "testCopyOnBattlefield",
+      "lines": [482, 524],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Clever Impersonator", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Clever Impersonator"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}: Unlock the left half."},
+        {"player": "Alice", "chooseTarget": "Ornithopter"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Ornithopter", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 2}
+      ],
+      "skip": "Missing card definition: Clever Impersonator"
+    },
+    {
+      "name": "testNameMatchOnStack",
+      "lines": [526, 568],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Twiddle", "to": "Alice", "in": "hand"},
+        {"give": "Mindreaver", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "library", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Twiddle"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": "Mindreaver"},
+        {"player": "Alice", "choose": "No"},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{U}{U}, Sacrifice {this}:"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPool"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Twiddle"
+    },
+    {
+      "name": "testNameMatchOnFieldFromLocked",
+      "lines": [570, 659],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Bile Blight", "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 17},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield"},
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPoolLockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bile Blight"},
+        {"player": "Alice", "chooseTarget": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 0},
+        {"expectStats": {"ref": "bottomlessPool"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectStats": {"ref": "lockerRoom"}, "controller": "Alice", "power": 6, "toughness": 6},
+        {"expectStats": {"ref": "bottomlessPoolLockerRoom"}, "controller": "Alice", "power": 7, "toughness": 7},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lockerRoom"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Cackling Counterpart"
+    },
+    {
+      "name": "testNameMatchOnFieldFromHalf",
+      "lines": [661, 751],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Bile Blight", "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 17},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield"},
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPoolLockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bile Blight"},
+        {"player": "Alice", "chooseTarget": {"ref": "lockerRoom"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectStats": {"ref": "lockerRoom"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "bottomlessPoolLockerRoom"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectStats": {"ref": "bottomlessPool"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "controller": "Alice",
+          "power": 1,
+          "toughness": 1
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lockerRoom"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Cackling Counterpart"
+    },
+    {
+      "name": "testNameMatchOnFieldFromUnlocked",
+      "lines": [753, 845],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand", "count": 4},
+        {"give": "Cackling Counterpart", "to": "Alice", "in": "hand"},
+        {"give": "Bile Blight", "to": "Alice", "in": "hand"},
+        {"give": "Underground Sea", "to": "Alice", "in": "battlefield", "count": 17},
+        {"give": "Glorious Anthem", "to": "Alice", "in": "battlefield"},
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "lockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cackling Counterpart"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPoolLockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Bile Blight"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPoolLockerRoom"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPool"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1},
+        {"expectStats": {"ref": "lockerRoom"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": {"ref": "bottomlessPoolLockerRoom"}, "controller": "Alice", "power": 4, "toughness": 4},
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "controller": "Alice",
+          "power": 1,
+          "toughness": 1
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "lockerRoom"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Cackling Counterpart"
+    },
+    {
+      "name": "testCounterspellThenReanimate",
+      "lines": [847, 895],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Counterspell", "to": "Alice", "in": "hand"},
+        {"give": "Campus Renovation", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Counterspell"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Campus Renovation"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPoolLockerRoom"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Grizzly Bears", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+          "equals": 1
+        },
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+            {"expression": "CardType.ENCHANTMENT"},
+            true
+          ]
+        },
+        {
+          "assert": "assertSubtype",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FULLY_LOCKED_ROOM"}, "args": []},
+            {"expression": "SubType.ROOM"}
+          ]
+        },
+        {"expectCount": "graveyard", "player": "Alice", "card": "Campus Renovation", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Counterspell", "equals": 1}
+      ],
+      "skip": "Missing card definition: Campus Renovation"
+    },
+    {
+      "name": "testPithingNeedleActivatedAbility",
+      "lines": [897, 966],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Pithing Needle", "to": "Alice", "in": "hand"},
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"give": "Diviner's Wand", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 20},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pithing Needle"},
+        {"player": "Alice", "choose": {"ref": "lockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Room can use Diviner's Wand ability",
+          "arguments": [
+            {"player": "Alice"},
+            "{4}: Draw a card.",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Room cannot use Diviner's Wand ability after unlock",
+          "arguments": [
+            {"player": "Alice"},
+            "{4}: Draw a card.",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Pithing Needle"
+    },
+    {
+      "name": "testUnlockingPermanentMakeCopyOfOtherRoom",
+      "lines": [970, 1031],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Surgical Suite // Hospital Room", "to": "Alice", "in": "hand"},
+        {"give": "Mirage Mirror", "to": "Alice", "in": "battlefield"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 20},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Surgical Suite"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}: {this} becomes a copy"},
+        {"player": "Alice", "chooseTarget": {"ref": "bottomlessPoolLockerRoom"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{4}{U}: Unlock the right half."},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{2}: {this} becomes a copy"},
+        {"player": "Alice", "chooseTarget": "Surgical Suite"},
+        {"turn": 3, "player": "Alice", "attackWith": "Memnite"},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "bottomlessPoolLockerRoom"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Surgical Suite", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hospital Room", "equals": 1},
+        {"expectStats": "Memnite", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Surgical Suite // Hospital Room"
+    },
+    {
+      "name": "testSakashimaCopiesRoomCard",
+      "lines": [1033, 1077],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"let": "sakashimaTheImpostor", "type": "String", "value": "Sakashima the Impostor"},
+        {"give": {"ref": "bottomlessPoolLockerRoom"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"give": "Opalescence", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "sakashimaTheImpostor"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "bottomlessPool"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "sakashimaTheImpostor"}},
+        {"player": "Alice", "choose": "Yes"},
+        {"player": "Alice", "choose": {"ref": "bottomlessPool"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "sakashimaTheImpostor"}, "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "sakashimaTheImpostor"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Opalescence"
+    }
+  ],
+  "base": "public class RoomCardTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [33, 33],
+      "name": "bottomlessPoolLockerRoom",
+      "type": "String",
+      "value": "Bottomless Pool // Locker Room",
+      "declaration": "private static final String bottomlessPoolLockerRoom = \"Bottomless Pool // Locker Room\";"
+    },
+    {
+      "lines": [34, 34],
+      "name": "bottomlessPool",
+      "type": "String",
+      "value": "Bottomless Pool",
+      "declaration": "private static final String bottomlessPool = \"Bottomless Pool\";"
+    },
+    {
+      "lines": [35, 35],
+      "name": "lockerRoom",
+      "type": "String",
+      "value": "Locker Room",
+      "declaration": "public static final String lockerRoom = \"Locker Room\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

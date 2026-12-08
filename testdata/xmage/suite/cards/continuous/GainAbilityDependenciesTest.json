@@ -1,0 +1,45 @@
+{
+  "class": "org.mage.test.cards.continuous.GainAbilityDependenciesTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/continuous/GainAbilityDependenciesTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SliverGain",
+      "lines": [62, 92],
+      "steps": [
+        {"give": "Amorphous Axe", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Elephant Ambush", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Tempered Sliver", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elephant Ambush"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkPermanentCount", "label": "token must exist", "arguments": [{"player": "Alice"}, "Elephant Token", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Elephant Token"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 3, "player": "Alice", "attackWith": "Elephant Token", "defender": {"player": "Bob"}},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPermanentCounters",
+          "label": "must have counter",
+          "arguments": [
+            {"player": "Alice"},
+            "Elephant Token",
+            {"expression": "CounterType.P1P1"},
+            1
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Amorphous Axe"
+    }
+  ],
+  "base": "public class GainAbilityDependenciesTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,115 @@
+{
+  "class": "org.mage.test.cards.single.m20.RepeatedReverberationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/m20/RepeatedReverberationTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_WorksWithLoyaltyAbilities",
+      "lines": [24, 51],
+      "steps": [
+        {"let": "ajani", "type": "String", "value": "Ajani Goldmane"},
+        {"give": {"ref": "ajani"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "repeatedReverb"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ajani"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "repeatedReverb"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "+1: You gain 2 life"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ajani"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "repeatedReverb"}, "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "ajani"}, {"expression": "CounterType.LOYALTY"}, 5]},
+        {"expectLife": "Alice", "equals": 26}
+      ],
+      "skip": "Requires the scripted card binding ajani"
+    },
+    {
+      "name": "test_WorksWithInstants",
+      "lines": [53, 84],
+      "steps": [
+        {"let": "soothingBalm", "type": "String", "value": "Soothing Balm"},
+        {"give": {"ref": "soothingBalm"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "repeatedReverb"}, "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "repeatedReverb"}},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "soothingBalm"}},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": {"player": "Alice"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "soothingBalm"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "repeatedReverb"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 30},
+        {"expectLife": "Bob", "equals": 25}
+      ],
+      "skip": "Requires the scripted card binding soothingBalm"
+    },
+    {
+      "name": "test_WorksWithSorceries",
+      "lines": [86, 115],
+      "steps": [
+        {"let": "soulFeast", "type": "String", "value": "Soul Feast"},
+        {"give": {"ref": "soulFeast"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "repeatedReverb"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "repeatedReverb"}, "waitForResolution": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "soulFeast"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": false},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "soulFeast"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "repeatedReverb"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 32},
+        {"expectLife": "Bob", "equals": 8}
+      ],
+      "skip": "Requires the scripted card binding soulFeast"
+    },
+    {
+      "name": "test_MustNotWorksWithCreatures",
+      "lines": [117, 139],
+      "steps": [
+        {"give": {"ref": "repeatedReverb"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {R}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "repeatedReverb"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "repeatedReverb"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding repeatedReverb"
+    }
+  ],
+  "base": "public class RepeatedReverberationTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [18, 18],
+      "name": "repeatedReverb",
+      "type": "String",
+      "value": "Repeated Reverberation",
+      "declaration": "String repeatedReverb = \"Repeated Reverberation\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

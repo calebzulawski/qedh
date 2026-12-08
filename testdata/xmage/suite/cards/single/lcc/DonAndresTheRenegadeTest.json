@@ -1,0 +1,71 @@
+{
+  "class": "org.mage.test.cards.single.lcc.DonAndresTheRenegadeTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lcc/DonAndresTheRenegadeTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_FirstAbility",
+      "lines": [13, 37],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Don Andres, the Renegade", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Act of Treason", "to": "Alice", "in": "hand"},
+        {"give": "Elvish Mystic", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Act of Treason", "target": "Elvish Mystic"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Llanowar Elves", "controller": "Alice", "power": 1, "toughness": 1},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Llanowar Elves", {"expression": "new MenaceAbility()"}, false]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Llanowar Elves",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            false
+          ]
+        },
+        {"assert": "assertNotSubtype", "arguments": ["Llanowar Elves", {"expression": "SubType.PIRATE"}]},
+        {"expectStats": "Elvish Mystic", "controller": "Alice", "power": 3, "toughness": 3},
+        {"assert": "assertAbility", "arguments": [{"player": "Alice"}, "Elvish Mystic", {"expression": "new MenaceAbility()"}, true]},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Elvish Mystic",
+            {"read": "getInstance", "on": {"ref": "DeathtouchAbility"}, "args": []},
+            true
+          ]
+        },
+        {"assert": "assertSubtype", "arguments": ["Elvish Mystic", {"expression": "SubType.PIRATE"}]}
+      ],
+      "skip": "Missing card definition: Don Andres, the Renegade"
+    },
+    {
+      "name": "test_SecondAbility",
+      "lines": [39, 58],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 2"}},
+        {"give": "Don Andres, the Renegade", "to": "Alice", "in": "battlefield"},
+        {"give": "Dire Fleet Daredevil", "to": "Alice", "in": "hand"},
+        {"give": "Revitalize", "to": "Bob", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dire Fleet Daredevil"},
+        {"player": "Alice", "chooseTarget": "Revitalize"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Revitalize"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 2},
+        {"expectTapped": "Treasure Token", "equals": true}
+      ],
+      "skip": "Missing card definition: Don Andres, the Renegade"
+    }
+  ],
+  "base": "public class DonAndresTheRenegadeTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

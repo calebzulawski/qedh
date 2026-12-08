@@ -1,0 +1,50 @@
+{
+  "class": "org.mage.test.cards.copy.HiveMindTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/HiveMindTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTransform",
+      "lines": [19, 35],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Hive Mind", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"player": "Bob", "choose": true},
+        {"player": "Bob", "chooseTarget": {"player": "Alice"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 17},
+        {"expectLife": "Alice", "equals": 17}
+      ],
+      "skip": "Missing card definition: Hive Mind"
+    },
+    {
+      "name": "testChaliceOfTtheVoid",
+      "lines": [46, 72],
+      "steps": [
+        {"give": "Hive Mind", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pact of the Titan", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Chalice of the Void", "to": "Bob", "in": "battlefield", "count": 1},
+        {"player": "Bob", "choose": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pact of the Titan"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pact of the Titan", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Giant Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Giant Token", "equals": 1},
+        {"assert": "assertWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Bob"}]},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectLife": "Alice", "equals": 20}
+      ],
+      "skip": "Missing card definition: Hive Mind"
+    }
+  ],
+  "base": "public class HiveMindTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

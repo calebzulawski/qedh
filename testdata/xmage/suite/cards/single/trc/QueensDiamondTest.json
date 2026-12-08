@@ -1,0 +1,154 @@
+{
+  "class": "org.mage.test.cards.single.trc.QueensDiamondTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/QueensDiamondTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Station_PutsChargeCountersEqualToPower",
+      "lines": [30, 47],
+      "steps": [
+        {"give": "Queen's Diamond", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": "Hill Giant", "equals": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Queen's Diamond", {"expression": "CounterType.CHARGE"}, 3]},
+        {"assert": "assertType", "arguments": ["Queen's Diamond", {"expression": "CardType.CREATURE"}, false]}
+      ],
+      "skip": "Missing card definition: Queen's Diamond"
+    },
+    {
+      "name": "test_Mana_AmountEqualsChargeCounters",
+      "lines": [49, 69],
+      "steps": [
+        {"give": "Queen's Diamond", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}: Choose a color"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "second main", "check": "checkManaPool", "label": "one mana per charge counter", "arguments": [{"player": "Alice"}, "G", 3]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Queen's Diamond", {"expression": "CounterType.CHARGE"}, 3]}
+      ],
+      "skip": "Missing card definition: Queen's Diamond"
+    },
+    {
+      "name": "test_Mana_CantBeSpentOnNonCommanderSpell",
+      "lines": [71, 95],
+      "steps": [
+        {"give": "Queen's Diamond", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "before mana",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}: Choose a color"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "second main", "check": "checkManaPool", "label": "restricted mana", "arguments": [{"player": "Alice"}, "G", 3]},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "after mana", "arguments": [{"player": "Alice"}, "Cast Balduvian Bears", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 0}
+      ],
+      "skip": "Missing card definition: Queen's Diamond"
+    },
+    {
+      "name": "test_Mana_CanBeSpentOnCommander",
+      "lines": [97, 122],
+      "steps": [
+        {"give": "Queen's Diamond", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Balduvian Bears", "to": "Alice", "in": "command zone"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}: Choose a color"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "second main", "check": "checkManaPool", "label": "restricted mana", "arguments": [{"player": "Alice"}, "G", 3]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "commander spell",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Balduvian Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Balduvian Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Queen's Diamond"
+    },
+    {
+      "name": "test_StationEight_BecomesArtifactCreature",
+      "lines": [124, 144],
+      "steps": [
+        {"give": "Queen's Diamond", "to": "Alice", "in": "battlefield"},
+        {"give": "Fusion Elemental", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Station"},
+        {"player": "Alice", "choose": "Fusion Elemental"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Queen's Diamond", {"expression": "CounterType.CHARGE"}, 8]},
+        {"assert": "assertType", "arguments": ["Queen's Diamond", {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.SPACECRAFT"}]},
+        {"assert": "assertType", "arguments": ["Queen's Diamond", {"expression": "CardType.CREATURE"}, true]},
+        {"expectStats": "Queen's Diamond", "controller": "Alice", "power": 5, "toughness": 5},
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Queen's Diamond",
+            {"read": "getInstance", "on": {"ref": "FlyingAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Queen's Diamond",
+            {"read": "getInstance", "on": {"ref": "VigilanceAbility"}, "args": []},
+            true
+          ]
+        },
+        {
+          "assert": "assertAbility",
+          "arguments": [
+            {"player": "Alice"},
+            "Queen's Diamond",
+            {"read": "getInstance", "on": {"ref": "HasteAbility"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Queen's Diamond"
+    }
+  ],
+  "base": "public class QueensDiamondTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

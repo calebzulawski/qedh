@@ -1,0 +1,49 @@
+{
+  "class": "org.mage.test.cards.triggers.delayed.NettlingImplTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/delayed/NettlingImplTest.java"
+  },
+  "tests": [
+    {
+      "name": "testForcedDidAttack",
+      "lines": [14, 31],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Nettling Imp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}: Choose", "options": ["Silvercoat Lion"]},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nettling Imp", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Nettling Imp"
+    },
+    {
+      "name": "testForcedDidNotAttack",
+      "lines": [33, 56],
+      "steps": [
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Nettling Imp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Pressure Point", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{T}: Choose", "options": ["Silvercoat Lion"]},
+        {"turn": 2, "at": "beginning of combat", "player": "Alice", "cast": "Pressure Point", "target": "Silvercoat Lion"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Nettling Imp", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pressure Point", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 2},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Nettling Imp"
+    }
+  ],
+  "base": "public class NettlingImplTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,76 @@
+{
+  "class": "org.mage.test.cards.single.ncc.ShieldBrokerTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/ncc/ShieldBrokerTest.java"
+  },
+  "tests": [
+    {
+      "name": "testNonCommander",
+      "lines": [26, 51],
+      "steps": [
+        {"give": {"ref": "rograkh"}, "to": "Dana", "in": "battlefield"},
+        {"give": {"ref": "shieldBroker"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "shieldBroker"}},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "rograkh"}, {"expression": "CounterType.SHIELD"}, 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "rograkh"}, "equals": 1},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "lightningBolt"}, "options": [{"ref": "rograkh"}]},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "rograkh"}, {"expression": "CounterType.SHIELD"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "rograkh"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Dana", "card": {"ref": "rograkh"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding rograkh"
+    },
+    {
+      "name": "testCommander",
+      "lines": [56, 72],
+      "steps": [
+        {"give": {"ref": "rograkh"}, "to": "Dana", "in": "command zone"},
+        {"give": {"ref": "shieldBroker"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": {"ref": "rograkh"}},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": {"ref": "shieldBroker"}},
+        {"stopAt": {"turn": 5, "step": "first main"}},
+        {"run": true},
+        {"assert": "assertCounterCount", "arguments": [{"ref": "rograkh"}, {"expression": "CounterType.SHIELD"}, 0]},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "rograkh"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Dana", "card": {"ref": "rograkh"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding rograkh"
+    }
+  ],
+  "base": "public class ShieldBrokerTest extends CardTestCommander4Players",
+  "context": [
+    {
+      "lines": [19, 19],
+      "name": "shieldBroker",
+      "type": "String",
+      "value": "Shield Broker",
+      "declaration": "private static final String shieldBroker = \"Shield Broker\";"
+    },
+    {
+      "lines": [20, 20],
+      "name": "rograkh",
+      "type": "String",
+      "value": "Rograkh, Son of Rohgahh",
+      "declaration": "private static final String rograkh = \"Rograkh, Son of Rohgahh\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "lightningBolt",
+      "type": "String",
+      "value": "Lightning Bolt",
+      "declaration": "private static final String lightningBolt = \"Lightning Bolt\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommander4Players;"]
+}

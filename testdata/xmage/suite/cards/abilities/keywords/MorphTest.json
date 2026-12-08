@@ -1,0 +1,1499 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.MorphTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/MorphTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCastMorphCreatureWithoutMorph",
+      "lines": [26, 46],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pine Walker", "equals": 1},
+        {"expectStats": "Pine Walker", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testCastFaceDown",
+      "lines": [51, 64],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        }
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testTurnFaceUpTrigger",
+      "lines": [69, 89],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"turn": 3, "player": "Alice", "attackWith": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "{4}{G}: Turn this face-down permanent face up."},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pine Walker", "equals": 1},
+        {"expectStats": "Pine Walker", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectTapped": "Pine Walker", "equals": false}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testDoesNotTriggerFaceDown",
+      "lines": [95, 124],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Icefeather Aven", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Icefeather Aven using Morph",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "Pine Walker",
+            {"expression": "StackClause.WHILE_NOT_ON_STACK"}
+          ]
+        },
+        {"turn": 3, "player": "Alice", "attackWith": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"turn": 3, "player": "Alice", "attackWith": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"turn": 3, "at": "declare blockers", "player": "Alice", "activate": "{1}{G}{U}: Turn this face-down permanent face up."},
+        {"player": "Alice", "choose": false},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 16},
+        {"expectCount": "hand", "player": "Alice", "card": "Pine Walker", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Icefeather Aven", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Icefeather Aven", "equals": 1},
+        {"expectTapped": "Icefeather Aven", "equals": true}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testMorphedRemovesAttributesCreature",
+      "lines": [130, 154],
+      "steps": [
+        {"give": "Ponyback Brigade", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Soldier of the Pantheon", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ponyback Brigade using Morph"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Soldier of the Pantheon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ponyback Brigade"
+    },
+    {
+      "name": "testCopyAMorphedCreature",
+      "lines": [159, 182],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Clever Impersonator", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Clever Impersonator"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 2
+        },
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Bob",
+          "power": 2,
+          "toughness": 2
+        }
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testPineWalkerWithUnboostEffect",
+      "lines": [187, 220],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 8},
+        {"give": "Doomwake Giant", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Doomwake Giant"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "{4}{G}: Turn this face-down permanent face up."},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Pine Walker", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Doomwake Giant", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Bob", "card": "Doomwake Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pine Walker", "equals": 1},
+        {"expectStats": "Pine Walker", "controller": "Alice", "power": 4, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testDoomwakeGiantEffect",
+      "lines": [228, 262],
+      "steps": [
+        {"give": "Ponyback Brigade", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Doomwake Giant", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ponyback Brigade using Morph"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Doomwake Giant"},
+        {"turn": 2, "at": "second main", "player": "Alice", "activate": "{2}{R}{W}{B}: Turn this face-down permanent face up."},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Ponyback Brigade", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Doomwake Giant", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 3},
+        {"expectStats": "Goblin Token", "controller": "Alice", "power": 1, "toughness": 1, "options": [{"expression": "Filter.ComparisonScope.Any"}]},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Doomwake Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ponyback Brigade", "equals": 1},
+        {"expectStats": "Ponyback Brigade", "controller": "Alice", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Ponyback Brigade"
+    },
+    {
+      "name": "testCloneFaceUpMorphEffect",
+      "lines": [268, 294],
+      "steps": [
+        {"give": "Sagu Mauler", "to": "Alice", "in": "hand"},
+        {"give": "Clone", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sagu Mauler using Morph"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}{G}{U}: Turn this face-down permanent face up."},
+        {"turn": 5, "at": "first main", "player": "Alice", "cast": "Clone"},
+        {"player": "Alice", "choose": "Sagu Mauler"},
+        {"stopAt": {"turn": 5, "step": "end of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Sagu Mauler", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Clone", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Sagu Mauler", "equals": 2},
+        {"expectStats": "Sagu Mauler", "controller": "Alice", "power": 6, "toughness": 6, "options": [{"expression": "Filter.ComparisonScope.Any"}]}
+      ],
+      "skip": "Missing card definition: Sagu Mauler"
+    },
+    {
+      "name": "testCounterCastWithMorphEffect",
+      "lines": [300, 328],
+      "steps": [
+        {"give": "Sagu Mauler", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Disdainful Stroke", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sagu Mauler using Morph"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't Disdainful Stroke Sagu",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Disdainful",
+            false
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Sagu Mauler", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Disdainful Stroke", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Sagu Mauler"
+    },
+    {
+      "name": "testEchoingDecaySameNameEffect",
+      "lines": [336, 369],
+      "steps": [
+        {"give": "Sagu Mauler", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Echoing Decay", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sagu Mauler using Morph"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "cast": "Sagu Mauler using Morph",
+          "options": [
+            {"expression": "TestPlayer.NO_TARGET"},
+            "Sagu Mauler",
+            {"expression": "StackClause.WHILE_NOT_ON_STACK"}
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "player": "Bob",
+          "cast": "Echoing Decay",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Bob", "card": "Echoing Decay", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Echoing Decay", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Sagu Mauler", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Echoing Decay", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectCount": "graveyard", "player": "Alice", "card": "Sagu Mauler", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sagu Mauler"
+    },
+    {
+      "name": "testRuleModifyingEffectsFromManifestedCardWontBeAppliedAbilities",
+      "lines": [377, 396],
+      "steps": [
+        {"give": "Akroma, Angel of Fury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Counterspell", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akroma, Angel of Fury using Morph"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Counterspell", "target": "Akroma, Angel of Fury"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Counterspell", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Akroma, Angel of Fury", "equals": 1}
+      ],
+      "skip": "Missing card definition: Akroma, Angel of Fury"
+    },
+    {
+      "name": "testExileFaceDownCreature",
+      "lines": [402, 431],
+      "steps": [
+        {"give": "Birchlore Rangers", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Swords to Plowshares", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Birchlore Rangers using Morph"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Swords to Plowshares",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 22},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Swords to Plowshares", "equals": 1},
+        {"expectCount": "exile", "card": "Birchlore Rangers", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : currentGame.getExile().getAllCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Birchlore Rangers\"))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": "Birchlore Rangers has to be face up in exile"
+                        },
+                        {"upstream": "break_statement", "source": "break;"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Birchlore Rangers"
+    },
+    {
+      "name": "testDiesTriggeredDoesNotTriggerIfFaceDown",
+      "lines": [437, 470],
+      "steps": [
+        {"give": "Ashcloud Phoenix", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ashcloud Phoenix using Morph"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Lightning Bolt",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ashcloud Phoenix", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Ashcloud Phoenix\"))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": "Ashcloud Phoenix has to be face up in graveyard"
+                        },
+                        {"upstream": "break_statement", "source": "break;"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Ashcloud Phoenix"
+    },
+    {
+      "name": "testDiesTriggeredDoesNotTriggerInCombatIfFaceDown",
+      "lines": [476, 509],
+      "steps": [
+        {"give": "Ashcloud Phoenix", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Mirri, Cat Warrior", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ashcloud Phoenix using Morph"},
+        {"turn": 2, "player": "Bob", "attackWith": "Mirri, Cat Warrior"},
+        {
+          "turn": 2,
+          "player": "Alice",
+          "attemptToBlock": "Mirri, Cat Warrior",
+          "with": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+        },
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Ashcloud Phoenix", "equals": 1},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : playerA.getGraveyard().getCards(currentGame))",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (card.getName().equals(\"Ashcloud Phoenix\"))",
+                    {
+                      "do": [
+                        {
+                          "expect": {"read": "isFaceDown", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]},
+                          "equals": false,
+                          "message": "Ashcloud Phoenix has to be face up in graveyard"
+                        },
+                        {"upstream": "break_statement", "source": "break;"}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Ashcloud Phoenix"
+    },
+    {
+      "name": "testSupplantFormWithMorphedCreature",
+      "lines": [517, 546],
+      "steps": [
+        {"give": "Akroma, Angel of Fury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Supplant Form", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 6},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akroma, Angel of Fury using Morph"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Supplant Form"},
+        {"player": "Bob", "chooseTarget": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "hand", "player": "Alice", "card": "Akroma, Angel of Fury", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akroma, Angel of Fury", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Supplant Form", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Akroma, Angel of Fury", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_TOKEN"}, "args": []},
+          "equals": 1
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_TOKEN"}, "args": []},
+          "controller": "Bob",
+          "power": 2,
+          "toughness": 2
+        }
+      ],
+      "skip": "Missing card definition: Akroma, Angel of Fury"
+    },
+    {
+      "name": "testDragonlordKolaghan",
+      "lines": [552, 572],
+      "steps": [
+        {"give": "Akroma, Angel of Fury", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Akroma, Angel of Fury", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Dragonlord Kolaghan", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akroma, Angel of Fury using Morph"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Akroma, Angel of Fury"
+    },
+    {
+      "name": "testTurnFaceUpWithLinvala",
+      "lines": [579, 606],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Linvala, Keeper of Silence", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"turn": 3, "player": "Alice", "attackWith": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"turn": 3, "at": "second main", "player": "Alice", "activate": "{4}{G}: Turn this face-down permanent face up."},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": 18},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pine Walker", "equals": 1},
+        {"expectStats": "Pine Walker", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectTapped": "Pine Walker", "equals": false}
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "test_ReflectorMageCantStopMorphToCast_TryNormalCast",
+      "lines": [617, 656],
+      "steps": [
+        {"give": "Reflector Mage", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Rattleclaw Mystic", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reflector Mage"},
+        {"player": "Alice", "chooseTarget": "Rattleclaw Mystic"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Rattleclaw Mystic"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {
+          "control": "try",
+          "parts": [
+            "try",
+            {"do": [{"run": true}]},
+            "catch (Throwable e)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!e.getMessage().contains(\"Cast Rattleclaw Mystic\"))",
+                    {
+                      "do": [
+                        {
+                          "call": "fail",
+                          "on": {"ref": "Assert"},
+                          "arguments": [
+                            {"expression": "\"Should have gotten an error about not being able to cast Rattleclaw, but got:\\n\" + e.getMessage()"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reflector Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Rattleclaw Mystic", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Rattleclaw Mystic", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        }
+      ],
+      "skip": "Missing card definition: Reflector Mage"
+    },
+    {
+      "name": "test_ReflectorMageCantStopMorphToCast_TryMorph",
+      "lines": [658, 689],
+      "steps": [
+        {"give": "Reflector Mage", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Rattleclaw Mystic", "to": "Bob", "in": "battlefield"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reflector Mage"},
+        {"player": "Alice", "chooseTarget": "Rattleclaw Mystic"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Rattleclaw Mystic using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Reflector Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Rattleclaw Mystic", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Rattleclaw Mystic", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Bob",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Reflector Mage"
+    },
+    {
+      "name": "testReflectorMageBouncesMorphCreatureReplayAsFaceup",
+      "lines": [702, 732],
+      "steps": [
+        {"give": "Rattleclaw Mystic", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield"},
+        {"give": "Reflector Mage", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rattleclaw Mystic using Morph"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Reflector Mage"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Rattleclaw Mystic"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Reflector Mage", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rattleclaw Mystic", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Rattleclaw Mystic", "equals": 0}
+      ],
+      "skip": "Missing card definition: Rattleclaw Mystic"
+    },
+    {
+      "name": "testVesuvanShapeshifter",
+      "lines": [746, 777],
+      "steps": [
+        {"give": "Brine Elemental", "to": "Alice", "in": "battlefield"},
+        {"give": "Vesuvan Shapeshifter", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Vesuvan Shapeshifter using Morph"},
+        {"turn": 2, "at": "second main", "player": "Bob", "activate": "{1}{U}: Turn this face-down permanent"},
+        {"player": "Bob", "chooseTarget": "Brine Elemental"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Brine Elemental", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Brine Elemental", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Skip next turn has to be added to TurnMods",
+            1,
+            {"read": "size", "on": {"read": "getTurnMods", "on": {"read": "getState", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Brine Elemental"
+    },
+    {
+      "name": "testCMCofFaceDownCreature",
+      "lines": [786, 814],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Fatal Push", "to": "Bob", "in": "hand"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Fatal Push"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Fatal Push", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Pine Walker", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        }
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testNoCostReductionOfFaceDownCastCreature",
+      "lines": [822, 850],
+      "steps": [
+        {"give": "Quicksilver Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "The Ur-Dragon", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Quicksilver Dragon using Morph"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectCount": "hand", "player": "Alice", "equals": 0},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 3]}
+      ],
+      "skip": "Missing card definition: Quicksilver Dragon"
+    },
+    {
+      "name": "testMorphEndlessWhispers",
+      "lines": [857, 891],
+      "steps": [
+        {"give": "Quicksilver Dragon", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Endless Whispers", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Quicksilver Dragon using Morph"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Lightning Bolt",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Quicksilver Dragon", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Quicksilver Dragon", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Quicksilver Dragon", "equals": 1}
+      ],
+      "skip": "Missing card definition: Quicksilver Dragon"
+    },
+    {
+      "name": "testSubTypesAfterTurningFaceUp",
+      "lines": [902, 929],
+      "steps": [
+        {"give": "Akroma, Angel of Fury", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 6},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Akroma, Angel of Fury using Morph"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{3}{R}{R}{R}: Turn this face-down permanent face up."},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Akroma, Angel of Fury", "equals": 1},
+        {"assert": "assertType", "arguments": ["Akroma, Angel of Fury", {"expression": "CardType.CREATURE"}, {"expression": "SubType.ANGEL"}]},
+        {"let": "akroma", "type": "Permanent", "value": {"permanent": "Akroma, Angel of Fury"}},
+        {
+          "expect": {"read": "isRed", "on": {"read": "getColor", "on": {"ref": "akroma"}, "args": [{"ref": "currentGame"}]}, "args": []},
+          "equals": true,
+          "message": "Akroma has to be red"
+        }
+      ],
+      "skip": "Missing card definition: Akroma, Angel of Fury"
+    },
+    {
+      "name": "test_LandWithMorph_PlayLand",
+      "lines": [931, 945],
+      "steps": [
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Play Zoetic Cavern", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Zoetic Cavern"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zoetic Cavern", "equals": 1}
+      ],
+      "skip": "Missing card definition: Zoetic Cavern"
+    },
+    {
+      "name": "test_LandWithMorph_Morph",
+      "lines": [947, 963],
+      "steps": [
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Play Zoetic Cavern", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "morph must be replaced by play ability",
+          "arguments": [
+            {"player": "Alice"},
+            "Morph",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zoetic Cavern", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Zoetic Cavern"
+    },
+    {
+      "name": "test_LandWithMorph_MorphAfterLand",
+      "lines": [965, 988],
+      "steps": [
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Island", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Play Zoetic Cavern", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Island"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "after", "arguments": [{"player": "Alice"}, "Play Zoetic Cavern", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Island", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zoetic Cavern", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Zoetic Cavern"
+    },
+    {
+      "name": "test_LandWithMorph_MorphFromLibrary",
+      "lines": [990, 1011],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Future Sight", "to": "Alice", "in": "battlefield"},
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "library"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Play Zoetic Cavern", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "morph must be replaced by play ability",
+          "arguments": [
+            {"player": "Alice"},
+            "Morph",
+            false
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Zoetic Cavern", "equals": 0},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Future Sight"
+    },
+    {
+      "name": "test_CantActivateOnOpponentTurn",
+      "lines": [1013, 1031],
+      "steps": [
+        {"give": "Willbender", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Willbender", true]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "can't", "arguments": [{"player": "Alice"}, "Cast Willbender", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Willbender"
+    },
+    {
+      "name": "test_MorphWithCostReductionMustBePlayable_NormalCondition",
+      "lines": [1033, 1052],
+      "steps": [
+        {"give": "Willbender", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Nylea, Keen-Eyed", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Willbender", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Willbender using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Willbender"
+    },
+    {
+      "name": "test_MorphWithCostReductionMustBePlayable_MorphCondition1",
+      "lines": [1054, 1073],
+      "steps": [
+        {"give": "Willbender", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Dream Chisel", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Willbender using Morph", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Willbender using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Willbender"
+    },
+    {
+      "name": "test_MorphWithCostReductionMustBePlayable_MorphCondition2",
+      "lines": [1075, 1103],
+      "steps": [
+        {"give": "Willbender", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Kadena, Slinking Sorcerer", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Willbender using Morph", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Cast Willbender using Morph"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't by no reduce",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Willbender using Morph",
+            false
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can't by not your turn",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Willbender using Morph",
+            false
+          ]
+        },
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "can", "arguments": [{"player": "Alice"}, "Cast Willbender using Morph", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        }
+      ],
+      "skip": "Missing card definition: Willbender"
+    },
+    {
+      "name": "test_MorphIsColorlessFlash",
+      "lines": [1105, 1126],
+      "steps": [
+        {"give": "Pine Walker", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Liberator, Urza's Battlethopter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Pine Walker using Morph"},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 2
+        }
+      ],
+      "skip": "Missing card definition: Pine Walker"
+    },
+    {
+      "name": "testLoseAbilities",
+      "lines": [1128, 1151],
+      "steps": [
+        {"give": "Monastery Flock", "to": "Alice", "in": "hand"},
+        {"give": "Tamiyo's Compleation", "to": "Alice", "in": "hand"},
+        {"give": "Secret Plans", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Monastery Flock using Morph"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            2,
+            3
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkPlayableAbility", "label": "unmorph", "arguments": [{"player": "Alice"}, "{U}: Turn this", true]},
+        {
+          "turn": 1,
+          "at": "second main",
+          "player": "Alice",
+          "cast": "Tamiyo's Compleation",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "unmorph", "arguments": [{"player": "Alice"}, "{U}: Turn this", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectTapped": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}, "equals": true},
+        {
+          "assert": "assertAttachedTo",
+          "arguments": [
+            {"player": "Alice"},
+            "Tamiyo's Compleation",
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            true
+          ]
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 3
+        }
+      ],
+      "skip": "Missing card definition: Monastery Flock"
+    },
+    {
+      "name": "testBecomeTreasure",
+      "lines": [1153, 1182],
+      "steps": [
+        {"give": "Sage-Eye Harrier", "to": "Alice", "in": "hand"},
+        {"give": "Minimus Containment", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 7},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sage-Eye Harrier using Morph"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            2,
+            2
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPlayableAbility",
+          "label": "unmorph",
+          "arguments": [
+            {"player": "Alice"},
+            "{3}{W}: Turn this",
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "player": "Alice",
+          "cast": "Minimus Containment",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "unmorph", "arguments": [{"player": "Alice"}, "{3}{W}: Turn this", false]},
+        {"turn": 1, "at": "end step", "check": "checkPlayableAbility", "label": "treasure", "arguments": [{"player": "Alice"}, "{T}, Sacrifice ", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {
+          "assert": "assertSubtype",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "SubType.TREASURE"}
+          ]
+        },
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.ARTIFACT"},
+            true
+          ]
+        },
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.CREATURE"},
+            false
+          ]
+        },
+        {
+          "assert": "assertAttachedTo",
+          "arguments": [
+            {"player": "Alice"},
+            "Minimus Containment",
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            true
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Sage-Eye Harrier"
+    },
+    {
+      "name": "testMycosynthAfter",
+      "lines": [1184, 1208],
+      "steps": [
+        {"give": "Monastery Flock", "to": "Alice", "in": "hand"},
+        {"give": "Mycosynth Lattice", "to": "Alice", "in": "hand"},
+        {"give": "Secret Plans", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 10},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Monastery Flock using Morph"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            2,
+            3
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkPlayableAbility", "label": "unmorph", "arguments": [{"player": "Alice"}, "{U}: Turn this", true]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Mycosynth Lattice"},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "unmorph", "arguments": [{"player": "Alice"}, "{U}: Turn this", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.ARTIFACT"},
+            true
+          ]
+        },
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {
+          "assert": "assertNotSubtype",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "SubType.BIRD"}
+          ]
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 3
+        }
+      ],
+      "skip": "Missing card definition: Monastery Flock"
+    },
+    {
+      "name": "testMycosynthBefore",
+      "lines": [1210, 1230],
+      "steps": [
+        {"give": "Monastery Flock", "to": "Alice", "in": "hand"},
+        {"give": "Mycosynth Lattice", "to": "Alice", "in": "battlefield"},
+        {"give": "Secret Plans", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Monastery Flock using Morph"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "face down",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            2,
+            3
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkPlayableAbility", "label": "unmorph", "arguments": [{"player": "Alice"}, "{U}: Turn this", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.ARTIFACT"},
+            true
+          ]
+        },
+        {
+          "assert": "assertType",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "CardType.CREATURE"},
+            true
+          ]
+        },
+        {
+          "assert": "assertNotSubtype",
+          "arguments": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"expression": "SubType.BIRD"}
+          ]
+        },
+        {
+          "expectStats": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "controller": "Alice",
+          "power": 2,
+          "toughness": 3
+        }
+      ],
+      "skip": "Missing card definition: Monastery Flock"
+    },
+    {
+      "name": "test_Morph_MustGetColor",
+      "lines": [1267, 1296],
+      "steps": [
+        {"give": "Zoetic Cavern", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Painter's Servant", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Zoetic Cavern using Morph"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "face down before color",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"assert": "assertMorphedFaceDownColor", "arguments": [{"ref": "info"}, ""]}]}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Painter's Servant"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {
+          "call": "runCode",
+          "arguments": [
+            "face down with G color",
+            1,
+            "first main",
+            {"player": "Alice"},
+            {"parameters": "(info, player, game)", "do": [{"assert": "assertMorphedFaceDownColor", "arguments": [{"ref": "info"}, "G"]}]}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Zoetic Cavern"
+    },
+    {
+      "name": "test_Morph_HoodedHydra",
+      "lines": [1298, 1315],
+      "steps": [
+        {"give": "Hooded Hydra", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": {"expression": "3+5"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hooded Hydra using Morph"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{3}{G}{G}: Turn this face-down permanent face up."},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hooded Hydra", "equals": 1},
+        {"expectStats": "Hooded Hydra", "controller": "Alice", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Hooded Hydra"
+    }
+  ],
+  "base": "public class MorphTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void assertMorphedFaceDownColor(String info, String needColor)",
+      "lines": [1232, 1265],
+      "steps": [
+        {
+          "let": "permanent",
+          "type": "Permanent",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getAllPermanents", "on": {"read": "getBattlefield", "on": {"ref": "currentGame"}, "args": []}, "args": []}, "args": []},
+                "args": [
+                  {"expression": "Permanent::isMorphed"}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"expression": "info + \", server side: can't find morphed permanent\""}, {"ref": "permanent"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \", server side: wrong name\""},
+            {"read": "getObjectName", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            {"read": "getName", "on": {"ref": "permanent"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \", server side: wrong color\""},
+            {"ref": "needColor"},
+            {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanent"}, "args": [{"ref": "currentGame"}]}, "args": []}
+          ]
+        },
+        {"let": "gameView", "type": "GameView", "value": {"read": "getGameView", "args": [{"player": "Alice"}]}},
+        {
+          "let": "permanentView",
+          "type": "PermanentView",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {
+                  "read": "stream",
+                  "on": {"read": "values", "on": {"read": "getBattlefield", "on": {"read": "getMyPlayer", "on": {"ref": "gameView"}, "args": []}, "args": []}, "args": []},
+                  "args": []
+                },
+                "args": [
+                  {"expression": "PermanentView::isMorphed"}
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"expression": "info + \", client side - controller: can't find morphed permanent\""}, {"ref": "permanentView"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \", client side - controller: wrong name\""},
+            "Morph: Zoetic Cavern",
+            {"read": "getName", "on": {"ref": "permanentView"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \", client side - controller: wrong color\""},
+            {"ref": "needColor"},
+            {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanentView"}, "args": []}, "args": []}
+          ]
+        },
+        {"upstream": "assignment_expression", "source": "gameView = getGameView(playerB)"},
+        {
+          "let": "playerView",
+          "type": "PlayerView",
+          "value": {
+            "read": "orElse",
+            "on": {
+              "read": "findFirst",
+              "on": {
+                "read": "filter",
+                "on": {"read": "stream", "on": {"read": "getPlayers", "on": {"ref": "gameView"}, "args": []}, "args": []},
+                "args": [
+                  {
+                    "parameters": "p",
+                    "do": [
+                      {"call": "equals", "on": {"read": "getName", "on": {"ref": "p"}, "args": []}, "arguments": [{"read": "getName", "on": {"player": "Alice"}, "args": []}]}
+                    ]
+                  }
+                ]
+              },
+              "args": []
+            },
+            "args": [
+              {"expression": "null"}
+            ]
+          }
+        },
+        {"assert": "Then non-null", "arguments": [{"ref": "playerView"}]},
+        {
+          "upstream": "assignment_expression",
+          "source": "permanentView = playerView.getBattlefield().values()\n                .stream()\n                .filter(PermanentView::isMorphed)\n                .findFirst()\n                .orElse(null)"
+        },
+        {"assert": "Then non-null", "arguments": [{"expression": "info + \", client side - opponent: can't find morphed permanent\""}, {"ref": "permanentView"}]},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \", client side - opponent: wrong name\""},
+            "Morph",
+            {"read": "getName", "on": {"ref": "permanentView"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            {"expression": "info + \", client side - opponent: wrong color\""},
+            {"ref": "needColor"},
+            {"read": "toString", "on": {"read": "getColor", "on": {"ref": "permanentView"}, "args": []}, "args": []}
+          ]
+        }
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

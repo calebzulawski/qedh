@@ -1,0 +1,93 @@
+{
+  "class": "org.mage.test.cards.single.chk.OathkeeperTakenosDaishoTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/chk/OathkeeperTakenosDaishoTest.java"
+  },
+  "tests": [
+    {
+      "name": "testReanimateEquipped",
+      "lines": [18, 37],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 4"}},
+        {"give": {"ref": "equipment"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "samurai"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "removeEquipped"}, "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "samurai"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "removeEquipped"}, "options": [{"ref": "samurai"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "samurai"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Requires the scripted card binding equipment"
+    },
+    {
+      "name": "testDontReanimateEquipped",
+      "lines": [39, 58],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 4"}},
+        {"give": {"ref": "equipment"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Elite Vanguard", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "removeEquipped"}, "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": ["Elite Vanguard"]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "removeEquipped"}, "target": "Elite Vanguard"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Elite Vanguard", "equals": 1},
+        {"expectLife": "Alice", "equals": 24}
+      ],
+      "skip": "Requires the scripted card binding equipment"
+    },
+    {
+      "name": "testExileEquipped",
+      "lines": [60, 79],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": {"expression": "2 + 1"}},
+        {"give": {"ref": "equipment"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "samurai"}, "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": {"ref": "removeEquipment"}, "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip", "options": [{"ref": "samurai"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "removeEquipment"}, "options": [{"ref": "equipment"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "samurai"}, "equals": 1},
+        {"expectLife": "Alice", "equals": 23}
+      ],
+      "skip": "Requires the scripted card binding equipment"
+    }
+  ],
+  "base": "public class OathkeeperTakenosDaishoTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [13, 13],
+      "name": "equipment",
+      "type": "String",
+      "value": "Oathkeeper, Takeno's Daisho",
+      "declaration": "static final String equipment = \"Oathkeeper, Takeno's Daisho\";"
+    },
+    {"lines": [14, 14], "name": "samurai", "type": "String", "value": "Devoted Retainer", "declaration": "static final String samurai = \"Devoted Retainer\";"},
+    {
+      "lines": [15, 15],
+      "name": "removeEquipped",
+      "type": "String",
+      "value": "Path of Peace",
+      "declaration": "static final String removeEquipped = \"Path of Peace\";"
+    },
+    {
+      "lines": [16, 16],
+      "name": "removeEquipment",
+      "type": "String",
+      "value": "Lucky Offering",
+      "declaration": "static final String removeEquipment = \"Lucky Offering\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

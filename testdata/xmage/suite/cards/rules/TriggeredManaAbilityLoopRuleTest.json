@@ -1,0 +1,261 @@
+{
+  "class": "org.mage.test.cards.rules.TriggeredManaAbilityLoopRuleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/TriggeredManaAbilityLoopRuleTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MandatoryLoop_TophAndCagedSun_Draw",
+      "lines": [44, 72],
+      "steps": [
+        {"give": "Toph, the First Metalbender", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Bob"}]},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Game must end on mandatory triggered mana ability loop"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Mandatory triggered mana ability loop must end the game in a draw"
+        }
+      ],
+      "skip": "Missing card definition: Toph, the First Metalbender"
+    },
+    {
+      "name": "test_MandatoryLoopWhilePayingForSpell_TophAndCagedSun_Draw",
+      "lines": [74, 97],
+      "steps": [
+        {"give": "Toph, the First Metalbender", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Bob"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Game must end on mandatory triggered mana ability loop during payment"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Mandatory triggered mana ability loop during payment must end in a draw"
+        }
+      ],
+      "skip": "Missing card definition: Toph, the First Metalbender"
+    },
+    {
+      "name": "test_MandatoryLoopWhilePayingUnfinishedCost_TophAndCagedSun_Draw",
+      "lines": [99, 123],
+      "steps": [
+        {"give": "Toph, the First Metalbender", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Crop Rotation", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Crop Rotation"},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.SKIP_FAILED_COMMAND"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Bob"}]},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Game must end on mandatory triggered mana ability loop before additional cost is paid"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Unfinished payment must not roll back the mandatory draw"
+        }
+      ],
+      "skip": "Missing card definition: Toph, the First Metalbender"
+    },
+    {
+      "name": "test_MandatoryLoop_AshayaMarchOfTheMachinesAndCagedSun_Draw",
+      "lines": [125, 151],
+      "steps": [
+        {"give": "Ashaya, Soul of the Wild", "to": "Alice", "in": "battlefield"},
+        {"give": "March of the Machines", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Bob"}]},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Game must end on mandatory triggered mana ability loop"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Mandatory triggered mana ability loop must end the game in a draw"
+        }
+      ],
+      "skip": "Missing card definition: Ashaya, Soul of the Wild"
+    },
+    {
+      "name": "test_MandatoryLoop_TwoLandCagedSuns_Draw",
+      "lines": [153, 175],
+      "steps": [
+        {"give": "Toph, the First Metalbender", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield", "count": 2},
+        {"player": "Alice", "choose": "Green"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Alice"}]},
+        {"assert": "assertHasNotWonTheGame", "arguments": [{"player": "Bob"}]},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Game must end on multi-source mandatory triggered mana ability loop"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": true,
+          "message": "Multi-source mandatory triggered mana ability loop must end in a draw"
+        }
+      ],
+      "skip": "Missing card definition: Toph, the First Metalbender"
+    },
+    {
+      "name": "test_WrongColor_TophAndCagedSun_NoLoop",
+      "lines": [177, 198],
+      "steps": [
+        {"give": "Toph, the First Metalbender", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Savannah Lions", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Savannah Lions"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": false,
+          "message": "Game must not end when land produces a non-chosen color"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": false,
+          "message": "Game must not be a draw when Caged Sun does not trigger"
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Savannah Lions", "equals": 1}
+      ],
+      "skip": "Missing card definition: Toph, the First Metalbender"
+    },
+    {
+      "name": "test_NonLandCagedSun_NoLoop",
+      "lines": [200, 219],
+      "steps": [
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []}, "equals": false, "message": "Game must not end when Caged Sun is not a land"},
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": false,
+          "message": "Game must not be a draw when Caged Sun is not a land"
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Caged Sun"
+    },
+    {
+      "name": "test_NestedNonLoopingChain_AshayaBadgermoleCubAndCagedSun_NoLoop",
+      "lines": [221, 253],
+      "steps": [
+        {"give": "Ashaya, Soul of the Wild", "to": "Alice", "in": "battlefield"},
+        {"give": "Badgermole Cub", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "battlefield"},
+        {"give": "Rumbling Baloth", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {G}"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rumbling Baloth"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {
+          "expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []},
+          "equals": false,
+          "message": "Nested non-looping triggered mana chain must not end the game"
+        },
+        {
+          "expect": {"read": "isADraw", "on": {"ref": "currentGame"}, "args": []},
+          "equals": false,
+          "message": "Nested non-looping triggered mana chain must not draw the game"
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rumbling Baloth", "equals": 1}
+      ],
+      "skip": "Missing card definition: Ashaya, Soul of the Wild"
+    },
+    {
+      "name": "test_CheckPlayableMana_TophAndCagedSun_NoLoop",
+      "lines": [255, 274],
+      "steps": [
+        {"give": "Toph, the First Metalbender", "to": "Alice", "in": "battlefield"},
+        {"give": "Caged Sun", "to": "Alice", "in": "battlefield"},
+        {"player": "Alice", "choose": "Green"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expect": {"read": "hasEnded", "on": {"ref": "currentGame"}, "args": []}, "equals": false, "message": "Checking playable mana must not end the game"},
+        {"let": "manaOptions", "type": "ManaOptions", "value": {"read": "getAvailableManaTest", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Available mana calculation must finish without looping",
+            1,
+            {"read": "size", "on": {"ref": "manaOptions"}, "args": []}
+          ]
+        },
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "{G}{G}",
+            {"read": "toString", "on": {"read": "next", "on": {"read": "iterator", "on": {"ref": "manaOptions"}, "args": []}, "args": []}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Toph, the First Metalbender"
+    }
+  ],
+  "base": "public class TriggeredManaAbilityLoopRuleTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

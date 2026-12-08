@@ -1,0 +1,98 @@
+{
+  "class": "org.mage.test.cards.copy.VolrathsShapshifterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/copy/VolrathsShapshifterTest.java"
+  },
+  "tests": [
+    {
+      "name": "testLosingCopy",
+      "lines": [55, 80],
+      "steps": [
+        {"give": "Volrath's Shapeshifter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Codex Shredder", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Assault Griffin", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Target player mills a card.", "options": [{"player": "Alice"}]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Volrath's Shapeshifter", "equals": 1},
+        {"expectStats": "Volrath's Shapeshifter", "controller": "Alice", "power": 0, "toughness": 1},
+        {"let": "shapeshifter", "type": "Permanent", "value": {"permanent": "Volrath's Shapeshifter", "controlledBy": "Alice"}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "shapeshifter"}, "args": [{"expression": "SubType.SHAPESHIFTER"}, {"ref": "currentGame"}]}, "equals": true},
+        {
+          "expect": {"read": "hasShapeshiftersOriginalAbility", "args": [{"ref": "shapeshifter"}]},
+          "equals": true,
+          "message": "Volrath's Shapeshifter must have {2} : Discard a card"
+        }
+      ],
+      "skip": "Missing card definition: Volrath's Shapeshifter"
+    },
+    {
+      "name": "testControlChange",
+      "lines": [82, 108],
+      "steps": [
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mind Control", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Dutiful Thrull", "to": "Alice", "in": "graveyard", "count": 1},
+        {"give": "Volrath's Shapeshifter", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Assault Griffin", "to": "Bob", "in": "graveyard", "count": 1},
+        {"shuffleBeforePlay": false},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind Control", "target": "Assault Griffin"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Dutiful Thrull", "equals": 1},
+        {"expectStats": "Dutiful Thrull", "controller": "Alice", "power": 1, "toughness": 1},
+        {"let": "shapeshifter", "type": "Permanent", "value": {"permanent": "Dutiful Thrull", "controlledBy": "Alice"}},
+        {"expect": {"read": "hasSubtype", "on": {"ref": "shapeshifter"}, "args": [{"expression": "SubType.THRULL"}, {"ref": "currentGame"}]}, "equals": true},
+        {
+          "expect": {"read": "hasShapeshiftersOriginalAbility", "args": [{"ref": "shapeshifter"}]},
+          "equals": true,
+          "message": "Volrath's Shapeshifter must have {2} : Discard a card"
+        }
+      ],
+      "skip": "Missing card definition: Mind Control"
+    }
+  ],
+  "base": "public class VolrathsShapshifterTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private boolean hasShapeshiftersOriginalAbility(Permanent shapeshifter)",
+      "lines": [110, 121],
+      "steps": [
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Ability ability : shapeshifter.getAbilities())",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (ability instanceof SimpleActivatedAbility)",
+                    {
+                      "do": [
+                        {"let": "simpleActivatedAbility", "type": "SimpleActivatedAbility", "value": {"expression": "(SimpleActivatedAbility) ability"}},
+                        {
+                          "upstream": "return_statement",
+                          "source": "return simpleActivatedAbility.getZone() == Zone.BATTLEFIELD && simpleActivatedAbility.getEffects().size() == 1\n                        && simpleActivatedAbility.getEffects().get(0) instanceof DiscardControllerEffect && simpleActivatedAbility.getManaCosts().size() == 1\n                        && simpleActivatedAbility.getManaCosts().get(0) instanceof GenericManaCost && simpleActivatedAbility.getManaCosts().get(0).manaValue() == 2;"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"upstream": "return_statement", "source": "return false;"}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

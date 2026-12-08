@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.acr.TheAesirEscapeValhallaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/acr/TheAesirEscapeValhallaTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_SimplePlay",
+      "lines": [23, 51],
+      "steps": [
+        {"give": {"ref": "aesir"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Gigantosaurus", "to": "Alice", "in": "graveyard"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "aesir"}},
+        {"player": "Alice", "choose": "Gigantosaurus"},
+        {"turn": 1, "at": "second main", "check": "checkLife", "label": "after I, lifecount", "arguments": [{"player": "Alice"}, {"expression": "20 + 5"}]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "after I, exiled", "arguments": [{"player": "Alice"}, "Gigantosaurus", 1]},
+        {"player": "Alice", "chooseTarget": "Memnite"},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkPermanentCounters",
+          "label": "after II, +1/+1 counters",
+          "arguments": [
+            {"player": "Alice"},
+            "Memnite",
+            {"expression": "CounterType.P1P1"},
+            5
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 5, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "card": "Gigantosaurus", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": {"ref": "aesir"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Gigantosaurus", "equals": 0},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "aesir"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Gigantosaurus"
+    }
+  ],
+  "base": "public class TheAesirEscapeValhallaTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [21, 21],
+      "name": "aesir",
+      "type": "String",
+      "value": "The Aesir Escape Valhalla",
+      "declaration": "private static final String aesir = \"The Aesir Escape Valhalla\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

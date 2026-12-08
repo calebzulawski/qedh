@@ -1,0 +1,100 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.EscalateTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/EscalateTest.java"
+  },
+  "tests": [
+    {
+      "name": "testUseOneMode",
+      "lines": [16, 39],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Savage Alliance", "to": "Alice", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Savage Alliance", "target": "mode=2Silvercoat Lion"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Savage Alliance", "equals": 1}
+      ],
+      "skip": "Missing card definition: Savage Alliance"
+    },
+    {
+      "name": "testGaddockTeegInteraction_ThreeCMC_OneMode",
+      "lines": [41, 67],
+      "steps": [
+        {"give": "Gaddock Teeg", "to": "Bob", "in": "battlefield"},
+        {"give": "Collective Defiance", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Collective Defiance", "target": {"player": "Bob"}},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Gaddock Teeg", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Collective Defiance", "equals": 1},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Gaddock Teeg"
+    },
+    {
+      "name": "testGaddockTeegInteraction_ThreeCMC_TwoModes",
+      "lines": [71, 98],
+      "steps": [
+        {"give": "Gaddock Teeg", "to": "Bob", "in": "battlefield"},
+        {"give": "Collective Defiance", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Collective Defiance", "target": "mode=2Gaddock Teeg^mode=3targetPlayer=PlayerB"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseMode": {"expression": "TestPlayer.MODE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Collective Defiance", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Gaddock Teeg", "equals": 1},
+        {"expectLife": "Bob", "equals": 17}
+      ],
+      "skip": "Missing card definition: Gaddock Teeg"
+    },
+    {
+      "name": "testSpellQuellerInteraction_ThreeCMC_ThreeModes",
+      "lines": [100, 140],
+      "steps": [
+        {"give": "Spell Queller", "to": "Bob", "in": "hand"},
+        {"give": "Wall of Omens", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Collective Defiance", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Collective Defiance", "target": "mode=2Wall of Omens"},
+        {"player": "Alice", "chooseMode": "1"},
+        {"player": "Alice", "chooseMode": "2"},
+        {"player": "Alice", "chooseMode": "3"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Spell Queller"},
+        {"player": "Bob", "chooseTarget": "Collective Defiance"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spell Queller", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Collective Defiance", "equals": 0},
+        {"expectCount": "exile", "card": "Collective Defiance", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Collective Defiance", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Omens", "equals": 1},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Spell Queller"
+    }
+  ],
+  "base": "public class EscalateTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

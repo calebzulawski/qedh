@@ -1,0 +1,169 @@
+{
+  "class": "org.mage.test.cards.single.vow.CemeteryIlluminatorTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/vow/CemeteryIlluminatorTest.java"
+  },
+  "tests": [
+    {
+      "name": "testCreature",
+      "lines": [30, 52],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "unicorn"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "ci"}, "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ci"}},
+        {"player": "Alice", "choose": {"ref": "creature"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + unicorn"},
+            true
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "sorcery",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + rider"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "unicorn"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "creature"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ci"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "unicorn"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "testSorcery",
+      "lines": [54, 76],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "unicorn"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "sorcery"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "ci"}, "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ci"}},
+        {"player": "Alice", "choose": {"ref": "sorcery"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + unicorn"},
+            false
+          ]
+        },
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "sorcery",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + rider"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"ref": "rider"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "sorcery"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ci"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "knight"}, "equals": 1}
+      ],
+      "skip": "Missing card definition: Tundra"
+    },
+    {
+      "name": "testMorph",
+      "lines": [78, 103],
+      "steps": [
+        {"let": "whetwheel", "type": "String", "value": "Whetwheel"},
+        {"shuffleBeforePlay": false},
+        {"give": {"ref": "whetwheel"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "creature"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "ci"}, "to": "Alice", "in": "hand"},
+        {"give": "Tundra", "to": "Alice", "in": "battlefield", "count": 8},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "ci"}},
+        {"player": "Alice", "choose": {"ref": "creature"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "creature",
+          "arguments": [
+            {"player": "Alice"},
+            {"expression": "\"Cast \" + whetwheel + \" using Morph\""},
+            true
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": {"expression": "whetwheel + \" using Morph\""}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "creature"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "ci"}, "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "whetwheel"}, "equals": 0}
+      ],
+      "skip": "Missing card definition: Tundra"
+    }
+  ],
+  "base": "public class CemeteryIlluminatorTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [22, 22],
+      "name": "ci",
+      "type": "String",
+      "value": "Cemetery Illuminator",
+      "declaration": "private static final String ci = \"Cemetery Illuminator\";"
+    },
+    {
+      "lines": [24, 24],
+      "name": "unicorn",
+      "type": "String",
+      "value": "Lonesome Unicorn",
+      "declaration": "private static final String unicorn = \"Lonesome Unicorn\";"
+    },
+    {"lines": [25, 25], "name": "rider", "type": "String", "value": "Rider in Need", "declaration": "private static final String rider = \"Rider in Need\";"},
+    {"lines": [26, 26], "name": "knight", "type": "String", "value": "Knight Token", "declaration": "private static final String knight = \"Knight Token\";"},
+    {
+      "lines": [27, 27],
+      "name": "sorcery",
+      "type": "String",
+      "value": "Sign in Blood",
+      "declaration": "private static final String sorcery = \"Sign in Blood\";"
+    },
+    {
+      "lines": [28, 28],
+      "name": "creature",
+      "type": "String",
+      "value": "Walking Corpse",
+      "declaration": "private static final String creature = \"Walking Corpse\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

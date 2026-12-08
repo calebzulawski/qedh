@@ -1,0 +1,266 @@
+{
+  "class": "org.mage.test.cards.abilities.enters.BloodMoonTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/enters/BloodMoonTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBloodMoonDoesNotPreventETBReplacementEffects",
+      "lines": [30, 55],
+      "steps": [
+        {"give": "Blood Moon", "to": "Alice", "in": "battlefield"},
+        {"give": "Grasslands", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Grasslands"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"let": "grassland", "type": "Permanent", "value": {"permanent": "Grasslands", "controlledBy": "Alice"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Grasslands is not tapped but is has to be from ETB replacement effect",
+            true,
+            {"read": "isTapped", "on": {"ref": "grassland"}, "args": []}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Grasslands"
+    },
+    {
+      "name": "testBloodMoonDoesNotPreventETBReplacementButPreventsTriggeredEffects",
+      "lines": [57, 83],
+      "steps": [
+        {"give": "Blood Moon", "to": "Alice", "in": "battlefield"},
+        {"give": "Kabira Crossroads", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Kabira Crossroads"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"let": "grassland", "type": "Permanent", "value": {"permanent": "Kabira Crossroads", "controlledBy": "Alice"}},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Kabira Crossroads is not tapped but is has to be from ETB replacement effect",
+            true,
+            {"read": "isTapped", "on": {"ref": "grassland"}, "args": []}
+          ]
+        },
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20}
+      ],
+      "skip": "Missing card definition: Kabira Crossroads"
+    },
+    {
+      "name": "testBloodMoonAfterSpreadingSea",
+      "lines": [101, 130],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blood Moon", "to": "Alice", "in": "hand"},
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand"},
+        {"give": "Steam Vents", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Spreading Seas", "target": "Steam Vents"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Blood Moon"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spreading Seas", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Blood Moon", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {
+          "expect": {
+            "read": "equals",
+            "on": {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Bob"}, "args": [{"ref": "currentGame"}]}, "args": []},
+            "args": ["[{R}]"]
+          },
+          "equals": true,
+          "message": {"expression": "\"The mana the land can produce should be [{R}] but it's \" + playerB.getManaAvailable(currentGame).toString()"}
+        }
+      ],
+      "skip": "Missing card definition: Spreading Seas"
+    },
+    {
+      "name": "testBloodMoonBeforeSpreadingSea",
+      "lines": [132, 160],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mox Sapphire", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Blood Moon", "to": "Alice", "in": "hand"},
+        {"give": "Spreading Seas", "to": "Alice", "in": "hand"},
+        {"give": "Steam Vents", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blood Moon"},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Spreading Seas", "target": "Steam Vents"},
+        {"stopAt": {"turn": 2, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Spreading Seas", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Blood Moon", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "equals": 1},
+        {
+          "expect": {
+            "read": "equals",
+            "on": {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Bob"}, "args": [{"ref": "currentGame"}]}, "args": []},
+            "args": ["[{U}]"]
+          },
+          "equals": true,
+          "message": {"expression": "\"The mana the land can produce should be [{U}] but it's \" + playerB.getManaAvailable(currentGame).toString()"}
+        }
+      ],
+      "skip": "Missing card definition: Mox Sapphire"
+    },
+    {
+      "name": "testBloodMoonBeforePithingNeedle",
+      "lines": [169, 200],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Blood Moon", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Pithing Needle", "to": "Bob", "in": "hand"},
+        {"give": "Ghost Quarter", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Ghost Quarter", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Blood Moon"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Pithing Needle"},
+        {"player": "Bob", "choose": "Blood Moon"},
+        {"turn": 2, "at": "second main", "player": "Bob", "playLand": "Ghost Quarter"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Blood Moon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pithing Needle", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Ghost Quarter", "equals": 2},
+        {
+          "expect": {
+            "read": "equals",
+            "on": {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Bob"}, "args": [{"ref": "currentGame"}]}, "args": []},
+            "args": ["[{R}]"]
+          },
+          "equals": true,
+          "message": {"expression": "\"The mana Ghost Quarter can produce should be [{R}] but it's \" + playerB.getManaAvailable(currentGame).toString()"}
+        }
+      ],
+      "skip": "Missing card definition: Pithing Needle"
+    },
+    {
+      "name": "testBloodMoonAfterPithingNeedle",
+      "lines": [209, 238],
+      "steps": [
+        {"give": "Pithing Needle", "to": "Alice", "in": "hand"},
+        {"give": "Ghost Quarter", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blood Moon", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Pithing Needle"},
+        {"player": "Alice", "choose": "Blood Moon"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Blood Moon"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blood Moon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Pithing Needle", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ghost Quarter", "equals": 1},
+        {
+          "expect": {
+            "read": "equals",
+            "on": {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []},
+            "args": ["[{R}]"]
+          },
+          "equals": true,
+          "message": {"expression": "\"The mana the land can produce should be [{R}] but it's \" + playerA.getManaAvailable(currentGame).toString()"}
+        }
+      ],
+      "skip": "Missing card definition: Pithing Needle"
+    },
+    {
+      "name": "testBloodMoonMutavault",
+      "lines": [247, 276],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mutavault", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blood Moon", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{1}: "},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Blood Moon"},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blood Moon", "equals": 1},
+        {"expectStats": "Mutavault", "controller": "Alice", "power": 2, "toughness": 2},
+        {"assert": "assertType", "arguments": ["Mutavault", {"expression": "CardType.LAND"}, {"expression": "SubType.MOUNTAIN"}]},
+        {"assert": "assertType", "arguments": ["Swamp", {"expression": "CardType.LAND"}, {"expression": "SubType.SWAMP"}]},
+        {
+          "expect": {
+            "read": "equals",
+            "on": {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []},
+            "args": ["[{R}]"]
+          },
+          "equals": true,
+          "message": {"expression": "\"The mana the land can produce should be [{R}] but it's \" + playerA.getManaAvailable(currentGame).toString()"}
+        }
+      ],
+      "skip": "Missing card definition: Mutavault"
+    },
+    {
+      "name": "testBloodMoonMutavaultEnd",
+      "lines": [278, 307],
+      "steps": [
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": "Mutavault", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Blood Moon", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{1}: "},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Blood Moon"},
+        {"stopAt": {"turn": 3, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blood Moon", "equals": 1},
+        {"expectStats": "Mutavault", "controller": "Alice", "power": 0, "toughness": 0},
+        {"assert": "assertType", "arguments": ["Mutavault", {"expression": "CardType.LAND"}, {"expression": "SubType.MOUNTAIN"}]},
+        {"assert": "assertType", "arguments": ["Swamp", {"expression": "CardType.LAND"}, {"expression": "SubType.SWAMP"}]},
+        {
+          "expect": {
+            "read": "equals",
+            "on": {"read": "toString", "on": {"read": "getManaAvailable", "on": {"player": "Alice"}, "args": [{"ref": "currentGame"}]}, "args": []},
+            "args": ["[{B}{R}]"]
+          },
+          "equals": true,
+          "message": {"expression": "\"The mana the lands can produce should be [{B}{R}] but it's \" + playerA.getManaAvailable(currentGame).toString()"}
+        }
+      ],
+      "skip": "Missing card definition: Mutavault"
+    },
+    {
+      "name": "testBloodMoonFlagstonesOfTrokair",
+      "lines": [316, 345],
+      "steps": [
+        {"give": "Flagstones of Trokair", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "library"},
+        {"give": "Blood Moon", "to": "Bob", "in": "battlefield"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Stone Rain", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Flagstones of Trokair"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Stone Rain", "target": "Flagstones of Trokair"},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blood Moon", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Stone Rain", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Flagstones of Trokair", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Flagstones of Trokair", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Flagstones of Trokair"
+    },
+    {
+      "name": "testBloodMoonMadblindMountain",
+      "lines": [377, 401],
+      "annotations": ["@Ignore"],
+      "upstreamIgnore": ["@Ignore"],
+      "steps": [
+        {"give": "Madblind Mountain", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Blood Moon", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Madblind Mountain"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Blood Moon", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Madblind Mountain", "equals": 1},
+        {"expectTapped": "Madblind Mountain", "equals": false}
+      ],
+      "skip": "Upstream ignore: @Ignore"
+    }
+  ],
+  "base": "public class BloodMoonTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

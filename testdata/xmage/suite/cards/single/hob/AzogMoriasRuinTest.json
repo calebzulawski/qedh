@@ -1,0 +1,184 @@
+{
+  "class": "org.mage.test.cards.single.hob.AzogMoriasRuinTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/hob/AzogMoriasRuinTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_OpponentCreature_OpponentAmasses",
+      "lines": [23, 41],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "army"}, "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Bob", "power": 3, "toughness": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding azog"
+    },
+    {
+      "name": "test_OwnCreature_YouAmassAndDraw",
+      "lines": [43, 60],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding azog"
+    },
+    {
+      "name": "test_BothHaveArmies_CountersOnArmyOfThatPlayer",
+      "lines": [62, 82],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Chameleon Colossus", "to": "Alice", "in": "battlefield"},
+        {"give": "Changeling Outcast", "to": "Bob", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "army"}, "equals": 0},
+        {"expectStats": "Chameleon Colossus", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectStats": "Changeling Outcast", "controller": "Bob", "power": {"expression": "1 + 3"}, "toughness": {"expression": "1 + 3"}}
+      ],
+      "skip": "Missing card definition: Chameleon Colossus"
+    },
+    {
+      "name": "test_OnlyYouHaveArmy_OpponentCreatesToken",
+      "lines": [84, 101],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Chameleon Colossus", "to": "Alice", "in": "battlefield"},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": "Chameleon Colossus", "controller": "Alice", "power": 4, "toughness": 4},
+        {"expectCount": "battlefield", "player": "Bob", "card": {"ref": "army"}, "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Bob", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Chameleon Colossus"
+    },
+    {
+      "name": "test_PowerAsItLastExisted",
+      "lines": [103, 124],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"give": "Giant Growth", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Giant Growth", "options": ["Hill Giant", "When {this} enters"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Bob", "power": {"expression": "3 + 3"}, "toughness": {"expression": "3 + 3"}}
+      ],
+      "skip": "Requires the scripted card binding azog"
+    },
+    {
+      "name": "test_IndestructibleCreature_StillAmasses",
+      "lines": [126, 143],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Darksteel Sentinel", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Darksteel Sentinel"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Darksteel Sentinel", "equals": 1},
+        {"expectStats": {"ref": "army"}, "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectCount": "hand", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Darksteel Sentinel"
+    },
+    {
+      "name": "test_NoTarget_NothingHappens",
+      "lines": [145, 162],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding azog"
+    },
+    {
+      "name": "test_BlinkedTarget_TriggerDoesNotResolve",
+      "lines": [164, 187],
+      "steps": [
+        {"give": {"ref": "azog"}, "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Hill Giant", "to": "Alice", "in": "battlefield"},
+        {"give": "Cloudshift", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "azog"}},
+        {"player": "Alice", "chooseTarget": "Hill Giant"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cloudshift", "options": ["Hill Giant", "When {this} enters"]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "army"}, "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding azog"
+    }
+  ],
+  "base": "public class AzogMoriasRuinTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [20, 20],
+      "name": "azog",
+      "type": "String",
+      "value": "Azog, Moria's Ruin",
+      "declaration": "private static final String azog = \"Azog, Moria's Ruin\";"
+    },
+    {
+      "lines": [21, 21],
+      "name": "army",
+      "type": "String",
+      "value": "Goblin Army Token",
+      "declaration": "private static final String army = \"Goblin Army Token\";"
+    }
+  ],
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

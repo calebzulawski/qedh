@@ -1,0 +1,79 @@
+{
+  "class": "org.mage.test.cards.single.one.EncroachingMycosynthTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/one/EncroachingMycosynthTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEncroachingMycosynth",
+      "lines": [27, 56],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "encroachingMycosynth"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "exile"},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "library"},
+        {"give": {"ref": "balduvianBears"}, "to": "Alice", "in": "command zone"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "balduvianBears"}},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertType", "arguments": [{"ref": "balduvianBears"}, {"expression": "CardType.ARTIFACT"}, true]},
+        {"let": "cards", "type": "List<Card>", "value": {"read": "getHandCards", "args": [{"player": "Alice"}]}},
+        {"call": "addAll", "on": {"ref": "cards"}, "arguments": [{"read": "getLibraryCards", "args": [{"player": "Alice"}]}]},
+        {"call": "addAll", "on": {"ref": "cards"}, "arguments": [{"read": "getCommandCards", "args": [{"player": "Alice"}]}]},
+        {"call": "addAll", "on": {"ref": "cards"}, "arguments": [{"read": "getExiledCards", "args": [{"player": "Alice"}]}]},
+        {"call": "addAll", "on": {"ref": "cards"}, "arguments": [{"read": "getLibraryCards", "args": [{"player": "Alice"}]}]},
+        {
+          "control": "enhanced_for",
+          "parts": [
+            "for (Card card : cards)",
+            {
+              "do": [
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (!card.isLand(currentGame))",
+                    {
+                      "do": [
+                        {
+                          "assert": "assertTrue",
+                          "arguments": [
+                            {"read": "contains", "on": {"read": "getCardType", "on": {"ref": "card"}, "args": [{"ref": "currentGame"}]}, "args": [{"expression": "CardType.ARTIFACT"}]}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding balduvianBears"
+    }
+  ],
+  "base": "public class EncroachingMycosynthTest extends CardTestCommanderDuelBase",
+  "context": [
+    {
+      "lines": [25, 25],
+      "name": "encroachingMycosynth",
+      "type": "String",
+      "value": "Encroaching Mycosynth",
+      "declaration": "private static final String encroachingMycosynth = \"Encroaching Mycosynth\";"
+    },
+    {
+      "lines": [26, 26],
+      "name": "balduvianBears",
+      "type": "String",
+      "value": "Balduvian Bears",
+      "declaration": "private static final String balduvianBears = \"Balduvian Bears\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

@@ -1,0 +1,63 @@
+{
+  "class": "org.mage.test.commander.duel.CastBGPartnerCommanderTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/commander/duel/CastBGPartnerCommanderTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileReyhan",
+      "lines": [18, 53],
+      "steps": [
+        {"give": "Reyhan, Last of the Abzan", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Ikra Shidiqi, the Usurper", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Daxos of Meletis", "to": "Bob", "in": "command zone", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Titan's Presence", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Ancient Stone Idol", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reyhan, Last of the Abzan"},
+        {"turn": 1, "at": "second main", "player": "Bob", "cast": "Titan's Presence", "target": "Reyhan, Last of the Abzan"},
+        {"player": "Bob", "choose": "Ancient Stone Idol"},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Titan's Presence", "equals": 1},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Reyhan, Last of the Abzan", 1]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1},
+        {"expectStats": "Silvercoat Lion", "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Reyhan, Last of the Abzan"
+    },
+    {
+      "name": "testCastBothPartnerCommanders",
+      "lines": [55, 89],
+      "steps": [
+        {"give": "Reyhan, Last of the Abzan", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Ikra Shidiqi, the Usurper", "to": "Alice", "in": "command zone", "count": 1},
+        {"give": "Daxos of Meletis", "to": "Bob", "in": "command zone", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Reyhan, Last of the Abzan"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Ikra Shidiqi, the Usurper"},
+        {"turn": 3, "player": "Alice", "attackWith": "Reyhan, Last of the Abzan"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Reyhan, Last of the Abzan", 0]},
+        {"assert": "assertCommandZoneCount", "arguments": [{"player": "Alice"}, "Ikra Shidiqi, the Usurper", 0]},
+        {"expectStats": "Reyhan, Last of the Abzan", "controller": "Alice", "power": 3, "toughness": 3},
+        {"expectStats": "Ikra Shidiqi, the Usurper", "controller": "Alice", "power": 3, "toughness": 7},
+        {"expectLife": "Alice", "equals": 43},
+        {"expectLife": "Bob", "equals": 37}
+      ],
+      "skip": "Missing card definition: Reyhan, Last of the Abzan"
+    }
+  ],
+  "base": "public class CastBGPartnerCommanderTest extends CardTestCommanderDuelBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestCommanderDuelBase;"]
+}

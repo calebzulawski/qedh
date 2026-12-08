@@ -1,0 +1,102 @@
+{
+  "class": "org.mage.test.cards.single.mmq.MisdirectionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mmq/MisdirectionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_RakshaDiscardWorks",
+      "lines": [19, 37],
+      "steps": [
+        {"give": "Rakshasa's Secret", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "hand", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rakshasa's Secret", "target": {"player": "Bob"}},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "B haven't lions", "arguments": [{"player": "Bob"}, "Silvercoat Lion", 0]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "B have 5 bears", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 5]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Rakshasa's Secret"
+    },
+    {
+      "name": "test_MisdirectionRetargetWorks",
+      "lines": [39, 63],
+      "steps": [
+        {"give": "Boomerang", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Ashcoat Bear", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Misdirection", "to": "Bob", "in": "hand"},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Boomerang", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Misdirection", "options": ["Boomerang", "Boomerang"]},
+        {"player": "Bob", "chooseTarget": "Ashcoat Bear"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Boomerang", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ashcoat Bear", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Misdirection", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Boomerang"
+    },
+    {
+      "name": "test_MisdirectionCantTargetToIllegal",
+      "lines": [65, 99],
+      "steps": [
+        {"give": "Rakshasa's Secret", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Misdirection", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "hand", "count": 2},
+        {"give": "Ashcoat Bear", "to": "Bob", "in": "hand", "count": 5},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Rakshasa's Secret", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Misdirection", "options": ["Rakshasa's Secret", "Rakshasa's Secret"]},
+        {"player": "Bob", "chooseTarget": {"player": "Bob"}},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"player": "Bob", "choose": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "B haven't lions", "arguments": [{"player": "Bob"}, "Silvercoat Lion", 0]},
+        {"turn": 1, "at": "second main", "check": "checkHandCardCount", "label": "B have 5 bears", "arguments": [{"player": "Bob"}, "Ashcoat Bear", 5]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Rakshasa's Secret", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Misdirection", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Silvercoat Lion", "equals": 0}
+      ],
+      "skip": "Missing card definition: Rakshasa's Secret"
+    },
+    {
+      "name": "test_ChangePublicExecution",
+      "lines": [103, 132],
+      "steps": [
+        {"give": "Public Execution", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Misdirection", "to": "Bob", "in": "hand"},
+        {"give": "Pillarfield Ox", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Custodian of the Trove", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 5},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Public Execution", "target": "Pillarfield Ox"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Misdirection", "options": ["Public Execution", "Public Execution"]},
+        {"player": "Bob", "chooseTarget": "Custodian of the Trove"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Public Execution", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Misdirection", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Custodian of the Trove", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Pillarfield Ox", "equals": 1},
+        {"expectStats": "Pillarfield Ox", "controller": "Bob", "power": 0, "toughness": 4}
+      ],
+      "skip": "Missing card definition: Misdirection"
+    }
+  ],
+  "base": "public class MisdirectionTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

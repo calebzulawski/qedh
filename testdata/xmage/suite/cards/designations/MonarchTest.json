@@ -1,0 +1,94 @@
+{
+  "class": "org.mage.test.cards.designations.MonarchTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/designations/MonarchTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MonarchByCards",
+      "lines": [33, 60],
+      "steps": [
+        {"give": "Thorn of the Black Rose", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Thorn of the Black Rose", "to": "Dana", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Dana", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "check": "checkMonarch", "label": "no monarch before", "arguments": [{"player": "Alice"}, {"expression": "null"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn of the Black Rose"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkMonarch", "label": "monarch 1", "arguments": [{"player": "Alice"}, {"player": "Alice"}]},
+        {"turn": 2, "at": "first main", "player": "Dana", "cast": "Thorn of the Black Rose"},
+        {"turn": 2, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "first main", "check": "checkMonarch", "label": "monarch 2", "arguments": [{"player": "Dana"}, {"player": "Dana"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Thorn of the Black Rose"
+    },
+    {
+      "name": "test_MonarchByDamage",
+      "lines": [62, 96],
+      "steps": [
+        {"give": "Thorn of the Black Rose", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Grizzly Bears", "to": "Dana", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Charlie", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn of the Black Rose"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkMonarch", "label": "monarch to A", "arguments": [{"player": "Alice"}, {"player": "Alice"}]},
+        {"turn": 2, "player": "Dana", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {"turn": 2, "at": "second main", "check": "checkMonarch", "label": "monarch to D", "arguments": [{"player": "Dana"}, {"player": "Dana"}]},
+        {"turn": 3, "player": "Charlie", "attackWith": "Grizzly Bears", "defender": {"player": "Alice"}},
+        {
+          "turn": 3,
+          "at": "second main",
+          "check": "checkMonarch",
+          "label": "nothing to steal (keep on D)",
+          "arguments": [
+            {"player": "Charlie"},
+            {"player": "Dana"}
+          ]
+        },
+        {"turn": {"expression": "3 + 4"}, "player": "Charlie", "attackWith": "Grizzly Bears", "defender": {"player": "Dana"}},
+        {
+          "turn": {"expression": "3 + 4"},
+          "at": "second main",
+          "check": "checkMonarch",
+          "label": "monarch to C",
+          "arguments": [
+            {"player": "Charlie"},
+            {"player": "Charlie"}
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": {"expression": "3 + 4"}, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Thorn of the Black Rose"
+    },
+    {
+      "name": "test_MonarchByDies",
+      "lines": [98, 123],
+      "steps": [
+        {"call": "addCustomEffect_TargetDamage", "arguments": [{"player": "Alice"}, 100]},
+        {"give": "Thorn of the Black Rose", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thorn of the Black Rose"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkMonarch", "label": "monarch to A", "arguments": [{"player": "Alice"}, {"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target damage 100", "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 2, "at": "second main", "check": "checkMonarch", "label": "monarch to D", "arguments": [{"player": "Dana"}, {"player": "Dana"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"assert": "assertLostTheGame", "arguments": [{"player": "Alice"}]}
+      ],
+      "skip": "Missing card definition: Thorn of the Black Rose"
+    }
+  ],
+  "base": "public class MonarchTest extends CardTestMultiPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBase;"]
+}

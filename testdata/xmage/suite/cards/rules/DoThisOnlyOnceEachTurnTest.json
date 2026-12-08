@@ -1,0 +1,148 @@
+{
+  "class": "org.mage.test.cards.rules.DoThisOnlyOnceEachTurnTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/rules/DoThisOnlyOnceEachTurnTest.java"
+  },
+  "tests": [
+    {
+      "name": "testAbilityCantTriggerSameTurn",
+      "lines": [21, 40],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Nykthos Paragon", "to": "Alice", "in": "battlefield"},
+        {"give": "Whitesun's Passage", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "empty stack", "arguments": [{"player": "Alice"}, 0]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Nykthos Paragon", "controller": "Alice", "power": 9, "toughness": 11}
+      ],
+      "skip": "Missing card definition: Nykthos Paragon"
+    },
+    {
+      "name": "testAbilityFizzlesSameTurn",
+      "lines": [46, 63],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Nykthos Paragon", "to": "Alice", "in": "battlefield"},
+        {"give": "Whitesun's Passage", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkLife", "label": "both heals resolved", "arguments": [{"player": "Alice"}, 30]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "both triggers on stack", "arguments": [{"player": "Alice"}, 2]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Nykthos Paragon", "controller": "Alice", "power": 9, "toughness": 11}
+      ],
+      "skip": "Missing card definition: Nykthos Paragon"
+    },
+    {
+      "name": "testAbilityTriggersNextTurn",
+      "lines": [68, 84],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Nykthos Paragon", "to": "Alice", "in": "battlefield"},
+        {"give": "Whitesun's Passage", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 2, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 2, "at": "first main", "check": "checkStackSize", "label": "second turn trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Nykthos Paragon", "controller": "Alice", "power": 14, "toughness": 16}
+      ],
+      "skip": "Missing card definition: Nykthos Paragon"
+    },
+    {
+      "name": "testAbilityRefusedThenTriggers",
+      "lines": [89, 108],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Nykthos Paragon", "to": "Alice", "in": "battlefield"},
+        {"give": "Whitesun's Passage", "to": "Alice", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 1, "at": "first main", "check": "checkPT", "label": "no counters added", "arguments": [{"player": "Alice"}, "Nykthos Paragon", 4, 6]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Whitesun's Passage"},
+        {"player": "Alice", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Nykthos Paragon", "controller": "Alice", "power": 9, "toughness": 11}
+      ],
+      "skip": "Missing card definition: Nykthos Paragon"
+    },
+    {
+      "name": "testOnduSpiritdancer",
+      "lines": [113, 126],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ondu Spiritdancer", "to": "Alice", "in": "battlefield"},
+        {"give": "Ajani's Welcome", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ajani's Welcome"},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "no second trigger", "arguments": [{"player": "Alice"}, 0]},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Ondu Spiritdancer"
+    },
+    {
+      "name": "testEmetSelch",
+      "lines": [132, 153],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "hand"},
+        {"give": {"ref": "emetSelch"}, "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "slinger"}, "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": {"ref": "hazard"}, "to": "Alice", "in": "graveyard"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}:", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "hazard"}},
+        {"player": "Alice", "choose": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Mountain"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{T}:", "options": [{"player": "Bob"}]},
+        {"player": "Alice", "chooseTarget": {"ref": "hazard"}},
+        {"player": "Alice", "choose": true},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 1 - 1 - 1"}}
+      ],
+      "skip": "Requires the scripted card binding emetSelch"
+    }
+  ],
+  "base": "public class DoThisOnlyOnceEachTurnTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [128, 128],
+      "name": "emetSelch",
+      "type": "String",
+      "value": "Emet-Selch of the Third Seat",
+      "declaration": "private static final String emetSelch = \"Emet-Selch of the Third Seat\";"
+    },
+    {
+      "lines": [129, 129],
+      "name": "hazard",
+      "type": "String",
+      "value": "Tectonic Hazard",
+      "declaration": "private static final String hazard = \"Tectonic Hazard\";"
+    },
+    {
+      "lines": [130, 130],
+      "name": "slinger",
+      "type": "String",
+      "value": "Goblin Fireslinger",
+      "declaration": "private static final String slinger = \"Goblin Fireslinger\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

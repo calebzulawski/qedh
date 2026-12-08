@@ -1,0 +1,59 @@
+{
+  "class": "org.mage.test.cards.single.mkm.CrypticCoatTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/mkm/CrypticCoatTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CloakCreature",
+      "lines": [23, 49],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"strictChoices": true},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "coat"}, "to": "Alice", "in": "hand"},
+        {"give": "Ancient Crab", "to": "Alice", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 3},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "coat"}},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPT",
+          "label": "Cloaked is 3/2",
+          "arguments": [
+            {"player": "Alice"},
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+            3,
+            2
+          ]
+        },
+        {
+          "turn": 2,
+          "at": "first main",
+          "player": "Bob",
+          "cast": "Lightning Bolt",
+          "options": [
+            {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}
+          ]
+        },
+        {"player": "Bob", "choose": true},
+        {"turn": 2, "at": "first main", "player": "Alice", "activate": "{1}{U}{U}: Turn this face-down permanent face up."},
+        {"stopAt": {"turn": 2, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": "Ancient Crab", "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": 5},
+        {"assert": "assertDamageReceived", "arguments": [{"player": "Alice"}, "Ancient Crab", 3]},
+        {"assert": "assertTappedCount", "arguments": ["Mountain", true, 3]},
+        {"assert": "assertTappedCount", "arguments": ["Island", true, 6]}
+      ],
+      "skip": "Missing card definition: Ancient Crab"
+    }
+  ],
+  "base": "public class CrypticCoatTest extends CardTestPlayerBase",
+  "context": [
+    {"lines": [21, 21], "name": "coat", "type": "String", "value": "Cryptic Coat", "declaration": "private static final String coat = \"Cryptic Coat\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

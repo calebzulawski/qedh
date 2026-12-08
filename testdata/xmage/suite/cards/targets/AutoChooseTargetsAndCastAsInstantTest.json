@@ -1,0 +1,67 @@
+{
+  "class": "org.mage.test.cards.targets.AutoChooseTargetsAndCastAsInstantTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/targets/AutoChooseTargetsAndCastAsInstantTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_AutoChoose_0_of_0",
+      "lines": [45, 48],
+      "steps": [
+        {"call": "run_WithAutoSelection", "arguments": [0, 0]}
+      ],
+      "skip": "Missing card definition: Quicken"
+    },
+    {
+      "name": "test_AutoChoose_1_of_1",
+      "lines": [50, 53],
+      "steps": [
+        {"call": "run_WithAutoSelection", "arguments": [1, 1]}
+      ],
+      "skip": "Missing card definition: Quicken"
+    },
+    {
+      "name": "test_AutoChoose_2_of_2",
+      "lines": [55, 58],
+      "steps": [
+        {"call": "run_WithAutoSelection", "arguments": [2, 2]}
+      ],
+      "skip": "Missing card definition: Quicken"
+    },
+    {
+      "name": "test_AutoChoose_2_of_5",
+      "lines": [60, 63],
+      "steps": [
+        {"call": "run_WithAutoSelection", "arguments": [2, 5]}
+      ],
+      "skip": "Missing card definition: Quicken"
+    }
+  ],
+  "base": "public class AutoChooseTargetsAndCastAsInstantTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "helper": "private void run_WithAutoSelection(int selectedTargets, int possibleTargets)",
+      "lines": [13, 43],
+      "steps": [
+        {"give": "Island", "to": "Bob", "in": "battlefield"},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Quicken", "to": "Bob", "in": "hand"},
+        {"give": "Witness the End", "to": "Bob", "in": "hand"},
+        {"give": "Silvercoat Lion", "to": "Alice", "in": "hand", "count": {"ref": "possibleTargets"}},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Quicken", "waitForResolution": true},
+        {"turn": 1, "at": "upkeep", "player": "Bob", "cast": "Witness the End", "target": {"player": "Alice"}},
+        {"strictChoices": false},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Quicken", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Witness the End", "equals": 1},
+        {"expectCount": "exile", "card": "Silvercoat Lion", "equals": {"ref": "selectedTargets"}},
+        {"expectLife": "Alice", "equals": 18},
+        {"expectLife": "Bob", "equals": 20}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

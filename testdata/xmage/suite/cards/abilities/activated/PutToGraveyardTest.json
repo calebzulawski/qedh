@@ -1,0 +1,55 @@
+{
+  "class": "org.mage.test.cards.abilities.activated.PutToGraveyardTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/activated/PutToGraveyardTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileToGraveyard",
+      "lines": [18, 48],
+      "steps": [
+        {"give": "Void Attendant", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Stasis Snare", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"strictChoices": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Stasis Snare"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}{G},", "options": [{"expression": "TestPlayer.NO_TARGET"}, ""]},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Stasis Snare", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Silvercoat Lion", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Eldrazi Scion Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Void Attendant"
+    },
+    {
+      "name": "testExileToGraveyard2",
+      "lines": [55, 78],
+      "steps": [
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Oracle of Dust", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield"},
+        {"give": "Swords to Plowshares", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Swords to Plowshares", "target": "Silvercoat Lion"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{2}"},
+        {"player": "Alice", "chooseTarget": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Swords to Plowshares", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 2}
+      ],
+      "skip": "Missing card definition: Oracle of Dust"
+    }
+  ],
+  "base": "public class PutToGraveyardTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

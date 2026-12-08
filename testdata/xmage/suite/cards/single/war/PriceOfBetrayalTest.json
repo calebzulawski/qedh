@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.cards.single.war.PriceOfBetrayalTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/war/PriceOfBetrayalTest.java"
+  },
+  "tests": [
+    {
+      "name": "testPriceOfBetrayalPermanent",
+      "lines": [39, 59],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "priceOfBetrayal"}, "to": "Alice", "in": "hand"},
+        {"give": {"ref": "bearCub"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "bearCub"}, {"expression": "CounterType.P1P1"}, 3]},
+        {"call": "addCounters", "arguments": [1, "first main", {"player": "Alice"}, {"ref": "bearCub"}, {"expression": "CounterType.CHARGE"}, 1]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "priceOfBetrayal"}, "options": [{"ref": "bearCub"}]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 1]},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 3]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectStats": {"ref": "bearCub"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Requires the scripted card binding priceOfBetrayal"
+    },
+    {
+      "name": "testPriceOfBetrayalPlayer",
+      "lines": [61, 85],
+      "steps": [
+        {"strictChoices": true},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                new AddCountersTargetEffect(CounterType.ENERGY.createInstance(5)),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {"call": "addTarget", "on": {"ref": "ability"}, "arguments": [{"expression": "new TargetPlayer(1)"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["add counter", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield"},
+        {"give": {"ref": "priceOfBetrayal"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "target player gets", "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "priceOfBetrayal"}, "target": {"player": "Bob"}},
+        {"call": "setChoiceAmount", "arguments": [{"player": "Alice"}, 5]},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {
+          "assert": "assertEquals",
+          "arguments": [
+            "Player should have no counters",
+            0,
+            {"read": "getCountersCount", "on": {"player": "Alice"}, "args": [{"expression": "CounterType.ENERGY"}]}
+          ]
+        }
+      ],
+      "skip": "Requires the scripted card binding priceOfBetrayal"
+    }
+  ],
+  "base": "public class PriceOfBetrayalTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [28, 28],
+      "name": "priceOfBetrayal",
+      "type": "String",
+      "value": "Price of Betrayal",
+      "declaration": "private static final String priceOfBetrayal = \"Price of Betrayal\";"
+    },
+    {"lines": [37, 37], "name": "bearCub", "type": "String", "value": "Bear Cub", "declaration": "private static final String bearCub = \"Bear Cub\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

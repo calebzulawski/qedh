@@ -1,0 +1,188 @@
+{
+  "class": "org.mage.test.cards.single.acr.AppleOfEdenIsuRelicTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/acr/AppleOfEdenIsuRelicTest.java"
+  },
+  "tests": [
+    {
+      "name": "testExileHandAndPlayCards",
+      "lines": [18, 57],
+      "steps": [
+        {"give": {"ref": "apple"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "activate"}, "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "hand exiled", "arguments": [{"player": "Bob"}, 0]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exiled bolt", "arguments": [{"player": "Bob"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exiled forest", "arguments": [{"player": "Bob"}, "Forest", 1]},
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "exiled bears", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {"turn": 1, "at": "beginning of combat", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "beginning of combat", "waitForStack": true},
+        {"turn": 1, "at": "beginning of combat", "check": "checkHandCount", "label": "owner drew for the spell", "arguments": [{"player": "Bob"}, 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "playLand": "Forest"},
+        {"turn": 1, "at": "second main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkHandCount", "label": "owner drew for the land", "arguments": [{"player": "Bob"}, 2]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "upkeep"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "apple"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Lightning Bolt", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Forest", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 3},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding apple"
+    },
+    {
+      "name": "testUnplayedCardsReturnAtEndStep",
+      "lines": [59, 78],
+      "steps": [
+        {"give": {"ref": "apple"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "activate"}, "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "check": "checkHandCount", "label": "hand exiled", "arguments": [{"player": "Bob"}, 0]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "still exiled before end step", "arguments": [{"player": "Bob"}, "Grizzly Bears", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "card": "Lightning Bolt", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 2},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding apple"
+    },
+    {
+      "name": "testCardsDrawnLaterAreNotExiled",
+      "lines": [80, 104],
+      "steps": [
+        {"give": {"ref": "apple"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Shock", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "activate"}, "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkHandCount", "label": "drawn card in hand", "arguments": [{"player": "Bob"}, 1]},
+        {"turn": 1, "at": "second main", "check": "checkExileCount", "label": "only shock still exiled", "arguments": [{"player": "Bob"}, "Shock", 1]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 3"}},
+        {"expectCount": "hand", "player": "Bob", "card": "Shock", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 2},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding apple"
+    },
+    {
+      "name": "testLandPlayFollowsNormalRules",
+      "lines": [106, 126],
+      "steps": [
+        {"give": {"ref": "apple"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "activate"}, "options": [{"player": "Bob"}]},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "no land drop left", "arguments": [{"player": "Alice"}, "Play Forest", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Forest", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "card": "Forest", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding apple"
+    },
+    {
+      "name": "testActivateOnlyAsSorcery",
+      "lines": [128, 147],
+      "steps": [
+        {"give": {"ref": "apple"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "main phase", "arguments": [{"player": "Alice"}, {"ref": "activate"}, true]},
+        {"turn": 1, "at": "declare attackers", "check": "checkPlayableAbility", "label": "combat", "arguments": [{"player": "Alice"}, {"ref": "activate"}, false]},
+        {
+          "turn": 2,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "opponent's turn",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "activate"},
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {
+          "turn": 1,
+          "at": "second main",
+          "check": "checkPlayableAbility",
+          "label": "spell on the stack",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "activate"},
+            false
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "apple"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding apple"
+    },
+    {
+      "name": "testOpponentWithEmptyHand",
+      "lines": [149, 163],
+      "steps": [
+        {"give": {"ref": "apple"}, "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "activate"}, "options": [{"player": "Bob"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "cleanup"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - 4"}},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "apple"}, "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Requires the scripted card binding apple"
+    }
+  ],
+  "base": "public class AppleOfEdenIsuRelicTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [15, 15],
+      "name": "apple",
+      "type": "String",
+      "value": "Apple of Eden, Isu Relic",
+      "declaration": "private static final String apple = \"Apple of Eden, Isu Relic\";"
+    },
+    {
+      "lines": [16, 16],
+      "name": "activate",
+      "type": "String",
+      "value": "{T}, Pay 4 life, Sacrifice",
+      "declaration": "private static final String activate = \"{T}, Pay 4 life, Sacrifice\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

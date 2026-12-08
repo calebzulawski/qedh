@@ -1,0 +1,77 @@
+{
+  "class": "org.mage.test.cards.single.lcc.EyeOfOjerTaqTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/lcc/EyeOfOjerTaqTest.java"
+  },
+  "tests": [
+    {
+      "name": "testEyeOfOjerTaq",
+      "lines": [54, 85],
+      "steps": [
+        {"give": {"ref": "eyeOfOjerTaq"}, "to": "Alice", "in": "battlefield"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": {"ref": "lightningBolt"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "shock"}, "to": "Alice", "in": "graveyard"},
+        {"give": {"ref": "shock"}, "to": "Alice", "in": "hand", "count": 2},
+        {"give": {"ref": "ponder"}, "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Craft with two that share a card type"},
+        {"player": "Alice", "chooseTarget": {"expression": "lightningBolt + \"^\" + shock"}},
+        {"player": "Alice", "choose": "Instant"},
+        {"turn": 3, "at": "first main", "player": "Alice", "activate": "{T}: The next spell"},
+        {"turn": 3, "at": "first main", "waitForStack": true, "options": [{"player": "Alice"}]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": {"ref": "shock"}, "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Cast without paying"},
+        {
+          "turn": 3,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "Can't cast second shock",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Shock",
+            false
+          ]
+        },
+        {"turn": 1, "at": "second main", "check": "checkPlayableAbility", "label": "Can't cast ponder", "arguments": [{"player": "Alice"}, "Cast Ponder", false]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 3, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 2"}},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "lightningBolt"}, "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": {"ref": "shock"}, "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": {"ref": "shock"}, "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": {"ref": "apexObservatory"}, "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding eyeOfOjerTaq"
+    }
+  ],
+  "base": "public class EyeOfOjerTaqTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [26, 26],
+      "name": "eyeOfOjerTaq",
+      "type": "String",
+      "value": "Eye of Ojer Taq",
+      "declaration": "private static final String eyeOfOjerTaq = \"Eye of Ojer Taq\";"
+    },
+    {
+      "lines": [27, 27],
+      "name": "apexObservatory",
+      "type": "String",
+      "value": "Apex Observatory",
+      "declaration": "private static final String apexObservatory = \"Apex Observatory\";"
+    },
+    {
+      "lines": [35, 35],
+      "name": "lightningBolt",
+      "type": "String",
+      "value": "Lightning Bolt",
+      "declaration": "private static final String lightningBolt = \"Lightning Bolt\";"
+    },
+    {"lines": [44, 44], "name": "ponder", "type": "String", "value": "Ponder", "declaration": "private static final String ponder = \"Ponder\";"},
+    {"lines": [52, 52], "name": "shock", "type": "String", "value": "Shock", "declaration": "private static final String shock = \"Shock\";"}
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

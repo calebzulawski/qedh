@@ -1,0 +1,56 @@
+{
+  "class": "org.mage.test.cards.single.afr.PortableHoleTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/afr/PortableHoleTest.java"
+  },
+  "tests": [
+    {
+      "name": "opponentsPermanentisExiled",
+      "lines": [14, 26],
+      "steps": [
+        {"give": {"ref": "portable_hole"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "portable_hole"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Requires the scripted card binding portable_hole"
+    },
+    {
+      "name": "opponentsPermanentisReturned",
+      "lines": [28, 43],
+      "steps": [
+        {"give": {"ref": "portable_hole"}, "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Shatter", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "portable_hole"}},
+        {"player": "Alice", "chooseTarget": "Grizzly Bears"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Shatter", "options": [{"ref": "portable_hole"}]},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Shatter"
+    }
+  ],
+  "base": "public class PortableHoleTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [12, 12],
+      "name": "portable_hole",
+      "type": "String",
+      "value": "Portable Hole",
+      "declaration": "private final String portable_hole = \"Portable Hole\";"
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

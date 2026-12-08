@@ -1,0 +1,182 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.OverloadTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/OverloadTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_CastByOverloadDoesNotChangeCMC",
+      "lines": [22, 45],
+      "steps": [
+        {"give": "Vandalblast", "to": "Alice", "in": "hand"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Mental Misstep", "to": "Bob", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "War Horn", "to": "Bob", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Vandalblast with overload"},
+        {"turn": 1, "at": "first main", "player": "Bob", "cast": "Mental Misstep", "target": "Vandalblast"},
+        {"player": "Bob", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Vandalblast", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Mental Misstep", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "War Horn", "equals": 2}
+      ],
+      "skip": "Missing card definition: Vandalblast"
+    },
+    {
+      "name": "test_CyclonicRift_NormalPlay",
+      "lines": [47, 74],
+      "steps": [
+        {"give": "Cyclonic Rift", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Cyclonic Rift", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Cyclonic Rift with overload",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cyclonic Rift"},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cyclonic Rift", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Swamp", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cyclonic Rift"
+    },
+    {
+      "name": "test_CyclonicRift_OverloadPlay",
+      "lines": [76, 102],
+      "steps": [
+        {"give": "Cyclonic Rift", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "before", "arguments": [{"player": "Alice"}, "Cast Cyclonic Rift", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "before",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Cyclonic Rift with overload",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Cyclonic Rift with overload"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cyclonic Rift", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Swamp", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cyclonic Rift"
+    },
+    {
+      "name": "test_CyclonicRift_CantUseAlternativeSpellOnFreeCast",
+      "lines": [104, 147],
+      "steps": [
+        {"give": "Cyclonic Rift", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 7},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Balduvian Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Spectral Bears", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Isochron Scepter", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Isochron Scepter"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Cyclonic Rift"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{2}, {T}:"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "chooseTarget": "Balduvian Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Cyclonic Rift", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Cyclonic Rift", "equals": 0},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Swamp", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Balduvian Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Spectral Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Cyclonic Rift"
+    },
+    {
+      "name": "test_MarchOfProgress_SingleEvent",
+      "lines": [149, 171],
+      "steps": [
+        {"give": "March of Progress", "to": "Alice", "in": "hand", "count": 2},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 14},
+        {"give": "Peregrin Took", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Alice", "in": "battlefield"},
+        {"give": "Ornithopter", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "March of Progress with overload"},
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "Memnite count 1", "arguments": [{"player": "Alice"}, "Memnite", 2]},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "check": "checkPermanentCount",
+          "label": "Ornithopter count 1",
+          "arguments": [
+            {"player": "Alice"},
+            "Ornithopter",
+            2
+          ]
+        },
+        {"turn": 1, "at": "beginning of combat", "check": "checkPermanentCount", "label": "Food count 1", "arguments": [{"player": "Alice"}, "Food Token", 1]},
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "March of Progress with overload"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Ornithopter", "equals": 4},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Food Token", "equals": 2}
+      ],
+      "skip": "Missing card definition: March of Progress"
+    },
+    {
+      "name": "test_OverloadTargetPlayer",
+      "lines": [188, 206],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"give": "Mind Rake", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Alice", "in": "hand", "count": 7},
+        {"give": "Plains", "to": "Bob", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Mind Rake with overload"},
+        {"player": "Alice", "choose": "Plains", "times": 2},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "hand", "player": "Alice", "equals": 5},
+        {"expectCount": "hand", "player": "Bob", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 3},
+        {"expectCount": "graveyard", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Mind Rake"
+    }
+  ],
+  "base": "public class OverloadTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

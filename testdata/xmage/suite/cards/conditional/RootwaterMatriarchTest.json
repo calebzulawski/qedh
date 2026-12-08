@@ -1,0 +1,106 @@
+{
+  "class": "org.mage.test.cards.conditional.RootwaterMatriarchTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/conditional/RootwaterMatriarchTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTargetFail",
+      "lines": [14, 27],
+      "steps": [
+        {"give": "Rootwater Matriarch", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "player": "Alice",
+          "activate": "{T}: Gain control of target creature for as long as that creature is enchanted.",
+          "options": ["Memnite"]
+        },
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rootwater Matriarch", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rootwater Matriarch"
+    },
+    {
+      "name": "testTargetSuccess",
+      "lines": [29, 48],
+      "steps": [
+        {"give": "Rootwater Matriarch", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Flight", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flight", "target": "Memnite"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "player": "Alice",
+          "activate": "{T}: Gain control of target creature for as long as that creature is enchanted.",
+          "options": ["Memnite"]
+        },
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rootwater Matriarch", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rootwater Matriarch"
+    },
+    {
+      "name": "testGainControlEnchantedTargetAndRWLeavesPlay",
+      "lines": [50, 70],
+      "steps": [
+        {"give": "Rootwater Matriarch", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Unsummon", "to": "Alice", "in": "hand"},
+        {"give": "Flight", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flight", "target": "Memnite"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "player": "Alice",
+          "activate": "{T}: Gain control of target creature for as long as that creature is enchanted.",
+          "options": ["Memnite"]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Unsummon", "target": "Rootwater Matriarch"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rootwater Matriarch", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rootwater Matriarch"
+    },
+    {
+      "name": "testGainControlEnchantedTargetAndAuraIsDisenchanted",
+      "lines": [72, 93],
+      "steps": [
+        {"give": "Rootwater Matriarch", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Memnite", "to": "Bob", "in": "battlefield"},
+        {"give": "Disenchant", "to": "Alice", "in": "hand"},
+        {"give": "Flight", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Flight", "target": "Memnite"},
+        {
+          "turn": 1,
+          "at": "beginning of combat",
+          "player": "Alice",
+          "activate": "{T}: Gain control of target creature for as long as that creature is enchanted.",
+          "options": ["Memnite"]
+        },
+        {"turn": 1, "at": "second main", "player": "Alice", "cast": "Disenchant", "target": "Flight"},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Rootwater Matriarch", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Memnite", "equals": 1}
+      ],
+      "skip": "Missing card definition: Rootwater Matriarch"
+    }
+  ],
+  "base": "public class RootwaterMatriarchTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

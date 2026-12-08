@@ -1,0 +1,199 @@
+{
+  "class": "org.mage.test.cards.single.afr.XanatharGuildKingpinTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/afr/XanatharGuildKingpinTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Play",
+      "lines": [13, 59],
+      "steps": [
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"shuffleBeforePlay": false},
+        {"give": "Xanathar, Guild Kingpin", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Thunderbolt", "to": "Alice", "in": "hand"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Mountain", "to": "Bob", "in": "library"},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "B can't cast", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", false]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "A can cast own", "arguments": [{"player": "Alice"}, "Cast Thunderbolt", true]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "A can cast from B",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {B}", "options": [2]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "options": [{"expression": "null"}, "Grizzly Bears"]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "multi cast", "arguments": [{"player": "Alice"}, 2]},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "B can cast", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "end step"}},
+        {"run": true}
+      ],
+      "skip": "Missing card definition: Xanathar, Guild Kingpin"
+    },
+    {
+      "name": "test_PlayLand",
+      "lines": [61, 83],
+      "steps": [
+        {"strictChoices": true},
+        {"shuffleBeforePlay": false},
+        {"give": "Xanathar, Guild Kingpin", "to": "Alice", "in": "battlefield"},
+        {"give": "Taiga", "to": "Bob", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Taiga"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Taiga", "equals": 1}
+      ],
+      "skip": "Missing card definition: Xanathar, Guild Kingpin"
+    },
+    {
+      "name": "test_CastSeveralFromTopWithAnyColor",
+      "lines": [85, 126],
+      "steps": [
+        {"strictChoices": true},
+        {"empty": "library", "of": "Bob"},
+        {"shuffleBeforePlay": false},
+        {"give": "Xanathar, Guild Kingpin", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "library"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "can cast first", "arguments": [{"player": "Alice"}, "Cast Grizzly Bears", true]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast second",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Llanowar Elves",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast third",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Silvercoat Lion",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Silvercoat Lion"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Silvercoat Lion", "equals": 1}
+      ],
+      "skip": "Missing card definition: Xanathar, Guild Kingpin"
+    },
+    {
+      "name": "test_CastFromTopWithAnyColorAfterPlayLand",
+      "lines": [128, 157],
+      "steps": [
+        {"strictChoices": true},
+        {"empty": "library", "of": "Bob"},
+        {"shuffleBeforePlay": false},
+        {"give": "Xanathar, Guild Kingpin", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"give": "Plains", "to": "Bob", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Plains"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can cast after land",
+          "arguments": [
+            {"player": "Alice"},
+            "Cast Grizzly Bears",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Plains", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Xanathar, Guild Kingpin"
+    },
+    {
+      "name": "test_CastFromTopWithAnyColorOnNextTurn",
+      "lines": [159, 197],
+      "steps": [
+        {"strictChoices": true},
+        {"empty": "library", "of": "Bob"},
+        {"shuffleBeforePlay": false},
+        {"give": "Xanathar, Guild Kingpin", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Lightning Bolt", "to": "Bob", "in": "hand"},
+        {"give": "Mountain", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": "Llanowar Elves", "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"turn": 2, "at": "first main", "check": "checkPlayableAbility", "label": "B can cast", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", true]},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 3, "at": "first main", "check": "checkPlayableAbility", "label": "B can't cast", "arguments": [{"player": "Bob"}, "Cast Lightning Bolt", false]},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Llanowar Elves"},
+        {"stopAt": {"turn": 3, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1}
+      ],
+      "skip": "Missing card definition: Xanathar, Guild Kingpin"
+    },
+    {
+      "name": "test_CastLastCardOfLibraryWithAnyColor",
+      "lines": [199, 223],
+      "steps": [
+        {"strictChoices": true},
+        {"empty": "library", "of": "Bob"},
+        {"shuffleBeforePlay": false},
+        {"give": "Xanathar, Guild Kingpin", "to": "Alice", "in": "battlefield"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Grizzly Bears"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1}
+      ],
+      "skip": "Missing card definition: Xanathar, Guild Kingpin"
+    }
+  ],
+  "base": "public class XanatharGuildKingpinTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

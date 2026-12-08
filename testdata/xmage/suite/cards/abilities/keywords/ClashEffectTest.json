@@ -1,0 +1,131 @@
+{
+  "class": "org.mage.test.cards.abilities.keywords.ClashEffectTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/keywords/ClashEffectTest.java"
+  },
+  "tests": [
+    {
+      "name": "testClashYouWin",
+      "lines": [52, 60],
+      "steps": [
+        {"call": "prepareClashing", "arguments": []},
+        {"give": "Divination", "to": "Alice", "in": "library", "count": 1},
+        {"call": "performClashing", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "rascal"}, "controller": "Alice", "power": 3, "toughness": 3}
+      ],
+      "skip": "Missing card definition: Sylvan Echoes"
+    },
+    {
+      "name": "testClashOppWin",
+      "lines": [62, 72],
+      "steps": [
+        {"call": "prepareClashing", "arguments": []},
+        {"give": "Divination", "to": "Bob", "in": "library", "count": 1},
+        {"call": "performClashing", "arguments": []},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "rascal"}, "controller": "Alice", "power": 2, "toughness": 2},
+        {"expectCount": "hand", "player": "Bob", "card": "Divination", "equals": 1}
+      ],
+      "skip": "Missing card definition: Sylvan Echoes"
+    },
+    {
+      "name": "testClashNoWin",
+      "lines": [74, 81],
+      "steps": [
+        {"call": "prepareClashing", "arguments": []},
+        {"call": "performClashing", "arguments": []},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectStats": {"ref": "rascal"}, "controller": "Alice", "power": 2, "toughness": 2}
+      ],
+      "skip": "Missing card definition: Sylvan Echoes"
+    },
+    {
+      "name": "testHoardersGreed",
+      "lines": [83, 133],
+      "steps": [
+        {"strictChoices": true},
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"shuffleBeforePlay": false},
+        {"give": "Island", "to": "Bob", "in": "library", "count": 5},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 5},
+        {"give": "Wastes", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Razorfield Thresher", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Phyrexian Hulk", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Stone Golem", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Gilded Sentinel", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Stonework Puma", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Field Creeper", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Metallic Sliver", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Memnite", "to": "Alice", "in": "library", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Hoarder's Greed", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Hoarder's Greed"},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": true},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": true},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": true},
+        {"player": "Bob", "choose": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": {"expression": "20 - (2 * 3)"}},
+        {"expectCount": "hand", "player": "Alice", "card": "Memnite", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Metallic Sliver", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Field Creeper", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Stonework Puma", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Gilded Sentinel", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Stone Golem", "equals": 0},
+        {"expectCount": "hand", "player": "Alice", "card": "Phyrexian Hulk", "equals": 1},
+        {"expectCount": "hand", "player": "Alice", "card": "Razorfield Thresher", "equals": 1}
+      ],
+      "skip": "Missing card definition: Wastes"
+    }
+  ],
+  "base": "public class ClashEffectTest extends CardTestPlayerBase",
+  "context": [
+    {
+      "lines": [23, 23],
+      "name": "rascal",
+      "type": "String",
+      "value": "Paperfin Rascal",
+      "declaration": "private static final String rascal = \"Paperfin Rascal\";"
+    },
+    {
+      "helper": "private void prepareClashing()",
+      "lines": [25, 41],
+      "steps": [
+        {"strictChoices": true},
+        {"give": {"ref": "rascal"}, "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sylvan Echoes", "to": "Bob", "in": "battlefield", "count": 1},
+        {"empty": "library", "of": "Alice"},
+        {"empty": "library", "of": "Bob"},
+        {"give": "Island", "to": "Alice", "in": "library", "count": 4},
+        {"give": "Island", "to": "Bob", "in": "library", "count": 4},
+        {"shuffleBeforePlay": false}
+      ]
+    },
+    {
+      "helper": "private void performClashing()",
+      "lines": [43, 50],
+      "steps": [
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": {"ref": "rascal"}},
+        {"player": "Alice", "choose": "PlayerB"},
+        {"player": "Alice", "choose": false},
+        {"player": "Bob", "choose": true}
+      ]
+    }
+  ],
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

@@ -1,0 +1,184 @@
+{
+  "class": "org.mage.test.cards.single.trc.GiftOfPerfectionTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trc/GiftOfPerfectionTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_Multiplayer_ChoosesOneRevealedCreature_AssimilatesItAndRestToBottom",
+      "lines": [17, 65],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Bob"},
+        {"empty": "library", "of": "Charlie"},
+        {"empty": "library", "of": "Dana"},
+        {"give": "Gift of Perfection", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Plains", "to": "Bob", "in": "library"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": "Forest", "to": "Charlie", "in": "library"},
+        {"give": "Hill Giant", "to": "Charlie", "in": "library"},
+        {"give": "Swamp", "to": "Charlie", "in": "library"},
+        {"give": "Mountain", "to": "Dana", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Perfection"},
+        {"player": "Alice", "choose": "Hill Giant"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Hill Giant", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 0},
+        {"assert": "assertType", "arguments": ["Hill Giant", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Hill Giant", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Hill Giant", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Hill Giant", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Hill Giant", "controller": "Alice", "power": {"expression": "3 + 1"}, "toughness": {"expression": "3 + 1"}},
+        {"assert": "assertNotSubtype", "arguments": ["Hill Giant", {"expression": "SubType.GIANT"}]},
+        {"expectCount": "library", "player": "Bob", "equals": 3},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Plains",
+            {
+              "read": "getName",
+              "on": {"read": "getFromTop", "on": {"read": "getLibrary", "on": {"player": "Bob"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        },
+        {"expectCount": "library", "player": "Charlie", "equals": 2},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Forest",
+            {
+              "read": "getName",
+              "on": {"read": "getFromTop", "on": {"read": "getLibrary", "on": {"player": "Charlie"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        },
+        {"expectCount": "library", "player": "Dana", "equals": 1},
+        {
+          "assert": "Then equal",
+          "arguments": [
+            "Mountain",
+            {
+              "read": "getName",
+              "on": {"read": "getFromTop", "on": {"read": "getLibrary", "on": {"player": "Dana"}, "args": []}, "args": [{"ref": "currentGame"}]},
+              "args": []
+            }
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Gift of Perfection"
+    },
+    {
+      "name": "test_OnlyOneOpponentHasCreature_AssimilatesWithoutChoice",
+      "lines": [67, 101],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Bob"},
+        {"empty": "library", "of": "Charlie"},
+        {"empty": "library", "of": "Dana"},
+        {"give": "Gift of Perfection", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library"},
+        {"give": "Swamp", "to": "Charlie", "in": "library"},
+        {"give": "Mountain", "to": "Dana", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Perfection"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertType", "arguments": ["Grizzly Bears", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BORG"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Grizzly Bears", {"expression": "SubType.BEAR"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Grizzly Bears", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Grizzly Bears", "controller": "Alice", "power": {"expression": "2 + 1"}, "toughness": {"expression": "2 + 1"}},
+        {"expectCount": "library", "player": "Bob", "equals": 1},
+        {"expectCount": "library", "player": "Charlie", "equals": 1},
+        {"expectCount": "library", "player": "Dana", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gift of Perfection"
+    },
+    {
+      "name": "test_NoOpponentHasCreature_AllRevealedPutOnBottom",
+      "lines": [103, 130],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Bob"},
+        {"empty": "library", "of": "Charlie"},
+        {"empty": "library", "of": "Dana"},
+        {"give": "Gift of Perfection", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Island", "to": "Bob", "in": "library", "count": 2},
+        {"give": "Swamp", "to": "Charlie", "in": "library", "count": 2},
+        {"give": "Mountain", "to": "Dana", "in": "library", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Perfection"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "library", "player": "Bob", "equals": 2},
+        {"expectCount": "library", "player": "Charlie", "equals": 2},
+        {"expectCount": "library", "player": "Dana", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Gift of Perfection", "equals": 1}
+      ],
+      "skip": "Missing card definition: Gift of Perfection"
+    },
+    {
+      "name": "test_RevealsDoubleFacedCreature_AssimilatesFrontFace",
+      "lines": [132, 163],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Bob"},
+        {"empty": "library", "of": "Charlie"},
+        {"empty": "library", "of": "Dana"},
+        {"give": "Gift of Perfection", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Delver of Secrets", "to": "Bob", "in": "library"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Perfection"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Delver of Secrets", "equals": 1},
+        {"assert": "assertType", "arguments": ["Delver of Secrets", {"expression": "CardType.ARTIFACT"}, true]},
+        {"assert": "assertType", "arguments": ["Delver of Secrets", {"expression": "CardType.CREATURE"}, true]},
+        {"assert": "assertSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.BORG"}]},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Alice"}, "Delver of Secrets", {"expression": "CounterType.P1P1"}, 1]},
+        {"expectStats": "Delver of Secrets", "controller": "Alice", "power": {"expression": "1 + 1"}, "toughness": {"expression": "1 + 1"}},
+        {"assert": "assertNotSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.HUMAN"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Delver of Secrets", {"expression": "SubType.WIZARD"}]}
+      ],
+      "skip": "Missing card definition: Gift of Perfection"
+    },
+    {
+      "name": "test_RevealingDoesNotExileCards_DoesNotTriggerLaelia",
+      "lines": [165, 192],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"empty": "library", "of": "Bob"},
+        {"empty": "library", "of": "Charlie"},
+        {"empty": "library", "of": "Dana"},
+        {"give": "Gift of Perfection", "to": "Alice", "in": "hand"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 5},
+        {"give": "Laelia, the Blade Reforged", "to": "Bob", "in": "battlefield"},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "library"},
+        {"give": "Island", "to": "Bob", "in": "library", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Gift of Perfection"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Grizzly Bears", "equals": 1},
+        {"assert": "assertCounterCount", "arguments": [{"player": "Bob"}, "Laelia, the Blade Reforged", {"expression": "CounterType.P1P1"}, 0]},
+        {"expectCount": "exile", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Gift of Perfection"
+    }
+  ],
+  "base": "public class GiftOfPerfectionTest extends CardTestMultiPlayerBaseWithRangeAll",
+  "imports": ["import org.mage.test.serverside.base.CardTestMultiPlayerBaseWithRangeAll;"]
+}

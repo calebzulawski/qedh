@@ -1,0 +1,58 @@
+{
+  "class": "org.mage.test.cards.single.cmr.KrarkTheThumblessTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/cmr/KrarkTheThumblessTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_MustAbleToCastAgainAfterRemoveToHand",
+      "lines": [14, 84],
+      "steps": [
+        {"give": "Krark, the Thumbless", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Sakashima the Impostor", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 4},
+        {"give": "Lightning Bolt", "to": "Alice", "in": "hand", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": {"expression": "2 * 2"}},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add {U}", "options": [4]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Sakashima the Impostor"},
+        {"player": "Alice", "choose": true},
+        {"player": "Alice", "choose": "Krark, the Thumbless"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after cast", "arguments": [{"player": "Alice"}, 3]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after cast", "arguments": [{"player": "Alice"}, "Cast L", 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after cast", "arguments": [{"player": "Alice"}, "Whenever you cast", 2]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "after cast", "arguments": [{"player": "Alice"}, "Lightning Bolt", 0]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, false]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after lose trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after lose trigger", "arguments": [{"player": "Alice"}, "Cast L", 0]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after lose trigger", "arguments": [{"player": "Alice"}, "Whenever you cast", 1]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "after lose trigger", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"turn": 1, "at": "first main", "waitForStack": true, "options": [true]},
+        {"player": "Alice", "choose": false},
+        {"turn": 1, "at": "first main", "check": "checkStackSize", "label": "after win trigger", "arguments": [{"player": "Alice"}, 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after lose trigger", "arguments": [{"player": "Alice"}, "Cast L", 1]},
+        {"turn": 1, "at": "first main", "check": "checkStackObject", "label": "after win trigger", "arguments": [{"player": "Alice"}, "Whenever you cast", 0]},
+        {"turn": 1, "at": "first main", "check": "checkHandCardCount", "label": "after win trigger", "arguments": [{"player": "Alice"}, "Lightning Bolt", 1]},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Lightning Bolt", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever"},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": false},
+        {"call": "setFlipCoinResult", "arguments": [{"player": "Alice"}, true]},
+        {"player": "Alice", "choose": false},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectLife": "Bob", "equals": {"expression": "20 - 4 * 3"}}
+      ],
+      "skip": "Missing card definition: Krark, the Thumbless"
+    }
+  ],
+  "base": "public class KrarkTheThumblessTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

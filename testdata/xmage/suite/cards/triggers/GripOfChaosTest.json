@@ -1,0 +1,45 @@
+{
+  "class": "org.mage.test.cards.triggers.GripOfChaosTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/GripOfChaosTest.java"
+  },
+  "tests": [
+    {
+      "name": "noValidTargetsTest",
+      "lines": [25, 71],
+      "steps": [
+        {"give": "Grip of Chaos", "to": "Bob", "in": "battlefield", "count": 1},
+        {"give": "Panharmonicon", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Felidar Guardian", "to": "Alice", "in": "hand"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Felidar Guardian"},
+        {"player": "Alice", "chooseTarget": "Forest"},
+        {"player": "Alice", "chooseTarget": "Mountain"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Felidar Guardian", "equals": 1},
+        {"let": "zcc", "type": "int", "value": 0},
+        {"upstream": "assignment_expression", "source": "zcc += getPermanent(\"Mountain\").getZoneChangeCounter(currentGame)"},
+        {"upstream": "assignment_expression", "source": "zcc += getPermanent(\"Forest\").getZoneChangeCounter(currentGame)"},
+        {"upstream": "assignment_expression", "source": "zcc += getPermanent(\"Swamp\").getZoneChangeCounter(currentGame)"},
+        {"upstream": "assignment_expression", "source": "zcc += getPermanent(\"Plains\").getZoneChangeCounter(currentGame)"},
+        {"upstream": "assignment_expression", "source": "zcc += getPermanent(\"Panharmonicon\").getZoneChangeCounter(currentGame)"},
+        {
+          "control": "if",
+          "parts": [
+            "if (zcc != 7)",
+            {"do": [{"assert": "Then equal", "arguments": ["Sum of zone change counter should be 9", 9, {"ref": "zcc"}]}]}
+          ]
+        }
+      ],
+      "skip": "Missing card definition: Grip of Chaos"
+    }
+  ],
+  "base": "public class GripOfChaosTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

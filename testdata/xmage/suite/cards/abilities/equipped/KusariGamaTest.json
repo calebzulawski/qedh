@@ -1,0 +1,38 @@
+{
+  "class": "org.mage.test.cards.abilities.equipped.KusariGamaTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/abilities/equipped/KusariGamaTest.java"
+  },
+  "tests": [
+    {
+      "name": "testTriggeredAbilityDealsDamage",
+      "lines": [17, 47],
+      "steps": [
+        {"give": "Kusari-Gama", "to": "Alice", "in": "battlefield"},
+        {"give": "Plains", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Sylvan Advocate", "to": "Alice", "in": "battlefield"},
+        {"give": "Wall of Omens", "to": "Bob", "in": "battlefield"},
+        {"give": "Silvercoat Lion", "to": "Bob", "in": "battlefield", "count": 2},
+        {"give": "Hill Giant", "to": "Bob", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "Equip {3}", "options": ["Sylvan Advocate"]},
+        {"turn": 1, "player": "Alice", "attackWith": "Sylvan Advocate"},
+        {"turn": 1, "player": "Bob", "attemptToBlock": "Sylvan Advocate", "with": "Wall of Omens"},
+        {"stopAt": {"turn": 1, "step": "end of combat"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Kusari-Gama", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Wall of Omens", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Hill Giant", "equals": 1},
+        {"let": "wallPerm", "type": "Permanent", "value": {"permanent": "Wall of Omens", "controllerId": {"player": "Bob"}}},
+        {"let": "giantPerm", "type": "Permanent", "value": {"permanent": "Hill Giant", "controllerId": {"player": "Bob"}}},
+        {"assert": "Then equal", "arguments": ["Wall of Omens should have 2 damage dealt to it", 2, {"read": "getDamage", "on": {"ref": "wallPerm"}, "args": []}]},
+        {"assert": "Then equal", "arguments": ["Hill Giant should have 2 damage dealt to it", 2, {"read": "getDamage", "on": {"ref": "giantPerm"}, "args": []}]},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Silvercoat Lion", "equals": 2}
+      ],
+      "skip": "Missing card definition: Kusari-Gama"
+    }
+  ],
+  "base": "public class KusariGamaTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

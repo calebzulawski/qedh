@@ -1,0 +1,80 @@
+{
+  "class": "org.mage.test.cards.single.hob.WoodlandWeavemasterTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/hob/WoodlandWeavemasterTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ManaByPower_AnotherElfEnters",
+      "lines": [13, 41],
+      "steps": [
+        {"give": "Woodland Weavemaster", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"give": "Forest", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Elvish Visionary", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Llanowar Elves"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPT",
+          "label": "boosted",
+          "arguments": [
+            {"player": "Alice"},
+            "Woodland Weavemaster",
+            {"expression": "1 + 1"},
+            {"expression": "2 + 1"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add X mana"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Elvish Visionary"},
+        {"player": "Alice", "choose": "When {this} enters, draw a card"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Llanowar Elves", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elvish Visionary", "equals": 1},
+        {"expectTapped": "Woodland Weavemaster", "equals": true}
+      ],
+      "skip": "Missing card definition: Woodland Weavemaster"
+    },
+    {
+      "name": "test_SpendOnlyForElves",
+      "lines": [43, 69],
+      "steps": [
+        {"give": "Woodland Weavemaster", "to": "Alice", "in": "battlefield"},
+        {"give": "Llanowar Elves", "to": "Alice", "in": "hand"},
+        {"give": "Giant Growth", "to": "Alice", "in": "hand"},
+        {"give": "Imperious Perfect", "to": "Alice", "in": "battlefield"},
+        {"give": "Cudgel Troll", "to": "Alice", "in": "battlefield"},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "elf spell", "arguments": [{"player": "Alice"}, "Cast Llanowar Elves", true]},
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "non-elf spell", "arguments": [{"player": "Alice"}, "Cast Giant Growth", false]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "elf ability",
+          "arguments": [
+            {"player": "Alice"},
+            "{G}, {T}: Create a 1/1 green Elf",
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkPlayableAbility", "label": "non-elf ability", "arguments": [{"player": "Alice"}, "{G}: Regenerate", false]},
+        {"turn": 1, "at": "first main", "player": "Alice", "activateManaAbility": "{T}: Add X mana"},
+        {"player": "Alice", "choose": "Green"},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{G}, {T}: Create a 1/1 green Elf"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elf Warrior Token", "equals": 1}
+      ],
+      "skip": "Missing card definition: Woodland Weavemaster"
+    }
+  ],
+  "base": "public class WoodlandWeavemasterTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

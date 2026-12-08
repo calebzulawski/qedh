@@ -1,0 +1,75 @@
+{
+  "class": "org.mage.test.cards.triggers.DivineVisitationTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/triggers/DivineVisitationTest.java"
+  },
+  "tests": [
+    {
+      "name": "testDivineVisitationDoesNotReplaceNoncreatureTokens",
+      "lines": [19, 49],
+      "steps": [
+        {"give": "Divine Visitation", "to": "Alice", "in": "battlefield"},
+        {"give": "Smothering Tithe", "to": "Alice", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Ancestral Recall", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Ancestral Recall", "target": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Whenever an opponent draws a card", "times": 2},
+        {"player": "Bob", "choose": false, "times": 3},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "hand", "player": "Bob", "equals": 3},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Treasure Token", "equals": 3},
+        {"assert": "assertType", "arguments": ["Treasure Token", {"expression": "CardType.ARTIFACT"}, {"expression": "SubType.TREASURE"}]},
+        {"assert": "assertNotType", "arguments": ["Treasure Token", {"expression": "CardType.CREATURE"}]},
+        {"assert": "assertNotSubtype", "arguments": ["Treasure Token", {"expression": "SubType.ANGEL"}]},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Angel Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 6},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1}
+      ],
+      "skip": "Missing card definition: Smothering Tithe"
+    },
+    {
+      "name": "testDivineVisitationReplacesCreatureTokens",
+      "lines": [51, 77],
+      "steps": [
+        {"give": "Divine Visitation", "to": "Alice", "in": "battlefield"},
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Dragon Fodder", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Dragon Fodder"},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"strictChoices": true},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "equals": 5},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Goblin Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Angel Token", "equals": 2},
+        {"assert": "assertType", "arguments": ["Angel Token", {"expression": "CardType.CREATURE"}, {"expression": "SubType.ANGEL"}]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Angel Token", {"expression": "ObjectColor.WHITE"}, true]},
+        {"assert": "assertColor", "arguments": [{"player": "Alice"}, "Angel Token", {"expression": "ObjectColor.RED"}, false]},
+        {"expectStats": "Angel Token", "controller": "Alice", "power": 4, "toughness": 4},
+        {"assert": "assertNotSubtype", "arguments": ["Angel Token", {"expression": "SubType.GOBLIN"}]}
+      ]
+    },
+    {
+      "name": "testSacrificeEOT",
+      "lines": [79, 93],
+      "steps": [
+        {"give": "Mountain", "to": "Alice", "in": "battlefield", "count": 3},
+        {"give": "Divine Visitation", "to": "Alice", "in": "battlefield"},
+        {"give": "Thatcher Revolt", "to": "Alice", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Thatcher Revolt"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Human Token", "equals": 0},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Angel Token", "equals": 0}
+      ],
+      "skip": "Missing card definition: Thatcher Revolt"
+    }
+  ],
+  "base": "public class DivineVisitationTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

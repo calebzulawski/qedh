@@ -1,0 +1,85 @@
+{
+  "class": "org.mage.test.cards.single.trk.SaltVampireTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/trk/SaltVampireTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_ExileChosenNonlandCard_ThenDraw",
+      "lines": [14, 36],
+      "steps": [
+        {"give": "Salt Vampire", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"give": "Plains", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Salt Vampire"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "card": "Grizzly Bears", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "card": "Plains", "equals": 1},
+        {"expectCount": "hand", "player": "Bob", "equals": {"expression": "1 + 1"}},
+        {"expectCount": "hand", "player": "Alice", "equals": 0}
+      ],
+      "skip": "Missing card definition: Salt Vampire"
+    },
+    {
+      "name": "test_MayChooseNothing_NoDraw",
+      "lines": [38, 57],
+      "steps": [
+        {"give": "Salt Vampire", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Grizzly Bears", "to": "Bob", "in": "hand"},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Salt Vampire"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 1}
+      ],
+      "skip": "Missing card definition: Salt Vampire"
+    },
+    {
+      "name": "test_OnlyLandsInHand_NothingToChoose",
+      "lines": [59, 78],
+      "steps": [
+        {"give": "Salt Vampire", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"give": "Plains", "to": "Bob", "in": "hand", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Salt Vampire"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Bob", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 2}
+      ],
+      "skip": "Missing card definition: Salt Vampire"
+    },
+    {
+      "name": "test_EmptyHand_NothingToChoose",
+      "lines": [80, 98],
+      "steps": [
+        {"give": "Salt Vampire", "to": "Alice", "in": "hand"},
+        {"give": "Swamp", "to": "Alice", "in": "battlefield", "count": 2},
+        {"turn": 1, "at": "first main", "player": "Alice", "cast": "Salt Vampire"},
+        {"player": "Alice", "chooseTarget": {"player": "Bob"}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Salt Vampire", "equals": 1},
+        {"expectCount": "exile", "player": "Bob", "equals": 0},
+        {"expectCount": "hand", "player": "Bob", "equals": 0}
+      ],
+      "skip": "Missing card definition: Salt Vampire"
+    }
+  ],
+  "base": "public class SaltVampireTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.player.TestPlayer;", "import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

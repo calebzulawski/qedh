@@ -1,0 +1,274 @@
+{
+  "class": "org.mage.test.cards.targets.TargetsSelectionBaseTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/targets/TargetsSelectionBaseTest.java"
+  },
+  "tests": [],
+  "base": "public class TargetsSelectionBaseTest extends CardTestPlayerBaseWithAIHelps",
+  "context": [
+    {
+      "lines": [37, 37],
+      "name": "DEBUG_ENABLE_DETAIL_LOGS",
+      "type": "boolean",
+      "value": true,
+      "declaration": "static final boolean DEBUG_ENABLE_DETAIL_LOGS = true;"
+    },
+    {
+      "helper": "protected void run_PlayerChooseTarget_OnActivate(int chooseCardsCount, int availableCardsCount)",
+      "lines": [39, 103],
+      "steps": [
+        {"let": "minTarget", "type": "int", "value": 0},
+        {"let": "maxTarget", "type": "int", "value": 3},
+        {"let": "startingText", "type": "String", "value": "exile and gain"},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                new ExileTargetEffect().setText(\"exile\"),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {
+          "call": "addEffect",
+          "on": {"ref": "ability"},
+          "arguments": [
+            {
+              "read": "setText",
+              "on": {"read": "concatBy", "on": {"expression": "new GainLifeEffect(TotalTargetsValue.instance)"}, "args": ["and"]},
+              "args": ["gain life"]
+            }
+          ]
+        },
+        {
+          "call": "addTarget",
+          "on": {"ref": "ability"},
+          "arguments": [
+            {"read": "withNotTarget", "on": {"expression": "new TargetCardInHand(minTarget, maxTarget, StaticFilters.FILTER_CARD)"}, "args": [false]}
+          ]
+        },
+        {"call": "addCustomCardWithAbility", "arguments": ["test choice", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": {"ref": "availableCardsCount"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "prepare",
+          "arguments": [
+            {"player": "Alice"},
+            "Swamp",
+            {"ref": "availableCardsCount"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Swamp", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can activate on any targets",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "startingText"},
+            true
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (availableCardsCount > 0)",
+            {"do": [{"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "startingText"}}]}
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (chooseCardsCount > 0)",
+            {
+              "do": [
+                {"let": "targetCards", "type": "List<String>", "value": {"expression": "new ArrayList<>()"}},
+                {
+                  "call": "forEach",
+                  "on": {"read": "rangeClosed", "on": {"ref": "IntStream"}, "args": [1, {"ref": "chooseCardsCount"}]},
+                  "arguments": [
+                    {"parameters": "x", "do": [{"call": "add", "on": {"ref": "targetCards"}, "arguments": ["Swamp"]}]}
+                  ]
+                },
+                {"player": "Alice", "chooseTarget": {"read": "join", "on": {"ref": "String"}, "args": ["^", {"ref": "targetCards"}]}},
+                {
+                  "let": "maxPossibleChoose",
+                  "type": "int",
+                  "value": {"read": "min", "on": {"ref": "Math"}, "args": [{"ref": "availableCardsCount"}, {"ref": "maxTarget"}]}
+                },
+                {
+                  "control": "if",
+                  "parts": [
+                    "if (chooseCardsCount < maxPossibleChoose)",
+                    {"do": [{"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}}]}
+                  ]
+                }
+              ]
+            },
+            "else",
+            {
+              "do": [
+                {"control": "if", "parts": ["if (availableCardsCount > 0)", {"do": [{"player": "Alice", "chooseTarget": {"expression": "TestPlayer.TARGET_SKIP"}}]}]}
+              ]
+            }
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (DEBUG_ENABLE_DETAIL_LOGS)",
+            {
+              "do": [
+                {"call": "println", "on": {"expression": "System.out"}, "arguments": ["planning actions:"]},
+                {"call": "forEach", "on": {"read": "getActions", "on": {"player": "Alice"}, "args": []}, "arguments": [{"expression": "System.out::println"}]},
+                {"call": "println", "on": {"expression": "System.out"}, "arguments": ["planning targets:"]},
+                {"call": "forEach", "on": {"read": "getTargets", "on": {"player": "Alice"}, "args": []}, "arguments": [{"expression": "System.out::println"}]},
+                {"call": "println", "on": {"expression": "System.out"}, "arguments": ["planning choices:"]},
+                {"call": "forEach", "on": {"read": "getChoices", "on": {"player": "Alice"}, "args": []}, "arguments": [{"expression": "System.out::println"}]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Swamp", "equals": {"ref": "chooseCardsCount"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + chooseCardsCount"}}
+      ]
+    },
+    {
+      "helper": "protected void run_PlayerChoose_OnResolve(int chooseCardsCount, int availableCardsCount)",
+      "lines": [105, 160],
+      "steps": [
+        {"let": "minTarget", "type": "int", "value": 0},
+        {"let": "maxTarget", "type": "int", "value": 3},
+        {"let": "startingText", "type": "String", "value": "select, exile and gain life"},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                new SelectExileAndGainLifeCustomEffect(minTarget, maxTarget, Outcome.Benefit),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {"call": "addCustomCardWithAbility", "arguments": ["test choice", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": {"ref": "availableCardsCount"}},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkHandCardCount",
+          "label": "prepare",
+          "arguments": [
+            {"player": "Alice"},
+            "Swamp",
+            {"ref": "availableCardsCount"}
+          ]
+        },
+        {"turn": 1, "at": "first main", "check": "checkExileCount", "label": "prepare", "arguments": [{"player": "Alice"}, "Swamp", 0]},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can activate any time (even with zero cards)",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "startingText"},
+            true
+          ]
+        },
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": {"ref": "startingText"}},
+        {
+          "control": "if",
+          "parts": [
+            "if (chooseCardsCount > 0)",
+            {
+              "do": [
+                {"let": "targetCards", "type": "List<String>", "value": {"expression": "new ArrayList<>()"}},
+                {
+                  "call": "forEach",
+                  "on": {"read": "rangeClosed", "on": {"ref": "IntStream"}, "args": [1, {"ref": "chooseCardsCount"}]},
+                  "arguments": [
+                    {"parameters": "x", "do": [{"call": "add", "on": {"ref": "targetCards"}, "arguments": ["Swamp"]}]}
+                  ]
+                },
+                {"player": "Alice", "choose": {"read": "join", "on": {"ref": "String"}, "args": ["^", {"ref": "targetCards"}]}}
+              ]
+            }
+          ]
+        },
+        {"let": "canSelectCount", "type": "int", "value": {"read": "min", "on": {"ref": "Math"}, "args": [{"ref": "maxTarget"}, {"ref": "availableCardsCount"}]}},
+        {
+          "control": "if",
+          "parts": [
+            "if (canSelectCount > 0 && chooseCardsCount < canSelectCount)",
+            {"do": [{"player": "Alice", "choose": {"expression": "TestPlayer.CHOICE_SKIP"}}]}
+          ]
+        },
+        {
+          "control": "if",
+          "parts": [
+            "if (DEBUG_ENABLE_DETAIL_LOGS)",
+            {
+              "do": [
+                {"call": "println", "on": {"expression": "System.out"}, "arguments": ["planning actions:"]},
+                {"call": "forEach", "on": {"read": "getActions", "on": {"player": "Alice"}, "args": []}, "arguments": [{"expression": "System.out::println"}]},
+                {"call": "println", "on": {"expression": "System.out"}, "arguments": ["planning targets:"]},
+                {"call": "forEach", "on": {"read": "getTargets", "on": {"player": "Alice"}, "args": []}, "arguments": [{"expression": "System.out::println"}]},
+                {"call": "println", "on": {"expression": "System.out"}, "arguments": ["planning choices:"]},
+                {"call": "forEach", "on": {"read": "getChoices", "on": {"player": "Alice"}, "args": []}, "arguments": [{"expression": "System.out::println"}]}
+              ]
+            }
+          ]
+        },
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Swamp", "equals": {"ref": "chooseCardsCount"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + chooseCardsCount"}}
+      ]
+    },
+    {
+      "helper": "protected void run_PlayerChoose_OnResolve_AI(Outcome outcome, int minTargets, int maxTargets, int aiMustChooseCardsCount, int availableCardsCount)",
+      "lines": [162, 190],
+      "steps": [
+        {"let": "startingText", "type": "String", "value": "{T}: Select, exile and gain life"},
+        {
+          "let": "ability",
+          "type": "Ability",
+          "value": {
+            "expression": "new SimpleActivatedAbility(\n                new SelectExileAndGainLifeCustomEffect(minTargets, maxTargets, outcome),\n                new ManaCostsImpl<>(\"\")\n        )"
+          }
+        },
+        {"call": "addCost", "on": {"ref": "ability"}, "arguments": [{"expression": "new TapSourceCost()"}]},
+        {"call": "addCustomCardWithAbility", "arguments": ["test choice", {"player": "Alice"}, {"ref": "ability"}]},
+        {"give": "Swamp", "to": "Alice", "in": "hand", "count": {"ref": "availableCardsCount"}},
+        {"give": "Forest", "to": "Alice", "in": "hand", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "playLand": "Forest"},
+        {
+          "turn": 1,
+          "at": "first main",
+          "check": "checkPlayableAbility",
+          "label": "can activate any time (even with zero cards)",
+          "arguments": [
+            {"player": "Alice"},
+            {"ref": "startingText"},
+            true
+          ]
+        },
+        {"call": "aiPlayPriority", "arguments": [1, "first main", {"player": "Alice"}]},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "first main"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Swamp", "equals": {"ref": "aiMustChooseCardsCount"}},
+        {"expectLife": "Alice", "equals": {"expression": "20 + aiMustChooseCardsCount"}}
+      ]
+    }
+  ],
+  "imports": [
+    "import org.mage.test.player.TestPlayer;",
+    "import org.mage.test.serverside.base.CardTestPlayerBase;",
+    "import org.mage.test.serverside.base.CardTestPlayerBaseWithAIHelps;"
+  ]
+}

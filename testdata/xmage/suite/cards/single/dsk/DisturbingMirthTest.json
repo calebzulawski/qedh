@@ -1,0 +1,96 @@
+{
+  "class": "org.mage.test.cards.single.dsk.DisturbingMirthTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/single/dsk/DisturbingMirthTest.java"
+  },
+  "tests": [
+    {
+      "name": "test_FaceDownSacrificed_DoesNotManifestDread",
+      "lines": [14, 39],
+      "steps": [
+        {"give": "Disturbing Mirth", "to": "Alice", "in": "hand"},
+        {"give": "Scroll of Fate", "to": "Alice", "in": "battlefield"},
+        {"give": "Claws of Gix", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"turn": 1, "at": "first main", "player": "Alice", "activate": "{T}: Manifest"},
+        {"player": "Alice", "chooseTarget": "Disturbing Mirth"},
+        {"turn": 1, "at": "first main", "waitForStack": true},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Alice", "choose": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []}},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disturbing Mirth", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 0
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Disturbing Mirth"
+    },
+    {
+      "name": "test_FaceUpSacrificed_ManifestsDread",
+      "lines": [41, 66],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Disturbing Mirth", "to": "Alice", "in": "battlefield"},
+        {"give": "Claws of Gix", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Alice", "choose": "Disturbing Mirth"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Disturbing Mirth", "equals": 1},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Forest", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Disturbing Mirth"
+    },
+    {
+      "name": "test_FaceUpSacrificedUnderRestInPeace_StillManifestsDread",
+      "lines": [68, 95],
+      "steps": [
+        {"shuffleBeforePlay": false},
+        {"give": "Disturbing Mirth", "to": "Alice", "in": "battlefield"},
+        {"give": "Rest in Peace", "to": "Alice", "in": "battlefield"},
+        {"give": "Claws of Gix", "to": "Alice", "in": "battlefield"},
+        {"give": "Wastes", "to": "Alice", "in": "battlefield", "count": 1},
+        {"give": "Grizzly Bears", "to": "Alice", "in": "library"},
+        {"give": "Forest", "to": "Alice", "in": "library"},
+        {"turn": 1, "at": "second main", "player": "Alice", "activate": "{1}, Sacrifice a permanent"},
+        {"player": "Alice", "choose": "Disturbing Mirth"},
+        {"player": "Alice", "choose": "Grizzly Bears"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 1, "step": "end step"}},
+        {"run": true},
+        {"expectCount": "exile", "player": "Alice", "card": "Disturbing Mirth", "equals": 1},
+        {"expectCount": "exile", "player": "Alice", "card": "Forest", "equals": 1},
+        {
+          "expectCount": "battlefield",
+          "player": "Alice",
+          "card": {"read": "getTestCommand", "on": {"expression": "EmptyNames.FACE_DOWN_CREATURE"}, "args": []},
+          "equals": 1
+        },
+        {"expectLife": "Alice", "equals": {"expression": "20 + 1"}}
+      ],
+      "skip": "Missing card definition: Disturbing Mirth"
+    }
+  ],
+  "base": "public class DisturbingMirthTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}

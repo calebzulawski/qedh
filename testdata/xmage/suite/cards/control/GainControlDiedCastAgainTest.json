@@ -1,0 +1,74 @@
+{
+  "class": "org.mage.test.cards.control.GainControlDiedCastAgainTest",
+  "source": {
+    "repository": "magefree/mage",
+    "revision": "f25dc2a1a59601c0f17fcf4363c1c708a909b130",
+    "file": "Mage.Tests/src/test/java/org/mage/test/cards/control/GainControlDiedCastAgainTest.java"
+  },
+  "tests": [
+    {
+      "name": "testBoostEffectsWorksForControllerOfElesh",
+      "lines": [17, 58],
+      "steps": [
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 4},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 3},
+        {"give": "Volrath's Stronghold", "to": "Bob", "in": "battlefield"},
+        {"give": "Elesh Norn, Grand Cenobite", "to": "Bob", "in": "battlefield"},
+        {"give": "Kalonian Tusker", "to": "Bob", "in": "battlefield"},
+        {"give": "Keiga, the Tide Star", "to": "Alice", "in": "battlefield"},
+        {"give": "Kalonian Tusker", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "player": "Bob", "attackWith": "Elesh Norn, Grand Cenobite"},
+        {"turn": 2, "player": "Alice", "attemptToBlock": "Elesh Norn, Grand Cenobite", "with": "Keiga, the Tide Star"},
+        {"player": "Alice", "chooseTarget": "Elesh Norn, Grand Cenobite"},
+        {"strictChoices": true},
+        {"stopAt": {"turn": 2, "step": "second main"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Elesh Norn, Grand Cenobite", "equals": 1},
+        {"expectStats": "Kalonian Tusker", "controller": "Alice", "power": 5, "toughness": 5},
+        {"expectStats": "Kalonian Tusker", "controller": "Bob", "power": 1, "toughness": 1}
+      ],
+      "skip": "Missing card definition: Volrath's Stronghold"
+    },
+    {
+      "name": "testBoostEffectsWorkForController",
+      "lines": [60, 125],
+      "steps": [
+        {"give": "Plains", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Swamp", "to": "Bob", "in": "battlefield", "count": 6},
+        {"give": "Akroma's Vengeance", "to": "Bob", "in": "hand"},
+        {"give": "Volrath's Stronghold", "to": "Bob", "in": "battlefield"},
+        {"give": "Elesh Norn, Grand Cenobite", "to": "Bob", "in": "hand"},
+        {"give": "Darksteel Gargoyle", "to": "Bob", "in": "battlefield"},
+        {"give": "Island", "to": "Alice", "in": "battlefield", "count": 6},
+        {"give": "Keiga, the Tide Star", "to": "Alice", "in": "hand"},
+        {"give": "Darksteel Gargoyle", "to": "Alice", "in": "battlefield"},
+        {"turn": 2, "at": "first main", "player": "Bob", "cast": "Elesh Norn, Grand Cenobite"},
+        {"turn": 3, "at": "first main", "player": "Alice", "cast": "Keiga, the Tide Star"},
+        {"turn": 4, "player": "Bob", "attackWith": "Elesh Norn, Grand Cenobite"},
+        {"turn": 4, "player": "Alice", "attemptToBlock": "Elesh Norn, Grand Cenobite", "with": "Keiga, the Tide Star"},
+        {"player": "Alice", "chooseTarget": "Elesh Norn, Grand Cenobite"},
+        {"turn": 4, "at": "second main", "player": "Bob", "cast": "Akroma's Vengeance"},
+        {"turn": 5, "at": "end step", "player": "Bob", "activate": "{1}{B}, {T}: Put target creature card", "options": ["Elesh Norn, Grand Cenobite"]},
+        {"turn": 6, "at": "first main", "player": "Bob", "cast": "Elesh Norn, Grand Cenobite"},
+        {"stopAt": {"turn": 6, "step": "beginning of combat"}},
+        {"run": true},
+        {"expectLife": "Alice", "equals": 20},
+        {"expectLife": "Bob", "equals": 20},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Keiga, the Tide Star", "equals": 0},
+        {"expectCount": "graveyard", "player": "Alice", "card": "Keiga, the Tide Star", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Elesh Norn, Grand Cenobite", "equals": 1},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Elesh Norn, Grand Cenobite", "equals": 0},
+        {"expectCount": "graveyard", "player": "Bob", "card": "Akroma's Vengeance", "equals": 1},
+        {"expectCount": "battlefield", "player": "Alice", "card": "Darksteel Gargoyle", "equals": 1},
+        {"expectCount": "battlefield", "player": "Bob", "card": "Darksteel Gargoyle", "equals": 1},
+        {"expectStats": "Darksteel Gargoyle", "controller": "Alice", "power": 1, "toughness": 1},
+        {"expectStats": "Darksteel Gargoyle", "controller": "Bob", "power": 5, "toughness": 5}
+      ],
+      "skip": "Missing card definition: Akroma's Vengeance"
+    }
+  ],
+  "base": "public class GainControlDiedCastAgainTest extends CardTestPlayerBase",
+  "imports": ["import org.mage.test.serverside.base.CardTestPlayerBase;"]
+}
