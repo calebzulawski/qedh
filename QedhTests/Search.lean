@@ -193,7 +193,7 @@ theorem foresight_searches_once : (do
     let done ← play? book shuffle (.shuffleOutcome [r 6,r 5])
     return (done.stack.length,done.library .one,events done)) = some (1,[r 6,r 5],
       [.searched .one (.library .one),.revealed .one (r 1),.revealed .one (r 2),.revealed .one (r 3),
-       .libraryShuffled ⟨.one,.one,.spell (r 0),.one⟩]) := by decide
+       .libraryShuffled ⟨.one,.one,.spell (r 0),.one⟩]) := by decide +kernel
 
 #guard (do
   let opened ← replay book (foresightPosition true) passes
@@ -264,7 +264,7 @@ theorem shuffle_in_last_binder : (do
       shuffling.life.one == 10 && (shuffling.board.lookup (r 1).next).any (·.zone == .hand .one) &&
       (play? book shuffling (.shuffleOutcome [r 3,r 2,r 4])).isNone)
     let endPos ← play? book shuffling (.shuffleOutcome [r 2,r 4,r 3])
-    return (endPos.library .one,events endPos)) = some ([r 4,r 3,r 2],[.searched .one (.library .one)]) := by decide
+    return (endPos.library .one,events endPos)) = some ([r 4,r 3,r 2],[.searched .one (.library .one)]) := by decide +kernel
 
 /-- Every quality in Firemind's Foresight may fail, even when a match is
 present. The same shuffle follows whichever groups the searcher leaves empty. -/

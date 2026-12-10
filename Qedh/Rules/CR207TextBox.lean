@@ -99,7 +99,7 @@ def Face.printedRulesMana (f : Face α) : List ManaSymbol :=
 
 /-- CR 903.4. Identity of one supplied Oracle face, before in-game effects. -/
 def Face.printedColorIdentity (f : Face α) :=
-  Color.normalize (f.baseColors ++ f.printedRulesMana.flatMap ManaSymbol.colors)
+  Color.normalize (f.definedQualities.colors ++ f.baseColors ++ f.printedRulesMana.flatMap ManaSymbol.colors)
 
 theorem Face.marking_preserves_card_color (f : Face α) (colors : List Color) :
     ({f with circledColors := colors}).baseColors = f.baseColors := rfl

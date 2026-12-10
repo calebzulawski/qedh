@@ -17,9 +17,9 @@ theorem loneWurm_iff (p : Player) (pool : List Mana) :
   calc
     _ ↔ Payable pool { generic := 5, exact := [.colored .green, .colored .green] } := by
       cases p <;> exact
-        ⟨fun ⟨_, _, _, _, _, _, _, funded⟩ => CanFund.no_sources.mp funded,
-         fun paid => ⟨rfl, ⟨(by decide : TurnStep.precombatMain ≠ .untap), fun h => by contradiction⟩,
-           rfl, Or.inr rfl, rfl, rfl, rfl, CanFund.pool paid⟩⟩
+        ⟨fun ⟨_, _, _, _, _, _, _, funded⟩ => CanFund.no_sources.mp funded.2,
+         fun paid => ⟨rfl, ⟨rfl, (by decide : TurnStep.precombatMain ≠ .untap), fun h => by contradiction⟩,
+           rfl, Or.inr rfl, rfl, rfl, rfl, rfl, CanFund.pool paid⟩⟩
     _ ↔ _ := by simp [Payable]
 
 end Qedh.Examples

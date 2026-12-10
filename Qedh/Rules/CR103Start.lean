@@ -63,17 +63,42 @@ theorem startingLibrary_slot (p : Player) (deck : List (Face α)) (i : Nat) :
   simp [startingLibrary,List.getElem?_zipIdx]
   cases deck[i]? <;> rfl
 
+/-- CR 402.1, 403.1, 404.1. Deal the chosen opening cards before any pregame
+ability can put a permanent onto the battlefield. -/
+def OpeningRound.deal (round : OpeningRound) (p : Player) (deck : List (Face α)) (handSize : Nat) :
+    List (Card α) :=
+  let kept := (round.order.take handSize).filter (!round.bottom.contains ·)
+  let library := round.order.drop handSize ++ round.bottom
+  (startingLibrary p deck).map fun card =>
+    {card with place := if kept.contains card.position then .hand else .library
+               position := library.idxOf card.position}
+
+/-- The physical slot of an opening card is stable. After a mulligan, exactly
+the chosen bottom cards are excluded from the cards drawn for the hand. -/
+theorem OpeningRound.deal_slot (round : OpeningRound) (p : Player) (deck : List (Face α)) (handSize i : Nat) :
+    ((round.deal p deck handSize)[i]?).map (fun c => (c.printed, c.owner, c.place)) =
+      deck[i]?.map (fun face => (face, p, if i ∈ round.order.take handSize ∧ i ∉ round.bottom
+        then Place.hand else .library)) := by
+  simp only [deal, List.getElem?_map, startingLibrary_slot]
+  cases deck[i]? <;> simp
+
 private def dealOpening (p : Player) (deck : List (Face α)) (rounds : List OpeningRound)
     (rules : OpeningRules := {}) : Option (List (Card α)) := do
   guard (rounds.length ≤ 1 + rules.handSize + rules.freeMulligans)
   guard (rounds.length ≤ 1 || (0 < rules.handSize && !deck.isEmpty))
   let final ← rounds.getLast?
   guard (rounds.zipIdx.all fun (round, n) => decide (round.Valid deck.length (n - rules.freeMulligans) rules.handSize))
-  let kept := (final.order.take rules.handSize).filter (!final.bottom.contains ·)
-  let library := final.order.drop rules.handSize ++ final.bottom
-  return (startingLibrary p deck).map fun card =>
-    {card with place := if kept.contains card.position then .hand else .library
-               position := library.idxOf card.position}
+  return final.deal p deck rules.handSize
+
+private theorem dealOpening_places (p : Player) (deck : List (Face α)) (rounds : List OpeningRound)
+    (rules : OpeningRules) (cards : List (Card α)) (dealt : dealOpening p deck rounds rules = some cards) :
+    ∀ c ∈ cards, c.place = .hand ∨ c.place = .library := by
+  simp only [dealOpening, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at dealt
+  obtain ⟨_, _, _, _, final, _, _, _, rfl⟩ := dealt
+  intro c member
+  obtain ⟨_, _, rfl⟩ := List.mem_map.mp member
+  dsimp only
+  split <;> simp
 
 def openingCards (p : Player) (deck : List (Face α)) (rounds : List OpeningRound) :
     Option (List (Card α)) := do
@@ -137,6 +162,38 @@ def prepareRegisteredGame [DecidableEq α] (first : Player) (format : MatchForma
     life := ⟨rules.one.life, rules.two.life⟩
     failedDraw := ⟨decks.one.main.length < rules.one.handSize, decks.two.main.length < rules.two.handSize⟩ }
   return ⟨state, duelSeating.apnap first, [], ⟨one.revealed,two.revealed⟩⟩
+
+/-- CR 403.1 and 404.1. At the opening before pregame card actions, the
+battlefield and both graveyards are empty, even with a command-zone card. -/
+theorem Pregame.opening_places [DecidableEq α] (first : Player) (format : MatchFormat α)
+    (decks : PerPlayer (RegisteredDeck α)) (openings : PerPlayer (List OpeningRound))
+    (rules : PerPlayer OpeningRules) (stickers : PerPlayer StickerSetup) (book : Rulebook α)
+    (vanguards : Option (PerPlayer (Face α))) (g : Pregame α)
+    (opened : prepareRegisteredGame first format decks openings rules stickers book vanguards = some g) :
+    ∀ c ∈ g.state.cards, c.place = .hand ∨ c.place = .library ∨ c.place = .command := by
+  have decksOff (a b : List (Card α)) (rules : PerPlayer OpeningRules)
+      (ha : dealOpening .one decks.one.main openings.one rules.one = some a)
+      (hb : dealOpening .two decks.two.main openings.two rules.two = some b)
+      (c : Card α) (member : c ∈ a ++ b) : c.place = .hand ∨ c.place = .library := by
+    rcases List.mem_append.mp member with h | h
+    · exact dealOpening_places _ _ _ _ _ ha c h
+    · exact dealOpening_places _ _ _ _ _ hb c h
+  cases vanguards with
+  | none =>
+    simp only [prepareRegisteredGame, bind, pure, Option.bind_some, Option.bind_eq_some_iff,
+      Option.some.injEq] at opened
+    obtain ⟨_, _, _, _, _, _, a, ha, b, hb, rfl⟩ := opened
+    intro c member
+    have h := decksOff a b rules ha hb c (by simpa using member)
+    rcases h with h | h <;> simp [h]
+  | some faces =>
+    simp only [prepareRegisteredGame, bind, pure, Option.bind_eq_some_iff, Option.some.injEq] at opened
+    obtain ⟨_, _, _, _, _, _, chosen, _, a, ha, b, hb, rfl⟩ := opened
+    intro c member
+    rcases List.mem_append.mp member with deck | command
+    · rcases decksOff a b chosen ha hb c deck with h | h <;> simp [h]
+    · simp at command
+      rcases command with rfl | rfl <;> simp
 
 /-- The transcript contains each optional action in seat order. With no requested
 actions both players decline. An interactive client can use prepareRegisteredGame. -/

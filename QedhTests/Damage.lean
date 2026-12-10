@@ -16,13 +16,32 @@ private def receipt (source : Nat) (dst : Target) (n : Nat) (combat := false) : 
 private def captured (s : State Text) := s.waiting.filterMap fun a => match a.origin with
   | .trigger _ event _ => some event | _ => none
 
+/-- When both players take damage simultaneously, an Aura watching damage
+to its enchanted player captures just that player's part of the event. -/
+theorem damage_to_enchanted_player :
+    let condition := Trigger.attachedPlayerEvent (.damage {} .byRecipient)
+    let aura : Face Text :=
+      {name := "Aura", types := [.enchantment],
+       subtypes := [.classified .enchantment "Aura"], abilities := [.enchant (.player .everyone), .text (.triggered condition {})]}
+    let s : State Text := {cards := [{card aura with attachment := some ⟨.player .two,false⟩},bear]}
+    captured (dealDamage book s [hit s 1 (.player .one) 1,hit s 1 (.player .two) 2]) =
+      [.damageDealt [receipt 1 (.player .two) 2]] := by decide +kernel
+
 theorem positive_dealt [DecidableEq α] (book : Rulebook α) (s : State α) (events : List (DamageEvent α))
     (e : DamageEvent α) (h : e ∈ (prepareDamage book s events).dealt) :
     0 < e.amount := of_decide_eq_true (List.all_eq_true.mp (prepareDamage book s events).positive e h)
 
 theorem zero_damage [DecidableEq α] (book : Rulebook α) (s : State α) (e : DamageEvent α) :
     dealDamage book s [{e with amount := 0}] = s := by
-  simp [dealDamage, prepareDamage, DamageEvent.coalesce, changeCounterBatch]
+  simp [dealDamage, prepareDamage, DamageEvent.coalesce, changeCounterBatch, changeCounterBatchReporting]
+
+/-- CR 614.7a. A zero assignment anywhere in a simultaneous batch cannot
+supply a damage event to a replacement or change any other assignment. -/
+theorem ignore_zero_assignment [DecidableEq α] (book : Rulebook α) (s : State α)
+    (before after : List (DamageEvent α)) (e : DamageEvent α) :
+    prepareDamage book s (before ++ {e with amount := 0} :: after) =
+      prepareDamage book s (before ++ after) := by
+  simp [prepareDamage,List.filter_append]
 
 theorem legal_recipients :
     let s : State Text := {cards := [card forest, bear, {bear with place := .hand},

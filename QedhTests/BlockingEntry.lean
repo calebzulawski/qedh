@@ -164,7 +164,7 @@ theorem replacement_then_entry : (do
     let pending ← enter {doubled with cards := doubled.cards ++ [field rule .two]}
     let .chooseTokenReplacement .two choices := Play.decision pending book | none
     let id : ReplacementRuleId := ⟨r 5,0,0⟩
-    guard (choices.contains id && pending.tokenChoice.any (·.plan.blocking == some .choose) &&
+    guard (choices.contains id && pending.tokenChoice.any (·.plan.combat == .blocking .choose) &&
       pending.cards.length == 6 && pending.life.two == 20)
     let done ← play? book pending (.chooseTokenReplacement .two id)
     return (done.enteringBlocks.isEmpty && done.waiting.isEmpty && done.resolutionPrompt.isNone &&

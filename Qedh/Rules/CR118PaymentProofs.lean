@@ -42,24 +42,22 @@ variable {α : Type} [DecidableEq α]
 private theorem funding_balance (book : Rulebook α) (p : Player)
     (before after : State α) (taps : List (Ref × Mana))
     (funded : activatePaymentSources? book p before taps = some after) :
-    after.mana p = (taps.map Prod.snd).reverse ++ before.mana p ∧
+    after.mana p = manaProducedBy book p before taps ++ before.mana p ∧
       after.mana p.opponent = before.mana p.opponent := by
   induction taps generalizing before with
   | nil =>
     change some before = some after at funded
     cases funded
-    simp
+    simp [manaProducedBy]
   | cons head tail ih =>
     obtain ⟨r, unit⟩ := head
     by_cases legal : Legal book before p (.tapForMana r unit)
     · have rest : activatePaymentSources? book p (produceMana before p r unit book) tail = some after := by
         simpa [activatePaymentSources?, List.foldlM_cons, legal, guard] using funded
       obtain ⟨mine, other⟩ := ih _ rest
-      have mine' : (produceMana before p r unit book).mana p = unit :: before.mana p := by
-        cases p <;> rfl
-      have other' : (produceMana before p r unit book).mana p.opponent = before.mana p.opponent := by
-        cases p <;> rfl
-      simp [mine, other, mine', other']
+      obtain ⟨earned, unchanged⟩ := produceMana_balance before p r unit book
+      exact ⟨by simpa only [manaProducedBy, List.append_assoc] using mine.trans (congrArg (_ ++ ·) earned),
+        other.trans unchanged⟩
     · simp [activatePaymentSources?, List.foldlM_cons, legal, guard, failure] at funded
 
 /-- CR 118.3a. Every payer can pay zero without activating a source or spending a unit. -/
@@ -80,7 +78,7 @@ left over retain their relative order and the other player's pool is intact. -/
 theorem payManaReporting_balance (book : Rulebook α) (before after : State α) (p : Player)
     (cost : Cost) (payment : Payment) (receipt : ManaPaymentReport)
     (paid : payManaReporting book before p cost payment = some (receipt, after)) :
-    let available := (payment.taps.map Prod.snd).reverse ++ before.mana p
+    let available := manaProducedBy book p before payment.taps ++ before.mana p
     available.Perm (receipt.spent ++ after.mana p) ∧ (after.mana p).Sublist available ∧
     after.mana p.opponent = before.mana p.opponent ∧ receipt.payer = p ∧ receipt.spent = payment.spent ∧
     receipt.spent.length = cost.exact.length + cost.generic ∧
@@ -110,11 +108,11 @@ theorem payManaReporting_consecutive (book : Rulebook α) (p : Player)
     (first second : Payment) (firstReceipt secondReceipt : ManaPaymentReport)
     (paidFirst : payManaReporting book before p firstCost first = some (firstReceipt, middle))
     (paidSecond : payManaReporting book middle p secondCost second = some (secondReceipt, after)) :
-    ((second.taps.map Prod.snd).reverse ++ ((first.taps.map Prod.snd).reverse ++ before.mana p)).Perm
+    ((manaProducedBy book p middle second.taps) ++ ((manaProducedBy book p before first.taps) ++ before.mana p)).Perm
       ((firstReceipt.spent ++ secondReceipt.spent) ++ after.mana p) := by
   have firstBalance := (payManaReporting_balance book before middle p firstCost first firstReceipt paidFirst).1
   have secondBalance := (payManaReporting_balance book middle after p secondCost second secondReceipt paidSecond).1
-  let produced := (second.taps.map Prod.snd).reverse
+  let produced := (manaProducedBy book p middle second.taps)
   have regroup := List.perm_append_comm_assoc produced firstReceipt.spent (middle.mana p)
   simpa only [List.append_assoc] using
     ((firstBalance.append_left produced).trans regroup).trans (secondBalance.append_left firstReceipt.spent)

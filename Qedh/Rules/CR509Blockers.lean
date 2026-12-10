@@ -8,7 +8,7 @@ directed at a planeswalker. Only the declaration of a blocker uses evasion. -/
 def Object.hasLandwalkAgainst (attacker : Object α) (board : Board α) (defender : Player) : Bool :=
   attacker.values.face.keywords.any fun
     | .landwalk quality => board.any fun o => o.zone == .battlefield && o.values.controller == some defender &&
-        o.values.face.types.contains .land && quality.accepts o.values.face
+        o.values.face.types.contains .land && quality.matchesFace o.values.face
     | _ => false
 
 /-- A third permanent can restrict which creatures may block. Both selectors
@@ -171,7 +171,9 @@ active player's priority checkpoint. -/
 def declareBlockers [DecidableEq α] (book : Rulebook α) (s : State α) (pairs : List Block) : State α :=
   let board := s.board
   let attackers := s.attackingCreatures.map fun r => (r, defendingTarget s board r)
-  let declared := {s with blocks := pairs, blockedByEffects := [], unblockedByEffects := [], window := .priority s.active}
+  let declared := {s with
+    blocks := pairs, assignedBlocks := s.blockPairsAfterDeclarationOrEntry pairs
+    blockedByEffects := [], unblockedByEffects := [], window := .priority s.active}
   recordEventBatchOn book board declared ((s.declarationEvents attackers pairs).map GameEvent.blocking)
 
 /-- CR 509.1h, 509.3c/d. Becoming blocked by an effect doesn't assign a

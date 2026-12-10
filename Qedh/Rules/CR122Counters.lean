@@ -23,6 +23,20 @@ def CounterDomain.includesFor (domain : CounterDomain) (b : Board α) (source : 
 def CounterDomain.includes (domain : CounterDomain) (b : Board α) (source : Object α) :=
   domain.includesFor b source source.controllerOrOwner
 
+/-- CR 603.10, 704.8. The observer is on the post-event board. A counter
+holder that left in the batch is identified by its pre-event incarnation. -/
+def CounterDomain.observes (domain : CounterDomain) (after before : Board α) (source : Object α)
+    (controller : Player) (holder : CounterHolder) : Bool :=
+  let view := match holder with
+    | .object r => if (after.lookup r).isNone then before else after
+    | .player _ => after
+  domain.includesFor view source controller holder
+
+theorem CounterDomain.departed_holder (domain : CounterDomain) (after before : Board α)
+    (source : Object α) (p : Player) (r : Ref) (left : after.lookup r = none) :
+    domain.observes after before source p (.object r) = domain.includesFor before source p (.object r) := by
+  simp [observes,left]
+
 def CounterChange.matches (test : CounterChange) (e : CounterReceipt) : Bool :=
   match test with
   | .placed => e.before < e.after
@@ -129,6 +143,48 @@ def Object.entryCounters [DecidableEq α] (o : Object α) (book : Rulebook α) :
     let who := match e.placer with
       | .controller => p | .owner => o.card.owner | .opponentOfController => p.opponent | .specified seat => seat
     return ⟨.object o.ref,e.kind,count,some who,true⟩
+
+private theorem count_after_erases (cs : List CounterKind) (removed counted : CounterKind) (n : Nat) :
+    ((List.replicate n removed).foldl List.erase cs).count counted =
+      if counted = removed then cs.count counted - n else cs.count counted := by
+  induction n generalizing cs with
+  | zero => simp
+  | succ n ih =>
+    simp only [List.replicate_succ, List.foldl_cons, ih]
+    by_cases eq : counted = removed
+    · subst counted
+      simp
+      omega
+    · simp [eq, List.count_erase_of_ne eq]
+
+theorem Card.count_after_removal (c : Card α) (removed counted : CounterKind) (n : Nat) :
+    (c.changeCounters removed (-(n : Int))).counters.count counted =
+      if counted = removed then c.counters.count counted - n else c.counters.count counted := by
+  cases n with
+  | zero => simp [Card.changeCounters]
+  | succ n =>
+    have neg : ¬ (-(↑(n+1) : Int) ≥ 0) := by omega
+    simp only [Card.changeCounters, if_neg neg, Int.neg_neg, Int.toNat_natCast, count_after_erases]
+    by_cases eq : counted = removed
+    · subst counted
+      simp
+      omega
+    · simp [eq]
+
+theorem Card.cancel_opposing_counters (c : Card α) :
+    let plus := c.counters.count .plusOne
+    let minus := c.counters.count .minusOne
+    let n := min plus minus
+    let t := (c.changeCounters .plusOne (-(n : Int))).changeCounters .minusOne (-(n : Int))
+    t.counters.count .plusOne = plus - minus ∧ t.counters.count .minusOne = minus - plus := by
+  simp [Card.count_after_removal]
+  omega
+
+theorem Card.remove_excess_to_cap (c : Card α) (kind : CounterKind) (cap : Nat) :
+    let n := c.counters.count kind
+    (c.changeCounters kind (-((n - cap : Nat) : Int))).counters.count kind = min n cap := by
+  simp [Card.count_after_removal]
+  omega
 
 theorem counters_cease (c : Card α) (place : Place) (pos : Nat) :
     (c.enter place pos).counters = [] := rfl

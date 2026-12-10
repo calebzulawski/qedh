@@ -20,9 +20,13 @@ def availableOutputs (v : Situation α) (o : Object α) : List Mana :=
 def permittedOutputs (v : Situation α) (book : Rulebook α) (src : Object α) : List Mana :=
   (availableOutputs v src).filter fun m => !vetoed v book (.tapForMana src.ref m)
 
-def fundingSources (v : Situation α) (book : Rulebook α) : List (List Mana) :=
+/-- Eligible permanents and their available one-unit outputs, in board order. -/
+def fundingPermanents (v : Situation α) (book : Rulebook α) : List (Ref × List Mana) :=
   v.board.filterMap fun src =>
     let outputs := permittedOutputs v book src
-    if outputs.isEmpty then none else some outputs
+    if outputs.isEmpty then none else some (src.ref, outputs)
+
+def fundingSources (v : Situation α) (book : Rulebook α) : List (List Mana) :=
+  (fundingPermanents v book).map Prod.snd
 
 end Qedh

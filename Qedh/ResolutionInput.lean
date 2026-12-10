@@ -1,0 +1,97 @@
+import Qedh.Rules.CR106Payment
+import Qedh.Rules.CR701Search
+
+namespace Qedh
+
+/-- Submitted values are distinct from the currently offered choices.
+The submitting player (or referee) is carried by the move. -/
+inductive ResolutionAnswer
+  | answerManaPayment (payment : Option Payment)
+  | answerCost (payment : Option Payment) (symbols : List SymbolPayment := [])
+  | castOfferedCard (targets : Option (List Target)) (payment : Payment := {}) (choices : AnnouncementChoices := {}) (modes : ModeChoices := [])
+  | castCardCopy (targets : Option (List Target)) (payment : Payment := {}) (choices : AnnouncementChoices := {}) (modes : ModeChoices := [])
+  | chooseLandPlay (accept : Bool)
+  | changeTargets (targets : Option (List Target))
+  | chooseCopyTargets (targets : List Target)
+  | chooseLifeTotals (assignment : List (Player × Int))
+  | chooseDrawReveal (reveal : Bool)
+  | chooseDrawReplacement (effect : DrawRuleId)
+  | chooseTokenReplacement (effect : ReplacementRuleId)
+  | chooseDestructionReplacement (effect : DestructionReplacement)
+  | chooseDamageSource (source : DamageSourceChoice)
+  | chooseSticker (id : Option StickerId)
+  | chooseSubtype (spelling : String)
+  | chooseAttachment (host : AttachmentTarget)
+  | orderEntryAttachments (order : List Nat)
+  | reselectDefenders (answers : List Attack)
+  | chooseDivision (shares : List (Target × Nat))
+  | selectObject (object : Ref)
+  | chooseEntryAttacker (attacker : Ref)
+  | chooseEntryDefender (defender : Target)
+  | chooseEntryForm (index : Nat)
+  | chooseCardName (spelling : String)
+  | chooseNamePosition (afterWords : Nat)
+  | chooseMana (units : List Mana)
+  | acceptSearch (accept : Bool)
+  | findCards (found : List Ref)
+  | chooseScry (choice : LibrarySplit)
+  | findCardGroups (groups : List (List Ref))
+  | shuffleOutcome (order : List Ref)
+  | orderLibrary (order : List Ref)
+  | orderGraveyard (order : List Ref)
+  | confirm (answer : Bool)
+  deriving DecidableEq, Repr
+
+@[match_pattern] abbrev ResolutionAnswer.castFromExile (targets : Option (List Target)) (payment : Payment := {})
+    (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : ResolutionAnswer :=
+  .castOfferedCard targets payment choices modes
+
+/-- Public input to an in-progress procedure. Private continuation data
+stays on the prompt. The referee supplies a shuffle outcome. -/
+inductive ResolutionRequest
+  | payCost (requirement : CostRequirement) (cost : BoundCost)
+  | payMana (cost : Cost)
+  | castOfferedCard (card : Ref) (zone : Zone) (face : CastFace) (price : CastPrice)
+  | castCardCopy (copy : Ref) (price : CastPrice)
+  | playLand (land : Ref)
+  | changeTargets (subject : StackId) (change : TargetChange) (optional : Bool) (current : List Target)
+  | chooseAbilityCopyTargets (original : Nat) (current : List Target)
+  | chooseCopyTargets (original : Ref) (current : List Target)
+  | chooseLifeTotals (affected : List Player)
+  | revealDraw
+  | chooseDrawReplacement (options : List DrawRuleId)
+  | chooseTokenReplacement (options : List ReplacementRuleId)
+  | chooseDestructionReplacement (object : Ref) (options : List DestructionReplacement)
+  | chooseDamageSource (options : List DamageSourceChoice)
+  | chooseSticker (task : StickerTask) (options : List StickerId)
+  | chooseSubtype (family : SubtypeFamily)
+  | chooseAttachment (options : List AttachmentTarget)
+  | orderEntryAttachments (indices : List Nat)
+  | reselectDefenders (options : List (Ref × List Target)) (optional : Bool)
+  | chooseDivision (offer : DivisionOffer)
+  | selectObject (options : List Ref)
+  | chooseEntryAttacker (blocker : Ref) (attackers : List Ref)
+  | chooseEntryDefender (options : List Target)
+  | chooseEntryForm (options : List EntryForm)
+  | chooseCardName (options : List CardNameChoice)
+  | chooseNamePosition (object : Ref) (wordCount : Nat)
+  | chooseMana (options : List (List Mana))
+  | offerSearch (zone : Zone)
+  | findCards (options : SearchOptions)
+  | scry (cards : List Ref)
+  | findCardGroups (options : List SearchOptions)
+  | shuffleOutcome (library : Player)
+  | orderLibrary (cards : List Ref)
+  | orderGraveyard (cards : List Ref)
+  | confirm (options : List Bool)
+  deriving DecidableEq, Repr
+
+structure ResolutionOffer where
+  actor : Option Player
+  request : ResolutionRequest
+  deriving DecidableEq, Repr
+
+@[match_pattern] abbrev ResolutionRequest.castFromExile (card : Ref) (face : CastFace) (price : CastPrice) : ResolutionRequest :=
+  .castOfferedCard card .exile face price
+
+end Qedh

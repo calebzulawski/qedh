@@ -51,19 +51,55 @@ theorem State.moveDestination_source (s : State α) (r : Ref) (to : Place) (b : 
       · have stale : card.generation ≠ r.generation := fun eq => valid ⟨by simpa using ended, eq⟩
         simp [State.moveDestination?,found,stale] at allowed
 
-private theorem edit_exile_card (st : State α) (r : Ref) (c : Card α)
-    (atSlot : st.cards[r.slot]? = some c) (live : c.ceased = false) (generation : c.generation = r.generation)
-    (a b : Nat) :
-    let moved := (st.makeRoomAtTop .exile).edit r (fun x =>
-      x.enter .exile (firstStickerTime := a) (objectTimestamp := b))
-    moved.cards[r.slot]?.map (fun x => (x.owner,x.generation,x.place)) =
-      some (c.owner,r.next.generation,Place.exile) := by
+private theorem edit_arrival (st : State α) (r : Ref) (c : Card α) (dest : Place)
+    (method : Option CastingChoice) (atSlot : st.cards[r.slot]? = some c)
+    (live : c.ceased = false) (generation : c.generation = r.generation) (a b : Nat) :
+    let moved := (st.makeRoomAtTop (dest.zone c.owner)).edit r (fun x =>
+      x.enter dest (castingChoice := method) (firstStickerTime := a) (objectTimestamp := b))
+    moved.cards[r.slot]?.map (fun x => (x.owner,x.generation,x.place,x.position)) =
+      some (c.owner,r.next.generation,dest,0) := by
   have fields (x : Card α) :
-      (x.enter .exile 0 none a b).owner = x.owner ∧
-      (x.enter .exile 0 none a b).generation = x.generation + 1 ∧
-      (x.enter .exile 0 none a b).place = Place.exile := ⟨rfl,rfl,rfl⟩
+      (x.enter dest 0 method a b).owner = x.owner ∧ (x.enter dest 0 method a b).generation = x.generation + 1 ∧
+      (x.enter dest 0 method a b).place = dest ∧ (x.enter dest 0 method a b).position = 0 := ⟨rfl,rfl,rfl,rfl⟩
   simp [State.edit, State.makeRoomAtTop, atSlot, live, generation, Ref.next]
-  split <;> simp [live, generation, (fields _).1, (fields _).2.1, (fields _).2.2]
+  split <;> simp [live, generation, (fields _).1, (fields _).2.1, (fields _).2.2.1, (fields _).2.2.2]
+
+/-- CR 400.7–8, 403.4, 404.1, 405.2. When a zone change is accepted, the
+actual destination receives a fresh object in the same physical slot at
+position zero. A replacement can give it a different destination. -/
+theorem State.moveToTop_arrival (s : State α) (r : Ref) (c : Card α) (requested dest : Place)
+    (before : Option (Board α)) (method : Option CastingChoice)
+    (allowed : s.moveDestination? r requested before = some (c,dest))
+    (newObject : c.place.zone c.owner ≠ dest.zone c.owner ∨
+      dest.zone c.owner = .exile ∨ dest.zone c.owner = .command) :
+    ((s.moveToTop r requested method before).cards[r.slot]?).map (fun x => (x.owner,x.generation,x.place,x.position)) =
+      some (c.owner,r.next.generation,dest,0) := by
+  obtain ⟨atSlot,live,generation⟩ := s.moveDestination_source r requested before allowed
+  have relocate : (c.place.zone c.owner == dest.zone c.owner && dest.zone c.owner != .exile &&
+      dest.zone c.owner != .command) = false := by
+    rcases newObject with h | h | h <;> simp [h]
+  unfold State.moveToTop
+  simp only [allowed, relocate, Bool.false_eq_true, ↓reduceIte, Id.run, pure, bind]
+  have unchanged (x : Card α) :
+      (let y := if x.attachedTo == some r then {x with attachment := none} else x
+       (y.owner,y.generation,y.place,y.position)) = (x.owner,x.generation,x.place,x.position) := by split <;> rfl
+  split
+  · simp only [List.getElem?_map, Option.map_map, Function.comp_def, unchanged]
+    apply edit_arrival _ r c dest method _ live generation
+    repeat' first | exact atSlot | split
+  · apply edit_arrival _ r c dest method _ live generation
+    repeat' first | exact atSlot | split
+
+/-- CR 614.6. Two proposed moves with the same destination after replacements
+produce the same state, including the new incarnation and last known information. -/
+theorem State.same_move_after_replacement (s : State α) (r : Ref) (a b : Place)
+    (before : Option (Board α)) (method : Option CastingChoice)
+    (same : s.destinationAfterReplacements r a before = s.destinationAfterReplacements r b before) :
+    s.moveToTop r a method before = s.moveToTop r b method before := by
+  have allowed : s.moveDestination? r a before = s.moveDestination? r b before := by
+    simp only [State.moveDestination?, same]
+  unfold State.moveToTop
+  rw [allowed]
 
 /-- CR 400.8, 406.2/7, 701.13a. Every accepted exile from any zone puts
 the same physical card in exile with its owner and a fresh object identity. -/
@@ -71,20 +107,9 @@ theorem State.exile_incarnation (s : State α) (r : Ref) (c : Card α) (b : Opti
     (allowed : s.moveDestination? r .exile b = some (c,.exile)) :
     ((s.moveToTop r .exile (before := b)).cards[r.slot]?).map (fun x => (x.owner,x.generation,x.place)) =
       some (c.owner,r.next.generation,Place.exile) := by
-  obtain ⟨atSlot,live,generation⟩ := s.moveDestination_source r .exile b allowed
-  unfold State.moveToTop
-  simp only [allowed, show Place.zone c.owner .exile = .exile from rfl,
-    show (Zone.exile != Zone.exile) = false from rfl, Bool.and_false, Bool.false_and,
-    Bool.false_eq_true, ↓reduceIte, Id.run, pure, bind]
-  have unchanged (x : Card α) :
-      (let y := if x.attachedTo == some r then {x with attachment := none} else x
-       (y.owner,y.generation,y.place)) = (x.owner,x.generation,x.place) := by split <;> rfl
-  split
-  · simp only [List.getElem?_map, Option.map_map, Function.comp_def, unchanged]
-    apply edit_exile_card _ r c _ live generation
-    repeat' first | exact atSlot | split
-  · apply edit_exile_card _ r c _ live generation
-    repeat' first | exact atSlot | split
+  have placed := s.moveToTop_arrival r c .exile .exile b none allowed (Or.inr (Or.inl rfl))
+  have result := congrArg (Option.map (fun (owner, gen, place, _) => (owner, gen, place))) placed
+  simpa [Option.map_map, Function.comp_def] using result
 
 /-- An ordinary live card outside the command zone needs no extra premise
 about move acceptance. CR 400.4b restricts certain command-zone card types. -/
@@ -94,7 +119,7 @@ theorem State.exile_card (s : State α) (r : Ref) (c : Card α)
     ((s.moveToTop r .exile).cards[r.slot]?).map (fun x => (x.owner,x.generation,x.place)) =
       some (c.owner,r.next.generation,Place.exile) := by
   apply s.exile_incarnation r c none
-  simp [State.moveDestination?, atSlot, live, generation, Card.isToken, kind, Card.counterDestination, fromZone,
+  simp [State.moveDestination?, atSlot, live, generation, Card.isToken, kind, State.destinationAfterReplacements, fromZone,
     show Place.zone c.owner .exile = .exile from rfl]
 
 /-- An ordinary card already in exile can be exiled again. The destination

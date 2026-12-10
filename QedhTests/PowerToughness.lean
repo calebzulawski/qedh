@@ -118,4 +118,23 @@ private def extraForms : Bool := (do
 
 #guard extraForms
 
+private def definitionSnapshots : Bool := (do
+  let formula := StatDefinition.both (.constant 2)
+  let oldStats := Lean.Json.mkObj [("defineStats", Lean.Json.mkObj
+    [("formula", Lean.toJson formula), ("grantedAt", .null)])]
+  let oldBearer := Lean.Json.mkObj [("bearerGrants", Lean.Json.mkObj
+    [("host", Lean.toJson ObjectFilter.any), ("granted", oldStats)])]
+  let restored ← (Lean.fromJson? (α := Ability Text) oldBearer).toOption
+  guard (restored == .bearerGrants .any (.defineStats formula))
+  let oldRule := Lean.Json.mkObj [("selector", Lean.toJson ObjectFilter.any),
+    ("change", Lean.toJson (TemporaryChange.keyword .flying)), ("controllers", Lean.toJson RelativePlayers.everyone)]
+  let rule ← (Lean.fromJson? (α := ContinuousRule) oldRule).toOption
+  guard (rule == {selector := .any, change := .keyword .flying})
+  let face := {grizzlyBears with abilities := [Ability.keyword .devoid, .defines (.colors .all),
+    .continuous {rule with sourceScope := .only [.graveyard], recipientScope := .except [.hand]}]}
+  let s : State Text := {cards := [card face .graveyard]}
+  return (← (XMage.roundTripState s).toOption) == s) == some true
+
+#guard definitionSnapshots
+
 end Qedh.Tests.PowerToughness

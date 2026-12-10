@@ -1,4 +1,4 @@
-import Qedh.World
+import Qedh.Rules.CR614ZoneChanges
 
 namespace Qedh
 
@@ -95,6 +95,13 @@ theorem AbilityInstance.remember_tap_payment (a : AbilityInstance α) (b : Board
     (paid : o.ref ∈ a.costTaps) (found : b.lookup o.ref = some o) (visible : o.zone.isPublic = true) :
     (a.rememberSubject b o.ref).lastKnown.lookup o.ref = some o := by simp [rememberSubject,paid,found,visible]
 
+def State.paymentObjects (s : State α) (spell : Ref) : Board α :=
+  (s.spellPaymentObjects.lookup spell).getD []
+
+def State.setPaymentObjects (s : State α) (spell : Ref) (objects : Board α) : State α :=
+  let others := s.spellPaymentObjects.filter (·.1 != spell)
+  {s with spellPaymentObjects := if objects.isEmpty then others else (spell, objects) :: others}
+
 /-- Keep last known information only for objects referenced by a waiting or
 stacked ability. A later object in the same slot has a different generation. -/
 def State.rememberSources (s : State α) (before : Board α) (leaving : List Ref) : State α :=
@@ -103,7 +110,9 @@ def State.rememberSources (s : State α) (before : Board α) (leaving : List Ref
     leaving.foldl (fun saved r => saved.rememberSubject before r) a
   let delayed := s.delayedAbilities.map fun d =>
     if leaving.contains d.source.ref then {d with source := (before.lookup d.source.ref).getD d.source} else d
-  { s with delayedAbilities := delayed, waiting := s.waiting.map remember
+  let payments := s.spellPaymentObjects.map fun (spell,objects) => (spell, objects.map fun o =>
+    if leaving.contains o.ref then (before.lookup o.ref).getD o else o)
+  { s with spellPaymentObjects := payments, delayedAbilities := delayed, waiting := s.waiting.map remember
            stackAbilities := s.stackAbilities.map (fun e => { e with ability := remember e.ability }) }
 
 /-- CR 400.7a, 112.4. Resolving instructions fix their recipients by reference.
@@ -116,11 +125,6 @@ def Effect.followPermanentSpell (old next : Ref) (e : Effect α) : Effect α :=
   | .refs rs => {e with selector := .refs (rs.map fun r => if r == old then next else r)}
   | _ => e
 
-/-- CR 122.1h. Any number of finality counters replaces the single
-battlefield-to-graveyard move, independently of the permanent's abilities. -/
-def Card.counterDestination (card : Card α) (to : Place) : Place :=
-  if card.place.zone card.owner == .battlefield && to == .graveyard && card.counters.contains .finality then .exile else to
-
 /-- CR 400.4, 111.8. Check the proposed move before changing the state.
 Simultaneous moves can all use the characteristics before their shared event. -/
 def State.moveDestination? (s : State α) (r : Ref) (to : Place) (before : Option (Board α) := none) :
@@ -128,7 +132,7 @@ def State.moveDestination? (s : State α) (r : Ref) (to : Place) (before : Optio
   let some card := s.cards[r.slot]? | return none
   let fromZone := card.place.zone card.owner
   if card.ceased || card.generation != r.generation || (card.isToken && fromZone != .battlefield) then return none
-  let to := card.counterDestination to
+  let to := s.destinationAfterReplacements r to before
   let toZone := to.zone card.owner
   if toZone == .battlefield || fromZone == .command then
     let some o := (match before with | some b => b | none => s.board).lookup r | return none
@@ -150,13 +154,15 @@ def State.moveToTop (s : State α) (r : Ref) (to : Place) (castingChoice : Optio
     | .library _ | .graveyard _ | .stack =>
       return (s.makeRoomAtTop toZone).edit r fun c => {c with position := 0}
     | _ => return s
-  let st := if s.waiting.isEmpty && s.stackAbilities.isEmpty && s.delayedAbilities.isEmpty then s else
+  let st := if s.waiting.isEmpty && s.stackAbilities.isEmpty && s.delayedAbilities.isEmpty && s.spellPaymentObjects.isEmpty then s else
     s.rememberSources (match before with | some b => b | none => s.board) [r]
-  let st := if fromZone == .stack && toZone != .stack && s.window == .resolving then
+  let st := if fromZone.isPublic && s.window == .resolving then
     match (match before with | some b => b | none => s.board).lookup r with
     | some old => {st with resolutionDepartures := old :: st.resolutionDepartures}
     | none => st
     else st
+  let st := {st with spellPaymentObjects := if fromZone == Zone.stack && s.window != Window.resolving then
+    st.spellPaymentObjects.filter (·.1 != r) else st.spellPaymentObjects}
   let moved := (st.makeRoomAtTop (to.zone card.owner)).edit r (fun c => c.enter to (castingChoice := castingChoice) (firstStickerTime := s.nextEffectTimestamp+1) (objectTimestamp := s.nextEffectTimestamp))
   if s.cards.any (fun c => c.attachedTo == some r) then
     return {moved with cards := moved.cards.map fun c => if c.attachedTo == some r then {c with attachment := none} else c}

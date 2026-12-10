@@ -15,10 +15,15 @@ def combatant (b : Board α) (p : Player) (r : Ref) : Option (Object α) :=
   (b.lookup r).filter fun o => o.zone == .battlefield && o.values.controller == some p &&
     o.values.face.types.contains .creature && !o.values.face.types.contains .battle
 
-def CombatState.allAttackers (c : CombatState) :=
+def CombatState.originalAttackers (c : CombatState) :=
   c.attackers ++ c.enteredAttackers.filter (!c.attackers.contains ·)
 
-def CombatState.attackingCreatures (c : CombatState) := c.allAttackers.filter (!c.removedCreatures.contains ·)
+def CombatState.allAttackers (c : CombatState) :=
+  c.originalAttackers ++ c.assignedAttackers.filter (!c.originalAttackers.contains ·)
+
+def CombatState.attackingCreatures (c : CombatState) :=
+  let original := c.originalAttackers.filter (!c.removedCreatures.contains ·)
+  original ++ c.assignedAttackers.filter (!original.contains ·)
 
 /-- CR 508.8 counts participation even when the last creature has already left. -/
 def CombatState.hadAttackers (c : CombatState) := !c.attackers.isEmpty || !c.enteredAttackers.isEmpty
@@ -40,6 +45,24 @@ def Board.destinationsDefendedBy (b : Board α) (defender : Player) : List Targe
 def Board.attackDestinations (b : Board α) (p : Player) := b.destinationsDefendedBy p.opponent
 
 def State.attackDestinations (s : State α) := s.board.attackDestinations s.active
+
+/-- CR 506.3a–d/f, 508.4. Check the entrant's prospective characteristics
+and the defenders available in this combat. A missing specified defender
+leaves the creature outside combat. -/
+def State.entryAttackOptions (s : State α) (prospective : Board α) (entrant : Ref)
+    (request : EntryAttack) : List Target :=
+  if s.step.phase != .combat || (combatant prospective s.active entrant).isNone then [] else
+    match request with
+    | .choose => s.attackDestinations
+    | .specified target => target.toList.filter (legalDefender s.board s.active)
+
+theorem State.specified_entry_defender_iff (s : State α) (prospective : Board α) (r : Ref)
+    (target : Option Target) (t : Target) :
+    t ∈ s.entryAttackOptions prospective r (.specified target) ↔
+      s.step.phase = .combat ∧ (combatant prospective s.active r).isSome = true ∧
+        target = some t ∧ legalDefender s.board s.active t = true := by
+  cases h : combatant prospective s.active r <;> cases target <;>
+    by_cases phase : s.step.phase = .combat <;> simp [entryAttackOptions, h, phase] <;> grind
 
 theorem mem_attackDestinations_of_legal {b : Board α} (h : legalDefender b p t = true) : t ∈ b.attackDestinations p := by
   cases t with
@@ -122,11 +145,21 @@ def CombatState.currentBlocks (c : CombatState) : List Block :=
   let assigned := c.assignedBlocks.filterMap fun a => if a.blockerRemoved || a.attackerRemoved then none else some a.pair
   original ++ assigned.filter (!original.contains ·)
 
+/-- Track a new blocking relationship independently of either creature's earlier roles. -/
+def CombatState.renewBlockPairs (c : CombatState) (pairs : List Block) : List AssignedBlock :=
+  c.assignedBlocks.filter (!pairs.contains ·.pair) ++ pairs.map fun p => ⟨p,false,false⟩
+
+/-- A declared or entering blocker can encounter a creature that previously left combat.
+Its new relationship starts live even though the earlier removal stays in the history. -/
+def CombatState.blockPairsAfterDeclarationOrEntry (c : CombatState) (pairs : List Block) : List AssignedBlock :=
+  c.renewBlockPairs (pairs.filter fun p => c.removedCreatures.contains p.attacker || c.removedCreatures.contains p.blocker)
+
 /-- Apply a loss of participation independently to each role. Losing an attacked
 permanent never redirects its attackers to the player. -/
 def CombatState.retain (c : CombatState) (attacker blocker defender : Ref → Bool) : CombatState :=
   let lost := c.allAttackers.filter (fun r => !attacker r) ++ (c.originalBlockPairs.map Block.blocker).filter (fun r => !blocker r)
   {c with removedCreatures := (c.removedCreatures ++ lost).eraseDups
+          assignedAttackers := c.assignedAttackers.filter attacker
           assignedBlocks := c.assignedBlocks.map fun a =>
             {a with blockerRemoved := a.blockerRemoved || !blocker a.pair.blocker
                     attackerRemoved := a.attackerRemoved || !attacker a.pair.attacker}
@@ -141,7 +174,7 @@ def CombatState.remove (c : CombatState) (refs : List Ref) : CombatState :=
 /-- CR 506.4a–d. Observe the characteristics relevant to continued participation.
 Tap status, evasion, haste and declaration restrictions play no part here. -/
 def State.observedCombat (s : State α) : CombatState :=
-  if !s.hadAttackers && s.blocks.isEmpty && s.enteringBlocks.isEmpty && s.assignedBlocks.isEmpty && s.attackedPermanents.isEmpty then s.toCombatState else
+  if !s.hadAttackers && s.assignedAttackers.isEmpty && s.blocks.isEmpty && s.enteringBlocks.isEmpty && s.assignedBlocks.isEmpty && s.attackedPermanents.isEmpty then s.toCombatState else
     let b := s.board
     s.retain (fun r => (combatant b s.active r).isSome)
       (fun r => (combatant b s.active.opponent r).isSome) (fun r => legalDefender b s.active (.object r))
@@ -170,8 +203,9 @@ theorem CombatState.removal_persists (c : CombatState) (r : Ref) (gone : r ∈ c
     (attacker blocker defender : Ref → Bool) : r ∈ (c.retain attacker blocker defender).removedCreatures := by
   simp [retain, mem_eraseDups, gone]
 
-theorem CombatState.removed_is_not_attacking (c : CombatState) (r : Ref) (gone : r ∈ c.removedCreatures) :
-    r ∉ c.attackingCreatures := by simp [attackingCreatures, gone]
+theorem CombatState.removed_is_not_attacking (c : CombatState) (r : Ref) (gone : r ∈ c.removedCreatures)
+    (noNewRole : r ∉ c.assignedAttackers) :
+    r ∉ c.attackingCreatures := by simp [attackingCreatures, gone, noNewRole]
 
 theorem CombatState.removed_is_not_blocking (c : CombatState) (r : Ref) (gone : r ∈ c.removedCreatures)
     (noNewRole : ∀ a ∈ c.assignedBlocks, a.pair.blocker = r → a.blockerRemoved = true) :
@@ -184,7 +218,8 @@ theorem CombatState.removed_is_not_blocking (c : CombatState) (r : Ref) (gone : 
 theorem CombatState.remove_attacker (c : CombatState) (r : Ref) (attacks : r ∈ c.attackers)
     (refs : List Ref) (removed : r ∈ refs) : r ∉ (c.remove refs).attackingCreatures := by
   apply removed_is_not_attacking
-  simp [remove, retain, mem_eraseDups, allAttackers, attacks, removed]
+  · simp [remove, retain, mem_eraseDups, allAttackers, originalAttackers, attacks, removed]
+  · simp [remove, retain, removed]
 
 theorem CombatState.blocked_survives_removal (c : CombatState) (refs : List Ref) (r : Ref) :
     (c.remove refs).wasBlocked r = c.wasBlocked r := rfl

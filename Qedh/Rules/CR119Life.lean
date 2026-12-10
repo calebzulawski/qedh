@@ -34,16 +34,30 @@ def loseLifeOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : Sta
     (p : Player) (amount : Nat) (cause : LifeLossCause) : State α :=
   if amount == 0 || board.blocksLife book p .lose then s else recordLoss book board s p amount cause
 
-/-- CR 119.3, 119.5, 119.7, 119.9–10. Test whether the proposed gain can
-occur before applying replacements. Only a positive final gain triggers. -/
+/-- The actual gain or loss after applying prohibitions and replacements. -/
+structure LifeChange where
+  player : Player
+  delta : Int
+  deriving DecidableEq, Repr
+
+def Board.proposeLifeChange [DecidableEq α] (board : Board α) (book : Rulebook α)
+    (p : Player) (delta : Int) : Option LifeChange := do
+  guard (board.permitsLifeChange book p delta)
+  return ⟨p, if delta > 0 then delta * board.lifeGainFactor book p else delta⟩
+
+def LifeChange.event? (source : Ref) (c : LifeChange) : Option GameEvent :=
+  if c.delta > 0 then some (.gainedLife c.player c.delta.toNat source)
+  else if c.delta < 0 then some (.lostLife c.player c.delta.natAbs (.effect source)) else none
+
+def State.withLifeChanges (s : State α) (changes : List LifeChange) : State α :=
+  {s with life := changes.foldl (fun life c => life.set c.player (life.get c.player + c.delta)) s.life}
+
+/-- CR 119.3, 119.5, 119.7, 119.9–10. Only an actual gain or loss triggers. -/
 def changeLifeOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
-    (source : Ref) (p : Player) (delta : Int) : State α :=
-  if delta < 0 then loseLifeOn book board s p delta.natAbs (.effect source)
-  else if delta == 0 || board.blocksLife book p .gain then s
-  else
-    let gain := delta.toNat * board.lifeGainFactor book p
-    if gain == 0 then s else
-      recordEventOn book board {s with life := s.life.set p (s.life p + gain)} (.gainedLife p gain source)
+    (source : Ref) (p : Player) (delta : Int) : State α := Id.run do
+  let some c := board.proposeLifeChange book p delta | return s
+  let some event := c.event? source | return s
+  return recordEventOn book board (s.withLifeChanges [c]) event
 
 /-- CR 107.1b, 119.5. Negative calculated gains and losses use zero.
 Setting a total uses signed arithmetic, including doubling a negative total. -/
@@ -69,8 +83,8 @@ def redistributeLife? [DecidableEq α] (book : Rulebook α) (s : State α) (sour
     (players : List Player) (assignment : List (Player × Int)) : Option (State α) := do
   guard (lifeAssignmentFits (players.map fun p => (p,s.life p)) assignment)
   let board := s.board
-  guard (assignment.all fun (p, total) => board.permitsLifeChange book p (total - s.life p))
-  return assignment.foldl (fun st (p,total) => changeLifeOn book board st source p (total - s.life p)) s
+  let changes ← assignment.mapM fun (p, total) => board.proposeLifeChange book p (total - s.life p)
+  return recordEventBatchOn book board (s.withLifeChanges changes) (changes.filterMap (·.event? source))
 
 /-- CR 119.7–8. If either half of an exchange is impossible, neither happens. -/
 def exchangeLife [DecidableEq α] (book : Rulebook α) (s : State α) (source : Ref) (a b : Player) : State α :=
@@ -99,7 +113,7 @@ theorem payLife_positive_iff [DecidableEq α] (book : Rulebook α) (s : State α
   split <;> simp_all [and_comm]
 
 theorem changeLife_zero [DecidableEq α] (book : Rulebook α) (b : Board α) (s : State α) (r : Ref) (p : Player) :
-    changeLifeOn book b s r p 0 = s := by simp [changeLifeOn]
+    changeLifeOn book b s r p 0 = s := by simp [changeLifeOn, Board.proposeLifeChange, Board.permitsLifeChange, LifeChange.event?, guard]
 
 theorem paidLife_balance [DecidableEq α] (book : Rulebook α) (s t : State α) (payer : Player) (amount : Nat)
     (paid : payLife? book s payer amount = some t) : t.life payer = s.life payer - amount := by

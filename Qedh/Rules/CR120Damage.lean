@@ -53,6 +53,22 @@ def redirectExcess (board : Board α) (primary : DamageEvent α) (others : List 
   if excess == 0 then return unchanged
   return {primary with amount := keep} :: {primary with target := destination, amount := excess} :: others
 
+/-- CR 701.10g. A damage multiplier replaces the amount of the matching
+source's proposed damage while preserving its source, recipient and combat status. -/
+def DamageMultiplier.matches (rule : DamageMultiplier) (board : Board α) (controller : Player)
+    (e : DamageEvent α) : Bool :=
+  (rule.sources == .any || e.characteristics.any (fun src => src.values.controller == some controller)) &&
+  (rule.sourceFilter == .any || e.characteristics.any (rule.sourceFilter.matches board))
+
+def DamageMultiplier.replaceAmount (rule : DamageMultiplier) (board : Board α) (controller : Player)
+    (e : DamageEvent α) (amount : Nat) : Nat :=
+  if rule.matches board controller e then amount * rule.factor else amount
+
+theorem DamageMultiplier.double_damage (rule : DamageMultiplier) (b : Board α) (p : Player)
+    (e : DamageEvent α) (n : Nat) (twice : rule.factor = 2) :
+    rule.replaceAmount b p e n = if rule.matches b p e then n + n else n := by
+  simp [replaceAmount, twice, Nat.mul_two]
+
 /-- CR 120.4b, 615.12. Apply each multiplicative occurrence once and
 combine whole-event prevention with prohibitions on prevention. These
 operations have a unique final amount in either application order. -/
@@ -71,10 +87,7 @@ private def modifyDamage [DecidableEq α] (book : Rulebook α) (board : Board α
         if rule.pattern.accepts board o.ref o.controllerOrOwner event.receipt event.characteristics then
           applicable := rule.kind :: applicable
       for rule in rules.damageMultipliers do
-        let controllerOK := rule.sources == .any || event.characteristics.any
-          (fun src => src.values.controller == some o.controllerOrOwner)
-        let sourceOK := rule.sourceFilter == .any || event.characteristics.any (rule.sourceFilter.matches board)
-        if controllerOK && sourceOK then amount := amount * rule.factor
+        amount := rule.replaceAmount board o.controllerOrOwner event amount
   let unpreventable := applicable.contains .cannotPrevent
   let otherPrevention := applicable.contains .prevent && !unpreventable
   let shield := match event.target with

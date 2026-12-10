@@ -1,5 +1,7 @@
 import QedhTests.XMage.Catalog
 import Qedh.Play
+import Qedh.Rules.CR106PaymentProofs
+import Qedh.Rules.CR202VariableCosts
 
 namespace Qedh.Tests.ManaCost
 open Cards

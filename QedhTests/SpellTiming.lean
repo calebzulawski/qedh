@@ -44,7 +44,7 @@ theorem cannot_enter (s : State α) (r : Ref) (p : Player) (o : Object α)
     s.moveToTop r (.battlefield p) = s := by
   cases atSlot : s.cards[r.slot]? with
   | none => simp [State.moveToTop, State.moveDestination?, atSlot]
-  | some c => simp [State.moveToTop, State.moveDestination?, atSlot, Card.counterDestination, Place.zone, found, bad]
+  | some c => simp [State.moveToTop, State.moveDestination?, atSlot, State.destinationAfterReplacements, Place.zone, found, bad]
 
 /-- CR 304.5, 307.5. The only card in this game is an artifact that forbids casting.
 Its two activated abilities retain exactly their own timing restrictions. -/

@@ -2,6 +2,9 @@ import Qedh.Rules.CR613Dependencies
 import Qedh.Rules.CR310Battles
 import Qedh.Rules.CR205TypeLine
 import Qedh.Rules.CR208PowerToughness
+import Qedh.Rules.CR109Objects
+import Qedh.Rules.CR113AbilityScope
+import Qedh.Rules.CR611Conditions
 
 namespace Qedh
 
@@ -33,14 +36,29 @@ def LandTypeChange.apply (change : LandTypeChange) (f : Face α) : Face α :=
 
 /-- A granted ability has no link to the printed color selection on another card. -/
 def Ability.asGranted (a : Ability α) (time : Option Nat := some 0) : Ability α := match a with
+  | .named key _ => .named key time
+  | .text definition _ => .text definition time
+  | .linked link definition => .linked {link with acquiredAt := time} definition
   | .continuous rule _ => .continuous rule time
-  | .defineStats formula _ => .defineStats formula time
+  | .defines definition _ => .defines definition time
+  | .keyword .changeling => .defines (.keyword .changeling) time
+  | .keyword .devoid => .defines (.keyword .devoid) time
   | .tapForCircledColors _ => .tapForCircledColors false
   | a => a
 
+/-- A copy effect gives the copying object its own occurrence of a linked pair.
+Other copiable abilities keep their printed meaning. -/
+def Ability.copyLinks (a : Ability α) (time : Option Nat) : Ability α :=
+  match a with
+  | .named key _ => .named key none
+  | .text definition _ => .text definition none
+  | .linked link definition => .linked {link with acquiredAt := time} definition
+  | .defines definition _ => .defines definition none
+  | other => other
+
 def Modification.apply (change : Modification α) (v : Values α) (grantTime : Option Nat := some 0) : Values α :=
   match change with
-  | .copyFace face => {v with face := {face with colors := face.baseColors}, manaValueBasis := none}
+  | .copyFace face => {v with face := {face with colors := face.baseColors, abilities := face.abilities.map (·.copyLinks grantTime)}, manaValueBasis := none}
   | .insertName words after => {v with face.name := insertNameSticker v.face.rulesName words after, face.interchangeableName := none}
   | .setName name => {v with face.name := name, face.interchangeableName := none, face.additionalNames := []}
   | .addNames more => {v with face.additionalNames := (v.face.additionalNames ++ more).eraseDups}
@@ -52,8 +70,8 @@ def Modification.apply (change : Modification α) (v : Values α) (grantTime : O
   | .setColors colors => { v with face.colors := Color.normalize colors }
   | .addColors colors => { v with face.colors := Color.normalize (v.face.colors ++ colors) }
   | .setAbilities as => { v with face.abilities := as.map (·.asGranted grantTime) }
-  | .loseKeyword k => {v with face.abilities := v.face.abilities.filter fun | .keyword q => q != k | _ => true}
-  | .grantKeyword k => { v with face.abilities := v.face.abilities ++ [.keyword k] }
+  | .loseKeyword k => {v with face.abilities := v.face.abilities.filter fun ability => ability.keyword? != some k}
+  | .grantKeyword k => { v with face.abilities := v.face.abilities ++ [(Ability.keyword k).asGranted grantTime] }
   | .entryForm form =>
     let f := if form.subtypes.isEmpty then v.face else v.face.changeTypeLine (.addSubtypes form.subtypes)
     {v with face := {f with stats := some form.stats, starred := [], abilities := f.abilities ++ form.keywords.map Ability.keyword}}
@@ -67,6 +85,20 @@ def Modification.apply (change : Modification α) (v : Values α) (grantTime : O
 private def Modification.needsStats : Modification α → Bool
   | .switchStats | .setStat .. | .setStats _ | .addStats _ => true
   | _ => false
+
+/-- CR 604.3. Oracle and pregame queries use the same layer changes as live
+objects. The face needs neither a fabricated zone nor a reference. -/
+def Face.definedQualities (f : Face α) : Face α :=
+  let start : Values α := {face := {f with colors := f.baseColors}, controller := none}
+  let values := f.abilities.foldl (fun v a =>
+    match a.characteristicDefinition?.bind CharacteristicDefinition.earlyEffect? with
+    | some (_,change) => change.apply v
+    | none => v) start
+  values.face
+
+def Face.outsideGameCharacteristics (f : Face α) (owner : Player) (board : Board α) : Face α :=
+  let defined := f.definedQualities
+  {defined with stats := defined.outsideGameStats? owner board}
 
 /-- The same characteristic operation can be supplied by a static ability
 or by a resolving instruction with a fixed duration. -/
@@ -84,12 +116,22 @@ def TemporaryChange.component (p : Player) : TemporaryChange → Layer × Modifi
   | .keyword k => (.ability, .grantKeyword k)
   | .landTypes types => (.typeLine, .landTypes types)
 
-private def ContinuousSource.controller? (src : ContinuousSource) (b : Board α) : Option Player := do
+/-- CR 604.2. Read the ability and its condition from the current objects. -/
+def ContinuousSource.activePlayer? (src : ContinuousSource) (b : Board α) : Option Player := do
   let o ← b.lookup src.ref
-  guard (o.zone == .battlefield && o.values.face.abilities.any fun
+  guard (src.rule.sourceScope.includes (.zone o.zone.kind) && o.values.face.abilities.any fun
     | .continuous rule t => rule == src.rule && t == src.grantTime
     | _ => false)
-  o.values.controller
+  let p := o.controllerOrOwner
+  guard (src.rule.condition.all (DurationCondition.holds b src.ref p))
+  return p
+
+theorem ContinuousSource.inactive_outside_scope (src : ContinuousSource) (b : Board α) (o : Object α)
+    (found : b.lookup src.ref = some o) (outside : src.rule.sourceScope.includes (.zone o.zone.kind) = false) :
+    src.activePlayer? b = none := by simp [activePlayer?,found,outside,guard]
+
+theorem ContinuousSource.inactive_without_source (src : ContinuousSource) (b : Board α)
+    (absent : b.lookup src.ref = none) : src.activePlayer? b = none := by simp [activePlayer?,absent]
 
 /-- Information read by this effect to determine its instruction. Two fixed
 setters can overwrite one another while their instructions remain independent. -/
@@ -156,12 +198,16 @@ private def LayerOperations.work (ops : LayerOperations α) (b : Board α) : Lis
         | _ => []}
     (acc.1.map (ops.write op), w :: acc.2)) (b,[])).2.reverse
 
-private def ContinuousSource.selectsBearer (src : ContinuousSource) (b : Board α) (r : Ref) : Bool :=
-  !src.rule.onBearer || (b.lookup src.ref).any (·.card.attachedTo == some r)
+private def ContinuousSource.selectsRecipient (src : ContinuousSource) (b : Board α) (p : Player)
+    (o : Object α) : Bool :=
+  src.rule.recipientScope.includes (.zone o.zone.kind) &&
+    (src.rule.controllers == .everyone || o.values.controller.any (src.rule.controllers.includes p)) &&
+    (!src.rule.otherThanSource || o.ref != src.ref) &&
+    (!src.rule.onBearer || (o.zone == .battlefield && (b.lookup src.ref).any
+      (fun host => host.zone == .battlefield && host.card.attachedTo == some o.ref)))
 
 private def Effect.inScope (e : Effect α) (b : Board α) (controller : Option Player) (o : Object α) : Bool :=
-  (e.staticSource.all fun src => o.zone == .battlefield && src.selectsBearer b o.ref &&
-    controller.any (fun p => o.values.controller.any (fun q => src.rule.controllers.includes p q))) &&
+  (e.staticSource.all fun src => controller.any fun p => src.selectsRecipient b p o) &&
     e.selector.matches b o
 
 private def Effect.operation (e : Effect α) (p : Option Player) : Modification α :=
@@ -173,7 +219,7 @@ private def Effect.operations (e : Effect α) (b : Board α) (p : Option Player)
   ⟨(b.filter (e.inScope b p)).map Object.ref, e.grantTime, e.operation p :: e.additional⟩
 
 def Effect.work (e : Effect α) (b : Board α) : LayerWork :=
-  let p := e.staticSource.bind (·.controller? b)
+  let p := e.staticSource.bind (·.activePlayer? b)
   let present := e.staticSource.isNone || p.isSome
   if e.additional.isEmpty then
     let selected := b.filter fun o => e.change.applicable o && e.inScope b p o
@@ -188,7 +234,7 @@ def Effect.work (e : Effect α) (b : Board α) : LayerWork :=
     {present, recipients := ops.recipients, operations := ops.work b}
 
 def Effect.apply (e : Effect α) (b : Board α) : Board α :=
-  let p := e.staticSource.bind (·.controller? b)
+  let p := e.staticSource.bind (·.activePlayer? b)
   if e.additional.isEmpty then
     b.map fun o => {o with values := if e.change.applicable o && e.inScope b p o then
       (e.operation p).apply o.values e.grantTime else o.values}
@@ -285,7 +331,14 @@ private def stickerEffects (base : Board α) : List (Effect α) :=
 
 def State.nextEffectTimestamp (s : State α) : Nat :=
   let clocks := s.cards.flatMap fun c => [c.objectTimestamp, c.attachmentTimestamp] ++ c.counterStamps.map Prod.snd ++ c.stickers.map PlacedSticker.timestamp ++ c.entryForms.map Prod.fst
-  ((s.effects.map Effect.timestamp ++ clocks).foldl max 0) + 1
+  -- A resolved grant can outlive its effect in a link or a pending ability.
+  let linkTimes := s.cards.flatMap (fun c =>
+      c.arrivalLinks.filterMap (·.link.acquiredAt) ++ c.linkedCardNames.filterMap (·.1.acquiredAt))
+    ++ s.linkedInformation.filterMap (·.1.link.acquiredAt)
+    ++ s.waiting.filterMap (·.link.bind AbilityLink.acquiredAt)
+    ++ s.stackAbilities.filterMap (·.ability.link.bind AbilityLink.acquiredAt)
+    ++ s.delayedAbilities.filterMap (·.link.bind AbilityLink.acquiredAt)
+  ((s.effects.map Effect.timestamp ++ clocks ++ linkTimes).foldl max 0) + 1
 
 /-- CR 613.4c, 613.7c. A counter contributes its own instruction at
 its current timestamp. Other modifiers can depend on the P/T it changes. -/
@@ -358,9 +411,9 @@ private theorem StatSetting.run_refs (b : Board α) (es : List (StatSetting α))
   cases e <;> simp [StatSetting.apply,Effect.preserves_refs]
 
 def Board.statDefinitions (b : Board α) : List (StatSetting α) :=
-  b.flatMap fun o => o.values.face.abilities.filterMap fun
-    | .defineStats d t => if t.isNone || o.zone == .battlefield then some (.definition o.ref d t) else none
-    | _ => none
+  b.flatMap fun o => o.values.face.abilities.filterMap fun a => do
+    let (.stats d,time) ← a.definitionAt (.zone o.zone.kind) | none
+    return .definition o.ref d time
 
 private def setBaseStats (b : Board α) (effects : List (Effect α)) : Board α :=
   let definitions := b.statDefinitions
@@ -380,12 +433,24 @@ private def reconfigureEffects (board : Board α) : List (Effect α) := board.fi
   guard (link.reconfigured && o.zone == .battlefield && (link.target.ref?.bind board.lookup).isSome)
   return {layer := .typeLine, selector := .ref o.ref, timestamp := o.card.attachmentTimestamp, change := .typeLine [.removeTypes [.creature]]}
 
+/-- CR 604.4. Only the current attachment and its live battlefield recipient
+can supply the host for a static modifier. -/
+def Object.attachedPermanent? (o : Object α) (board : Board α) : Option (Object α) := do
+  guard (o.zone == .battlefield)
+  let r ← o.card.attachedTo
+  let host ← board.lookup r
+  guard (host.zone == .battlefield)
+  return host
+
+theorem Object.attachedPermanent_iff (o host : Object α) (b : Board α) :
+    o.attachedPermanent? b = some host ↔ o.zone = .battlefield ∧
+      ∃ r, o.card.attachedTo = some r ∧ b.lookup r = some host ∧ host.zone = .battlefield := by
+  simp [attachedPermanent?,Option.bind_eq_some_iff,guard]
+
 /-- Discover effects on a bearer at the layer where they apply. A stat bonus
 thus sees the abilities left on the Equipment after the ability layer. -/
 def Board.bearerEffects (board : Board α) (layer : Layer) : List (Effect α) := board.flatMap fun o => Id.run do
-  let some link := o.card.attachment | return []
-  let some host := link.target.ref?.bind board.lookup | return []
-  if o.zone != .battlefield then return []
+  let some host := o.attachedPermanent? board | return []
   return o.values.face.abilities.filterMap fun a => do
     let (condition,change) ← match a,layer with
       | .bearerBonus condition delta, .ptModify => some (condition,Modification.addStats delta)
@@ -393,26 +458,25 @@ def Board.bearerEffects (board : Board α) (layer : Layer) : List (Effect α) :=
       | _,_ => none
     return {layer, timestamp := o.card.attachmentTimestamp, selector := .both (.ref host.ref) condition, change}
 
-/-- Discover battlefield static abilities from the derived face. Their
+/-- Discover static abilities in their stated zones on the derived face. Their
 source and grant time remain available for counterfactual dependency checks. -/
 def Board.continuousEffects (b : Board α) (layer : Layer) : List (Effect α) := b.flatMap fun o => Id.run do
-  if o.zone != .battlefield then return []
-  let some p := o.values.controller | return []
+  let p := o.controllerOrOwner
   return o.values.face.abilities.filterMap fun
     | .continuous rule grantTime => do
       let (applies,change) := rule.change.component (α := α) p
-      guard (rule.additional.isEmpty && applies == layer)
+      guard (rule.sourceScope.includes (.zone o.zone.kind) && rule.additional.isEmpty && applies == layer)
       return {
         layer, change, selector := rule.selector, staticSource := some ⟨o.ref,rule,grantTime⟩,
         timestamp := max (max o.card.objectTimestamp o.card.attachmentTimestamp) (grantTime.getD 0)}
     | _ => none
 
 private def inLayer (b : Board α) (es : List (Effect α)) (l : Layer) : List (Effect α) :=
-  orderedBy Effect.precedes ((es.filter (·.layer == l)) ++ b.continuousEffects l ++ b.bearerEffects l)
+  orderedBy Effect.precedes ((es.filter (·.layer == l)) ++ b.characteristicEffects l ++ b.continuousEffects l ++ b.bearerEffects l)
 
 private def Ability.isContinuous : Ability α → Bool
   | .continuous .. => true
-  | _ => false
+  | a => a.definesEarlyCharacteristic
 
 private def Ability.hasMultipleParts : Ability α → Bool
   | .continuous r _ => !r.additional.isEmpty
@@ -424,7 +488,7 @@ private def Modification.supplies (test : Ability α → Bool) : Modification α
   | .copyFace f => f.abilities.any test
   | _ => false
 
-private def Effect.supplies (e : Effect α) (test : Ability α → Bool) :=
+def Effect.supplies (e : Effect α) (test : Ability α → Bool) :=
   e.anyChange (·.supplies test)
 
 /-- Boards without a selection to carry can reduce each layer directly. -/
@@ -456,9 +520,8 @@ structure StartedEffect where
   deriving DecidableEq, Repr
 
 def ContinuousSource.start? (src : ContinuousSource) (time : Nat) (b : Board α) : Option StartedEffect := do
-  let p ← src.controller? b
-  let selected := b.filter fun o => o.zone == .battlefield &&
-    src.selectsBearer b o.ref && o.values.controller.any (src.rule.controllers.includes p) && src.rule.selector.matches b o
+  let p ← src.activePlayer? b
+  let selected := b.filter fun o => src.selectsRecipient b p o && src.rule.selector.matches b o
   return ⟨src,time,p,selected.map Object.ref⟩
 
 private def ContinuousRule.changes (r : ContinuousRule) := r.change :: r.additional
@@ -496,8 +559,8 @@ private inductive LayerInstruction (α : Type)
   deriving DecidableEq, Repr
 
 private def Board.startingEffects (b : Board α) (l : Layer) : List (LayerInstruction α) :=
-  b.flatMap fun o => if o.zone != .battlefield then [] else o.values.face.abilities.filterMap fun
-    | .continuous r t => if !r.additional.isEmpty && r.firstLayer == l then
+  b.flatMap fun o => o.values.face.abilities.filterMap fun
+    | .continuous r t => if r.sourceScope.includes (.zone o.zone.kind) && !r.additional.isEmpty && r.firstLayer == l then
         some (.start ⟨o.ref,r,t⟩ (max (max o.card.objectTimestamp o.card.attachmentTimestamp) (t.getD 0)))
       else none
     | _ => none
@@ -569,7 +632,7 @@ private theorem LayerPass.derive_refs (b : Board α) (es : List (Effect α)) :
 /-- CR 613.4. Read base P/T immediately after 7b. Counters and other
 modifiers apply in 7c. Each switch acts on the resulting numbers in 7d. -/
 def State.deriveBoard (s : State α) (base : Board α) : Board α :=
-  if s.effects.isEmpty && base.all (fun o => o.card.stickers.isEmpty && o.card.counters.isEmpty && o.card.entryForms.isEmpty && o.card.attachment.isNone && !o.values.face.abilities.any fun | .continuous .. => true | _ => false) then
+  if s.effects.isEmpty && base.all (fun o => o.card.stickers.isEmpty && o.card.counters.isEmpty && o.card.entryForms.isEmpty && o.card.attachment.isNone && !o.values.face.abilities.any Ability.isContinuous) then
     if base.any (fun o => o.values.face.abilities.any fun | .defineStats .. | .chooseEntryForm .. => true | _ => false) then
       setBaseStats ((base.map Object.startingPT).map addIntrinsicAbilities) []
     else base.map addIntrinsicAbilities
@@ -595,6 +658,11 @@ def State.deriveBoard (s : State α) (base : Board α) : Board α :=
     applyLayerRange modified switches [.ptSwitch] discover
 
 def State.board (s : State α) : Board α := s.deriveBoard s.baseBoard
+
+/-- CR 604.7. Objects remembered by a resolving instruction never supply
+characteristics or abilities to the current layer evaluation. -/
+theorem State.board_ignores_resolution_departures (s : State α) (remembered : Board α) :
+    ({s with resolutionDepartures := remembered} : State α).board = s.board := rfl
 
 /-- Even user-defined continuous effects preserve object identity and order. -/
 theorem State.board_refs (s : State α) : s.board.map Object.ref = s.baseBoard.map Object.ref := by

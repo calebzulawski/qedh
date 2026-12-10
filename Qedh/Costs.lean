@@ -22,6 +22,18 @@ structure ManaCostChoice where
   symbols : List SymbolPayment := []
   deriving DecidableEq, Repr
 
+/-- CR 508.1g–j, 509.1d–f. One indexed charge of the declaration.
+Zone components are indexed within that charge, in the payer's chosen order. -/
+structure CombatCostChoice extends ManaCostChoice where
+  charge : Nat
+  zonePayments : List (Nat × Ref) := []
+  deriving DecidableEq, Repr
+
+/-- CR 508.1j, 509.1f. A position in the payment order, after the total has
+been locked. A zone component retains its printed index within its charge. -/
+inductive CombatPaymentPart | mana | life (charge : Nat) | zone (charge component : Nat)
+  deriving DecidableEq, Repr
+
 def Cost.plus (a b : Cost) : Cost := ⟨a.exact ++ b.exact, a.generic + b.generic⟩
 
 def ResourceCost.plus (a b : ResourceCost) : ResourceCost := ⟨a.mana.plus b.mana, a.life + b.life⟩
@@ -50,8 +62,19 @@ def LoyaltySymbol.inscription : LoyaltySymbol → String
   | .fixed delta => signedDecimal delta
   | .minusX => "-X"
 
+/-- One zone-changing payment. Discard and sacrifice carry their usual event
+meaning. An exile payment specifies the zone from which the object must come. -/
+inductive ZoneCostAction | sacrifice | discard | exileFrom (zone : ZoneKind)
+  deriving DecidableEq, Repr
+
+inductive ZoneCost
+  | source (action : ZoneCostAction)
+  | choose (action : ZoneCostAction) (objects : ObjectFilter)
+  deriving DecidableEq, Repr
+
 inductive CostAdjustment
   | additional (cost : ResourceCost) (optional : Bool := false)
+  | additionalZone (action : ZoneCostAction) (objects : ObjectFilter)
   | alternative (cost : ResourceCost)
   | loyalty (delta : Int)
   | increase (mana : Cost) | reduce (symbol : ManaSymbol) | minimumMana (amount : Nat)
@@ -81,16 +104,6 @@ structure CostOrigin where
 structure CostOccurrence where
   origin : CostOrigin
   change : CostAdjustment
-  deriving DecidableEq, Repr
-
-/-- One zone-changing payment. Discard and sacrifice carry their usual event
-meaning. An exile payment specifies the zone from which the object must come. -/
-inductive ZoneCostAction | sacrifice | discard | exileFrom (zone : ZoneKind)
-  deriving DecidableEq, Repr
-
-inductive ZoneCost
-  | source (action : ZoneCostAction)
-  | choose (action : ZoneCostAction) (objects : ObjectFilter)
   deriving DecidableEq, Repr
 
 inductive PaymentIdentity | before | after
@@ -140,6 +153,15 @@ structure CostDeclaration where
   spending : ManaSpending := .asProduced
   zoneChanges : List PaidZoneChange := []
   deriving DecidableEq, Repr
+
+/-- The printed components precede mandatory additions imposed by active cost rules. -/
+def CostDeclaration.zoneCosts (d : CostDeclaration) (printed : List ZoneCost := []) : List ZoneCost :=
+  printed ++ d.adjustments.filterMap fun occurrence => match occurrence.change with
+    | .additionalZone action objects => some (.choose action objects)
+    | _ => none
+
+def CostDeclaration.paymentIdentity? (d : CostDeclaration) (component : Nat) (which : PaymentIdentity) : Option Ref := do
+  (← d.zoneChanges.find? (·.component == component)).identity? which
 
 /-- CR 606.5. A single signed total is locked before paying any loyalty counters. -/
 def CostDeclaration.loyaltyCost (d : CostDeclaration) (symbol : LoyaltySymbol) : Int :=

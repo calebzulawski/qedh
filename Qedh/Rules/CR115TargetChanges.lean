@@ -18,19 +18,19 @@ private theorem map_modify_preserved (f : α → β) (g : α → α) (keep : ∀
   | nil => simp
   | cons x xs ih => cases i <;> simp [keep, ih]
 
-/-- CR 115.7f. Changing any target list preserves the announced shares on
-every spell and on every ability, including the affected stack entry. -/
-theorem State.setStackTargets_divisions (s : State α) (id : StackId) (targets : List Target) :
+private theorem State.setStackTargets_preserves (s : State α) (id : StackId) (targets : List Target)
+    (cardField : Card α → β) (abilityField : AbilityInstance α → γ)
+    (keep : ∀ c p, cardField {c with place := .stack p targets} = cardField c) :
     let changed := s.setStackTargets id targets
-    changed.cards.map Card.divisions = s.cards.map Card.divisions ∧
-      changed.stackAbilities.map (·.ability.divisions) = s.stackAbilities.map (·.ability.divisions) := by
+    changed.cards.map cardField = s.cards.map cardField ∧
+      changed.stackAbilities.map (fun e => abilityField e.ability) = s.stackAbilities.map (fun e => abilityField e.ability) := by
   cases id with
   | spell r =>
     refine ⟨map_modify_preserved _ _ ?_ _ _, rfl⟩
     intro c
     dsimp
     split <;> try rfl
-    cases c.place <;> rfl
+    cases c.place <;> first | rfl | apply keep
   | ability i =>
     refine ⟨rfl, ?_⟩
     simp only [setStackTargets, List.map_map]
@@ -38,6 +38,22 @@ theorem State.setStackTargets_divisions (s : State α) (id : StackId) (targets :
     intro e _
     simp only [Function.comp_apply]
     split <;> rfl
+
+/-- CR 115.7f. Changing any target list preserves the announced shares on
+every spell and on every ability, including the affected stack entry. -/
+theorem State.setStackTargets_divisions (s : State α) (id : StackId) (targets : List Target) :
+    let changed := s.setStackTargets id targets
+    changed.cards.map Card.divisions = s.cards.map Card.divisions ∧
+      changed.stackAbilities.map (·.ability.divisions) = s.stackAbilities.map (·.ability.divisions) :=
+  s.setStackTargets_preserves id targets _ _ (by intros; rfl)
+
+/-- CR 115.8 and 700.2f. Reassigning targets preserves all spell mode
+selections and all activated and triggered ability programs on the stack. -/
+theorem State.setStackTargets_modes (s : State α) (id : StackId) (targets : List Target) :
+    let changed := s.setStackTargets id targets
+    changed.cards.map Card.chosenModes = s.cards.map Card.chosenModes ∧
+      changed.stackAbilities.map (·.ability.program) = s.stackAbilities.map (·.ability.program) :=
+  s.setStackTargets_preserves id targets _ _ (by intros; rfl)
 
 def TargetChange.permits (mode : TargetChange) (old proposed : List Target) : Bool :=
   let count := ((old.zip proposed).filter fun (a,b) => a != b).length
@@ -64,6 +80,23 @@ def changeStackTargets? [DecidableEq α] (book : Rulebook α) (s : State α) (id
   let next := s.setStackTargets id targets
   guard (schema.allowsChange ctx next.targetContext id mode subject.targets targets subject.targetCounts)
   return next
+
+theorem changeStackTargets_preserves_modes [DecidableEq α] (book : Rulebook α) (s after : State α)
+    (id : StackId) (mode : TargetChange) (targets : List Target)
+    (accepted : changeStackTargets? book s id mode targets = some after) :
+    after.cards.map Card.chosenModes = s.cards.map Card.chosenModes ∧
+      after.stackAbilities.map (·.ability.program) = s.stackAbilities.map (·.ability.program) := by
+  cases found : s.targetContext.lookup id with
+  | none => simp [changeStackTargets?, found] at accepted
+  | some subject =>
+    cases text : subject.bodies? book with
+    | none => simp [changeStackTargets?, found, text] at accepted
+    | some bodies =>
+      simp [changeStackTargets?, found, text, guard] at accepted
+      split at accepted
+      · have eq : s.setStackTargets id targets = after := Option.some.inj accepted
+        exact eq ▸ s.setStackTargets_modes id targets
+      · cases accepted
 
 /-- A mandatory change cannot stall resolution when no legal replacement
 exists. Include a vanished original among the candidates for an unchanged slot. -/

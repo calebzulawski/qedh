@@ -1,4 +1,4 @@
-import Qedh.Types
+import Qedh.Rules.CR613DependencyOrder
 
 namespace Qedh.LayerOrder
 
@@ -8,24 +8,6 @@ def graph (waits : ε → ε → Bool) (pending : List ε) : List (List Nat) :=
   let indexed := pending.zipIdx
   indexed.map fun (e,i) => indexed.filterMap fun (other,j) =>
     if i != j && waits e other then some j else none
-
-private def reachable (edges : List (List Nat)) (goal : Nat) : Nat → List Nat → List Nat → Bool
-  | 0, _, _ => false
-  | n+1, seen, frontier =>
-    if frontier.contains goal then true else
-      let seen := frontier ++ seen
-      let next := ((frontier.flatMap fun i => edges[i]?.getD []).filter (!seen.contains ·)).eraseDups
-      !next.isEmpty && reachable edges goal n seen next
-
-/-- CR 613.8b. An edge within a cycle cannot make its source wait. Edges
-leaving that cycle, including a third effect's dependence on it, still count.
-Input order supplies timestamp order among the eligible effects. -/
-def nextIndex (edges : List (List Nat)) : Nat :=
-  let indexed := edges.zipIdx
-  let reaches := fun i j => reachable edges j edges.length [] [i]
-  (indexed.find? fun (deps,i) =>
-    deps.isEmpty || (deps.all (fun j => reaches j i) &&
-      indexed.all (fun (_,j) => !reaches i j || reaches j i))).map Prod.snd |>.getD 0
 
 /-- Select one occurrence, preserving the relative order of the remainder. -/
 def takeAt (first : ε) : List ε → Nat → ε × List ε
@@ -46,16 +28,12 @@ theorem takeAt_perm (first : ε) (tail : List ε) (i : Nat) :
 
 def takeNext (sameGroup : ε → ε → Bool) (waits : σ → ε → ε → Bool)
     (state : σ) (first : ε) (tail : List ε) : ε × List ε :=
-  let peers := tail.takeWhile (sameGroup first)
-  if peers.isEmpty then (first,tail)
-  else takeAt first tail (nextIndex (graph (waits state) (first :: peers)))
+  let peers := first :: tail.takeWhile (sameGroup first)
+  takeAt first tail (nextIndex (graph (waits state) peers))
 
 theorem takeNext_perm {first : ε} {tail : List ε} :
     ((takeNext group waits state first tail).1 :: (takeNext group waits state first tail).2).Perm (first :: tail) := by
-  simp only [takeNext]
-  split
-  · exact List.Perm.refl _
-  · exact takeAt_perm ..
+  exact takeAt_perm ..
 
 private def steps (group : ε → ε → Bool) (waits : σ → ε → ε → Bool) (apply : σ → ε → σ) :
     Nat → σ → List ε → σ
@@ -88,6 +66,17 @@ theorem remaining_length (group : ε → ε → Bool) (waits : σ → ε → ε 
     (s : σ) (e : ε) (es : List ε) :
     (takeNext group waits s e es).2.length = es.length :=
   Nat.succ.inj (takeNext_perm (group := group) (waits := waits) (state := s)).length_eq
+
+theorem run_cons (group : ε → ε → Bool) (waits : σ → ε → ε → Bool) (apply : σ → ε → σ)
+    (s : σ) (first : ε) (tail : List ε) :
+    run group waits apply s (first :: tail) =
+      let chosen := takeNext group waits s first tail
+      run group waits apply (apply s chosen.1) chosen.2 := by
+  cases tail with
+  | nil => rfl
+  | cons x xs =>
+    simp only [run, remaining_length]
+    rfl
 
 /-- Every input occurrence is applied exactly once, even in a dependency loop.
 Clients can reason about the chosen ordering independently of the evaluator. -/

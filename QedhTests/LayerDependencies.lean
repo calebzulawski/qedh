@@ -78,7 +78,7 @@ while the originally black creature is white and its controller is eligible. -/
 theorem honor_of_the_pure :
     let anthem : Face Text := {
       name := "Honor of the Pure", types := [.enchantment], colors := [.white],
-      abilities := [.continuous ⟨.both (.hasType .creature) (.hasColor .white), .stats ⟨1,1⟩, .controller, [], false⟩]}
+      abilities := [.continuous {selector := .both (.hasType .creature) (.hasColor .white), change := .stats ⟨1,1⟩, controllers := .controller}]}
     let bear : Face Text := {name := "Black creature", colors := [.black], types := [.creature], stats := some ⟨2,2⟩}
     let base : State Text := {cards := [permanent bear,permanent anthem]}
     let color := fun t c => ({layer := .color,selector := .ref (r 0),timestamp := t,change := .setColors [c]} : Effect Text)
@@ -122,6 +122,7 @@ private def source (rule : ContinuousRule) : Face Text := {
 private def onBoard (s : State Text) (i : Nat) := s.board.lookup (r i)
 private def statsAt (s : State Text) (i : Nat) := (onBoard s i).bind Object.creatureStats
 
+set_option maxRecDepth 3000 in
 /-- The noncreature-artifact selection from the third example in CR 613.6.
 The type change invalidates its own selector. The later P/T part survives
 the source losing its text in layer six. Leaving play starts a fresh read. -/
@@ -148,6 +149,7 @@ theorem capture_at_application :
     statsAt s 0 = some ⟨3,3⟩ ∧ statsAt s 1 = some ⟨2,2⟩ ∧
     statsAt {s with cards := [permanent red,permanent red,permanent (source double)]} 1 = some ⟨2,2⟩ := by decide
 
+set_option maxRecDepth 3000 in
 /-- Dropping the ability before the first part prevents the effect from
 starting. Once started, duplicate instances each contribute a later bonus. -/
 theorem start_requires_source :

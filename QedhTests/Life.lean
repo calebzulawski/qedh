@@ -2,6 +2,8 @@ import Qedh.Play
 import Qedh.Cards
 import Qedh.Rules.CR103Start
 
+import Qedh.Rules.CR704DestructionProofs
+
 namespace Qedh.Tests.Life
 open Cards
 
@@ -22,13 +24,13 @@ theorem opening_totals :
     (OpeningRules.forDuel? .brawl).map (fun r => (r.one.life,r.two.freeMulligans)) = some (25,1) ∧
     (giants.openingLife? .brawl).map (List.map LifePool.balance) = some [30,30,30,30] ∧
     (giants.openingLife? (.archenemy 2)).map (List.map LifePool.balance) = some [20,20,40,20] ∧
-    giants.openingLife? (.archenemy 2 true) = some [⟨[2],60⟩,⟨[0,1,3],60⟩] := by decide
+    giants.openingLife? (.archenemy 2 true) = some [⟨[2],60⟩,⟨[0,1,3],60⟩] := by decide +kernel
 
 theorem giant_opening :
     giants.openingLife? .giant = some [⟨[0,1],30⟩,⟨[2,3],30⟩] ∧
     duelSeating.openingLife? .giant = none ∧
     (⟨⟨0,some 1⟩,⟨1,some 1⟩,[⟨2,some 1⟩,⟨3,some 2⟩,⟨4,some 2⟩,⟨5,some 2⟩],by decide⟩ :
-      Seating Nat).openingLife? .giant = some [⟨[0,1,2],45⟩,⟨[3,4,5],45⟩] := by decide
+      Seating Nat).openingLife? .giant = some [⟨[0,1,2],45⟩,⟨[3,4,5],45⟩] := by decide +kernel
 
 theorem zero_payments [DecidableEq α] [DecidableEq ι] (book : Rulebook α) (s : State α) (p : Player)
     (pool : LifePool ι) (payments : List (ι × Nat)) (restrictions)
@@ -44,7 +46,7 @@ theorem simultaneous_payments :
     team.pay? [(0,1)] [(1,.lose)] = none ∧
     team.pay? [(0,1)] [(1,.pay)] = some ⟨[0,1],6⟩ ∧
     team.pay? [(2,0)] = none ∧
-    ({team with balance := -1}.pay? [(0,0),(1,0)] [(0,.lose),(1,.pay)]) = some ⟨[0,1],-1⟩ := by decide
+    ({team with balance := -1}.pay? [(0,0),(1,0)] [(0,.lose),(1,.pay)]) = some ⟨[0,1],-1⟩ := by decide +kernel
 
 theorem shared_changes :
     let a : LifePool Nat := ⟨[0,1],14⟩
@@ -54,7 +56,7 @@ theorem shared_changes :
     a.setOne? [(0,7),(1,4)] 1 = some ⟨[0,1],4⟩ ∧ a.setOne? [(0,7)] 1 = none ∧
     LifePool.redistribute? [a,b] [(0,8),(2,14)] = some [⟨[0,1],8⟩,⟨[2,3],14⟩] ∧
     LifePool.redistribute? [a,b] [(0,8),(2,14)] [(1,.lose)] = none ∧
-    LifePool.redistribute? [a,b] [(0,14),(1,14)] = none := by decide
+    LifePool.redistribute? [a,b] [(0,14),(1,14)] = none := by decide +kernel
 
 private def permanent (abilities : List (Ability Text)) : Card Text :=
   {printed := {grizzlyBears with abilities}, owner := .one, place := .battlefield .one}
@@ -85,7 +87,7 @@ theorem intervening_if_at_upkeep : (do
     return won.outcome == some (.winner .one) && removed.life.one == 39 &&
       removed.stack.isEmpty && removed.outcome.isNone && restored.life.one == 40 &&
       (restored.cards[0]?).any (·.place == .graveyard) && restored.outcome == some (.winner .one)) =
-    some true := by decide
+    some true := by decide +kernel
 
 /-- CR 603.4–5. Paying an optional cost can make the intervening clause
 false during resolution. A resumed instruction still completes. -/
@@ -101,7 +103,7 @@ theorem condition_before_optional_payment : (do
     let no_ ← play? book prompt (.answerCost .one none)
     return yes.stack.isEmpty && yes.life.one == 19 && yes.playerCounters.one.contains .energy &&
       yes.playerCounters.one.contains .ticket && no_.life.one == 20 && no_.playerCounters.one == [.ticket]) =
-    some true := by decide
+    some true := by decide +kernel
 
 private def observer : Card Text := permanent [
   .text (.triggered (.gainsLife .everyone) {}), .text (.triggered (.losesLife .everyone) {})]
@@ -123,13 +125,13 @@ theorem gain_replacements :
     changeLifeOn book s.board s source .one 0 = s ∧
     changeLifeOn book blocked.board blocked source .one 2 = blocked ∧
     changeLifeOn book erased.board erased source .one 2 = erased ∧
-    (changeLifeOn book s.board s source .two 2).life.two = 22 := by decide
+    (changeLifeOn book s.board s source .two 2).life.two = 22 := by decide +kernel
 
 theorem payment_is_loss :
     let s : State Text := {cards := [observer], life := ⟨3,20⟩}
     (payLife? book s .one 3).map (fun t => (t.life.one,events t)) = some (0,[.lostLife .one 3 .payment]) ∧
     payLife? book s .one 4 = none ∧
-    payLife? book {s with cards := forbid .lose :: s.cards} .one 1 = none := by decide
+    payLife? book {s with cards := forbid .lose :: s.cards} .one 1 = none := by decide +kernel
 
 private def resolve (ops : List (Instruction [])) (cards : List (Card Text) := [])
     (life : PerPlayer Int := .both 20) : Option (State Text) := do
@@ -141,13 +143,13 @@ private def resolve (ops : List (Instruction [])) (cards : List (Card Text) := [
 
 theorem set_total :
     (resolve [.setLife .eachPlayer 7] [observer, gainRule 2] ⟨4,12⟩).any (fun s =>
-      s.life == ⟨10,7⟩ && events s == [.gainedLife .one 6 ⟨0,0⟩, .lostLife .two 5 (.effect ⟨0,0⟩)]) := by decide
+      s.life == ⟨10,7⟩ && events s == [.gainedLife .one 6 ⟨0,0⟩, .lostLife .two 5 (.effect ⟨0,0⟩)]) := by decide +kernel
 
 theorem life_gain_cost :
     let offer : Instruction [] := .ifPaysCost .controller .mandatory (.gainLife .controller 2)
       (.changeLife (.opponentsOf .controller) (-3)) .nothing
     (resolve [offer] [gainRule 2]).any (fun s => s.life == ⟨24,17⟩) ∧
-    (resolve [offer] [gainRule 2, forbid .gain]).any (fun s => s.life == .both 20) := by decide
+    (resolve [offer] [gainRule 2, forbid .gain]).any (fun s => s.life == .both 20) := by decide +kernel
 
 theorem redistribute_choice : (do
     let op : Instruction [] := .redistributeLife .controller .eachPlayer
@@ -164,16 +166,18 @@ theorem redistribute_choice : (do
       (play? book blocked (.chooseLifeTotals .one [(.two,12),(.one,5)])).isSome)
     let floor ← resolve [op] [forbid .lose] ⟨12,5⟩
     guard ((play? book floor (.chooseLifeTotals .one [(.one,5),(.two,12)])).isNone)
-    return true) = some true := by decide
+    return true) = some true := by decide +kernel
 
-theorem nonpositive_loss_pending [DecidableEq α] (s : State α) (board : Board α) (p : Player) (h : s.life p ≤ 0) :
-    StateBasedAction.lose p ∈ pendingOn s board := by
+theorem nonpositive_loss_pending [DecidableEq α] (s : State α) (board : Board α) (book : Rulebook α)
+    (p : Player) (h : s.life p ≤ 0) (permitted : board.permitsGameResult book .lose p = true) :
+    StateBasedAction.lose p ∈ pendingOn s board book := by
   unfold pendingOn
+  apply mem_replaceDestructions_of_independent (independent := rfl)
   apply List.mem_append_left
   apply List.mem_append_left
   apply List.mem_append_left
   apply List.mem_filterMap.mpr
-  exact ⟨p, by cases p <;> simp, by simp [h]⟩
+  exact ⟨p, by cases p <;> simp, by simp [State.lossAtCheck, h, permitted]⟩
 
 theorem signed_life_amounts (n : Int) :
     LifeAdjustment.set.delta n (2*n) = n ∧
@@ -187,6 +191,6 @@ theorem simultaneous_damage :
     let hit (slot n : Nat) : DamageEvent Text := ⟨⟨slot,0⟩,s.board.lookup ⟨slot,0⟩,.player .two,n,true⟩
     let t := dealDamage book s [hit 0 2,hit 1 1]
     t.life = ⟨23,17⟩ ∧ events t = [.gainedLife .one 2 ⟨0,0⟩,.gainedLife .one 1 ⟨1,0⟩,
-      .lostLife .two 3 (.damage [(⟨0,0⟩,2),(⟨1,0⟩,1)])] := by decide
+      .lostLife .two 3 (.damage [(⟨0,0⟩,2),(⟨1,0⟩,1)])] := by decide +kernel
 
 end Qedh.Tests.Life

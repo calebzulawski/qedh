@@ -1,14 +1,8 @@
+import Qedh.Rules.CR611Conditions
+import Qedh.Rules.CR500Durations
 import Qedh.Rules.CR405Stack
 
 namespace Qedh
-
-/-- Read the derived board. A departing source's last known information
-cannot keep a duration alive. The controller is the one fixed by the effect. -/
-def DurationCondition.holds (b : Board α) (source : Ref) (p : Player) : DurationCondition → Bool
-  | .source test players => (b.lookup source).any fun o =>
-    players.all (fun ps => o.values.controller.any (ps.includes p)) && test.matches b o
-  | .existsObject test players => b.any fun o =>
-    players.all (fun ps => o.values.controller.any (ps.includes p)) && test.matches b o
 
 def Duration.condition? : Duration → Option DurationCondition
   | .asLongAs test => some test
@@ -25,10 +19,11 @@ theorem DurationWatch.ended_while_waiting (w : DurationWatch) (h : w.ended = tru
   simp [observe,h,pending]
 
 def Instruction.durationConditions : Instruction slots → List DurationCondition
-  | .continuous _ _ _ d | .becomeCopy _ _ d | .chooseDamageSource _ _ d | .createDamageRule _ d =>
+  | .multiplyStats _ _ _ d | .continuous _ _ _ d | .becomeCopy _ _ d | .chooseDamageSource _ _ d | .createDamageRule _ d =>
     d.condition?.toList
-  | .withNumber _ body | .divideAmong _ _ _ _ body _ | .withSelection _ _ body | .withCaptured _ _ body | .withResult _ body | .sticker _ _ _ _ _ body => body.durationConditions
-  | .sequence a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b => a.durationConditions ++ b.durationConditions
+  | .withResult (.gainControl _ d) body => d.condition?.toList ++ body.durationConditions
+  | .withNumber _ body | .divideAmong _ _ _ _ body _ | .withCountersPlaced _ _ _ body | .withMilled _ _ body | .withSelection _ _ body | .withCaptured _ _ body | .withResult _ body | .sticker _ _ _ _ _ body => body.durationConditions
+  | .sequence a b | .chooseBetween _ a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b => a.durationConditions ++ b.durationConditions
   | _ => []
 
 def State.watchDurations (s : State α) (board : Unit → Board α) (id : StackId) (src : Ref) (p : Player)

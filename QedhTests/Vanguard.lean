@@ -76,6 +76,55 @@ theorem derived_hand_size :
     (s.moveToTop ⟨1,0⟩ (.battlefield .two)).board.maximumHandSize book .two = none ∧
     (s.moveToTop ⟨0,0⟩ .graveyard).board.maximumHandSize book .one = some 7 := by decide
 
+private def limitSource (change : HandSizeChange) (time : Nat) : Card Text :=
+  {printed := {forest with abilities := [handRule .controller change]}, owner := .one,
+   place := .battlefield .one, objectTimestamp := time}
+
+/-- Reversing source slots does not reverse the effects. Only the active
+player discards, and the exact limit is checked before opening the next turn. -/
+theorem cleanup_at_exact_limit : (do
+    let finite := limitSource (.set 2) 3
+    let unlimited := limitSource .unlimited 1
+    let hand : Card Text := {printed := forest, owner := .one, place := .hand}
+    let s : State Text := {
+      step := .endStep
+      cards := [finite,unlimited,limitSource (.add 1) 4] ++ List.replicate 5 hand ++
+        List.replicate 8 {hand with owner := .two}}
+    guard (s.board.maximumHandSize book .one == some 3 &&
+      ({s with cards := [unlimited,finite,limitSource (.add 1) 4]} : State Text).board.maximumHandSize book .one == some 3 &&
+      ({s with cards := [finite,limitSource .unlimited 5]} : State Text).board.maximumHandSize book .one == none)
+    let cleanup ← replay book s [.act .one .pass,.act .two .pass]
+    guard (Play.decision cleanup book == .discard .one &&
+      (play? book cleanup (.act .one (.discard [⟨3,0⟩]))).isNone &&
+      (play? book cleanup (.act .two (.discard [⟨8,0⟩,⟨9,0⟩]))).isNone)
+    let done ← play? book cleanup (.act .one (.discard [⟨3,0⟩,⟨4,0⟩]))
+    return ((done.board.handCards .one).length, (done.board.handCards .two).length,
+      (done.board.inZone (.graveyard .one)).length, done.stack.isEmpty, done.active)) =
+    some (3,8,2,true,.two) := by decide +kernel
+
+/-- A later grant on the oldest permanent overrides a newer printed limit.
+Removing the grant restores that limit. All modifiers on the same ability
+keep their written order. -/
+theorem granted_hand_limit :
+    let source : Card Text := {printed := forest, owner := .one, place := .battlefield .one, objectTimestamp := 1}
+    let grant : Effect Text := {
+      layer := .ability, timestamp := 8, selector := .ref ⟨0,0⟩
+      change := .grantAbilities [.text (.staticRules {handSizeChanges := [
+        (.controller,.set 4),(.controller,.add (-8)),(.controller,.add 6)]})]}
+    let s : State Text := {cards := [source,limitSource .unlimited 5]}
+    s.board.maximumHandSize book .one = none ∧
+      ({s with effects := [grant]} : State Text).board.maximumHandSize book .one = some 2 ∧
+      ({s with effects := [{grant with timestamp := 2}]} : State Text).board.maximumHandSize book .one = none := by
+  decide +kernel
+
+open Lean in
+#guard (fromJson? (α := Ability String) (json% {named: {key: "hand limit"}})).toOption ==
+  some (.named "hand limit")
+
+open Lean in
+#guard (fromJson? (α := Ability String) (toJson (Ability.named "hand limit" (some 8)))).toOption ==
+  some (.named "hand limit" (some 8))
+
 theorem command_abilities : (do
     let source := {faces.two with abilities := [handRule .controller (.add 1),
       .text (.triggered (.begins .controller (.step .upkeep)) {}),

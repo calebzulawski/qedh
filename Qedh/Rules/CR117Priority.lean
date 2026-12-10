@@ -6,31 +6,20 @@ namespace Qedh
 
 variable {α : Type} [DecidableEq α]
 
-inductive PriorityCheckpoint
-  | stateBased (batch : List StateBasedAction) | stackTriggers (actor : Player) | grant (holder : Player)
-  deriving DecidableEq, Repr
-
-/-- CR 117.5. A priority window records who is due to receive it. This
-query reports whether that player can act yet, or which work precedes it. -/
-def State.priorityCheckpoint? (s : State α) (book : Rulebook α := .empty) : Option PriorityCheckpoint := do
-  guard (s.outcome.isNone && s.step != .untap)
-  let .priority p := s.window | none
-  let batch := pending s book
-  if !batch.isEmpty then return .stateBased batch
-  if s.waiting.isEmpty then return .grant p
-  return .stackTriggers (← s.nextTriggerController?)
-
 def State.priorityHolder? (s : State α) (book : Rulebook α := .empty) : Option Player := do
   let .grant p ← s.priorityCheckpoint? book | none
   return p
 
 theorem State.priorityHolder_iff (s : State α) (p : Player) (book : Rulebook α := .empty) :
-    s.priorityHolder? book = some p ↔ s.outcome = none ∧ s.step ≠ .untap ∧ s.window = .priority p ∧ pending s book = [] ∧ s.waiting = [] := by
-  by_cases untap : s.step = .untap
-  · simp [State.priorityHolder?, State.priorityCheckpoint?, untap, guard, failure]
-  cases over : s.outcome <;> cases w : s.window <;>
-    simp [State.priorityHolder?, State.priorityCheckpoint?, over, w, untap, guard, failure]
-  cases pending s book <;> cases s.waiting <;> cases s.nextTriggerController? <;> simp
+    s.priorityHolder? book = some p ↔ s.outcome = none ∧ s.step ≠ .untap ∧ s.window = .priority p ∧
+      pending s book = [] ∧ s.waiting = [] ∧ s.tokenChoice = none ∧ s.drawChoice = none := by
+  have ready : s.priorityHolder? book = some p ↔ s.procedure.priorityDue? = some p ∧
+      s.step ≠ .untap ∧ pending s book = [] ∧ s.waiting = [] := by
+    cases due : s.procedure.priorityDue? <;> by_cases untap : s.step = .untap <;>
+      simp [State.priorityHolder?, State.priorityCheckpoint?, due, untap, guard, failure]
+    cases pending s book <;> cases s.waiting <;> cases s.nextTriggerController? <;> simp
+  rw [ready, s.priorityDue_iff]
+  simp only [and_assoc, and_left_comm, and_comm]
 
 inductive PassOutcome (holder object : Type)
   | transfer (next : holder) | resolve (top : object) | endStep (ending : TurnStep)

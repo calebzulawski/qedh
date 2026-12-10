@@ -1,6 +1,6 @@
 import Qedh.Rules.CR601Divisions
 import Qedh.Rules.CR614Entry
-import Qedh.Rules.CR102Players
+import Qedh.Rules.CR405Placement
 import Qedh.Proposal
 import Qedh.Rules.CR603Events
 import Qedh.Rules.CR704StateBased
@@ -21,9 +21,6 @@ structure TriggerChoice where
     (occurrence : Option Nat := none) (targetCounts : List Nat := []) (divisions : List TargetDivision := []) : TriggerChoice := ⟨id, targets, modes, occurrence, targetCounts, divisions⟩
 
 def TriggerChoice.plain (id : Nat) (targets : List Target := []) : TriggerChoice := ⟨id,targets,none,none,[],[]⟩
-
-def State.nextTriggerController? (s : State α) : Option Player :=
-  duelSeating.nextChooser? s.active (s.waiting.map AbilityInstance.controller)
 
 /-- Each candidate is considered on the stack with its own captured modes.
 An explicitly permitted choice of zero modes removes a modal trigger. -/
@@ -86,11 +83,11 @@ def State.putTrigger? (s : State α) (a : AbilityInstance α) (choice : TriggerC
 /-- CR 117.5, 603.3b–d. The controller orders waiting triggers bottom first.
 Earlier placements can supply targets for a later mode in that same batch. -/
 def stackTriggers? [DecidableEq α] (s : State α) (p : Player) (choices : List TriggerChoice) (book : Rulebook α := .empty) : Option (State α) := do
-  guard (s.outcome.isNone && s.step != .untap && s.window.checksState && (pending s book).isEmpty && !s.waiting.isEmpty)
-  guard (s.nextTriggerController? == some p)
+  let .stackTriggers due ← s.priorityCheckpoint? book | none
+  guard (due == p)
   let (mine, others) := s.waiting.partition (·.controller == p)
-  guard (decide ((choices.map TriggerChoice.id).Perm (mine.map AbilityInstance.id)))
-  choices.foldlM (init := { s with waiting := others, deathtouchDamage := [] }) fun st choice => do
+  guard (StackPlacement.validOrder (mine.map AbilityInstance.id) (choices.map TriggerChoice.id))
+  choices.foldlM (init := { s.finishStateBasedCheck with waiting := others }) fun st choice => do
     let a ← mine.find? (·.id == choice.id)
     st.putTrigger? a choice
 

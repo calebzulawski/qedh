@@ -1,4 +1,5 @@
 import QedhTests.Scenario
+import Qedh.Cards
 
 namespace Qedh.Tests.RulebookScenarios
 open Cards
@@ -133,9 +134,9 @@ def twoDoublers : Scenario Text where
     attackers := [⟨0,0⟩], step := .damage, window := .turnAction }
   steps := [When Alice performs (.damage [⟨⟨0,0⟩, .player Bob, 2⟩]), Then Bob has life 12]
 
-example : twoDoublers.check book = .passed := by decide
+theorem twice_from_each_source : twoDoublers.check book = .passed := by decide
 theorem regrower_divides_damage : dividingCombatDamage.check book = .passed := by decide
-example : negativePower.check book = .passed := by decide
+example : negativePower.check book = .passed := by decide +kernel
 example : consecutivePasses.check book = .passed := by decide
 
 end Qedh.Tests.RulebookScenarios

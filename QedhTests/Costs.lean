@@ -310,7 +310,7 @@ theorem cr118_12_standstill :
       let exiled ← replay book t ([.act .two .pass,.act .one (.activate (r 2) 0 [.object (r 0)])] ++ passes .one ++ passes .one)
       return ((sacrificed.cards[0]?).map Card.place,(sacrificed.board.handCards .one).length,
         (exiled.cards[0]?).map Card.place,(exiled.board.handCards .one).length)) =
-      some (some .graveyard,3,some .exile,0) := by decide
+      some (some .graveyard,3,some .exile,0) := by decide +kernel
 
 private def savedCostChoices : Option Bool := do
   let m ← Play.prepareCast? book start .one (r 0) [] .ordinary selected

@@ -1,6 +1,6 @@
-import Qedh.Rules.CR603Events
+import Qedh.Rules.CR701Destruction
 import Qedh.Rules.CR405Stack
-import Qedh.Rules.CR102Players
+import Qedh.Rules.CR701Mill
 
 namespace Qedh
 
@@ -13,15 +13,11 @@ theorem mem_sacrificable_iff (before : Board α) (p : Player) (refs : List Ref) 
       (before.lookup r).any (fun o => o.zone == .battlefield && o.values.controller == some p) = true := by
   simp [sacrificable, mem_eraseDups]
 
-/-- Use one pre-event battlefield for every member of the batch. The owner's
-top-first order changes graveyard positions independently of event identity. -/
 def sacrificePermanents [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) (refs : List Ref)
     (topFirst : List Ref := []) : State α :=
   let before := s.board
   let leaving := sacrificable before p refs
-  let chosen := topFirst.eraseDups.filter leaving.contains
-  let order := leaving.filter (!chosen.contains ·) ++ chosen.reverse
-  let moved := order.foldl (fun st r => st.moveToTop r .graveyard (before := some before)) s
+  let moved := moveGroupToGraveyard s before leaving topFirst
   recordDepartures book before (moved.rememberSources before leaving) leaving (some p)
 
 def continueSacrifice [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
@@ -34,18 +30,35 @@ def sacrificeDuringResolution [DecidableEq α] (book : Rulebook α) (s : State �
     (p : Player) (refs : List Ref) : State α :=
   let board := s.board
   let leaving := sacrificable board p refs
-  let orders := (duelSeating.apnap s.active).filterMap fun owner =>
-    let cards := leaving.filter fun r => (board.lookup r).any fun o =>
-      o.card.owner == owner && o.card.kind == .card && o.card.counterDestination .graveyard == .graveyard
-    if cards.length ≥ 2 then some (owner, cards) else none
-  continueSacrifice book s origin p leaving [] orders
+  continueSacrifice book s origin p leaving [] (graveyardOrders s.active board leaving)
 
-/-- CR 701.9a. Discarding moves the card from its owner's hand to that
-player's graveyard. Other moves to a graveyard can have different causes. -/
-def State.discardCard (s : State α) (r : Ref) : State α := Id.run do
-  let some c := s.cards[r.slot]? | return s
-  if c.kind != .card || c.place.zone c.owner != .hand c.owner then return s
-  return s.moveToTop r .graveyard
+def discardable (board : Board α) (refs : List Ref) : List Ref :=
+  refs.eraseDups.filter fun r => (board.lookup r).any fun o =>
+    o.card.kind == .card && o.zone == .hand o.card.owner
+
+/-- CR 701.9a. Each player discards only live cards in their own hand. For
+a simultaneous discard, all observers see the completed move. The supplied
+top-first graveyard order never changes which cards a player discarded. -/
+def State.discardTogether [DecidableEq α] (s : State α) (book : Rulebook α) (refs : List Ref)
+    (topFirst : List Ref := []) : State α := Id.run do
+  if refs.isEmpty then return s
+  let before := s.board
+  return moveAndRecordByOwner book s before (discardable before refs) topFirst .cardsDiscarded
+
+def State.discardCard [DecidableEq α] (s : State α) (r : Ref) (book : Rulebook α := .empty) : State α :=
+  s.discardTogether book [r]
+
+def continueDiscard [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
+    (refs ordered : List Ref) : List (Player × List Ref) → State α
+  | [] => s.discardTogether book refs ordered
+  | (owner,cards) :: later =>
+    {s with resolutionPrompt := some ⟨owner, .graveyardOrder cards (.discard refs ordered later), origin, []⟩}
+
+def discardDuringResolution [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
+    (refs : List Ref) : State α :=
+  let board := s.board
+  let leaving := discardable board refs
+  continueDiscard book s origin leaving [] (graveyardOrders s.active board leaving)
 
 /-- CR 701.9b. The affected player normally chooses the hand card on
 resolution. A stated chooser may make the same decision for that hand. -/
@@ -98,37 +111,37 @@ def counterStackObject [DecidableEq α] (book : Rulebook α) (s : State α) (ite
       {next with stackAbilities := s.stackAbilities.filter (·.ability.id != id)}
     else s
 
-/-- CR 701.8. Destruction respects indestructible. Death triggers observe
-the source and other permanents before the move. -/
-def destroyPermanent [DecidableEq α] (book : Rulebook α) (s : State α) (r : Ref) : State α := Id.run do
-  let b := s.board
-  let some o := b.lookup r | return s
-  if o.zone != .battlefield || o.values.face.keywords.contains .indestructible then return s
-  if o.card.counters.contains .shield then
-    return changeCounterBatch book b s [⟨.object r,.shield,-1,none,false⟩]
-  return recordDeparture book b (s.moveToTop r .graveyard) r
+/-- CR 701.26a/b. Only a live permanent with the opposite status can change.
+Read the simultaneous selection from one board, even for repeated references. -/
+def Board.changingTapStatus (board : Board α) (refs : List Ref) (tapped : Bool) : Board α :=
+  board.filter fun o => refs.contains o.ref && o.zone == .battlefield && o.card.tapped != tapped
+
+theorem Board.mem_changingTapStatus_iff (board : Board α) (refs : List Ref) (tapped : Bool) (o : Object α) :
+    o ∈ board.changingTapStatus refs tapped ↔
+      o ∈ board ∧ o.ref ∈ refs ∧ o.zone = .battlefield ∧ o.card.tapped ≠ tapped := by
+  simp [changingTapStatus, Bool.and_eq_true, and_assoc]
+
+def State.tapObjects (s : State α) (refs : List Ref) : State α :=
+  (s.board.changingTapStatus refs true).foldl (fun st o => st.edit o.ref fun c => {c with tapped := true}) s
+
+/-- CR 701.26b. Select each actual tapped permanent on the same board,
+even when the instruction mentions it more than once. -/
+def Board.toUntap (board : Board α) (refs : List Ref) : Board α :=
+  board.changingTapStatus refs false
+
+theorem Board.mem_toUntap_iff (board : Board α) (refs : List Ref) (o : Object α) :
+    o ∈ board.toUntap refs ↔ o ∈ board ∧ o.ref ∈ refs ∧ o.zone = .battlefield ∧ o.card.tapped = true := by
+  simp [toUntap, mem_changingTapStatus_iff]
 
 /-- An untap attempt on a tapped permanent consumes one stun counter.
 Only permanents that became untapped generate an untap event. -/
 def untapObjects [DecidableEq α] (book : Rulebook α) (s : State α) (refs : List Ref) : State α := Id.run do
   let before := s.board
-  let tapped := before.filter fun o => refs.contains o.ref && o.zone == .battlefield && o.card.tapped
+  let tapped := before.toUntap refs
   let (stunned,ready) := tapped.partition (·.card.counters.contains .stun)
   let after := ready.foldl (fun st o => st.edit o.ref fun c => {c with tapped := false}) s
   let removed := changeCounterBatch book before after (stunned.map fun o => ⟨.object o.ref,.stun,-1,none,false⟩)
   let board := removed.board
   return recordEventBatchOn book board removed (ready.map fun o => .untapped o.ref)
-
-/-- CR 701.17 and 404.3. Multiple cards entering the graveyard together
-require their owner's ordering. Later instructions wait for that choice. -/
-def mill (origin : StackObject α) (n : Nat) (st : State α) (p : Player) : State α := Id.run do
-  if let some prompt := st.resolutionPrompt then
-    let task := BoundInstruction.mk [.player] (.millCards (.target (.atIndex 0)) n) ⟨[.single (some (.player p))], rfl⟩ none
-    return { st with resolutionPrompt := some { prompt with remaining := prompt.remaining ++ [task] } }
-  let refs := ((st.baseBoard.inZone (.library p)).take n).map Object.ref
-  match refs with
-  | [] => return st
-  | [r] => return st.moveToTop r .graveyard
-  | _ => return { st with resolutionPrompt := some ⟨p, .graveyardOrder refs, origin, []⟩ }
 
 end Qedh

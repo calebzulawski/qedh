@@ -45,8 +45,7 @@ theorem CombatState.blocked_by_creature_by_effect_iff (c : CombatState) (afterBl
 /-- Keep historical pairs across removal. Reactivating one pair does not
 restore other assignments or the creature's original combat role. -/
 def CombatState.addAssignedBlocks (c : CombatState) (fresh : List Block) : CombatState :=
-  let kept := c.assignedBlocks.filter (!fresh.contains ·.pair)
-  {c.markBlocked (fresh.map Block.attacker) with assignedBlocks := kept ++ fresh.map fun p => ⟨p,false,false⟩}
+  {c.markBlocked (fresh.map Block.attacker) with assignedBlocks := c.renewBlockPairs fresh}
 
 def State.assignBlocks [DecidableEq α] (s : State α) (book : Rulebook α) (pairs : List Block) : State α :=
   let board := s.board

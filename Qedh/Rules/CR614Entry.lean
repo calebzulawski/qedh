@@ -2,13 +2,8 @@ import Qedh.World
 
 namespace Qedh
 
-def EntryCondition.holds (before : Board α) (controller : Player) (condition : EntryCondition) : Bool :=
-  let count (f : ObjectFilter) := (before.filter fun o => o.zone == .battlefield &&
-    o.values.controller == some controller && f.matches before o).length
-  match condition with
-  | .always => true
-  | .controlsAtLeast n f => decide (count f ≥ n)
-  | .controlsAtMost n f => decide (count f ≤ n)
+abbrev EntryCondition.holds (before : Board α) (controller : Player) (condition : EntryCondition) : Bool :=
+  ControllerCondition.holds before controller condition
 
 /-- Restrictions from existing permanents are active before entry. Of the
 entrant's own restrictions, only those affecting itself alone apply here. -/

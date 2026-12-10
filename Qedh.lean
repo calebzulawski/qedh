@@ -1,3 +1,16 @@
 import Qedh.Decks
 import Qedh.Examples
 import Qedh.Play
+import Qedh.Play.PaymentProofs
+import Qedh.Rules.CR118ZonePaymentProofs
+import Qedh.Rules.CR704DestructionProofs
+import Qedh.Rules.CR704CheckpointProofs
+import Qedh.Rules.CR104OutcomeProofs
+import Qedh.Rules.CR107NumberProofs
+import Qedh.Rules.CR613OrderProofs
+import Qedh.Rules.CR405StackProofs
+import Qedh.Rules.CR607LinkedProofs
+import Qedh.Rules.CR500TurnProofs
+import Qedh.Rules.CR703TurnActionProofs
+import Qedh.Rules.CR734IllegalActions
+import Qedh.Rules.CR603OccurrenceProofs

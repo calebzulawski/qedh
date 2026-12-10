@@ -1,22 +1,40 @@
 import Qedh.Rules.CR603Triggers
 import Qedh.Rules.CR601Casting
-import Qedh.Rules.CR611Effects
+import Qedh.ResolutionInput
+import Qedh.Rules.CR608Instructions
 import Qedh.Rules.CR701CombinedSearch
 
 namespace Qedh
 
-private def runBound [DecidableEq α] (book : Rulebook α) (origin : StackObject α) (s : State α) (ops : List BoundInstruction) : State α :=
-  ops.foldl (fun st op => if st.outcome.isSome then st else match st.resolutionPrompt with
-    | some prompt => { st with resolutionPrompt := some { prompt with remaining := prompt.remaining ++ [op] } }
-    | none => st.observeTransition (op.op.apply book st origin op.targets op.chosenSticker)) s
-
-/-- Target numbers in an instruction are local to the ability that contains it. -/
-private def applyBodies [DecidableEq α] (book : Rulebook α) (origin : StackObject α) (s : State α) (targets : List TargetBinding) : List AbilityBody → Option (State α)
-  | [] => if targets.isEmpty then some s else none
+/-- Bind the selected paragraphs in printed order. Each target declaration
+occupies one local slot even when it names zero or several recipients. -/
+def AbilityBody.bindInstructions (targets : List TargetBinding) : List AbilityBody → Option (List BoundInstruction)
+  | [] => if targets.isEmpty then some [] else none
   | body :: rest => do
     let bound ← TargetBindings.ofList? body.targetSlots (targets.take body.targetSlots.length)
-    let next := runBound book origin s (body.instructions.map fun op => ⟨body.targetSlots, op, bound,none⟩)
-    applyBodies book origin next (targets.drop body.targetSlots.length) rest
+    let later ← bindInstructions (targets.drop body.targetSlots.length) rest
+    return body.instructions.map (fun op => ⟨body.targetSlots, op, bound, none⟩) ++ later
+
+/-- Forgetting the bound values recovers every selected instruction, in
+order, with the target declarations of its own paragraph. -/
+theorem AbilityBody.bindInstructions_text (bodies : List AbilityBody) (targets : List TargetBinding)
+    (text : List BoundInstruction) (bound : bindInstructions targets bodies = some text) :
+    text.map (fun op => (⟨op.slots, op.op⟩ : Σ slots, Instruction slots)) =
+      bodies.flatMap (fun body => body.instructions.map fun op => ⟨body.targetSlots, op⟩) := by
+  induction bodies generalizing targets text with
+  | nil =>
+    simp only [bindInstructions] at bound
+    split at bound <;> simp_all
+  | cons body rest ih =>
+    cases first : TargetBindings.ofList? body.targetSlots (targets.take body.targetSlots.length) with
+    | none => simp [bindInstructions, first] at bound
+    | some localTargets =>
+      cases later : bindInstructions (targets.drop body.targetSlots.length) rest with
+      | none => simp [bindInstructions, first, later] at bound
+      | some remaining =>
+        simp [bindInstructions, first, later] at bound
+        subst text
+        simp [List.map_map, Function.comp_def, ih _ _ later]
 
 /-- The original declaration keeps its position when some or all members
 become illegal. A group binds only the identities still legal at resolution. -/
@@ -55,8 +73,8 @@ def recheckGroups (ctx : TargetContext α) (id : StackId) :
 
 /-- CR 608.2b. Check targets once on resolution. Keep the original slot numbers
 when individual targets are illegal. An object with only illegal targets fails to resolve. -/
-def resolveBodies [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α) :
-    Option (State α) := do
+def StackObject.resolutionText? [DecidableEq α] (origin : StackObject α) (book : Rulebook α) (s : State α) :
+    Option (List BoundInstruction) := do
   guard (origin.interveningIfHolds s)
   let bodies ← origin.bodies? book
   let targets := origin.targets
@@ -64,14 +82,26 @@ def resolveBodies [DecidableEq α] (book : Rulebook α) (s : State α) (origin :
   let ctx := s.targetContext
   let bound ← recheckGroups ctx origin.id groups origin.divisions
   guard (targets.isEmpty || bound.any fun | .single t => t.isSome | .players ps => !ps.isEmpty | .objects rs => !rs.isEmpty | .division shares => !shares.isEmpty | .result _ | .number _ => false)
-  applyBodies book origin s bound bodies
+  AbilityBody.bindInstructions bound bodies
+
+def resolveBodies [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α) :
+    Option (State α) :=
+  (origin.resolutionText? book s).map (Resolution.runInstructions book origin s)
+
+/-- CR 608.2b/c. A successful resolution segment follows the complete
+selected text with its checked targets, up to its next decision or the end. -/
+theorem resolveBodies_iff_followsText [DecidableEq α] (book : Rulebook α) (s result : State α)
+    (origin : StackObject α) :
+    resolveBodies book s origin = some result ↔ ∃ text, origin.resolutionText? book s = some text ∧
+      Resolution.FollowsText book origin s text result := by
+  simp [resolveBodies, Resolution.followsText_iff]
 
 /-- CR 608.2a. A false intervening clause stops every body, including modal
 and targeted bodies, before any resolution choices or instructions. -/
 theorem resolveBodies_of_failed_condition [DecidableEq α] (book : Rulebook α)
     (s : State α) (origin : StackObject α) (failed : origin.interveningIfHolds s = false) :
     resolveBodies book s origin = none := by
-  simp [resolveBodies, failed, guard]
+  simp [resolveBodies, StackObject.resolutionText?, failed, guard]
 
 /-- CR 608.2p. Observe the finished position with the identity, controller and
 targets of the departing item. A failed resolution grants priority without
@@ -85,7 +115,11 @@ def completeResolution [DecidableEq α] (book : Rulebook α) (s : State α) (ite
       recordEventOn book s.board s (.resolved (StackObject.spell old).resolutionEvent) [old]
     | .ability _ => recordEvent book s (.resolved item.resolutionEvent)
     else s
-  {next with window := .priority s.active, resolutionDepartures := []}
+  let activePayments := next.spellPaymentObjects.filter fun (spell,_) =>
+    next.cards[spell.slot]?.any fun c => !c.ceased && c.generation == spell.generation && c.place.zone c.owner == .stack
+  {next with
+    window := next.endingAfterResolution.elim (.priority s.active) Window.ending
+    endingAfterResolution := none, resolutionDepartures := [], spellPaymentObjects := activePayments}
 
 def finishResolution [DecidableEq α] (book : Rulebook α) (s : State α)
     (top : StackObject α) (resolved : Bool) : State α := Id.run do
@@ -139,7 +173,7 @@ def resolveTop [DecidableEq α] (book : Rulebook α) (s : State α) (top : Stack
 
 private def resumeResolution [DecidableEq α] (book : Rulebook α) (s : State α)
     (prompt : ResolutionPrompt α) : State α :=
-  let result := runBound book prompt.origin {s.expireDurations with resolutionPrompt := none} prompt.remaining
+  let result := Resolution.runInstructions book prompt.origin {s.expireDurations with resolutionPrompt := none} prompt.remaining
   finishResolution book result prompt.origin true
 
 private def promptFor? (s : State α) (p : Player) : Option (ResolutionPrompt α) := do
@@ -188,7 +222,7 @@ def answerCost? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player
       if requirement == .mandatory then
         let possible := match cost with
           | .resources price x => price.payableFromPool x book s p
-          | .draw .. | .gainLife .. | .sacrifice _ => (cost.payFixed? book s p).isSome
+          | .mill .. | .draw .. | .gainLife .. | .sacrifice _ => (cost.payFixed? book {s with resolutionPrompt := none} p (some prompt.origin)).isSome
         guard (!possible)
       pure (s,no_)
     | some payment => do
@@ -197,11 +231,14 @@ def answerCost? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player
           let fixed ← price.payment? x symbols true
           let funded ← payMana book {s with window := .manaPayment p} p fixed.mana payment
           payLife? book {funded with window := .resolving} p fixed.life
-        | .draw .. | .gainLife .. | .sacrifice _ => do
+        | .mill .. | .draw .. | .gainLife .. | .sacrifice _ => do
           guard (payment == {} && symbols.isEmpty)
-          cost.payFixed? book s p
+          cost.payFixed? book {s with resolutionPrompt := none} p (some prompt.origin)
       pure (next,yes)
   if next.drawChoice.isSome then return next.awaitDrawChoice prompt.origin (branch :: prompt.remaining)
+  if let .mill .. := cost then
+    if let some ordering := next.resolutionPrompt then
+      if choice.isSome then return {next with resolutionPrompt := some {ordering with remaining := ordering.remaining ++ branch :: prompt.remaining}}
   return resumeResolution book next {prompt with remaining := branch :: prompt.remaining}
 
 /-- Compatibility entry point for the mana-only payment decision. -/
@@ -318,11 +355,18 @@ def orderGraveyard? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Pl
   guard (decide (order.Perm cards))
   let cleared := {s with resolutionPrompt := none}
   let next := match use with
-    | .move => order.foldr (fun r st => st.moveToTop r .graveyard) cleared
+    | .move => finishMill book cleared cards order
+    | .mill selected => finishMill book cleared selected order
+    | .millBatch selected ordered later body => continueMill book cleared prompt.origin selected (ordered ++ order) later body
+    | .discard refs ordered remaining => continueDiscard book cleared prompt.origin refs (ordered ++ order) remaining
     | .sacrifice actor refs ordered remaining =>
       continueSacrifice book cleared prompt.origin actor refs (ordered ++ order) remaining
   if let some more := next.resolutionPrompt then
     return {next with resolutionPrompt := some {more with remaining := prompt.remaining}}
+  let prompt := match use with
+    | .millBatch selected _ _ (some body) =>
+      {prompt with remaining := body.bind (next.millArrivals selected) :: prompt.remaining}
+    | _ => prompt
   return resumeResolution book next prompt
 
 /-- CR 707.12. A permission during resolution bypasses ordinary cast timing.
@@ -342,13 +386,12 @@ def castCardCopy? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Play
       commitCast book s p copy ts payment (.byInstruction price) choices (modes := modes)
   return resumeResolution book {next with window := .resolving} prompt
 
-/-- CR 310.12b, 712.6b. The instruction names the exiled incarnation. A
-decline leaves it there. The offer uses the characteristics of the announced
-face for prohibitions, targeting and costs. -/
-def castFromExile? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
+/-- CR 608.2g. The offer identifies a live card in its original zone.
+Accepting it makes an ordinary casting announcement during resolution. -/
+def castOfferedCard? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
     (targets : Option (List Target)) (payment : Payment) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Option (State α) := do
   let prompt ← promptFor? s p
-  let .castFromExile card face price := prompt.question | none
+  let .castOfferedCard card zone face price := prompt.question | none
   let next ← match targets with
     | none => do
       guard (payment == {} && choices == {} && modes.isEmpty)
@@ -356,9 +399,15 @@ def castFromExile? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Pla
     | some ts => do
       let board := s.board
       let o ← board.lookup card
-      guard (o.zone == .exile && o.card.kind == .card)
+      guard (o.zone == zone && o.card.kind == .card)
       commitCast book s p card ts payment (.byInstruction price) choices face modes
   return resumeResolution book {next with window := .resolving} prompt
+
+/-- The exile-specific entry point accepts only offers made from exile. -/
+def castFromExile? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
+    (targets : Option (List Target)) (payment : Payment) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Option (State α) := do
+  let some (.castFromExile ..) := s.resolutionPrompt.map ResolutionPrompt.question | none
+  castOfferedCard? book s p targets payment choices modes
 
 /-- A declined optional change resumes the same resolution. A mandatory change
 with no legal alternative was handled when the instruction was reached. -/
@@ -409,13 +458,22 @@ def chooseDrawReplacement? [DecidableEq α] (book : Rulebook α) (s : State α) 
 def chooseDrawReveal? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
     (reveal : Bool) := finishDrawChoice? book s p (applyDrawReveal? book s p reveal)
 
+def chooseDestructionReplacement? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
+    (replacement : DestructionReplacement) : Option (State α) := do
+  let prompt ← promptFor? s p
+  let .destruction r options allowed := prompt.question | none
+  guard (options.contains replacement)
+  let next ← destroyPermanent? book s r replacement allowed
+  return resumeResolution book next prompt
+
 def chooseDamageSource? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
     (source : DamageSourceChoice) : Option (State α) := do
   let prompt ← promptFor? s p
   let .damageSource rule duration options := prompt.question | none
   guard (options.contains source && (s.damageSourceChoices book).contains source)
   let effect : ActiveDamageRule := {
-    origin := prompt.origin.sourceRef, controller := prompt.origin.controller, rule, duration, chosen := some source}
+    origin := prompt.origin.sourceRef, controller := prompt.origin.controller, rule, duration := duration.bindTurn s.turn,
+    chosen := some source}
   let next := if duration.canBegin s prompt.origin then {s with damageRules := effect :: s.damageRules} else s
   return resumeResolution book next prompt
 
@@ -495,13 +553,49 @@ theorem chooseDivision_iff [DecidableEq α] (book : Rulebook α) (s : State α) 
     · intro h; cases h
     · exact fun ⟨a,b,c,d,_⟩ => (window ⟨a,b,c,d⟩).elim
 
-/-- CR 608.2d. This is a choice during resolution. The options are object
-incarnations and do not acquire the restrictions that apply to targets. -/
-def selectObject? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) (r : Ref) : Option (State α) := do
+/-- Directly supplied positions can also contain the earlier symbolic mana
+or object-selection prompts. Both denote the same typed procedure. -/
+def ResolutionPrompt.instructionChoice? (prompt : ResolutionPrompt α) : Option InstructionChoice :=
+  match prompt.question with
+  | .instructionChoice choice => some choice
+  | .manaOutput glyph => some (.produceMana (manaOutputs (some glyph) prompt.origin.announcedX))
+  | .selectObject refs body => some (.bindObject refs body)
+  | _ => none
+
+def InstructionChoice.request : InstructionChoice → ResolutionRequest
+  | .mana menu => .chooseMana menu.options
+  | .object menu => .selectObject menu.options
+  | .yesNo menu => .confirm menu.options
+
+/-- Interpret one offered domain. A chosen object must still be the
+incarnation offered by the instruction. -/
+def InstructionChoice.bind? (choice : InstructionChoice) (s : State α) (input : ResolutionAnswer) :
+    Option ChoiceContinuation := do
+  match choice, input with
+  | .mana menu, .chooseMana units => menu.select? units
+  | .object menu, .selectObject r =>
+    guard (s.board.lookup r).isSome
+    menu.select? r
+  | .yesNo menu, .confirm answer => menu.select? answer
+  | _, _ => none
+
+/-- CR 608.2d. All finite choices resume the same saved procedure. -/
+def InstructionChoice.resume? [DecidableEq α] (choice : InstructionChoice) (book : Rulebook α)
+    (s : State α) (prompt : ResolutionPrompt α) (input : ResolutionAnswer) : Option (State α) := do
+  match ← choice.bind? s input with
+  | .addMana units =>
+    return resumeResolution book {s with mana := s.mana.set prompt.owner (units ++ s.mana prompt.owner)} prompt
+  | .instructions branch =>
+    return resumeResolution book s {prompt with remaining := branch ++ prompt.remaining}
+
+def answerInstructionChoice? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
+    (input : ResolutionAnswer) : Option (State α) := do
   let prompt ← promptFor? s p
-  let .selectObject options body := prompt.question | none
-  guard (options.contains r && (s.board.lookup r).isSome)
-  return resumeResolution book s {prompt with remaining := body.bind [r] :: prompt.remaining}
+  let choice ← prompt.instructionChoice?
+  choice.resume? book s prompt input
+
+def selectObject? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) (r : Ref) :=
+  answerInstructionChoice? book s p (.selectObject r)
 
 def chooseEntryAttacker? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) (attacker : Ref) : Option (State α) := do
   let prompt ← promptFor? s p
@@ -523,11 +617,22 @@ def chooseEntryAttacker? [DecidableEq α] (book : Rulebook α) (s : State α) (p
 
 def chooseEntryDefender? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) (target : Target) : Option (State α) := do
   let prompt ← promptFor? s p
-  let .entryDefender options r controller tapped names forms attachment := prompt.question | none
-  guard (options.contains target && legalDefender s.board p target)
-  let request := EntryNameReturn.enterAttacking (.specified (some target))
-  let next ← enterAfterNames? book {s with resolutionPrompt := none} prompt.origin r controller tapped request names forms attachment
-  return continueAfterEntry book next prompt request
+  let .entryDefender options entrant use := prompt.question | none
+  guard (options.contains target && p == s.active)
+  let cleared := {s with resolutionPrompt := none}
+  match use with
+  | .existing => return resumeResolution book (← cleared.assignAttack? entrant target) prompt
+  | .entry (.card r controller tapped names forms attachment) =>
+    guard (entrant == r.next && legalDefender s.board p target)
+    let request := EntryNameReturn.enterAttacking (.specified (some target))
+    let next ← enterAfterNames? book cleared prompt.origin r controller tapped request names forms attachment
+    return continueAfterEntry book next prompt request
+  | .entry (.tokens tokens selected rest) =>
+    let board := ({cleared with cards := cleared.cards ++ tokens}).board
+    guard ((cleared.entryAttackOptions board entrant .choose).contains target)
+    let next := chooseTokenAttacks book cleared tokens (some prompt.origin) board .choose
+      (selected ++ [⟨entrant,target⟩]) rest
+    return continueAfterEntry book next prompt .resumeInstructions
 
 def chooseAttachment? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) (host : AttachmentTarget) : Option (State α) := do
   let prompt ← promptFor? s p
@@ -578,16 +683,16 @@ def chooseCardName? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Pl
   let canonical ← book.resolveName? test spelling
   guard (options.contains ⟨spelling,canonical⟩)
   match use with
-  | .tokens proposed i remaining attachment =>
+  | .tokens proposed i remaining attachment link =>
     let token ← proposed[i]?
-    let marked := proposed.set i {token with chosenCardNames := token.chosenCardNames ++ [canonical]}
+    let marked := proposed.set i (token.rememberName link canonical)
     match remaining with
     | next :: rest =>
       let question := tokenNameQuestion book marked next rest attachment
       return {s with resolutionPrompt := some {prompt with owner := next.chooser, question}}
     | [] => return continueAfterEntry book (chooseTokenAttachments book {s with resolutionPrompt := none} (some prompt.origin) attachment [] marked) prompt .resumeInstructions
   | .remember r =>
-    let remembered := s.edit r fun c => {c with chosenCardNames := c.chosenCardNames ++ [canonical]}
+    let remembered := s.edit r fun c => c.rememberName prompt.origin.abilityLink? canonical
     return resumeResolution book remembered prompt
   | .enter r controller tapped supplied remaining afterEntry =>
     let names := supplied ++ [spelling]
@@ -624,10 +729,7 @@ def chooseNamePosition? [DecidableEq α] (book : Rulebook α) (s : State α) (p 
   return resumeResolution book (← task.place? book s id (some afterWords)) {prompt with remaining := {body with chosenSticker := some id} :: prompt.remaining}
 
 def chooseMana? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
-    (units : List Mana) : Option (State α) := do
-  let prompt ← promptFor? s p
-  let .manaOutput glyph := prompt.question | none
-  guard ((manaOutputs (some glyph) prompt.origin.announcedX).contains units)
-  return resumeResolution book {s with mana := s.mana.set p (units ++ s.mana p)} prompt
+    (units : List Mana) : Option (State α) :=
+  answerInstructionChoice? book s p (.chooseMana units)
 
 end Qedh

@@ -4,6 +4,23 @@ import Qedh.Rules.CR509Blockers
 
 namespace Qedh
 
+/-- CR 508.1g–h. Every required charge is included. Beyond those indices
+the lock considers exactly the elections the active player made. -/
+theorem PreparedCombat.elected_iff (p : PreparedCombat α) (cs : List CombatCostChoice) (i : Nat) :
+    i ∈ (p.elections cs).map CombatCostChoice.charge ↔
+      i < p.charges.length ∨ i ∈ cs.map CombatCostChoice.charge := by
+  simp [PreparedCombat.elections, List.map_map, Function.comp_def]
+  grind
+
+/-- CR 508.1j / 509.1f. An explicit order accepted by the interpreter
+contains precisely the locked components with their original multiplicities. -/
+theorem LockedCombatCost.accepted_order_perm (costs : List LockedCombatCost) (order : List CombatPaymentPart)
+    (nonempty : order ≠ []) (accepted : LockedCombatCost.paymentOrder? costs order = some ops) :
+    order.Perm ((LockedCombatCost.components costs).map Prod.fst) := by
+  by_cases h : order.Perm ((LockedCombatCost.components costs).map Prod.fst)
+  · exact h
+  · simp [LockedCombatCost.paymentOrder?, nonempty, h, guard, (show (failure : Option Unit) = none from rfl)] at accepted
+
 /-- Every matching assignment contributes its charge to the lock, including
 when a per-blocker charge is shared by several assignments. -/
 theorem mem_blockCharges_iff (b : Board α) (pairs : List Block) (charge : CombatCharge) :

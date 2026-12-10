@@ -53,7 +53,7 @@ def BoundZoneCost.pay? [DecidableEq α] (book : Rulebook α) (s : State α) (pay
   guard (bound.accepts before payer old)
   let moved := match bound.cost.action with
     | .sacrifice => sacrificePermanents book s payer [old.ref]
-    | .discard => recordDeparture book before (s.discardCard old.ref) old.ref
+    | .discard => s.discardCard old.ref book
     | .exileFrom _ => recordDeparture book before (s.moveToTop old.ref .exile (before := some before)) old.ref
   return (moved, ← bound.receipt? old moved, old)
 
@@ -62,16 +62,39 @@ theorem PaidZoneChange.public_identity_iff (paid : PaidZoneChange) (r : Ref) :
     paid.identity? .after = some r ↔ paid.destination.isPublic = true ∧ paid.object.next = r := by
   cases h : paid.destination.isPublic <;> simp [identity?,h]
 
-/-- Publish each receipt on the activation that paid it. Updating the current
-stack entry also preserves any departure facts captured by the move itself. -/
-def payActivationZoneCosts? [DecidableEq α] (book : Rulebook α) (s : State α) (payer : Player)
-    (id : Nat) (costs : List BoundZoneCost) : Option (State α) :=
-  costs.foldlM (init := s) fun st bound => do
-    let (next,receipt,old) ← bound.pay? book st payer
-    let entry ← next.stackAbilities.find? (·.ability.id == id)
+def CostDeclaration.recordZonePayment (locked : CostDeclaration) (receipt : PaidZoneChange) :=
+  {locked with zoneChanges := locked.zoneChanges ++ [receipt]}
+
+/-- Publish against the current entry. A previous payment or a triggered
+ability may already have changed the state since the cost was locked. -/
+def State.recordZonePayment? (s : State α) (id : StackId) (receipt : PaidZoneChange)
+    (old : Object α) : Option (State α) := do
+  match id with
+  | .ability id =>
+    let entry ← s.stackAbilities.find? (·.ability.id == id)
     let locked ← entry.ability.declaredCost
     let a := if old.zone.isPublic then entry.ability.rememberObject old else entry.ability
-    let a := {a with declaredCost := some {locked with zoneChanges := locked.zoneChanges ++ [receipt]}}
-    return {next with stackAbilities := next.stackAbilities.map fun e => if e.ability.id == id then {e with ability := a} else e}
+    let a := {a with declaredCost := some (locked.recordZonePayment receipt)}
+    return {s with stackAbilities := s.stackAbilities.map fun e => if e.ability.id == id then {e with ability := a} else e}
+  | .spell spell =>
+    let o ← s.board.lookup spell
+    guard (o.zone == .stack)
+    let locked ← o.card.declaredCost
+    let objects := s.paymentObjects spell
+    let objects := if old.zone.isPublic then old :: objects.filter (·.ref != old.ref) else objects
+    let successor := (receipt.identity? .after).bind s.board.lookup
+    let s := s.setPaymentObjects spell (successor.toList ++ objects)
+    return s.edit spell fun c => {c with declaredCost := some (locked.recordZonePayment receipt)}
+
+/-- CR 118.8, 400.7j, 601.2h, 602.2b. Each component uses the position left
+by its predecessor. An unpayable component yields no transition. -/
+def payZoneCosts? [DecidableEq α] (book : Rulebook α) (s : State α) (payer : Player)
+    (id : StackId) (costs : List BoundZoneCost) : Option (State α) :=
+  costs.foldlM (init := s) fun st bound => do
+    let (next,receipt,old) ← bound.pay? book st payer
+    next.recordZonePayment? id receipt old
+
+abbrev payActivationZoneCosts? [DecidableEq α] (book : Rulebook α) (s : State α) (payer : Player)
+    (id : Nat) (costs : List BoundZoneCost) := payZoneCosts? book s payer (.ability id) costs
 
 end Qedh

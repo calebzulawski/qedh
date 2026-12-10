@@ -1,3 +1,4 @@
+import Qedh.Rules.CR400ZoneViews
 import Qedh.Rules
 
 namespace Qedh.Play
@@ -59,29 +60,27 @@ def response? (book : Rulebook α) (s : State α) (move : Move) : Option Respons
   let top ← next.stack.head?
   return ⟨p,top.id,earlier⟩
 
-private def preparePayment? (book : Rulebook α) (s : State α) (p : Player) (cost : Cost) : Option Payment :=
+/-- Choose actual pool units and taps for a fixed mana price. CR 118.3 and 601.2g–h. -/
+def preparePayment? (book : Rulebook α) (s : State α) (p : Player) (cost : Cost) : Option Payment :=
   let paying : Situation α := ⟨{s with window := .manaPayment p},s.board,p⟩
-  let sources := paying.board.filterMap fun o =>
-    let outputs := permittedOutputs paying book o
-    if outputs.isEmpty then none else some (some o.ref, outputs)
-  let pool := (s.mana p).map fun mana => (none, [mana])
-  let cost := s.board.spendableMana book p cost
-  Payment.choose? (cost.exact.map some ++ List.replicate cost.generic none) (pool ++ sources)
+  paying.planMana? book cost
 
 /-- Prepare a cast with a concrete payment. Floating mana is considered
 first, then battlefield sources in board order. A caller can inspect that
 move or supply its own payment to `act`. -/
 def prepareCast? (book : Rulebook α) (s : State α) (p : Player) (card : Ref)
     (targets : List Target := []) (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Option Move := do
-  guard s.window.inBasicPlay
+  guard s.procedure.allowsBasicPlay
   let v := (Situation.mk s s.board p).announce card targets (.byAction method) choices.x (modes := modes) (targetCounts := choices.targetCounts) (divisions := choices.divisions)
   let spell ← v.board.lookup {card with generation := card.generation + 1}
   let declarations := method.price.symbolChoices spell.values.face.cost choices.toCostChoices
   declarations.findSome? fun announced => do
     let action := Action.cast card targets method {choices with toCostChoices := announced} modes
     guard (isLegal book s p action)
-    let cost ← v.fundableSpellMana? book spell method.price announced method.spending
-    return .act p action (← preparePayment? book v.game p cost)
+    let price ← v.spellCost? book spell method.price announced method.spending
+    let payment ← if price.zoneCosts.isEmpty then preparePayment? book v.game p price.manaToSpend
+      else v.findZoneSpellPayment? book spell targets price (some (s,card))
+    return .act p action payment
 
 /-- Build an activation using the announced targets and costs. Mana sources
 reserved by tap costs are already tapped when the payment is selected. -/
@@ -101,14 +100,12 @@ def prepareActivation? (book : Rulebook α) (s : State α) (p : Player) (source 
 
 /-- Prepare and check an exact declaration, including mana sources still
 available after attackers have tapped. -/
-def prepareCombat? (book : Rulebook α) (s : State α) (p : Player) (d : CombatDeclaration) : Option Move := do
+def prepareCombat? (book : Rulebook α) (s : State α) (p : Player) (d : CombatDeclaration)
+    (choices : List CombatCostChoice := []) (order : List CombatPaymentPart := []) : Option Move := do
   let action := match d with
-    | .attackers attacks => Action.attackDefenders attacks
-    | .blockers pairs => Action.block pairs
-  guard (isLegal book s p action)
-  let prepared := d.prepare s
-  let cost := prepared.total.mana
-  let payment ← if cost == {} then pure {} else preparePayment? book prepared.position p cost
+    | .attackers attacks => Action.attackDefenders attacks choices order
+    | .blockers pairs => Action.block pairs choices order
+  let payment ← (d.prepare s).payment? book p choices order
   let move := Move.act p action payment
   guard (play? book s move).isSome
   return move
@@ -132,43 +129,14 @@ def prepareSpecialMove? (book : Rulebook α) (s : State α) (p : Player) (a : Sp
     return .act p (.special proposed) payment
 
 inductive Decision where
-  | payCost (player : Player) (requirement : CostRequirement) (cost : BoundCost)
-  | finishUntap | payMana (player : Player) (cost : Cost)
+  | resolution (actor : Option Player) (request : ResolutionRequest)
+  | finishEnding
+  | finishUntap
+  | chooseUntap (player : Player) (offer : UntapOffer)
   | priority (player : Player)
   | attackers (player : Player)
   | blockers (player : Player)
   | damage (player : Player)
-  | castFromExile (player : Player) (card : Ref) (face : CastFace) (price : CastPrice)
-  | castCardCopy (player : Player) (copy : Ref) (price : CastPrice)
-  | playLand (player : Player) (land : Ref)
-  | changeTargets (player : Player) (subject : StackId) (change : TargetChange) (optional : Bool) (current : List Target)
-  | chooseAbilityCopyTargets (player : Player) (original : Nat) (current : List Target)
-  | chooseCopyTargets (player : Player) (original : Ref) (current : List Target)
-  | chooseLifeTotals (player : Player) (affected : List Player)
-  | revealDraw (player : Player)
-  | chooseDrawReplacement (player : Player) (options : List DrawRuleId)
-  | chooseTokenReplacement (player : Player) (options : List ReplacementRuleId)
-  | chooseDamageSource (player : Player) (options : List DamageSourceChoice)
-  | chooseSticker (player : Player) (task : StickerTask) (options : List StickerId)
-  | chooseSubtype (player : Player) (family : SubtypeFamily)
-  | chooseAttachment (player : Player) (options : List AttachmentTarget)
-  | orderEntryAttachments (player : Player) (indices : List Nat)
-  | reselectDefenders (player : Player) (options : List (Ref × List Target)) (optional : Bool)
-  | chooseDivision (player : Player) (offer : DivisionOffer)
-  | selectObject (player : Player) (options : List Ref)
-  | chooseEntryAttacker (player : Player) (blocker : Ref) (attackers : List Ref)
-  | chooseEntryDefender (player : Player) (options : List Target)
-  | chooseEntryForm (player : Player) (options : List EntryForm)
-  | chooseCardName (player : Player) (options : List CardNameChoice)
-  | chooseNamePosition (player : Player) (object : Ref) (wordCount : Nat)
-  | chooseMana (player : Player) (options : List (List Mana))
-  | offerSearch (player : Player) (zone : Zone)
-  | findCards (player : Player) (options : SearchOptions)
-  | scry (player : Player) (cards : List Ref)
-  | findCardGroups (player : Player) (options : List SearchOptions)
-  | shuffleOutcome (library : Player)
-  | orderLibrary (player : Player) (cards : List Ref)
-  | orderGraveyard (player : Player) (cards : List Ref)
   | discard (player : Player)
   | stateBased (batch : List StateBasedAction)
   | triggers (player : Player)
@@ -176,73 +144,105 @@ inductive Decision where
   | finished (outcome : Outcome)
   deriving DecidableEq, Repr
 
+@[match_pattern] abbrev Decision.payCost (player : Player) (requirement : CostRequirement) (cost : BoundCost) : Decision :=
+  .resolution (some player) (.payCost requirement cost)
+@[match_pattern] abbrev Decision.payMana (player : Player) (cost : Cost) : Decision :=
+  .resolution (some player) (.payMana cost)
+@[match_pattern] abbrev Decision.castOfferedCard (player : Player) (card : Ref) (zone : Zone) (face : CastFace) (price : CastPrice) : Decision :=
+  .resolution (some player) (.castOfferedCard card zone face price)
+@[match_pattern] abbrev Decision.castFromExile (player : Player) (card : Ref) (face : CastFace) (price : CastPrice) : Decision :=
+  .resolution (some player) (.castFromExile card face price)
+@[match_pattern] abbrev Decision.castCardCopy (player : Player) (copy : Ref) (price : CastPrice) : Decision :=
+  .resolution (some player) (.castCardCopy copy price)
+@[match_pattern] abbrev Decision.playLand (player : Player) (land : Ref) : Decision :=
+  .resolution (some player) (.playLand land)
+@[match_pattern] abbrev Decision.changeTargets (player : Player) (subject : StackId) (change : TargetChange) (optional : Bool) (current : List Target) : Decision :=
+  .resolution (some player) (.changeTargets subject change optional current)
+@[match_pattern] abbrev Decision.chooseAbilityCopyTargets (player : Player) (original : Nat) (current : List Target) : Decision :=
+  .resolution (some player) (.chooseAbilityCopyTargets original current)
+@[match_pattern] abbrev Decision.chooseCopyTargets (player : Player) (original : Ref) (current : List Target) : Decision :=
+  .resolution (some player) (.chooseCopyTargets original current)
+@[match_pattern] abbrev Decision.chooseLifeTotals (player : Player) (affected : List Player) : Decision :=
+  .resolution (some player) (.chooseLifeTotals affected)
+@[match_pattern] abbrev Decision.revealDraw (player : Player) : Decision :=
+  .resolution (some player) (.revealDraw)
+@[match_pattern] abbrev Decision.chooseDrawReplacement (player : Player) (options : List DrawRuleId) : Decision :=
+  .resolution (some player) (.chooseDrawReplacement options)
+@[match_pattern] abbrev Decision.chooseTokenReplacement (player : Player) (options : List ReplacementRuleId) : Decision :=
+  .resolution (some player) (.chooseTokenReplacement options)
+@[match_pattern] abbrev Decision.chooseDestructionReplacement (player : Player) (object : Ref) (options : List DestructionReplacement) : Decision :=
+  .resolution (some player) (.chooseDestructionReplacement object options)
+@[match_pattern] abbrev Decision.chooseDamageSource (player : Player) (options : List DamageSourceChoice) : Decision :=
+  .resolution (some player) (.chooseDamageSource options)
+@[match_pattern] abbrev Decision.chooseSticker (player : Player) (task : StickerTask) (options : List StickerId) : Decision :=
+  .resolution (some player) (.chooseSticker task options)
+@[match_pattern] abbrev Decision.chooseSubtype (player : Player) (family : SubtypeFamily) : Decision :=
+  .resolution (some player) (.chooseSubtype family)
+@[match_pattern] abbrev Decision.chooseAttachment (player : Player) (options : List AttachmentTarget) : Decision :=
+  .resolution (some player) (.chooseAttachment options)
+@[match_pattern] abbrev Decision.orderEntryAttachments (player : Player) (indices : List Nat) : Decision :=
+  .resolution (some player) (.orderEntryAttachments indices)
+@[match_pattern] abbrev Decision.reselectDefenders (player : Player) (options : List (Ref × List Target)) (optional : Bool) : Decision :=
+  .resolution (some player) (.reselectDefenders options optional)
+@[match_pattern] abbrev Decision.chooseDivision (player : Player) (offer : DivisionOffer) : Decision :=
+  .resolution (some player) (.chooseDivision offer)
+@[match_pattern] abbrev Decision.selectObject (player : Player) (options : List Ref) : Decision :=
+  .resolution (some player) (.selectObject options)
+@[match_pattern] abbrev Decision.chooseEntryAttacker (player : Player) (blocker : Ref) (attackers : List Ref) : Decision :=
+  .resolution (some player) (.chooseEntryAttacker blocker attackers)
+@[match_pattern] abbrev Decision.chooseEntryDefender (player : Player) (options : List Target) : Decision :=
+  .resolution (some player) (.chooseEntryDefender options)
+@[match_pattern] abbrev Decision.chooseEntryForm (player : Player) (options : List EntryForm) : Decision :=
+  .resolution (some player) (.chooseEntryForm options)
+@[match_pattern] abbrev Decision.chooseCardName (player : Player) (options : List CardNameChoice) : Decision :=
+  .resolution (some player) (.chooseCardName options)
+@[match_pattern] abbrev Decision.chooseNamePosition (player : Player) (object : Ref) (wordCount : Nat) : Decision :=
+  .resolution (some player) (.chooseNamePosition object wordCount)
+@[match_pattern] abbrev Decision.chooseMana (player : Player) (options : List (List Mana)) : Decision :=
+  .resolution (some player) (.chooseMana options)
+@[match_pattern] abbrev Decision.offerSearch (player : Player) (zone : Zone) : Decision :=
+  .resolution (some player) (.offerSearch zone)
+@[match_pattern] abbrev Decision.findCards (player : Player) (options : SearchOptions) : Decision :=
+  .resolution (some player) (.findCards options)
+@[match_pattern] abbrev Decision.scry (player : Player) (cards : List Ref) : Decision :=
+  .resolution (some player) (.scry cards)
+@[match_pattern] abbrev Decision.findCardGroups (player : Player) (options : List SearchOptions) : Decision :=
+  .resolution (some player) (.findCardGroups options)
+@[match_pattern] abbrev Decision.shuffleOutcome (library : Player) : Decision :=
+  .resolution none (.shuffleOutcome library)
+@[match_pattern] abbrev Decision.orderLibrary (player : Player) (cards : List Ref) : Decision :=
+  .resolution (some player) (.orderLibrary cards)
+@[match_pattern] abbrev Decision.orderGraveyard (player : Player) (cards : List Ref) : Decision :=
+  .resolution (some player) (.orderGraveyard cards)
+@[match_pattern] abbrev Decision.confirm (player : Player) (options : List Bool) : Decision :=
+  .resolution (some player) (.confirm options)
+
 /-- The next decision or rules checkpoint in this position. SBAs and pending
 triggers precede the opportunity to act at a priority window. -/
 def decision (s : State α) (book : Rulebook α := .empty) : Decision := Id.run do
-  if let some result := s.outcome then return .finished result
-  if let some choice := s.tokenChoice then
-    return .chooseTokenReplacement choice.current.creator (choice.current.options.map TokenOccurrence.id)
-  if let some choice := s.drawChoice then
-    return match choice.question with
-      | .replace _ _ _ options => .chooseDrawReplacement choice.player options
-      | .reveal _ => .revealDraw choice.player
-  match s.window with
-  | .resolving =>
-    if let some prompt := s.resolutionPrompt then
-      match prompt.question with
-      | .payCost requirement cost .. => return .payCost prompt.owner requirement cost
-      | .payMana cost .. => return .payMana prompt.owner cost
-      | .playLand r => return .playLand prompt.owner r
-      | .offerSearch plan _ => return .offerSearch prompt.owner plan.zone
-      | .findCards search _ => return .findCards prompt.owner (search.options s.board)
-      | .scry _ =>
-        if let some (_,batch) := s.scryBatch? then return .scry prompt.owner batch.current.cards
-        return .otherWindow .resolving
-      | .findCardGroups .. => return .otherWindow .resolving
-      | .shuffleOutcome library _ => return .shuffleOutcome library
-      | .libraryOrder cards .. => return .orderLibrary prompt.owner cards
-      | .graveyardOrder cards _ => return .orderGraveyard prompt.owner cards
-      | .castFromExile r face price => return .castFromExile prompt.owner r face price
-      | .castCardCopy r price => return .castCardCopy prompt.owner r price
-      | .changeTargets id mode opt ts => return .changeTargets prompt.owner id mode opt ts
-      | .copyAbilityTargets id ts => return .chooseAbilityCopyTargets prompt.owner id ts
-      | .copyTargets r ts => return .chooseCopyTargets prompt.owner r ts
-      | .redistributeLife players => return .chooseLifeTotals prompt.owner players
-      | .drawChoice | .tokenCreation => return .otherWindow .resolving
-      | .damageSource _ _ options => return .chooseDamageSource prompt.owner options
-      | .sticker task ids _ => return .chooseSticker prompt.owner task ids
-      | .subtype family _ => return .chooseSubtype prompt.owner family
-      | .attachmentChoice options _ => return .chooseAttachment prompt.owner options
-      | .attachmentOrder _ _ indices _ _ => return .orderEntryAttachments prompt.owner indices
-      | .reselectDefenders creatures optional => return .reselectDefenders prompt.owner (s.reselectionOptions creatures) optional
-      | .divide offer _ => return .chooseDivision prompt.owner offer
-      | .selectObject options _ => return .selectObject prompt.owner options
-      | .entryAttacker blocker options _ => return .chooseEntryAttacker prompt.owner blocker options
-      | .entryDefender options .. => return .chooseEntryDefender prompt.owner options
-      | .entryForm options _ => return .chooseEntryForm prompt.owner options
-      | .cardName _ options _ => return .chooseCardName prompt.owner options
-      | .namePosition task _ count _ => return .chooseNamePosition prompt.owner task.destination count
-      | .manaOutput glyph => return .chooseMana prompt.owner (manaOutputs (some glyph) prompt.origin.announcedX)
-    return .otherWindow .resolving
-  | .priority _ => match s.priorityCheckpoint? book with
+  match s.procedure with
+  | .finished result => return .finished result
+  | .openWindow (.priority _) => match s.priorityCheckpoint? book with
     | some (.stateBased batch) => return .stateBased batch
     | some (.stackTriggers p) => return .triggers p
     | some (.grant p) => return .priority p
     | none => return .otherWindow s.window
-  | .turnAction =>
-    match s.step with
-    | .untap => return .finishUntap
-    | .attackers => return .attackers s.active
-    | .blockers => return .blockers s.active.opponent
-    | .firstDamage | .damage => return .damage s.active
-    | .cleanup => return .discard s.active
+  | .openWindow (.ending _) => return (s.stateBasedBatch? book).elim .finishEnding Decision.stateBased
+  | .openWindow .turnAction =>
+    match s.step.turnProcedure? with
+    | some .untap =>
+      let offer := s.untapOffer book
+      return if offer.forced?.isSome then .finishUntap else .chooseUntap s.active offer
+    | some .declareAttackers => return .attackers s.active
+    | some .declareBlockers => return .blockers s.active.opponent
+    | some .combatDamage => return .damage s.active
+    | some .cleanup => return .discard s.active
     | _ => return .otherWindow s.window
-  | .assignBlockerDamage _ => return .damage s.active.opponent
-  | .searching p _ =>
-    if let some (_,search) := s.combinedSearchFor? p then return .findCardGroups p (search.options s.board)
-    if let some options := s.searchOptionsFor? p then return .findCards p options
+  | .openWindow (.assignBlockerDamage _) => return .damage s.active.opponent
+  | .openWindow w => return .otherWindow w
+  | .tokens .. | .draw .. | .instructions .. | .searching .. =>
+    if let some offer := s.resolutionOffer? book then return .resolution offer.actor offer.request
     return .otherWindow s.window
-  | w => return .otherWindow w
 
 inductive Destination where
   | atStep (time : Moment)
@@ -277,7 +277,10 @@ private def targetStatus (s : State α) (atNow : Moment) (d : Decision) (destina
     Option StopReason := Id.run do
   let time := match destination with
     | .atStep t | .afterStep t | .priority t _ | .quiet t => t
-  if time.before atNow then
+  let repeats := time.turn == atNow.turn &&
+    (s.turnPhases.plan.any (·.includesPhase (s.turnPhases.skipCombats s.active) time.step.phase) ||
+     s.turnPhases.beginning.any (·.remaining.any (fun step => step.position == time.step)))
+  if time.before atNow && !repeats then
     return some (match destination with | .afterStep _ => .reached | _ => .missed)
   if time != atNow then return none
   match destination with
@@ -289,14 +292,27 @@ private def targetStatus (s : State α) (atNow : Moment) (d : Decision) (destina
     return none
   | .afterStep _ => return none
 
+/-- Leaving a step can go backwards in the ordinary step order, or enter a
+second main phase with the same name. An empty-stack pass ends the latter phase. -/
+private def leftRequestedStep (dest : Destination) (s t : State α) (m : Move) : Bool :=
+  match dest with
+  | .afterStep time => time == .now s && (time != .now t ||
+      (s.passed && s.stack.isEmpty && (match m with | .act _ .pass => true | _ => false)) ||
+      (s.step == .untap && (match m with | .finishUntap | .chooseUntap .. => true | _ => false)))
+  | _ => false
+
 /-- Only the order of simultaneous arrivals in the same graveyard needs a choice. -/
 private def needsGraveOrder (s : State α) (batch : List StateBasedAction) : Bool :=
   let refs := (batch.filterMap fun | .die ref _ => some ref | _ => none).eraseDups
-  let owners := refs.filterMap fun ref => s.cards[ref.slot]?.bind fun c => if c.counterDestination .graveyard == .graveyard then some c.owner else none
+  let board := s.board
+  let owners := refs.filterMap fun ref => do
+    guard (board.graveyardDestination ref == .graveyard)
+    return (← board.lookup ref).card.owner
   !owners.Nodup
 
 private def automatic (book : Rulebook α) (s : State α) (policy : CombatPolicy) (d : Decision) : Option Move := do
   match d with
+  | .selectObject p [r] => return .selectObject p r
   | .chooseDivision p offer =>
     let [only] := offer.options | none
     guard (offer.minimum == offer.maximum)
@@ -304,10 +320,11 @@ private def automatic (book : Rulebook α) (s : State α) (policy : CombatPolicy
     guard (decide (offer.Legal shares))
     return .chooseDivision p shares
   | .chooseDrawReplacement p [id] => return .chooseDrawReplacement p id
+  | .finishEnding => return .finishEnding
   | .finishUntap => return .finishUntap
   | .priority p => return .act p .pass
   | .stateBased batch =>
-    guard (!batch.any (fun | .legend .. => true | _ => false) && !needsGraveOrder s batch)
+    guard (!batch.any (fun | .legend .. | .regenerate _ _ (_ :: _ :: _) => true | _ => false) && !needsGraveOrder s batch)
     return .stateBased []
   | .triggers p =>
     let [a] := s.waiting.filter (·.controller == p) | none
@@ -353,46 +370,51 @@ private def automatic (book : Rulebook α) (s : State α) (policy : CombatPolicy
     return .act p (.damage (← forcedDamage? s))
   | _ => none
 
-private def next (book : Rulebook α) (s : State α) (dest : Destination) (policy : CombatPolicy) : Except StopReason Move := do
+private def next (book : Rulebook α) (s : State α) (dest : Destination) (policy : CombatPolicy)
+    (stopBefore : Decision → Bool) : Except StopReason Move := do
   let d := decision s book
   if let .finished outcome := d then throw (.gameOver outcome)
   if let some reason := targetStatus s (.now s) d dest then throw reason
+  if stopBefore d then throw (.needsChoice d)
   let some m := automatic book s policy d | throw (.needsChoice d)
   return m
 
 /-- Both players yield priority while advancing. Return the exact state and
 move history on every exit, including a required choice or a skipped step.
-The move budget bounds a single call; callers may resume from its result. -/
+The caller can intercept a decision before an automatic move answers it. -/
 def advance (book : Rulebook α) (s : State α) (dest : Destination) (combat : CombatPolicy := .ask)
-    (maxMoves : Nat := 512) : Progress α :=
-  match next book s dest combat with
+    (maxMoves : Nat := 512) (stopBefore : Decision → Bool := fun _ => false) : Progress α :=
+  match next book s dest combat stopBefore with
   | .error why => ⟨s, [], why⟩
   | .ok m => match maxMoves with
     | 0 => ⟨s, [], .moveLimit⟩
     | n + 1 => match play? book s m with
       | none => ⟨s, [], .rejected m⟩
       | some t =>
-        let r := advance book t dest combat n
-        { r with moves := m :: r.moves }
+        if leftRequestedStep dest s t m then ⟨t,[m],.reached⟩ else
+          let r := advance book t dest combat n stopBefore
+          { r with moves := m :: r.moves }
 
 /-- The returned history witnesses every advance, including partial advances. -/
 theorem advance_replay (book : Rulebook α) (s : State α) (dest : Destination)
-    (combat : CombatPolicy) (maxMoves : Nat) :
-    let r := advance book s dest combat maxMoves
+    (combat : CombatPolicy) (maxMoves : Nat) (stopBefore : Decision → Bool := fun _ => false) :
+    let r := advance book s dest combat maxMoves stopBefore
     replay book s r.moves = some r.state := by
   induction maxMoves generalizing s with
   | zero =>
     rw [advance]
-    cases next book s dest combat <;> rfl
+    cases next book s dest combat stopBefore <;> rfl
   | succ n ih =>
     rw [advance]
-    cases hn : next book s dest combat with
+    cases hn : next book s dest combat stopBefore with
     | error => rfl
     | ok m =>
       cases h : play? book s m with
       | none => simp [h, replay]
       | some t =>
-        simpa [replay, List.foldlM_cons, h] using ih t
+        by_cases left : leftRequestedStep dest s t m = true
+        · simp [replay, List.foldlM_cons, h, left]
+        · simpa [replay, List.foldlM_cons, h, left] using ih t
 
 def nextStep (book : Rulebook α) (s : State α) (combat : CombatPolicy := .ask) :=
   advance book s (.afterStep (.now s)) combat

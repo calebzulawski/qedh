@@ -12,19 +12,47 @@ private def insertBy (before : β → β → Bool) (x : β) : List β → List �
 def orderedBy (before : β → β → Bool) (xs : List β) : List β :=
   xs.foldr (insertBy before) []
 
+private theorem insertBy_perm (before : β → β → Bool) (x : β) (ys : List β) :
+    (insertBy before x ys).Perm (x :: ys) := by
+  induction ys with
+  | nil => exact .refl _
+  | cons y ys ih =>
+    simp only [insertBy]
+    split
+    · exact .refl _
+    · exact (ih.cons y).trans (.swap _ _ _)
+
 /-- Sorting retains every occurrence, independently of the comparison used. -/
 theorem orderedBy_perm (before : β → β → Bool) (xs : List β) : (orderedBy before xs).Perm xs := by
-  have insert_perm (x : β) (ys : List β) : (insertBy before x ys).Perm (x :: ys) := by
-    induction ys with
-    | nil => exact .refl _
-    | cons y ys ih =>
-      simp only [insertBy]
-      split
-      · exact .refl _
-      · exact (List.Perm.cons y ih).trans (.swap _ _ _)
   induction xs with
   | nil => exact .refl _
-  | cons x xs ih => exact (insert_perm x (orderedBy before xs)).trans (.cons x ih)
+  | cons x xs ih => exact (insertBy_perm before x _).trans (.cons x ih)
+
+/-- Ordering by position puts every smaller position before every larger one. -/
+theorem orderedBy_positions (position : β → Nat) (xs : List β) :
+    (orderedBy (fun a b => position a ≤ position b) xs).Pairwise (fun a b => position a ≤ position b) := by
+  let before := fun a b => decide (position a ≤ position b)
+  have insert_sorted (x : β) (ys : List β) (sorted : ys.Pairwise (fun a b => position a ≤ position b)) :
+      (insertBy before x ys).Pairwise (fun a b => position a ≤ position b) := by
+    induction ys with
+    | nil => simp [insertBy]
+    | cons y ys ih =>
+      obtain ⟨lower, rest⟩ := List.pairwise_cons.mp sorted
+      simp only [insertBy]
+      split
+      · rename_i h
+        have xy : position x ≤ position y := of_decide_eq_true h
+        exact .cons (List.forall_mem_cons.mpr ⟨xy, fun z hz => Nat.le_trans xy (lower z hz)⟩) sorted
+      · rename_i h
+        have yx : position y ≤ position x := Nat.le_of_lt (Nat.lt_of_not_ge (fun hxy => h (decide_eq_true hxy)))
+        apply List.Pairwise.cons _ (ih rest)
+        intro z hz
+        rcases List.mem_cons.mp ((insertBy_perm before x ys).mem_iff.mp hz) with h | h
+        · simpa [h] using yx
+        · exact lower z h
+  induction xs with
+  | nil => exact .nil
+  | cons x xs ih => exact insert_sorted x _ ih
 
 inductive Player | one | two
   deriving DecidableEq, Repr
@@ -198,7 +226,7 @@ inductive BlockStatus | undetermined | blocked | unblocked
   deriving DecidableEq, Repr
 
 inductive Keyword | shroud | hexproof | firstStrike | doubleStrike | flash | haste | indestructible | trample | flying | reach | vigilance | defender
-  | persist | undying
+  | persist | undying | changeling | devoid
   | landwalk (quality : FaceCriterion) | afflict (amount : Nat) | bushido (amount : Nat)
   | decayed | exalted | menace | shadow | hexproofFromColor (color : Color)
   | deathtouch | infect | wither | lifelink | toxic (value : Nat)
@@ -230,12 +258,53 @@ structure TokenSpec where
 inductive ObjectKind | card | token | spellCopy | cardCopy | emblem
   deriving DecidableEq, Repr
 
+/-- CR 725. The portion of the turn an effect ends early. -/
+inductive EarlyEnd | turn | combat
+  deriving DecidableEq, Repr
+
 inductive Phase | beginning | precombatMain | combat | postcombatMain | ending
   deriving DecidableEq, Repr
 
 inductive TurnStep
   | untap | upkeep | draw | precombatMain | beginCombat | attackers | blockers | firstDamage | damage
   | endCombat | postcombatMain | endStep | cleanup
+  deriving DecidableEq, Repr
+
+/-- CR 506.8. Points named in restrictions on casting or activating. -/
+inductive CombatPoint | combat | attackersDeclared | blockersDeclared | damageStep | endOfCombatStep
+  deriving DecidableEq, Repr
+
+inductive CombatLimit | before (point : CombatPoint) | after (point : CombatPoint)
+  deriving DecidableEq, Repr
+
+/-- Without a "during combat" qualification, the limit refers to the first combat of the turn. -/
+structure CombatTiming where
+  during : Option RelativePlayers := none
+  limit : Option CombatLimit := none
+  deriving DecidableEq, Repr
+
+def CombatTiming.afterBlockers : CombatTiming := ⟨some .everyone, some (.after .blockersDeclared)⟩
+
+inductive BeginningStep | untap | upkeep | draw
+  deriving DecidableEq, Repr
+
+def BeginningStep.position : BeginningStep → TurnStep
+  | .untap => .untap | .upkeep => .upkeep | .draw => .draw
+
+inductive StepInsertion (α : Type) | afterCurrent | beforeNext (step : α) | afterNext (step : α)
+  deriving DecidableEq, Repr
+
+/-- A phase inserted into the turn. An explicit beginning phase contains
+exactly its listed steps. Main phases take their name from their actual order. -/
+inductive ScheduledPhase | main | combat | beginning (first : BeginningStep) (rest : List BeginningStep)
+  deriving DecidableEq, Repr
+
+abbrev MiddlePhase := ScheduledPhase
+
+def ScheduledPhase.fullBeginning : ScheduledPhase := .beginning .untap [.upkeep, .draw]
+
+/-- A step in an explicitly scheduled phase can open that phase at any step. -/
+inductive StepStart | ordinary | addedPhase | withinPhase
   deriving DecidableEq, Repr
 
 def TurnStep.phase : TurnStep → Phase
@@ -245,16 +314,27 @@ def TurnStep.phase : TurnStep → Phase
   | .endStep | .cleanup => .ending
   | _ => .combat
 
+/-- CR 505.2. The timeline locates each main phase even though it has
+no step. Both combat damage positions denote a combat damage step. -/
+def TurnStep.ruleStep? : TurnStep → Option TurnStep
+  | .precombatMain | .postcombatMain => none
+  | .firstDamage => some .damage
+  | step => some step
+
 /-- Phase and step beginnings are simultaneous at the first step of a phase.
 Both combat damage steps are actual combat damage steps. -/
-inductive TurnBoundary | phase (phase : Phase) | step (step : TurnStep)
+inductive TurnBoundary | phase (phase : Phase) | step (step : TurnStep) | turn
   deriving DecidableEq, Repr
 
-def TurnBoundary.matches (atStep : TurnStep) : TurnBoundary → Bool
-  | .step .damage => atStep == .firstDamage || atStep == .damage
-  | .step wanted => atStep == wanted
-  | .phase wanted => atStep.phase == wanted &&
-      [.untap, .precombatMain, .beginCombat, .postcombatMain, .endStep].contains atStep
+def TurnBoundary.matches (atStep : TurnStep) (boundary : TurnBoundary) (start := StepStart.ordinary) : Bool :=
+  match boundary with
+  | .turn => start == .ordinary && atStep == .untap
+  | .step .firstDamage => atStep == .firstDamage
+  | .step wanted => atStep.ruleStep? == some wanted
+  | .phase wanted => atStep.phase == wanted && match start with
+    | .ordinary => [.untap, .precombatMain, .beginCombat, .postcombatMain, .endStep].contains atStep
+    | .addedPhase => true
+    | .withinPhase => false
 
 inductive Zone
   | library (owner : Player) | hand (owner : Player) | graveyard (owner : Player)
@@ -297,6 +377,27 @@ structure Ref where
 
 def Ref.next (r : Ref) : Ref := {r with generation := r.generation + 1}
 
+/-- A card declaration names its linked abilities. A grant gives a new instance of
+the same declaration its own identity (CR 607.5). -/
+structure AbilityLink where
+  declaration : String
+  acquiredAt : Option Nat := none
+  deriving DecidableEq, Repr
+
+/-- An ability may participate in several pairs by using distinct channels (CR 607.4). -/
+structure LinkKey where
+  source : Ref
+  link : AbilityLink
+  channel : Nat := 0
+  deriving DecidableEq, Repr
+
+/-- CR 607.2d–f. A word in a card's instructions has no card-name or
+subtype semantics. The constructor records which sort of value was noted. -/
+inductive LinkedValue
+  | word (label : String) | number (value : Int) | player (who : Player)
+  | color (which : Color) | subtype (which : Subtype) | cardName (name : String)
+  deriving DecidableEq, Repr
+
 structure StickerTask where
   player : Player
   destination : Ref
@@ -306,6 +407,32 @@ structure StickerTask where
   deriving DecidableEq, Repr
 
 inductive StackId | spell (object : Ref) | ability (id : Nat)
+  deriving DecidableEq, Repr
+
+/-- A stack instance and its source are distinct. A mana ability that resolves
+immediately has a source and produces mana without acquiring a stack identity. -/
+inductive ResolutionSubject
+  | spell (ref : Ref)
+  | activated (id : Nat) (source : Ref) (index mode : Nat)
+  | triggered (id : Nat) (source : Ref) (index : Nat)
+  | delayed (id : Nat) (source : Ref) (creator : StackId)
+  | tapForMana (source : Ref) (mana : Mana)
+  | triggeredMana (id : Nat) (source : Ref) (index : Nat)
+  deriving DecidableEq, Repr
+
+def ResolutionSubject.stackId? : ResolutionSubject → Option StackId
+  | .spell r => some (.spell r)
+  | .activated id .. | .triggered id .. | .delayed id .. => some (.ability id)
+  | .tapForMana .. | .triggeredMana .. => none
+
+def ResolutionSubject.source : ResolutionSubject → Ref
+  | .spell r | .activated _ r .. | .triggered _ r .. | .delayed _ r .. | .tapForMana r _ | .triggeredMana _ r _ => r
+
+/-- CR 701.19a,c. Resolving effects can protect an incarnation or forbid
+regeneration for the rest of the turn. -/
+inductive RegenerationRule | protect | prohibit deriving DecidableEq, Repr
+
+inductive DestructionReplacement | regenerate (creator : ResolutionSubject) | shieldCounter
   deriving DecidableEq, Repr
 
 /-- CR 701.3. A link follows the individual object generation or the chosen player. -/
@@ -331,13 +458,21 @@ inductive EntryAttachment | choose | specified (target : Option AttachmentTarget
 inductive EntryBlock | choose | specified (attacker : Option Ref)
   deriving DecidableEq, Repr
 
-/-- Instructions that accompany a batch through token replacements and as-entry choices. -/
-structure TokenEntryPlan where
-  attachment : EntryAttachment := .choose
-  blocking : Option EntryBlock := none
+inductive Target | player (p : Player) | object (r : Ref) | ability (id : Nat)
   deriving DecidableEq, Repr
 
-inductive Target | player (p : Player) | object (r : Ref) | ability (id : Nat)
+inductive EntryAttack | choose | specified (defender : Option Target)
+  deriving DecidableEq, Repr
+
+inductive TokenCombatEntry | ordinary | blocking (request : EntryBlock) | attacking (request : EntryAttack)
+  deriving DecidableEq, Repr
+
+/-- Instructions that accompany a batch through token replacements and as-entry choices. -/
+structure TokenEntryPlan where
+  arrivalLink : Option LinkKey := none
+  attachment : EntryAttachment := .choose
+  combat : TokenCombatEntry := .ordinary
+  tapped : Bool := false
   deriving DecidableEq, Repr
 
 inductive PrivateZone | library | hand | graveyard
@@ -435,8 +570,29 @@ inductive DurationCondition
   | existsObject (test : ObjectFilter) (controlledBy : Option RelativePlayers := none)
   deriving DecidableEq, Repr
 
-inductive Duration | indefinite | untilEndOfTurn | asLongAs (condition : DurationCondition)
+/-- CR 500.4–5, 514.2. Cleanup expiration is a turn-based action within a step. -/
+inductive ExpirationPoint | begins (boundary : TurnBoundary) | ends (boundary : TurnBoundary) | cleanup
   deriving DecidableEq, Repr
+
+/-- "Later" in a declaration is bound to the turn of resolution once. Extra
+turns and skipped phases can then be handled by observing the actual timeline. -/
+inductive DurationTurn | any | later | after (turn : Nat)
+  deriving DecidableEq, Repr
+
+structure DurationEndpoint where
+  point : ExpirationPoint
+  players : RelativePlayers := .everyone
+  turn : DurationTurn := .any
+  deriving DecidableEq, Repr
+
+inductive Duration | indefinite | untilEndOfTurn | asLongAs (condition : DurationCondition)
+  | until (endpoint : DurationEndpoint)
+  deriving DecidableEq, Repr
+
+def Duration.untilEndOfCombat : Duration := .until ⟨.ends (.phase .combat),.everyone,.any⟩
+def DurationEndpoint.yourNextTurn : DurationEndpoint := ⟨.begins .turn, .controller, .any⟩
+def Duration.untilYourNextTurn : Duration := .until .yourNextTurn
+def Duration.untilEndOfYourNextTurn : Duration := .until ⟨.cleanup,.controller,.later⟩
 
 /-- Each pending stack object has its own history, even copies from the same source. -/
 structure DurationWatch where

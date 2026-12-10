@@ -104,4 +104,108 @@ theorem scavenge_uses_previous_power : (do
   let loaded ← (XMage.roundTripState s).toOption
   return loaded == s && (observe loaded) == observe s) == some true
 
+private def spellCard (changes : List CostAdjustment) (body : AbilityBody)
+    (mana : PrintedManaCost := {}) : Card Text :=
+  {printed := {name := "Spell",types := [.instant],cost := some mana,abilities := [
+      .text (.staticRules {costRules := changes.map fun change => {change, onlySelf := true}}),
+      .text (.spell body)]}, owner := .one,place := .hand}
+
+/-- CR 601.2h–i, 603.10a. A creature sacrificed while casting observes its
+own death. Its trigger is waiting while the spell's target is still in play. -/
+theorem cast_collects_departing_observer : (do
+    let body := AbilityBody.withTarget creatureSlot fun t => [.destroyTarget t]
+    let observer := {grizzlyBears with abilities := [.text (.triggered (.dies (.hasType .creature)) {})]}
+    let s : State Text := {cards := [
+      spellCard [.additionalZone .sacrifice (.hasType .creature)] body,
+      {printed := observer, owner := .one, place := .battlefield .one},
+      {printed := grizzlyBears, owner := .two, place := .battlefield .two}]}
+    let move ← Play.prepareCast? book s .one (r 0) [.object (r 2)] (choices := {zonePayments := [(0,r 1)]})
+    let paid ← play? book s move
+    let [trigger] := paid.waiting | none
+    let .trigger _ (.died old) _ := trigger.origin | none
+    return ((← paid.board.lookup (r 0).next).zone, (← paid.board.lookup (r 1).next).zone,
+      (← paid.board.lookup (r 2)).zone, old, trigger.source, (← trigger.lastKnownSource).ref)) =
+      some (.stack, .graveyard .one, .battlefield, r 1, r 1, r 1) := by decide +kernel
+
+private def castWithSacrifice : Option (State Text) := do
+  let s : State Text := {cards := [
+    spellCard [.additionalZone .sacrifice (.hasType .creature)] paymentBody,
+    {printed := grizzlyBears,owner := .one,place := .battlefield .one,counters := [.plusOne,.finality]}]}
+  let choices : AnnouncementChoices := {zonePayments := [(0,r 1)]}
+  let move ← Play.prepareCast? book s .one (r 0) (choices := choices)
+  play? book s move
+
+#guard (do
+  let paid ← castWithSacrifice
+  return (XMage.roundTripState paid).toOption == some paid) == some true
+
+/-- CR 118.8d, 400.7j, 707.10. Both the original and its copy remember the
+former power and the actual successor. Only the first to resolve can move it.
+The additional cost leaves the printed mana value unchanged. -/
+private def spellAndCopyFollowSacrifice : Option Bool := do
+    let paid ← castWithSacrifice
+    let spell ← paid.board.lookup (r 0).next
+    let locked ← spell.card.declaredCost
+    let copied ← copyStackObject? book paid (.spell spell.ref) .two none
+    let first ← replay book copied passes
+    let done ← replay book first (.stateBased [] :: passes)
+    return spell.manaValue == 0 && locked.zoneChanges == [⟨0,.sacrifice,r 1,.battlefield,.exile⟩] &&
+      done.life == ⟨23,23⟩ && (← done.cards[1]?).place == .hand && done.spellPaymentObjects.isEmpty
+
+#guard spellAndCopyFollowSacrifice == some true
+
+/-- CR 601.2g–h. A land can supply the mana that makes it a tapped permanent
+eligible for sacrifice. A cast paid only with floating mana cannot use it. -/
+theorem cast_pays_against_current_board : (do
+    let green := Mana.colored .green
+    let s : State Text := {cards := [
+      spellCard [.additionalZone .sacrifice .tapped] {} {exact := [green]},
+      {printed := forest,owner := .one,place := .battlefield .one}],mana := ⟨[green],[]⟩}
+    let choices : AnnouncementChoices := {zonePayments := [(0,r 1)]}
+    let action := Action.cast (r 0) [] .ordinary choices
+    let .act _ _ pay ← Play.prepareCast? book s .one (r 0) (choices := choices) | none
+    let bad : Payment := {spent := [green]}
+    let .error refused := Play.act book s .one action bad | none
+    let passed ← play? book s (.act .one .pass)
+    let done ← play? book s (.act .one action pay)
+    return isLegal book s .one action && refused.move == .act .one action bad &&
+      passed.priorityHolder? book == some .two && passed.cards == s.cards && passed.mana == s.mana &&
+      passed.stack.isEmpty && passed.waiting == s.waiting &&
+      pay.taps == [(r 1,green)] && (← done.cards[1]?).place == .graveyard && done.mana.one == [green]) =
+    some true := by decide +kernel
+
+/-- Two additional costs can be paid in the chosen order. If the proposed
+second payment reuses an old incarnation, the entire cast is rejected. -/
+theorem cast_rejects_partial_payment : (do
+    let s : State Text := {cards := [
+      spellCard [.additionalZone .discard .any,.additionalZone (.exileFrom .graveyard) .any] {},
+      {printed := forest,owner := .one,place := .hand},
+      {printed := forest,owner := .one,place := .graveyard}]}
+    let cast := fun answers => Action.cast (r 0) [] .ordinary {zonePayments := answers}
+    let order := [(1,r 2),(0,r 1)]
+    let paid ← play? book s (.act .one (cast order))
+    let d ← (← paid.board.lookup (r 0).next).card.declaredCost
+    let stale := cast [(0,r 1),(1,r 1)]
+    return (d.zoneChanges.map (·.component),canProposeCast book s .one (r 0) [],
+      isLegal book s .one (cast []),isLegal book s .one stale,(play? book s (.act .one stale)).isNone)) =
+    some ([1,0],true,false,false,true) := by decide +kernel
+
+/-- CR 118.8d and 118.9d. A free alternative still pays an externally
+imposed cost, even when the permanent imposing it pays for the spell. -/
+theorem free_cast_keeps_external_cost : (do
+    let tax : Card Text := {
+      owner := .one, place := .battlefield .one
+      printed := {name := "Tax", types := [.artifact], abilities := [
+        .text (.staticRules {costRules := [{change := .additionalZone .sacrifice (.hasType .artifact)}]})]}}
+    let s : State Text := {cards := [spellCard [.alternative {}] {} {generic := 5},tax]}
+    let choices : AnnouncementChoices := {alternative := some 0, zonePayments := [(0,r 1)]}
+    let move ← Play.prepareCast? book s .one (r 0) (choices := choices)
+    let paid ← play? book s move
+    let spell ← paid.board.lookup (r 0).next
+    let locked ← spell.card.declaredCost
+    return spell.manaValue == 5 && locked.total.mana == {} && locked.paidAdditional ⟨r 1,0,0⟩ &&
+      locked.paymentIdentity? 0 .after == some (r 1).next && (← paid.cards[1]?).place == .graveyard &&
+      !(isLegal book s .one (.cast (r 0) [] .ordinary {alternative := some 0}))) =
+    some true := by decide +kernel
+
 end Qedh.Tests.ZonePayments

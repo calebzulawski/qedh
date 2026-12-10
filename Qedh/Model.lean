@@ -1,5 +1,6 @@
 import Qedh.Rules.CR202ManaCost
 import Qedh.Stickers
+import Qedh.Rules.CR500Schedule
 import Qedh.Rules.CR700Modes
 
 namespace Qedh
@@ -60,7 +61,7 @@ specified colors. Derive the colored symbols in the printed cost as well. -/
 def Face.baseColors (face : Face α) := Color.normalize (face.colors ++ face.colorIndicator ++ (face.cost.map PrintedManaCost.colors).getD [])
 
 def Face.keywords (face : Face α) : List Keyword :=
-  face.abilities.filterMap fun | .keyword k => some k | _ => none
+  face.abilities.filterMap Ability.keyword?
 
 def Face.tapMana (face : Face α) : List Mana :=
   face.abilities.flatMap fun
@@ -110,15 +111,15 @@ def AbilityText.returnUnlessMarked (kind : CounterKind) : AbilityText :=
     {instructions := [.putOnBattlefield .eventArrival (.ownerOf .eventArrival) (counters := [kind])]}
 
 def Ability.text? [DecidableEq α] (book : Rulebook α) : Ability α → Option AbilityText
-  | .named key => some (book.lookup key)
-  | .text definition => some definition
+  | .named key _ => some (book.lookup key)
+  | .text definition _ | .linked _ definition => some definition
   | .keyword .persist => some (.returnUnlessMarked .minusOne)
   | .keyword .undying => some (.returnUnlessMarked .plusOne)
   | .keyword (.afflict n) => some (.triggered (.blocking {kinds := [.becomesBlocked], creature := .thisObject})
       {instructions := [.changeLife (.one (.defendingPlayerOf .source)) (-(n : Int))]})
   | .keyword (.bushido n) => some (.triggered (.blocking {kinds := [.blocks,.becomesBlocked], creature := .thisObject})
       {instructions := [.untilEndOfTurn .source (.stats ⟨n,n⟩)]})
-  | .continuous .. | .enchant _ | .rejectsAttachment _ | .forbidsAttachment .. | .crew _ | .attachmentActivation .. | .bearerBonus .. | .bearerGrants .. | .defineStats .. | .chooseEntryForm .. | .chooseOpponentAsEnters | .circleColors _ | .tapForCircledColors _ | .keyword _ | .tapForMana .. | .blockAllowance _ | .combatRestriction _ | .combatRequirement _ | .combatCost _ | .counterLimit .. | .deckLimit _ | .opening _ => none
+  | .continuous .. | .enchant _ | .rejectsAttachment _ | .forbidsAttachment .. | .crew _ | .attachmentActivation .. | .bearerBonus .. | .bearerGrants .. | .defines .. | .chooseEntryForm .. | .chooseOpponentAsEnters | .circleColors _ | .tapForCircledColors _ | .keyword _ | .tapForMana .. | .blockAllowance _ | .combatRestriction _ | .combatRequirement _ | .combatCost _ | .exileInsteadOfGraveyard _ | .counterLimit .. | .deckLimit _ | .opening _ => none
 
 /-- A slot retains its identity across zone changes. Each new object in that slot
 gets a new generation (CR 400.7). Lower positions are on top. -/
@@ -144,9 +145,12 @@ structure Card (α : Type) where
   announcedX : Nat := 0
   manaSpentToCast : List Mana := []
   damage : Nat := 0
+  regeneration : List (RegenerationRule × ResolutionSubject) := []
   combatEffects : List CombatEffect := []
   counters : List CounterKind := []
   stickers : List (PlacedSticker α) := []
+  linkedCardNames : List (AbilityLink × String) := []
+  arrivalLinks : List LinkKey := []
   chosenCardNames : List String := []
   chosenSubtypes : List Subtype := []
   chosenPlayer : Option Player := none
@@ -170,6 +174,16 @@ def Card.isToken (c : Card α) := c.kind == .token
 def Card.changeCounters (c : Card α) (kind : CounterKind) (delta : Int) : Card α :=
   if delta ≥ 0 then { c with counters := List.replicate delta.toNat kind ++ c.counters }
   else { c with counters := (List.replicate (min (-delta).toNat (c.counters.count kind)) kind).foldl List.erase c.counters }
+
+/-- CR 607.2d. A chosen name belongs to its declaring ability. -/
+def Card.namesFor (c : Card α) : Option AbilityLink → List String
+  | none => c.chosenCardNames
+  | some link => c.linkedCardNames.filterMap fun (writer,name) => if writer == link then some name else none
+
+def Card.rememberName (c : Card α) (link : Option AbilityLink) (name : String) : Card α :=
+  match link with
+  | none => {c with chosenCardNames := c.chosenCardNames ++ [name]}
+  | some l => {c with linkedCardNames := c.linkedCardNames ++ [(l,name)]}
 
 /-- CR 613.7k. Retimestamp retained stickers together, in their previous relative order. -/
 def Card.enteringStickers (c : Card α) (place : Place) (firstTime : Nat) : List (PlacedSticker α) :=
@@ -364,8 +378,10 @@ the middle of a resolving spell. Keeping both lets rules distinguish “attacked
 from “is attacking”, and a blocked attacker from one with a live blocker. -/
 structure CombatState where
   attackers : List Ref := []
-  /-- Joined combat as attackers through an effect, independently of declaration. -/
+  /-- Entered the battlefield attacking during this combat. -/
   enteredAttackers : List Ref := []
+  /-- Current attacking roles assigned to permanents already on the battlefield. -/
+  assignedAttackers : List Ref := []
   /-- A participating attacker without a permanent destination is currently attacking the defending player. -/
   attackedPermanents : List PermanentAttack := []
   blocks : List Block := []
@@ -394,12 +410,17 @@ searched. The suspended resolution does not hand anyone ordinary priority. -/
 inductive Window
   | priority (holder : Player) | resolving | searching (actor libraryOwner : Player)
   | announcing (caster : Player) | manaPayment (payer : Player) | turnAction
+  | ending (part : EarlyEnd)
   | assignBlockerDamage (attackers : List Hit)
   deriving DecidableEq, Repr
 
-/-- This fragment models SBA checkpoints immediately before granting priority. -/
+/-- Windows where state-based actions may be performed. -/
 def Window.checksState : Window → Bool
-  | .priority _ => true
+  | .priority _ | .ending _ => true
+  | _ => false
+
+def Window.inBasicPlay : Window → Bool
+  | .priority _ | .turnAction | .assignBlockerDamage _ | .searching .. | .manaPayment _ => true
   | _ => false
 
 inductive Outcome | winner (player : Player) | draw
@@ -452,21 +473,6 @@ structure ShuffleEvent where
   causeController : Player
   deriving DecidableEq, Repr
 
-/-- A stack instance and its source are distinct. A mana ability that resolves
-immediately has a source and produces mana without acquiring a stack identity. -/
-inductive ResolutionSubject
-  | spell (ref : Ref)
-  | activated (id : Nat) (source : Ref) (index mode : Nat)
-  | triggered (id : Nat) (source : Ref) (index : Nat)
-  | delayed (id : Nat) (source : Ref) (creator : StackId)
-  | tapForMana (source : Ref) (mana : Mana)
-  deriving DecidableEq, Repr
-
-def ResolutionSubject.stackId? : ResolutionSubject → Option StackId
-  | .spell r => some (.spell r)
-  | .activated id .. | .triggered id .. | .delayed id .. => some (.ability id)
-  | .tapForMana .. => none
-
 /-- Common characteristics used by targeting and by events concerning a spell or ability. -/
 structure SpellOrAbilityInfo where
   subject : ResolutionSubject
@@ -486,11 +492,18 @@ structure CounteredSpell where
   cause : Option SpellOrAbilityInfo
   deriving DecidableEq, Repr
 
-structure GraveyardDeparture where
+/-- The old incarnation, its owner and the destination actually reached. -/
+structure CardDeparture where
   card : Ref
   owner : Player
   destination : Zone
   deriving DecidableEq, Repr
+
+abbrev GraveyardDeparture := CardDeparture
+@[match_pattern] abbrev GraveyardDeparture.mk := CardDeparture.mk
+abbrev GraveyardDeparture.card (departure : GraveyardDeparture) := CardDeparture.card departure
+abbrev GraveyardDeparture.owner (departure : GraveyardDeparture) := CardDeparture.owner departure
+abbrev GraveyardDeparture.destination (departure : GraveyardDeparture) := CardDeparture.destination departure
 
 def CounteredSpell.item (fact : CounteredSpell) : SpellOrAbilityInfo :=
   ⟨.spell fact.spell, fact.controller, fact.targets⟩
@@ -498,6 +511,8 @@ def CounteredSpell.item (fact : CounteredSpell) : SpellOrAbilityInfo :=
 inductive GameEvent | stickerPlaced (id : StickerId) (subject : Ref) (kind : StickerKind) (announced : Option (Player × String))
   | resolved (event : ResolutionEvent)
   | spellCountered (fact : CounteredSpell)
+  | cardsMilled (player : Player) (cards : List CardDeparture)
+  | cardsDiscarded (player : Player) (cards : List CardDeparture)
   | cardsLeftGraveyards (cards : List GraveyardDeparture)
   | blocking (fact : BlockEvent)
   | attackersDeclared (player : Player) (attacks : List Attack)
@@ -508,7 +523,7 @@ inductive GameEvent | stickerPlaced (id : StickerId) (subject : Ref) (kind : Sti
   | sacrificed (player : Player) (object : Ref) (to : Zone) (counters : List CounterKind)
   | leftBattlefield (object : Ref) (to : Zone) (counters : List CounterKind)
   | enteredBattlefield (object : Ref) | died (object : Ref)
-  | stepBegan (active : Player) (step : TurnStep)
+  | stepBegan (active : Player) (step : TurnStep) (start : StepStart := .ordinary) (priorUpkeeps : Nat := 0)
   | tappedForMana (player : Player) (source : Ref) (mana : Mana) | untapped (object : Ref)
   | spellCast (player : Player) (spell : Ref) | tokenCreated (player : Player) (token : Ref)
   | revealed (player : Player) (card : Ref)
@@ -526,7 +541,8 @@ inductive GameEvent | stickerPlaced (id : StickerId) (subject : Ref) (kind : Sti
 def GameEvent.subject? : GameEvent → Option Ref
   | .resolved ⟨.spell r, _, _⟩ => some r
   | .spellCountered fact => some fact.spell
-  | .cardsLeftGraveyards [departure] => some departure.card
+  | .cardsMilled _ [departure] | .cardsDiscarded _ [departure] | .cardsLeftGraveyards [departure] => some departure.card
+  | .countersChanged ⟨.object r, _, _, _, _⟩ => some r
   | .attachmentChanged _ r _ => some r
   | .blocking fact => some fact.subject
   | .attackersDeclared _ [a] => some a.attacker
@@ -538,7 +554,7 @@ def GameEvent.subject? : GameEvent → Option Ref
 new generation. On entry the event already names the arriving object. -/
 def GameEvent.publicArrival? : GameEvent → Option Ref
   | .spellCountered fact => if fact.destination.isPublic then some fact.spell.next else none
-  | .cardsLeftGraveyards [departure] => if departure.destination.isPublic then some departure.card.next else none
+  | .cardsMilled _ [departure] | .cardsDiscarded _ [departure] | .cardsLeftGraveyards [departure] => if departure.destination.isPublic then some departure.card.next else none
   | .leftBattlefield old to _ | .sacrificed _ old to _ => if to.isPublic then some old.next else none
   | .died old => some old.next
   | .enteredBattlefield r => some r
@@ -548,7 +564,7 @@ def GameEvent.publicArrival? : GameEvent → Option Ref
 independently in its first public destination. -/
 def GameEvent.publicArrivals (event : GameEvent) : List Ref :=
   match event with
-  | .cardsLeftGraveyards cards => cards.filterMap fun c =>
+  | .cardsMilled _ cards | .cardsDiscarded _ cards | .cardsLeftGraveyards cards => cards.filterMap fun c =>
     if c.destination.isPublic then some c.card.next else none
   | _ => event.publicArrival?.toList
 
@@ -594,6 +610,9 @@ structure DelayedAbility (α : Type) where
   lifetime : DelayedLifetime
   body : AbilityBody
   interveningIf : Option (RuleCondition []) := none
+  link : Option AbilityLink := none
+  /-- X inherited from the cost of the spell or ability that supplied it (CR 107.3m–n). -/
+  inheritedX : Nat := 0
   deriving DecidableEq, Repr
 
 /-- The first occurrence is in the trigger origin. For a one-shot registration
@@ -620,6 +639,9 @@ structure AbilityInstance (α : Type) where
   delayed : Option DelayedOrigin := none
   targetCounts : List Nat := []
   divisions : List TargetDivision := []
+  link : Option AbilityLink := none
+  /-- X inherited from the cost of the spell or ability that supplied it (CR 107.3m–n). -/
+  inheritedX : Nat := 0
   deriving DecidableEq, Repr
 
 def AbilityOrigin.subject? : AbilityOrigin → Option Ref
@@ -643,7 +665,7 @@ def AbilityInstance.costTaps (a : AbilityInstance α) : List Ref :=
 def AbilityMention.ref? (a : AbilityInstance α) : AbilityMention → Option Ref
   | .zonePayment component which => do
     let paid ← a.declaredCost
-    (← paid.zoneChanges.find? (·.component == component)).identity? which
+    paid.paymentIdentity? component which
   | .tappedForCost i => a.costTaps[i]?
   | .eventSubject => a.origin.subject?
   | .eventArrival => a.origin.publicArrival?
@@ -673,26 +695,28 @@ def ResolvingChange.readsSource : ResolvingChange (NumberExpr slots) → Bool
   | .adjustStats p t => [p,t].any fun | .plus n | .minus n => n.readsSource
 
 def Instruction.readsSourceCharacteristics : Instruction slots → Bool
-  | .withNumber value body => value.readsSource || body.readsSourceCharacteristics
-  | .delay .. | .exileObjects .. | .returnToHand .. => true
+  | .noteNumber value _ => value.readsSource
+  | .ifLastNoted _ body _ | .withNotedNumber _ body => body.readsSourceCharacteristics
+  | .withNumber value body | .withMilled _ value body => value.readsSource || body.readsSourceCharacteristics
+  | .delay .. | .exileObjects .. | .returnToHand .. | .nextUntap .. | .additionalPhases .. | .repeatPhase .. | .addBeginningSteps .. | .skipNextCombat .. => true
   | .withCaptured _ _ body => body.readsSourceCharacteristics
-  | .withResult (.move (.bearer _) _) _ | .withResult (.move .attachedObject _) _ => true
-  | .divideAmong .. | .sacrifice .. | .withSelection .. | .assignBlocks .. | .becomeUnblocked .. => true
+  | .withResult (.gainControl ..) _ | .withResult (.move (.bearer _) _) _ | .withResult (.move .attachedObject _) _ => true
+  | .offerCardPlays .. | .withCountersPlaced .. | .divideAmong .. | .sacrifice .. | .withSelection .. | .assignBlocks .. | .becomeUnblocked .. => true
   | .withResult _ body => body.readsSourceCharacteristics
   | .sticker _ _ _ _ _ body => body.readsSourceCharacteristics
   | .becomePlotted (.namedBySource _) | .becomeCopy (.namedBySource _) ..
-    | .continuous (.namedBySource _) .. | .removeFromCombat (.namedBySource _) | .untapObjects (.namedBySource _) | .putCountersBy (.namedBySource _) .. => true
-  | .requireCombatThisTurn .. | .goad .. | .becomeBlocked .. | .attachOneOf .. | .attachToPlayer .. | .putOnBattlefield .. | .putAttacking .. | .putBlocking .. | .createBlockingTokens .. | .createAttachedTokens .. | .attach .. | .unattach .. | .copyCounters .source .. | .dealDamage .. | .distribute .. => true
+    | .continuous (.namedBySource _) .. | .regeneration (.namedBySource _) _ | .discardCards (.namedBySource _) | .removeFromCombat (.namedBySource _) | .untapObjects (.namedBySource _) | .putCountersBy (.namedBySource _) .. => true
+  | .exchange .. | .multiplyStats .. | .doubleCounters .. | .assignAttacker .. | .tapObjects .. | .requireCombatThisTurn .. | .goad .. | .becomeBlocked .. | .attachOneOf .. | .attachToPlayer .. | .putOnBattlefield .. | .putAttacking .. | .putBlocking .. | .createBlockingTokens .. | .createAttackingTokens .. | .createAttachedTokens .. | .attach .. | .unattach .. | .copyCounters .source .. | .dealDamage .. | .distribute .. => true
   | .becomePlotted (.one _) | .becomeCopy (.one _) ..
-    | .continuous (.one _) .. | .removeFromCombat (.one _) | .untapObjects (.one _) | .putCountersBy (.one _) .. => true
+    | .continuous (.one _) .. | .regeneration (.one _) _ | .discardCards (.one _) | .removeFromCombat (.one _) | .untapObjects (.one _) | .putCountersBy (.one _) .. => true
   | .becomePlotted (.bearer _) | .becomeCopy (.bearer _) ..
-    | .continuous (.bearer _) .. | .removeFromCombat (.bearer _) | .untapObjects (.bearer _) | .putCountersBy (.bearer _) .. => true
+    | .continuous (.bearer _) .. | .regeneration (.bearer _) _ | .discardCards (.bearer _) | .removeFromCombat (.bearer _) | .untapObjects (.bearer _) | .putCountersBy (.bearer _) .. => true
   | .continuous _ c cs _ => c.readsSource || cs.any ResolvingChange.readsSource
   | .search .. | .revealCards .. | .damageTarget .. | .damagePlayer .. | .putInLibrary .. | .shuffleLibrary .. => true
   | .ifPaysCost _ _ (.manaCostOf _) _ _ => true
   | .ifPaysCost _ _ (.resources _ x) a b => x.readsSource || a.readsSourceCharacteristics || b.readsSourceCharacteristics
-  | .byPlayer _ a b | .sequence a b | .ifPaysCost _ _ _ a b => a.readsSourceCharacteristics || b.readsSourceCharacteristics
-  | .scry _ n | .adjustLife _ _ n | .drawCardsBy _ n | .addManaAmount _ _ n | .putCountersBy _ _ n => n.readsSource
+  | .chooseBetween _ a b | .byPlayer _ a b | .sequence a b | .ifPaysCost _ _ _ a b => a.readsSourceCharacteristics || b.readsSourceCharacteristics
+  | .createTokensBy _ _ n _ | .scry _ n | .adjustLife _ _ n | .drawCardsBy _ n | .skipTurns _ n | .addManaAmount _ _ n | .putCountersBy _ _ n => n.readsSource
   | _ => false
 
 def AbilityOrigin.interveningIf? : AbilityOrigin → Option (RuleCondition [])
@@ -841,10 +865,7 @@ structure DrawChoice where
   remaining : List DrawWork := []
   deriving DecidableEq, Repr
 
-inductive EntryAttack | choose | specified (defender : Option Target)
-  deriving DecidableEq, Repr
-
-inductive EntryNameReturn | enterWithCounters (counters : List CounterKind) (attachment : EntryAttachment)
+inductive EntryNameReturn | enterWithCounters (counters : List CounterKind) (attachment : EntryAttachment) (arrivalLink : Option LinkKey := none)
   | enterBlocking (request : EntryBlock) | enterAttacking (request : EntryAttack) | finishSpell | resumeInstructions | resumeWithAttachment (target : Option AttachmentTarget)
   deriving DecidableEq, Repr
 
@@ -852,13 +873,14 @@ structure TokenNameRequest where
   index : Nat
   chooser : Player
   criterion : FaceCriterion
+  link : Option AbilityLink := none
   deriving DecidableEq, Repr
 
 inductive CardNameUse (α : Type)
   | remember (object : Ref)
   | enter (object : Ref) (controller : Player) (tapped : Bool) (supplied : List String)
       (remaining : List FaceCriterion) (afterEntry : EntryNameReturn)
-  | tokens (proposed : List (Card α)) (index : Nat) (remaining : List TokenNameRequest) (plan : TokenEntryPlan := {})
+  | tokens (proposed : List (Card α)) (index : Nat) (remaining : List TokenNameRequest) (plan : TokenEntryPlan := {}) (link : Option AbilityLink := none)
   deriving DecidableEq, Repr
 
 inductive EntryFormUse (α : Type)
@@ -873,10 +895,15 @@ inductive AttachmentChoiceUse (α : Type)
   | tokens (accepted : List (Card α)) (current : Card α) (remaining : List (Card α)) (plan : TokenEntryPlan)
   deriving DecidableEq, Repr
 
-inductive BlockingEntryUse (α : Type)
+inductive CombatEntryUse (α assignment : Type)
   | card (object : Ref) (controller : Player) (tapped : Bool) (names : List String)
       (forms : List Nat) (attachment : Option AttachmentTarget)
-  | tokens (proposed : List (Card α)) (selected : List Block) (remaining : List Ref)
+  | tokens (proposed : List (Card α)) (selected : List assignment) (remaining : List Ref)
+  deriving DecidableEq, Repr
+
+inductive AttackingUse (α : Type)
+  | entry (continuation : CombatEntryUse α Attack)
+  | existing
   deriving DecidableEq, Repr
 
 structure ChoiceBody (result : TargetSlot) where
@@ -957,8 +984,48 @@ structure PendingScry where
 moves any permanent or generates any departure triggers. -/
 inductive GraveyardOrderUse
   | move
+  | mill (selected : List Ref)
+  | millBatch (selected ordered : List Ref) (remaining : List (Player × List Ref)) (body : Option SelectionBody)
+  | discard (selected ordered : List Ref) (remaining : List (Player × List Ref))
   | sacrifice (player : Player) (permanents ordered : List Ref) (remaining : List (Player × List Ref))
   deriving DecidableEq, Repr
+
+/-- What to do after accepting a finite choice, before continuing the
+saved text. Mana production adds the selected units before the saved text resumes. -/
+inductive ChoiceContinuation
+  | instructions (text : List BoundInstruction)
+  | addMana (units : List Mana)
+  deriving DecidableEq, Repr
+
+/-- A finite choice binds an answer to its consequence. The branches are
+ordinary instruction data with their lexical bindings captured at the offer. -/
+structure ChoiceMenu (β : Type) where
+  branches : List (β × ChoiceContinuation)
+  deriving DecidableEq, Repr
+
+def ChoiceMenu.options (menu : ChoiceMenu β) := menu.branches.map Prod.fst
+
+def ChoiceMenu.select? [DecidableEq β] (menu : ChoiceMenu β) (answer : β) :=
+  menu.branches.lookup answer
+
+theorem ChoiceMenu.select_iff [DecidableEq β] (menu : ChoiceMenu β) (answer : β) :
+    (menu.select? answer).isSome = true ↔ answer ∈ menu.options := by
+  simp only [ChoiceMenu.select?, ChoiceMenu.options, List.lookup_isSome_iff, beq_iff_eq, List.mem_map]
+  constructor <;> rintro ⟨pair, member, same⟩ <;> exact ⟨pair, member, same.symm⟩
+
+/-- The answer type determines how to present and bind a value. Selecting
+a live object additionally requires the same incarnation at answer time. -/
+inductive InstructionChoice
+  | mana (menu : ChoiceMenu (List Mana))
+  | object (menu : ChoiceMenu Ref)
+  | yesNo (menu : ChoiceMenu Bool)
+  deriving DecidableEq, Repr
+
+def InstructionChoice.produceMana (options : List (List Mana)) : InstructionChoice :=
+  .mana ⟨options.map fun units => (units, .addMana units)⟩
+
+def InstructionChoice.bindObject (options : List Ref) (body : SelectionBody) : InstructionChoice :=
+  .object ⟨options.map fun r => (r, .instructions [body.bind [r]])⟩
 
 inductive ResolutionQuestion (α : Type)
   | scry (batch : PendingScry)
@@ -967,10 +1034,9 @@ inductive ResolutionQuestion (α : Type)
   | findCardGroups (search : CombinedSearch)
   | divide (offer : DivisionOffer) (body : DivisionBody)
   | selectObject (options : List Ref) (body : SelectionBody)
-  | entryAttacker (blocker : Ref) (options : List Ref) (use : BlockingEntryUse α)
+  | entryAttacker (blocker : Ref) (options : List Ref) (use : CombatEntryUse α Block)
   | reselectDefenders (creatures : List Ref) (optional : Bool)
-  | entryDefender (options : List Target) (object : Ref) (controller : Player) (tapped : Bool)
-      (names : List String) (forms : List Nat) (attachment : Option AttachmentTarget)
+  | entryDefender (options : List Target) (entrant : Ref) (use : AttackingUse α)
   | attachmentOrder (tokens : List (Card α)) (ordered indices : List Nat) (later : List (Player × List Nat))
       (plan : TokenEntryPlan := {})
   | attachmentChoice (options : List AttachmentTarget) (use : AttachmentChoiceUse α)
@@ -984,19 +1050,24 @@ inductive ResolutionQuestion (α : Type)
   | payMana (cost : Cost) (ifPaid ifDeclined : BoundInstruction)
   | payCost (requirement : CostRequirement) (cost : BoundCost) (ifPaid ifDeclined : BoundInstruction)
   | playLand (land : Ref)
-  | castFromExile (card : Ref) (face : CastFace) (price : CastPrice)
+  | castOfferedCard (card : Ref) (zone : Zone) (face : CastFace) (price : CastPrice)
   | castCardCopy (copy : Ref) (price : CastPrice)
   | changeTargets (subject : StackId) (change : TargetChange) (optional : Bool) (current : List Target)
   | copyAbilityTargets (original : Nat) (current : List Target)
   | copyTargets (original : Ref) (current : List Target)
+  | destruction (object : Ref) (options : List DestructionReplacement) (allowRegeneration : Bool)
   | damageSource (rule : DamageRule) (duration : Duration) (options : List DamageSourceChoice)
   | redistributeLife (players : List Player)
   | libraryOrder (cards : List Ref) (position : LibraryPosition Nat) (ordered : List Ref)
       (later : List (Player × List Ref))
   | shuffleOutcome (library : Player) (held : List Ref)
   | graveyardOrder (cards : List Ref) (use : GraveyardOrderUse := .move)
+  | instructionChoice (choice : InstructionChoice)
   | manaOutput (symbol : ManaSymbol)
   deriving DecidableEq, Repr
+
+@[match_pattern] abbrev ResolutionQuestion.castFromExile (card : Ref) (face : CastFace) (price : CastPrice) : ResolutionQuestion α :=
+  .castOfferedCard card .exile face price
 
 structure ResolutionPrompt (α : Type) where
   owner : Player
@@ -1005,8 +1076,26 @@ structure ResolutionPrompt (α : Type) where
   remaining : List BoundInstruction := []
   deriving DecidableEq, Repr
 
+/-- CR 610.3. The exact relocated object and the event that will return it. -/
+structure ZoneReturn where
+  untilLeaves : Ref
+  object : Ref
+  returnTo : Place
+  deriving DecidableEq, Repr
+
+/-- Choices made by the returning permanent’s controller as it enters. -/
+structure ReturnEntryChoice where
+  object : Ref
+  player : Player
+  names : List String := []
+  forms : List Nat := []
+  attachTo : Option AttachmentTarget := none
+  deriving DecidableEq, Repr
+
 structure State (α : Type) extends CombatState where
   cards : List (Card α)
+  /-- CR 607.2e. Resolution notes can be written after the source leaves play. -/
+  linkedInformation : List (LinkKey × LinkedValue) := []
   /-- Most recent declaration first. Creatures entering attacking have no declaration. -/
   attackHistory : List DeclaredAttacks := []
   /-- CR 508.5. The latest defending player per attacking incarnation, including a known absence. -/
@@ -1019,17 +1108,30 @@ structure State (α : Type) extends CombatState where
   active : Player := .one
   step : TurnStep := .precombatMain
   turn : Nat := 1
+  turnOrder : Option TurnRecord := none
+  turnPhases : TurnPhases := {}
+  nextUntapRules : PerPlayer (List UntapRule) := .both []
   passed : Bool := false
   /-- Permanents dealt positive damage by a source with deathtouch since the last SBA check. -/
   deathtouchDamage : List Ref := []
   damageRules : List ActiveDamageRule := []
   resolutionPrompt : Option (ResolutionPrompt α) := none
-  /-- Spells that left the stack during the current resolution. A continuation
+  /-- Public objects that changed zones during the current resolution. A continuation
   can still read the characteristics they had immediately before departure. -/
   resolutionDepartures : Board α := []
+  /-- Public payment objects retained by each spell, keyed by the spell generation. -/
+  spellPaymentObjects : List (Ref × Board α) := []
   stackAbilities : List (StackedAbility α) := []
+  /-- CR 725. Stack abilities in exile await the next state-based check. -/
+  exiledAbilities : List (StackedAbility α) := []
+  /-- The resolving spell can still execute text or suspend after exiling itself. -/
+  endingAfterResolution : Option EarlyEnd := none
   waiting : List (AbilityInstance α) := []
   delayedAbilities : List (DelayedAbility α) := []
+  zoneReturns : List ZoneReturn := []
+  /-- Entry witnesses are scoped to the current move. An unanswerable or invalid
+  choice rejects the entire transition, including any partial batch. -/
+  returnInputs : Option (List ReturnEntryChoice) := some []
   nextAbilityId : Nat := 0
   baseMaximumHandSize : PerPlayer Int := .both 7
   drawsThisTurn : PerPlayer Nat := .both 0
@@ -1045,6 +1147,60 @@ structure State (α : Type) extends CombatState where
   landLimit : PerPlayer Nat := .both 1
   outcome : Option Outcome := none
   deriving DecidableEq, Repr
+
+/-- Older or abbreviated positions after ordinary combat may have a declaration
+but no explicit phase history. A nonempty attack proves the blockers step occurred.
+Without that evidence the earlier blocker and damage windows remain unknown. -/
+def State.currentTurnPhases (s : State α) : TurnPhases :=
+  if s.turnPhases.firstCombat.isNone && s.turnPhases.plan.isNone &&
+      [.postcombatMain,Phase.ending].contains s.step.phase then
+    let declared := s.attackHistory.any fun d => d.turn == s.turn && !d.attacks.isEmpty
+    {s.turnPhases with firstCombat := some (if declared then .played true else .unrecordedBlocks)}
+  else s.turnPhases
+
+def State.currentTurnRecord (s : State α) : TurnRecord :=
+  s.turnOrder.getD (TurnRecord.alternating s.active s.turn)
+
+/-- The current procedure, including a suspended spell's origin and its
+remaining instructions. A search can admit a cast while it awaits found cards. -/
+inductive GameProcedure (α : Type)
+  | finished (outcome : Outcome)
+  | tokens (choice : TokenCreationChoice α) (enclosing : Option (ResolutionPrompt α))
+  | draw (choice : DrawChoice) (enclosing : Option (ResolutionPrompt α))
+  | instructions (prompt : ResolutionPrompt α)
+  | searching (actor library : Player) (enclosing : Option (ResolutionPrompt α))
+  | openWindow (window : Window)
+  deriving DecidableEq, Repr
+
+def State.procedure (s : State α) : GameProcedure α :=
+  match s.outcome, s.tokenChoice, s.drawChoice with
+  | some outcome, _, _ => .finished outcome
+  | _, some choice, _ => .tokens choice s.resolutionPrompt
+  | _, _, some choice => .draw choice s.resolutionPrompt
+  | none, none, none => match s.window, s.resolutionPrompt with
+    | .resolving, some prompt => .instructions prompt
+    | .searching p library, prompt => .searching p library prompt
+    | window, _ => .openWindow window
+
+def GameProcedure.allowsBasicPlay : GameProcedure α → Bool
+  | .searching .. => true
+  | .openWindow w => w.inBasicPlay
+  | _ => false
+
+def GameProcedure.awaitingInput : GameProcedure α → Bool
+  | .tokens .. | .draw .. | .instructions .. | .searching .. => true
+  | .finished _ | .openWindow _ => false
+
+def GameProcedure.priorityDue? : GameProcedure α → Option Player
+  | .openWindow (.priority p) => some p
+  | _ => none
+
+theorem State.priorityDue_iff (s : State α) (p : Player) :
+    s.procedure.priorityDue? = some p ↔ s.outcome = none ∧ s.tokenChoice = none ∧
+      s.drawChoice = none ∧ s.window = .priority p := by
+  cases o : s.outcome <;> cases t : s.tokenChoice <;> cases d : s.drawChoice <;>
+    simp [procedure, GameProcedure.priorityDue?, o, t, d]
+  cases s.window <;> cases s.resolutionPrompt <;> simp
 
 def State.sticker? (s : State α) (id : StickerId) : Option (Sticker α) := do
   let sheet ← (s.stickerSheets id.owner)[id.sheet]?

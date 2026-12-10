@@ -3,6 +3,7 @@ import Qedh.Rules.CR102Players
 import Qedh.Rules.CR701Actions
 import Qedh.Rules.CR616Replacements
 import Qedh.Rules.CR701Reveal
+import Qedh.Rules.CR104Ending
 
 namespace Qedh
 
@@ -132,7 +133,7 @@ private def performWithin (book : Rulebook α) : (fuel : Nat) → (s : State α)
   | 0, _, _, bound => nomatch bound
   | fuel + 1, s, t, bound =>
     match t with
-    | .win p => {s with outcome := some (.winner p)}
+    | .win p => {s with outcome := s.board.effectOutcome book [] (some p)}
     | .loseLife p n source => changeLifeOn book s.board s source p (-(n : Int))
     | .putTopIntoHand p => s.putTopIntoHand p
     | .attempt drawer stage rules afterDraw used => Id.run do
@@ -166,7 +167,7 @@ private def performWithin (book : Rulebook α) : (fuel : Nat) → (s : State α)
           let (next, event) := performCardDraw book s drawer
           match afterDraw, event with
           | .mayReveal, some (.cardDrawn _ card _) => return {next with drawChoice := some ⟨drawer,.reveal card,[]⟩}
-          | .discardThatCard, some (.cardDrawn _ card _) => return next.discardCard card
+          | .discardThatCard, some (.cardDrawn _ card _) => return next.discardCard card book
           | _, _ => return next
 
 def DrawTask.perform (book : Rulebook α) (s : State α) (t : DrawTask) : State α :=

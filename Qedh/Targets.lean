@@ -56,6 +56,7 @@ inductive TargetSlot
   | oneObject (criterion : ObjectTargetCriterion)
   | objectGroup (range : TargetRange) (criterion : ObjectTargetCriterion)
   | playerGroup (range : TargetRange)
+  | relativePlayer (who : RelativePlayers)
   | enchantPlayer (qualities : List EnchantQuality)
   | stackObject (filter : StackFilter)
   | player | anyDamageTarget
@@ -96,7 +97,7 @@ def TargetSlot.kind : TargetSlot → TargetUse
   | .divisionResult | .divided .. => .division
   | .stackObject _ => .stack
   | .oneObject _ => .object
-  | .enchantPlayer _ | .player => .player
+  | .relativePlayer _ | .enchantPlayer _ | .player => .player
   | .anyDamageTarget => .damage
   | .objectsResult | .objectGroup .. => .objects
   | .objectResult => .result
@@ -140,6 +141,7 @@ def TargetBinding.fits : TargetSlot → TargetBinding → Bool
   | .stackObject _, .single (some (.ability _)) => true
   | .oneObject _, .single (some (.object _)) | .oneObject _, .single none => true
   | .enchantPlayer _, .single (some (.player _)) | .enchantPlayer _, .single none => true
+  | .relativePlayer _, .single (some (.player _)) | .relativePlayer _, .single none => true
   | .player, .single (some (.player _)) | .player, .single none => true
   | .anyDamageTarget, .single none | .anyDamageTarget, .single (some (.player _))
   | .anyDamageTarget, .single (some (.object _)) => true

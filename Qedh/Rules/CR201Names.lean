@@ -1,5 +1,5 @@
 import Qedh.List
-import Qedh.Rules.CR200CardParts
+import Qedh.Rules.CR613Layers
 
 namespace Qedh
 
@@ -37,16 +37,21 @@ theorem Face.haveDifferentNames_iff (fs : List (Face α)) : Face.haveDifferentNa
     simp [Face.haveDifferentNames, Face.differsFromEach_iff, ih, List.pairwise_cons]
     grind
 
-def FaceCriterion.accepts (f : Face α) : FaceCriterion → Bool
+def FaceCriterion.matchesFace (f : Face α) : FaceCriterion → Bool
   | .any => true
   | .hasType t => f.types.contains t
   | .hasSupertype t => f.supertypes.contains t
   | .hasSubtype t => f.subtypes.contains t
-  | .hasColor c => f.baseColors.contains c
+  | .hasColor c => f.colors.contains c
   | .manaValue v => f.manaValue == v
-  | .neg a => !a.accepts f
-  | .both a b => a.accepts f && b.accepts f
-  | .either a b => a.accepts f || b.accepts f
+  | .neg a => !a.matchesFace f
+  | .both a b => a.matchesFace f && b.matchesFace f
+  | .either a b => a.matchesFace f || b.matchesFace f
+
+/-- CR 201.4 and 604.3. A name restriction tests the characteristics of
+the Oracle card, including its own characteristic-defining abilities. -/
+def FaceCriterion.accepts (f : Face α) (test : FaceCriterion) : Bool :=
+  test.matchesFace f.definedQualities
 
 def Rulebook.oracleNameFaces (book : Rulebook α) : List (Face α) :=
   book.oracleCards ++ book.oracleCardFaces.flatMap fun c => [c.front,c.alternative]

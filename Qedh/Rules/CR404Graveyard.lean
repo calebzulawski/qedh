@@ -1,0 +1,35 @@
+import Qedh.Rules.CR603Events
+import Qedh.Rules.CR102Players
+
+namespace Qedh
+
+/-- CR 404.3. Zone-change effects and triggers use the same original board
+regardless of the order chosen for the resulting graveyard piles. -/
+def moveGroupToGraveyard (s : State α) (before : Board α) (leaving topFirst : List Ref) : State α :=
+  let chosen := topFirst.eraseDups.filter leaving.contains
+  let order := leaving.filter (!chosen.contains ·) ++ chosen.reverse
+  order.foldl (fun st r => st.moveToTop r .graveyard (before := some before)) s
+
+def graveyardOrders (active : Player) (board : Board α) (leaving : List Ref) : List (Player × List Ref) :=
+  (duelSeating.apnap active).filterMap fun owner =>
+    let cards := leaving.filter fun r => (board.lookup r).any fun o =>
+      o.card.owner == owner && o.card.kind == .card && board.graveyardDestination r == .graveyard
+    if cards.length ≥ 2 then some (owner, cards) else none
+
+/-- Discard and mill both move a group and report the cards each owner actually
+moved. Their event retains the prior identity and the destination after replacements. -/
+def moveAndRecordByOwner [DecidableEq α] (book : Rulebook α) (s : State α) (before : Board α)
+    (leaving topFirst : List Ref) (event : Player → List CardDeparture → GameEvent) : State α := Id.run do
+  if leaving.isEmpty then return s
+  let moved := moveGroupToGraveyard s before leaving topFirst
+  let receipts := leaving.filterMap fun r => do
+    let now ← moved.cards[r.slot]?
+    guard (!now.ceased && now.generation == r.next.generation)
+    return CardDeparture.mk r now.owner (now.place.zone now.owner)
+  let events := (duelSeating.apnap s.active).filterMap fun p =>
+    let cards := receipts.filter (·.owner == p)
+    if cards.isEmpty then none else some (event p cards)
+  let after := recordCardDepartures book s moved leaving
+  return recordEventBatchOn book after.board after events before
+
+end Qedh

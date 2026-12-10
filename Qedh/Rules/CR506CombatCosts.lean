@@ -1,4 +1,6 @@
 import Qedh.Rules.CR506Declarations
+import Qedh.Rules.CR118ZonePayments
+import Qedh.Rules.CR202ManaCost
 
 namespace Qedh
 
@@ -14,7 +16,8 @@ structure CombatCharge where
   ability : Nat
   creature : Ref
   againstAttacker : Option Ref
-  price : ResourceCost
+  price : ResourcePrice
+  zoneCosts : List ZoneCost := []
   deriving DecidableEq, Repr
 
 def Board.combatCostSources (b : Board α) : List CombatCostSource :=
@@ -24,12 +27,15 @@ def Board.combatCostSources (b : Board α) : List CombatCostSource :=
       guard (rule.whileSource.matches b o)
       return ⟨o.ref, i, o.controllerOrOwner, rule⟩
 
-def attackCharges (b : Board α) (sources : List CombatCostSource) (a : Attack) : List CombatCharge :=
+def attackCharges (b : Board α) (sources : List CombatCostSource) (a : Attack) (optional := false) : List CombatCharge :=
   sources.filterMap fun src => do
-    let .attack who defender := src.rule.scope | none
+    let (who,defender) ← match src.rule.scope with
+      | .attack who defender => do guard (!optional); pure (who,defender)
+      | .asAttack who defender => do guard optional; pure (who,defender)
+      | _ => none
     guard (who.accepts b src.source src.controller a.attacker (b.lookup a.attacker) &&
       defender.accepts b src.source src.controller a.defender)
-    return ⟨src.source, src.ability, a.attacker, none, src.rule.price⟩
+    return ⟨src.source, src.ability, a.attacker, none, src.rule.price, src.rule.zoneCosts⟩
 
 def blockCharges (b : Board α) (sources : List CombatCostSource) (pair : Block) : List CombatCharge :=
   sources.filterMap fun src => do
@@ -39,8 +45,8 @@ def blockCharges (b : Board α) (sources : List CombatCostSource) (pair : Block)
       | .blockAgainst who attacker => do
         guard (accepts who pair.blocker && accepts attacker pair.attacker)
         pure (some pair.attacker)
-      | .attack .. => none
-    return ⟨src.source, src.ability, pair.blocker, againstAttacker, src.rule.price⟩
+      | .attack .. | .asAttack .. => none
+    return ⟨src.source, src.ability, pair.blocker, againstAttacker, src.rule.price, src.rule.zoneCosts⟩
 
 /-- A rival declaration cannot force the player to incur a cost they declined.
 Source and ability distinguish cumulative costs. The creature (and, for a
@@ -68,10 +74,54 @@ def CombatDeclaration.charges (b : Board α) (d : CombatDeclaration) : List Comb
 structure PreparedCombat (α : Type) where
   position : State α
   charges : List CombatCharge
+  optionalCharges : List CombatCharge := []
   deriving DecidableEq, Repr
 
-def PreparedCombat.total (prepared : PreparedCombat α) : ResourceCost :=
-  prepared.charges.foldl (fun acc charge => acc.plus charge.price) {}
+structure LockedCombatCost where
+  charge : Nat
+  resources : ResourceCost
+  objects : List BoundZoneCost
+  deriving DecidableEq, Repr
+
+def PreparedCombat.elections (prepared : PreparedCombat α) (choices : List CombatCostChoice) : List CombatCostChoice :=
+  let selected := choices.map CombatCostChoice.charge
+  let required := (List.range prepared.charges.length).filter (!selected.contains ·)
+  choices ++ required.map fun i => ({charge := i} : CombatCostChoice)
+
+/-- Resolve each occurrence independently. Every mandatory charge is paid.
+Only elected optional charges enter the total. Explicit entries retain the
+payer's order, followed by mandatory charges with implicit fixed answers. -/
+def PreparedCombat.lock? (prepared : PreparedCombat α) (choices : List CombatCostChoice) :
+    Option (List LockedCombatCost) := do
+  let all := prepared.charges ++ prepared.optionalCharges
+  let indices := choices.map CombatCostChoice.charge
+  guard (decide indices.Nodup)
+  (prepared.elections choices).mapM fun choice => do
+    let c ← all[choice.charge]?
+    let price ← c.price.payment? choice.x choice.symbols
+    let objects ← ZoneCost.bindPayments? c.zoneCosts c.source choice.zonePayments
+    return ⟨choice.charge,price,objects⟩
+
+def LockedCombatCost.total (costs : List LockedCombatCost) : ResourceCost :=
+  costs.foldl (fun acc c => acc.plus c.resources) {}
+
+inductive CombatPaymentOperation | spend (cost : Cost) | payLife (amount : Nat) | move (cost : BoundZoneCost)
+  deriving DecidableEq, Repr
+
+def LockedCombatCost.components (costs : List LockedCombatCost) :
+    List (CombatPaymentPart × CombatPaymentOperation) :=
+  let mana := (LockedCombatCost.total costs).mana
+  (if mana == {} then [] else [(.mana, .spend mana)]) ++ costs.flatMap fun c =>
+    (if c.resources.life == 0 then [] else [(.life c.charge, .payLife c.resources.life)]) ++
+      c.objects.map fun b => (.zone c.charge b.component, .move b)
+
+/-- Reordering locked costs can neither duplicate nor omit a payment. -/
+def LockedCombatCost.paymentOrder? (costs : List LockedCombatCost) (order : List CombatPaymentPart) :
+    Option (List CombatPaymentOperation) := do
+  let parts := LockedCombatCost.components costs
+  if order.isEmpty then return parts.map Prod.snd
+  guard (decide (order.Perm (parts.map Prod.fst)))
+  order.mapM fun key => parts.lookup key
 
 /-- CR 702.20b. Read vigilance from the derived face at the tap step. -/
 def Face.tapsToAttack (f : Face α) : Bool := !f.keywords.contains .vigilance
@@ -87,7 +137,7 @@ theorem Face.vigilance_redundant (f : Face α) (pre post : List (Ability α))
       ({f with abilities := pre ++ post} : Face α).tapsToAttack := by
   rw [Face.vigilance_prevents_attack_tap _ already]
   apply Face.vigilance_prevents_attack_tap
-  simp [Face.keywords]
+  simp [Face.keywords, Ability.keyword?]
 
 /-- CR 508.1f precedes 508.1h. Blockers stay untapped during preparation. -/
 def CombatDeclaration.reserve (d : CombatDeclaration) (s : State α) : State α :=
@@ -101,10 +151,15 @@ def CombatDeclaration.reserve (d : CombatDeclaration) (s : State α) : State α 
 
 def CombatDeclaration.prepare (d : CombatDeclaration) (s : State α) : PreparedCombat α :=
   match d with
-  | .attackers [] | .blockers [] => ⟨s, []⟩
+  | .attackers [] | .blockers [] => ⟨s, [], []⟩
   | _ =>
     let reserved := d.reserve s
-    ⟨reserved, d.charges reserved.board⟩
+    let b := reserved.board
+    let sources := b.combatCostSources
+    let optional := match d with
+      | .attackers attacks => (attacks.flatMap fun a => attackCharges b sources a true).eraseDups
+      | .blockers _ => []
+    ⟨reserved, d.charges b, optional⟩
 
 /-- As a whole declaration taps, cost-granting abilities and their conditions
 may change. Compare the charges each rival would actually incur. -/

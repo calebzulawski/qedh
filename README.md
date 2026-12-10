@@ -50,6 +50,7 @@ def afterLand := Play.act book bobMain .two landPlay
 | Check whether a cast can be proposed through timing and target selection, before testing affordability | `canProposeCast book state actor card targets` |
 | Check whether a fully specified move would succeed, including its payment | `(play? book state move).isSome` |
 | Inspect who has priority, which combat declaration is due, or which rules checkpoint comes next | `Play.decision state` |
+| Inspect a suspended procedure, its chooser and its request | `state.procedure` and `state.resolutionOffer? book` |
 | Apply an exact move, including trigger ordering, payment, or a state-based action | `Play.applyMove book state move` |
 | Pass priority and inspect the mana announcement and the resulting transfer, resolution or step end | `Play.passWithAnnouncement book state actor` |
 | Identify which stack objects a legal cast or activation responds to | `Play.response? book state move` |
@@ -61,6 +62,8 @@ def afterLand := Play.act book bobMain .two landPlay
 
 Advancing returns a position, a list of moves, and a stop reason. On `.needsChoice`, use the returned position to declare attackers, choose targets, or make the requested decision. The default asks about available attackers and blockers. Pass `.decline` to choose an empty declaration when legal. A unique mandatory declaration proceeds automatically. If several declarations can satisfy the maximum number of requirements and declining is illegal, advancement returns the choice to the player. A skipped step, a game-ending event, or exhaustion of the move budget also returns the position reached. Lean proves that replaying the returned moves from the input state produces exactly that position, including when advancement stops early. [Public play API and proof](Qedh/Play.lean) · [Rules relation](Qedh/Game.lean)
 
+A card can declare a yes/no choice as `Instruction.chooseBetween .controller onYes onNo`. Each branch is ordinary instruction data and can ask another question. To answer, call `play? book state (.confirm .one true)`. The state keeps the chooser, bound branch instructions and remaining text, so a proof can inspect the choice before either branch runs. [Nested choices through the play API](QedhTests/Procedures.lean)
+
 ## Read an XMage play sequence
 
 In one first-strike case, Goblin Piker attacks into Grizzly Bears. Kindled Fury gives the attacker +1/+0 and first strike after blockers are declared. XMage checks that the Bears die, the Piker survives, and it still has first strike in the second main phase. [Read the sequence](testdata/xmage/suite/combat/FirstStrikeTest.json)
@@ -69,7 +72,7 @@ In one first-strike case, Goblin Piker attacks into Grizzly Bears. Kindled Fury 
 python3 scripts/xmage_suite.py --show 'FirstStrikeTest#firstStrikeGainedAttacker'
 ```
 
-`lake test` reports XMage passes, failures and whole-case skips alongside the native Lean checks. [Corpus, provenance and reproduction instructions](testdata/xmage/README.md)
+`lake test` checks the Lean proof modules, audits the rulebook evidence links, and reports XMage passes, failures and whole-case skips. [Corpus, provenance and reproduction instructions](testdata/xmage/README.md)
 
 You can also start at a saved position and write each move in play order. A JSON step such as `{"player":"Bob","playLand":"Island"}` takes effect immediately. Wrap the same step in `expectLegal` to check it while keeping the current position. [Runnable JSON format and example](testdata/xmage/README.md#replay-from-a-saved-position)
 

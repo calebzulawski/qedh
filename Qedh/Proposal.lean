@@ -12,7 +12,9 @@ inductive Action
   | pass | special (action : SpecialAction) | cast (spell : Ref) (targets : List Target) (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {}) (modes : ModeChoices := [])
   | tapForMana (source : Ref) (mana : Mana)
   | activate (source : Ref) (index : Nat) (targets : List Target) (choices : AnnouncementChoices := {}) (mode : Nat := 0) (modes : Option (List Nat) := none)
-  | attack (creatures : List Ref) | attackDefenders (attacks : List Attack) | block (assignments : List Block)
+  | attack (creatures : List Ref) (costs : List CombatCostChoice := []) (order : List CombatPaymentPart := [])
+  | attackDefenders (attacks : List Attack) (costs : List CombatCostChoice := []) (order : List CombatPaymentPart := [])
+  | block (assignments : List Block) (costs : List CombatCostChoice := []) (order : List CombatPaymentPart := [])
   | damage (assignment : List Hit) | discard (cards : List Ref)
   deriving DecidableEq, Repr
 
@@ -24,23 +26,26 @@ def ZoneExpr.eval (p : Player) : ZoneExpr → Zone
   | .actorsHand => .hand p
   | .actorsLibrary => .library p
 
-def CastCondition.test (v : Situation α) (source spell : Object α) (proposed : ProposedSpell α) : CastCondition → Bool
+def CastCondition.test (v : Situation α) (source spell : Object α) (proposed : ProposedSpell α) (link : Option AbilityLink := none) : CastCondition → Bool
   | .proposedSpell f => f.matches proposed.board proposed.spell
   | .atTiming timing => timing.allows v
   | .sameObject => source.ref == spell.ref
-  | .namedBySource => source.card.chosenCardNames.any proposed.spell.values.face.hasName
+  | .namedBySource => (source.card.namesFor link).any proposed.spell.values.face.hasName
   | .inZone subject z =>
     (match subject with | .source => source | .spell => spell).zone == z.eval v.actor
   | .controlledByActor subject =>
     (match subject with | .source => source | .spell => spell).values.controller == some v.actor
-  | .afterBlockDeclaration => v.game.afterBlockers
+  | .duringFirstOwnTurns n => v.actor == v.game.active && v.game.currentTurnRecord.taken v.actor ≤ n
+  | .afterUpkeep whoseTurn => whoseTurn.includes v.actor v.game.active && v.game.turnPhases.completedUpkeeps v.game.step > 0
+  | .afterBlockDeclaration => CombatTiming.afterBlockers.holds v.game v.actor
+  | .combatTime when => when.holds v.game v.actor
   | .searchingOwnLibrary => v.game.window == .searching v.actor v.actor
-  | .both l r => l.test v source spell proposed && r.test v source spell proposed
-  | .neg c => !c.test v source spell proposed
+  | .both l r => l.test v source spell proposed link && r.test v source spell proposed link
+  | .neg c => !c.test v source spell proposed link
 
 def CastCondition.eval (v : Situation α) (source spell : Object α) (condition : CastCondition)
-    (proposed : ProposedSpell α := ⟨v.board, spell⟩) : Bool :=
-  condition.test v source spell proposed
+    (proposed : ProposedSpell α := ⟨v.board, spell⟩) (link : Option AbilityLink := none) : Bool :=
+  condition.test v source spell proposed link
 
 abbrev NormalCastTiming (v : Situation α) (o : Object α) : Prop :=
   HasPriority v ∧
@@ -59,25 +64,47 @@ def CastTiming.allows (v : Situation α) (spell : Object α) : CastTiming → Bo
   | .withPriority => ActionTiming.asInstant.allows v
   | .duringOwnSearch => v.game.window == .searching v.actor v.actor && v.game.searchIncludes spell.ref
 
+def CastPermission.availableFrom (grant : CastPermission) (scope : PlayRuleScope)
+    (actor : Player) (spell : Object α) (otherOrigin : Unit → Bool := fun _ => false) : Bool :=
+  scope.admits grant.condition.requiresThisCard &&
+    (!grant.condition.requiresThisCard || spell.zone == .hand actor || grant.condition.specifiesOrigin || otherOrigin ())
+
+/-- CR 609.4a. Independent flash timing can satisfy the usual timing of a
+casting permission. A window specified by the permission still has to be open. -/
+def CastTiming.allowsWith (timing : CastTiming) (v : Situation α) (spell : Object α)
+    (flashTiming : Unit → Bool) : Bool :=
+  timing.allows v spell || (timing == .normal && flashTiming ())
+
 def StaticRules.grantsCast (text : StaticRules) (v : Situation α) (source spell : Object α)
-    (proposed : ProposedSpell α := ⟨v.board, spell⟩) : Bool :=
-  text.castPermissions.any fun grant => grant.price == .printed && grant.condition.test v source spell proposed && grant.timing.allows v spell
+    (proposed : ProposedSpell α := ⟨v.board, spell⟩) (link : Option AbilityLink := none)
+    (scope := PlayRuleScope.ordinary) (flashTiming otherOrigin : Unit → Bool := fun _ => false) : Bool :=
+  text.castPermissions.any fun grant => grant.availableFrom scope v.actor spell otherOrigin &&
+    grant.price == .printed && grant.condition.test v source spell proposed link &&
+    grant.timing.allowsWith v spell flashTiming
+
+def Situation.hasScopedAbilityRule [DecidableEq α] (v : Situation α) (book : Rulebook α)
+    (test : Object α → StaticRules → Option AbilityLink → Bool) : Bool :=
+  v.board.any fun src => src.values.face.abilities.any fun a => match src.activeText? book a with
+    | some (.staticRules rules) => test src rules a.link?
+    | _ => false
 
 def Situation.hasAbilityRule [DecidableEq α] (v : Situation α) (book : Rulebook α)
     (test : Object α → StaticRules → Bool) : Bool :=
-  v.board.any fun src => src.values.face.abilities.any fun a => match src.activeText? book a with
-    | some (.staticRules rules) => test src rules
-    | _ => false
+  v.hasScopedAbilityRule book fun src rules _ => test src rules
+
+def Situation.hasPlayRule [DecidableEq α] (v : Situation α) (book : Rulebook α)
+    (test : Object α → StaticRules → PlayRuleScope → Option AbilityLink → Bool) : Bool :=
+  v.board.any fun source => source.values.face.abilities.any fun ability =>
+    (source.playRules? book ability).any fun (rules,scope) => test source rules scope ability.link?
 
 def Situation.forbidsCast [DecidableEq α] (v : Situation α) (book : Rulebook α) (original : Object α)
     (proposed : ProposedSpell α) : Bool :=
-  let prohibits := fun source (rules : StaticRules) => rules.prohibitions.any fun
-    | .cast condition => condition.eval v source original proposed
+  let prohibits := fun source (rules : StaticRules) (scope : PlayRuleScope) link => rules.prohibitions.any fun
+    | .cast condition => scope.admits condition.requiresThisCard && condition.eval v source original proposed link
     | _ => false
-  v.hasAbilityRule book prohibits || {v with board := proposed.board}.hasAbilityRule book fun source rules =>
-    -- A rule on the arriving spell can still refer to "this card".
+  v.hasPlayRule book prohibits || {v with board := proposed.board}.hasPlayRule book fun source rules scope link =>
     let identified := if source.ref == proposed.spell.ref then {source with ref := original.ref} else source
-    prohibits identified rules
+    prohibits identified rules scope link
 
 def vetoed [DecidableEq α] (v : Situation α) (book : Rulebook α) : Action → Bool
   | .cast r targets method choices modes =>

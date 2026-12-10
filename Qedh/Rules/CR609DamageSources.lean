@@ -26,13 +26,13 @@ private def DamageRule.references (origin : Ref) (rule : DamageRule) : List Ref 
 
 private def SpellOrAbilityInfo.references (item : SpellOrAbilityInfo) : List DamageSourceChoice :=
   match item.subject with
-  | .spell r | .tapForMana r _ => [.object r]
+  | .spell r | .tapForMana r _ | .triggeredMana _ r _ => [.object r]
   | .activated id source .. | .triggered id source .. | .delayed id source .. => [.ability id, .object source]
 
 private def GameEvent.references : GameEvent → List DamageSourceChoice
   | .resolved event => event.references
   | .spellCountered fact => .object fact.spell :: fact.cause.toList.flatMap SpellOrAbilityInfo.references
-  | .cardsLeftGraveyards cards => cards.map fun c => .object c.card
+  | .cardsMilled _ cards | .cardsLeftGraveyards cards | .cardsDiscarded _ cards => cards.map fun c => .object c.card
   | .blocking fact =>
     let defender := match fact with | .attacksUnblocked _ t => t.bind Target.damageSource? | _ => none
     .object fact.subject :: fact.opponent?.toList.map .object ++ defender.toList

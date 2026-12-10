@@ -7,6 +7,16 @@ def StackObject.id : StackObject α → StackId
   | .spell o => .spell o.ref
   | .ability e => .ability e.ability.id
 
+/-- CR 405.1/4. Only a spell supplies a card's characteristics to stack
+predicates. The source of an ability can still be identified independently. -/
+def StackObject.spell? : StackObject α → Option (Object α)
+  | .spell card => some card
+  | .ability _ => none
+
+def StackObject.abilityLink? : StackObject α → Option AbilityLink
+  | .ability e => e.ability.link
+  | .spell _ => none
+
 def StackObject.sourceRef : StackObject α → Ref
   | .spell o => o.ref
   | .ability e => e.ability.source

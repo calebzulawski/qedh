@@ -16,7 +16,7 @@ CORE_DEPENDENCIES = ROOT / "rules" / "core-dependencies.tsv"
 SOURCE_SHA256 = "524f5195a1e5f54bb13c735edf399ac717a4458e2713f398d1a3e6877186b829"
 INDEX_SHA256 = "c9f9faf5eda940d2efbf9a45f792306168f9fd1e69311c64277dbb957cd0512b"
 STATUSES = {"implemented", "partial", "reference", "open"}
-AUDITED_FAMILIES = {"700.2", "701.20", "701.22", "701.23", "701.24"}
+AUDITED_FAMILIES = {"603.1", "614.10", "700.2", "701.10", "701.11", "701.12", "701.17", "701.18", "701.20", "701.22", "701.23", "701.24", "701.26"}
 
 
 def read_rules(raw):
@@ -257,7 +257,8 @@ def main():
         section = int(rule.split(".")[0])
         family = rule.rstrip("abcdefghijklmnopqrstuvwxyz")
         audited = (100 <= section <= 123 or 200 <= section <= 213 or 300 <= section <= 308
-                   or section in {310, 313, 400, 401, 406, 508, 509, 510, 601, 602, 606, 608, 611, 613, 616, 902}
+                   or 500 <= section <= 505 or 507 <= section <= 514
+                   or section in {310, 313, 400, 401, 402, 403, 404, 405, 406, 601, 602, 604, 605, 606, 607, 608, 610, 611, 613, 616, 703, 704, 725, 902}
                    or family in AUDITED_FAMILIES)
         if audited and row is None:
             raise ValueError(f"missing assessment for audited clause {rule}")

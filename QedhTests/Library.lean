@@ -63,7 +63,7 @@ theorem simultaneous_order : (do
       (second.board.inZone .battlefield).length == 4 && second.life.two == 20)
     let done ← play? book second (.orderLibrary .one [r 2,r 1])
     return (done.library .one,done.library .two,done.life.two)) =
-    some ([r 5,(r 2).next,(r 1).next,r 6],[r 7,(r 4).next,(r 3).next],22) := by decide
+    some ([r 5,(r 2).next,(r 1).next,r 6],[r 7,(r 4).next,(r 3).next],22) := by decide +kernel
 
 /-- Searched cards retain their positions through the shuffle, then move
 to the specified depth. Moving within the library preserves their generation. -/

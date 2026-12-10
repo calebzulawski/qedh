@@ -13,7 +13,8 @@ def duringOwnSearch : StaticRules where
 theorem duringOwnSearch_iff (v : Situation α) (source spell : Object α) (proposed : ProposedSpell α) :
     duringOwnSearch.grantsCast v source spell proposed = true ↔ source.ref = spell.ref ∧
       spell.zone = .library v.actor ∧ v.game.window = .searching v.actor v.actor ∧ v.game.searchIncludes spell.ref = true := by
-  simp [duringOwnSearch, StaticRules.grantsCast, CastCondition.test, CastTiming.allows, ZoneExpr.eval, and_assoc]
+  simp [duringOwnSearch, StaticRules.grantsCast, CastPermission.availableFrom, PlayRuleScope.admits,
+    CastCondition.requiresThisCard, CastCondition.specifiesOrigin, CastCondition.test, CastTiming.allowsWith, CastTiming.allows, ZoneExpr.eval, and_assoc]
 
 def opponentsCastFromHand : StaticRules where
   prohibitions := [.cast (.both (.inZone .source (.fixed .battlefield))
@@ -183,7 +184,7 @@ def flashFoliage : Face Text where
   colors := [.green]
   cost := some {generic := 2, exact := [.colored .green]}
   abilities := [
-    .text (.scoped (.except []) (.staticRules {prohibitions := [.cast (.both .sameObject (.neg .afterBlockDeclaration))]})),
+    .text (.staticRules {prohibitions := [.cast (.both .sameObject (.neg (.combatTime .afterBlockers)))]}),
     .text (.spell (AbilityBody.withTarget (.attackingCreature none (some .controller)) fun attacker =>
       let saproling : TokenSpec := {subtypes := [.classified .creature "Saproling"], colors := [.green], stats := some ⟨1,1⟩}
       [.createBlockingTokens .controller saproling 1 (some (.object attacker)), .drawCards .controller 1]))]
@@ -288,7 +289,7 @@ def preordain : Face Text where
 
 def book : Rulebook Text where
   entries := [
-    (.duringOwnSearch, .scoped (.except []) (.staticRules duringOwnSearch)),
+    (.duringOwnSearch, .staticRules duringOwnSearch),
     (.opponentsCastFromHand, .staticRules opponentsCastFromHand),
     (.growth, .spell growthBody)]
   unique := by decide

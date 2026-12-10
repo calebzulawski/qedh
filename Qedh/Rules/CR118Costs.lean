@@ -2,6 +2,7 @@ import Qedh.Proposal
 import Qedh.Rules.CR107Numbers
 import Qedh.Rules.CR121Draw
 import Qedh.Rules.CR701Actions
+import Qedh.Rules.CR118ZonePayments
 
 namespace Qedh
 
@@ -73,7 +74,7 @@ def CostSchedule.ofChanges (changes : List CostAdjustment) : CostSchedule :=
     | .alternative price => {plan with alternatives := plan.alternatives ++ [price]}
     | .additional price true => {plan with optional := plan.optional ++ [price]}
     | .additional price false => {plan with mandatory := plan.mandatory.plus price}
-    | .loyalty _ => plan
+    | .loyalty _ | .additionalZone .. => plan
     | .increase mana => {plan with mandatory := plan.mandatory.plus {mana}}
     | .reduce symbol => {plan with reductions := plan.reductions ++ [symbol]}
     | .minimumMana n => {plan with minimum := max plan.minimum n}
@@ -135,6 +136,8 @@ supplied by another source, or the source has since changed zones. -/
 def CostDeclaration.paidAdditional (d : CostDeclaration) (origin : CostOrigin) : Bool := Id.run do
   let mut optional := 0
   for occurrence in d.adjustments do
+    if let .additionalZone .. := occurrence.change then
+      if occurrence.origin == origin then return true
     if let .additional _ isOptional := occurrence.change then
       if occurrence.origin == origin then return !isOptional || d.choices.additions.contains optional
       if isOptional then optional := optional + 1
@@ -186,12 +189,14 @@ def CastPrice.symbolChoices (price : CastPrice) (cost : Option PrintedManaCost)
 def Situation.spellCost? [DecidableEq α] (v : Situation α) (book : Rulebook α) (spell : Object α)
     (price : CastPrice) (choices : CostChoices) (spending := ManaSpending.asProduced)
     (proposalOnly := false) : Option CostDeclaration := do
-  guard choices.zonePayments.isEmpty
   let base ← price.announcedBase? spell.values.face.cost choices
   let text ← spell.selectedSpell? book
   let targets := match spell.card.place with | .stack _ ts => ts | _ => []
   let changes := text.costs ++ v.costAdjustments book .spell spell targets
-  declareCost? changes (if proposalOnly then some (base.getD {}) else base) (price == .printed) choices spending
+  let declared ← declareCost? changes (if proposalOnly then some (base.getD {}) else base) (price == .printed) choices spending
+  if !(proposalOnly && choices.zonePayments.isEmpty) then
+    guard (ZoneCost.bindPayments? declared.zoneCosts spell.ref choices.zonePayments).isSome
+  return declared
 
 /-- Determine the announced mana obligation only when its life component can
 be paid. No resources are spent while checking a proposal. -/
@@ -217,6 +222,7 @@ def ResolutionCost.bind? (origin : StackObject α) (targets : TargetBindings slo
     (cost : ResolutionCost slots) (chosen : Option StickerId := none) : Option BoundCost := match cost with
   | .resources price x => some (.resources price (x.eval s origin targets chosen).toNat)
   | .manaCostOf object => (object.information? s origin targets).bind Object.manaCostToPay?
+  | .mill who n => do return .mill (← who.resolve s origin targets) n
   | .draw who n => do return .draw (← who.resolve s origin targets) n
   | .gainLife who n => do return .gainLife origin.sourceRef (← who.resolve s origin targets) n
   | .sacrificeSource => some (.sacrifice origin.sourceRef)
@@ -224,15 +230,23 @@ def ResolutionCost.bind? (origin : StackObject α) (targets : TargetBindings slo
 
 def BoundCost.requiresPaymentChoice : BoundCost → Bool
   | .resources .. => true
-  | .draw .. | .gainLife .. | .sacrifice _ => false
+  | .mill .. | .draw .. | .gainLife .. | .sacrifice _ => false
 
 /-- Pay a resolution cost that requires no choice of mana. The payment result
 records whether it was possible to start paying, independently of any triggers. -/
-def BoundCost.payFixed? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player) : BoundCost → Option (State α)
+def BoundCost.payFixed? [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
+    (cost : BoundCost) (origin : Option (StackObject α) := none) : Option (State α) := match cost with
   | .resources price x => do
     let fixed ← price.payment? x [] true
     guard (fixed.mana == {})
     payLife? book s p fixed.life
+  | .mill recipient n => do
+    guard (s.canMill recipient n)
+    if let some item := origin then return (beginMill book s item [recipient] n).1
+    let board := s.board
+    let selected := millSelection book board [recipient] n
+    guard ((graveyardOrders s.active board selected).isEmpty)
+    return finishMill book s selected []
   | .draw recipient n => do
     guard (s.permitsDrawCount book recipient n)
     return drawFor book s [recipient] n

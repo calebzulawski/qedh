@@ -56,7 +56,7 @@ def StackFilter.matchesEvent (ctx : TargetContext α) (event : SpellOrAbilityInf
     | _ => false
   | .controlledBy who => controller.any (fun p => who.includes p event.controller)
   | .activated => match event.subject with | .activated .. | .tapForMana .. => true | _ => false
-  | .triggered => match event.subject with | .triggered .. | .delayed .. => true | _ => false
+  | .triggered => match event.subject with | .triggered .. | .delayed .. | .triggeredMana .. => true | _ => false
   | .targetCount n => event.targets.length == n
   | .targeting description => event.targets.any (description.matches ctx)
   | .targetingOnly description => match event.targets.eraseDups with
@@ -66,7 +66,7 @@ def StackFilter.matchesEvent (ctx : TargetContext α) (event : SpellOrAbilityInf
   | .either a b => a.matchesEvent ctx event spell controller || b.matchesEvent ctx event spell controller
 
 def StackFilter.matches (ctx : TargetContext α) (obj : StackObject α) (controller : Option Player) (f : StackFilter) :=
-  f.matchesEvent ctx obj.resolutionEvent (match obj with | .spell o => some o | _ => none) controller
+  f.matchesEvent ctx obj.resolutionEvent obj.spell? controller
 
 /-- CR 115.2. Ordinary object descriptions in rules text denote permanents.
 Use an explicit zone predicate for phrases like "target card in a graveyard". -/
@@ -94,6 +94,9 @@ def TargetSlot.accepts (ctx : TargetContext α) (self : StackId) (slot : TargetS
   | .stackObject f => t.stackId?.any fun id => self != id && (ctx.lookup id).any (fun obj => f.matches ctx obj (ctx.controllerOf self))
   | .enchantObject qs => match t with
     | .object r => self != .spell r && ctx.acceptsEnchant self qs (.object r) && (ctx.board.lookup r).any (·.targetableBy (ctx.controllerOf self))
+    | _ => false
+  | .relativePlayer who => match t with
+    | .player p => (ctx.controllerOf self).any fun controller => who.includes controller p
     | _ => false
   | .enchantPlayer qs => match t with | .player p => ctx.acceptsEnchant self qs (.player p) | _ => false
   | .blockingCreature => match t with
@@ -181,11 +184,38 @@ structure TargetSchema where
   distinct : List (Nat × Nat) := []
   deriving DecidableEq, Repr
 
+private def TargetSchema.appendBody (schema : TargetSchema) (body : AbilityBody) : TargetSchema :=
+  let offset := schema.slots.length
+  let pairs := body.distinctSlots.map fun (i,j) => (offset + i.val, offset + j.val)
+  ⟨schema.slots ++ body.targetSlots, schema.distinct ++ pairs⟩
+
 def TargetSchema.ofBodies (bodies : List AbilityBody) : TargetSchema :=
-  bodies.foldl (init := ⟨[], []⟩) fun schema body =>
-    let offset := schema.slots.length
-    let pairs := body.distinctSlots.map fun (i,j) => (offset + i.val, offset + j.val)
-    ⟨schema.slots ++ body.targetSlots, schema.distinct ++ pairs⟩
+  bodies.foldl appendBody ⟨[], []⟩
+
+theorem TargetSchema.ofBodies_slots (bodies : List AbilityBody) :
+    (ofBodies bodies).slots = bodies.flatMap AbilityBody.targetSlots := by
+  suffices ∀ start, (bodies.foldl appendBody start).slots = start.slots ++ bodies.flatMap AbilityBody.targetSlots by
+    exact this ⟨[], []⟩
+  induction bodies with
+  | nil => simp
+  | cons body rest ih => simp [ih, appendBody, List.append_assoc]
+
+/-- CR 115.8, 700.2c/d. Each selected occurrence contributes exactly its
+printed target declarations, including repeated modes and empty target lists. -/
+theorem AbilityProgram.chosen_target_slots (m : ModalAbility) (indices : List Nat)
+    (bodies : List AbilityBody) (selected : (AbilityProgram.chosenModes m indices).bodies? = some bodies) :
+    (TargetSchema.ofBodies bodies).slots = (printedModeOrder indices).flatMap fun i =>
+      (m.options[i]?.map (fun mode => mode.body.targetSlots)).getD [] := by
+  rw [TargetSchema.ofBodies_slots]
+  by_cases valid : m.Valid indices
+  · simp [AbilityProgram.bodies?, ModalAbility.select?, valid] at selected
+    subst bodies
+    generalize printedModeOrder indices = order
+    induction order with
+    | nil => rfl
+    | cons i rest ih =>
+      cases option : m.options[i]? <;> simp [option, ih]
+  · simp [AbilityProgram.bodies?, ModalAbility.select?, valid] at selected
 
 def TargetSchema.bind (schema : TargetSchema) (choices : List Target) (counts : List Nat := []) : Option (List (TargetSlot × List Target)) := do
   let groups ← bindTargetSlots schema.slots choices counts

@@ -24,7 +24,7 @@ theorem power_and_hone :
     let s : State Text := {cards := [bear [.powerToughness (-1) 3],gear,
       {bear [.powerToughness 4 (-1)] with place := .graveyard}]}
     stats s 0 = some ⟨3,5⟩ ∧ stats s 2 = some ⟨6,1⟩ ∧
-      stats (s.moveToTop (r 1) .exile) 0 = some ⟨1,5⟩ := by decide
+      stats (s.moveToTop (r 1) .exile) 0 = some ⟨1,5⟩ := by decide +kernel
 
 theorem keyword_timestamps :
     let k := CounterKind.keyword .flying
@@ -34,7 +34,7 @@ theorem keyword_timestamps :
     let remaining := change grant [⟨.object (r 0),k,-1,some .two,true⟩]
     let flying := fun (t : State Text) => (t.board.lookup (r 0)).any (·.values.face.keywords.contains .flying)
     flying s = false ∧ flying grant = true ∧ flying remaining = true ∧
-      ((remaining.cards[0]?).bind (·.counterStamps.lookup k)) = some 5 := by decide
+      ((remaining.cards[0]?).bind (·.counterStamps.lookup k)) = some 5 := by decide +kernel
 
 private def moving (s : State Text) (src dst : Ref) :=
   change s (moveCounterRequests book s s.board .two src dst .all)
@@ -49,7 +49,7 @@ theorem atomic_movement :
     moved.countersAt? (.object (r 0)) = some [] ∧
       moved.countersAt? (.object (r 1)) = some (List.replicate 4 .plusOne) ∧
       moving no (r 0) (r 1) = no ∧ moving fixed (r 0) (r 1) = fixed ∧
-      moving yes (r 0) ⟨1,1⟩ = yes := by decide
+      moving yes (r 0) ⟨1,1⟩ = yes := by decide +kernel
 
 theorem entry_placer_and_ordinal :
     let observes := watch (.counters .thisObject none (.reaches 2))
@@ -58,20 +58,52 @@ theorem entry_placer_and_ordinal :
     let entered := enterBattlefield book s (r 0) .two
     let dst := CounterHolder.object ⟨0,1⟩
     events entered = [.countersChanged ⟨dst,.plusOne,0,3,some .one⟩,.countersChanged ⟨dst,.shield,0,2,some .two⟩] ∧
-      events (change entered [⟨dst,.plusOne,1,some .two,true⟩]) = events entered := by decide
+      events (change entered [⟨dst,.plusOne,1,some .two,true⟩]) = events entered := by decide +kernel
 
 theorem state_based_removals :
     let observe := watch (.counters .thisObject none .removed)
     let s : State Text := {cards := [bear [.plusOne,.plusOne,.minusOne,.time,.time] [.counterLimit .time 1, observe]]}
     (stateBasedRound s [] (book := book)).any (fun t =>
-      t.countersAt? (.object (r 0)) == some [.plusOne,.time] && (events t).length == 3 && (pending t).isEmpty) = true := by decide
+      t.countersAt? (.object (r 0)) == some [.plusOne,.time] && (events t).length == 3 && (pending t).isEmpty) = true := by decide +kernel
+
+/-- CR 704.8's Young Wolf example. Its one +1/+1 and three −1/−1
+counters are visible to the departure and to the surviving observer's LKI.
+Only one counter of each kind was actually removed. -/
+theorem counter_pairs_at_death : (do
+    let marks : List CounterKind := [.plusOne,.minusOne,.minusOne,.minusOne]
+    let removal := watch (.counters (.objects (.hasCounter .plusOne)) none .removed)
+    let wolf : Card Text := {bear marks with printed := {
+      grizzlyBears with stats := some ⟨1,1⟩, abilities := [.keyword .undying,removal]}}
+    let s : State Text := {cards := [wolf,bear [] [removal]]}
+    let t ← stateBasedRound s [] (book := book)
+    let old := r 0
+    let expected : List GameEvent := [
+      .countersChanged ⟨.object old,.plusOne,1,0,none⟩,
+      .countersChanged ⟨.object old,.minusOne,3,2,none⟩]
+    return events t == expected && (t.cards[0]?).any (fun c => c.place == .graveyard && c.counters.isEmpty) &&
+      t.waiting.all (fun a => a.source == r 1 &&
+        (a.lastKnown.lookup old).any (fun o => o.card.counters == marks && o.creatureStats == some ⟨-1,-1⟩))) =
+      some true := by decide +kernel
+
+/-- A permanent loses an excess finality counter in the batch that moves
+it. Its original counter still replaces the move to the graveyard. A shield
+counter that merely ceases at the zone boundary generates no removal. -/
+theorem counter_limit_at_departure : (do
+    let marks : List CounterKind := [.finality,.shield]
+    let observe := watch (.counters (.objects (.hasType .creature)) none .removed)
+    let c := {bear marks [.counterLimit .finality 0,watch .selfDies,watch (.leavesBattlefield .any)] with damage := 2}
+    let s : State Text := {cards := [c,bear [] [observe]]}
+    let t ← stateBasedRound s [] (book := book)
+    return (events t, (← t.cards[0]?).place, t.countersAt? (.object (r 0).next))) =
+      some ([.countersChanged ⟨.object (r 0),.finality,1,0,none⟩,
+        .leftBattlefield (r 0) .exile [.finality,.shield]], .exile, some []) := by decide +kernel
 
 theorem finality_and_cessation :
     let s : State Text := {cards := [bear [.finality,.shield] [watch .selfDies,
       watch (.leavesBattlefield .any none),watch (.counters .thisObject none .removed)]]}
     let t := sacrificePermanents book s .one [r 0]
     (t.cards[0]?).map Card.place = some .exile ∧ t.countersAt? (.object ⟨0,1⟩) = some [] ∧
-      events t = [.leftBattlefield (r 0) .exile [.finality,.shield]] := by decide
+      events t = [.leftBattlefield (r 0) .exile [.finality,.shield]] := by decide +kernel
 
 theorem stun_and_shield :
     let s : State Text := {cards := [{bear [.stun,.shield,.shield] [watch (.untaps .any)] with tapped := true}]}
@@ -82,34 +114,34 @@ theorem stun_and_shield :
     (attempt.cards[0]?).any Card.tapped = true ∧ events attempt = [] ∧ events untapped = [.untapped (r 0)] ∧
       (damage.cards[0]?).any (fun c => c.damage == 0 && c.counters == [.shield]) = true ∧
       (destroyed.cards[0]?).any (fun c => c.place == .battlefield .one && c.counters.isEmpty) = true ∧
-      ((destroyPermanent book destroyed (r 0)).cards[0]?).map Card.place = some .graveyard := by decide
+      ((destroyPermanent book destroyed (r 0)).cards[0]?).map Card.place = some .graveyard := by decide +kernel
 
 theorem poison_threshold :
     let s : State Text := {cards := [],playerCounters := ⟨List.replicate 9 .poison,[]⟩}
     s.poisoned .one = true ∧ s.poisoned .two = false ∧ pending s = [] ∧
-      pending (change s [⟨.player .one,.poison,1,some .two,true⟩]) = [.lose .one] := by decide
+      pending (change s [⟨.player .one,.poison,1,some .two,true⟩]) = [.lose .one] := by decide +kernel
 
 theorem shield_unpreventable :
     let s : State Text := {cards := [bear [.shield]], damageRules := [
       {origin := r 0,controller := .one,rule := ⟨.cannotPrevent,{}⟩,duration := .untilEndOfTurn}]}
     let hit := dealDamage book s [⟨r 0,s.board.lookup (r 0),.object (r 0),3,false⟩]
     (hit.cards[0]?).any (fun c => c.counters.isEmpty && c.damage == 3) = true ∧
-      pending hit = [.die (r 0) .lethalDamage] := by decide
+      pending hit = [.die (r 0) .lethalDamage] := by decide +kernel
 
 theorem counterless_permanents :
     let permanent := fun t subs =>
       let f : Face Text := {name := "Permanent",types := [t],subtypes := subs}
       {bear with printed := f, protector := f.duelProtector? .one}
     let s : State Text := {cards := [permanent .planeswalker [],permanent .battle [.named "Siege"],permanent .battle []]}
-    let triggered := fun ref => (⟨0,ref,0,none,.one,.trigger .selfEnters (.enteredBattlefield ref),.fixed {},[],none,[],none,[],[]⟩ : AbilityInstance Text)
+    let triggered := fun ref => (⟨0,ref,0,none,.one,.trigger .selfEnters (.enteredBattlefield ref),.fixed {},[],none,[],none,[],[],none,0⟩ : AbilityInstance Text)
     pending s = [.die (r 0) .zeroLoyalty,.die (r 1) .zeroDefense,.die (r 2) .zeroDefense] ∧
       pending {s with waiting := [triggered (r 1),triggered (r 2)]} = [.die (r 0) .zeroLoyalty,.die (r 2) .zeroDefense] ∧
-      pending {s with stackAbilities := [⟨triggered (r 1),[],0⟩]} = [.die (r 0) .zeroLoyalty,.die (r 2) .zeroDefense] := by decide
+      pending {s with stackAbilities := [⟨triggered (r 1),[],0⟩]} = [.die (r 0) .zeroLoyalty,.die (r 2) .zeroDefense] := by decide +kernel
 
 theorem prohibited_state_based_removal :
     let cannot := rule {counterRules := [⟨.thisObject,none,false,.forbidRemoval⟩]}
     let s : State Text := {cards := [bear [.plusOne,.minusOne,.time] [cannot,.counterLimit .time 0]]}
-    pending s book = [] ∧ Play.decision s book = .priority .one := by decide
+    pending s book = [] ∧ Play.decision s book = .priority .one := by decide +kernel
 
 private def transferBody (departed : Bool) := AbilityBody.withTarget creatureSlot fun dst =>
   [.copyCounters (if departed then .departed else .source) (.object dst) (.kind .plusOne)]
@@ -122,7 +154,7 @@ theorem activated_sacrifice :
       let paid ← play? book s (.act .one (.activate (r 0) 0 [.object (r 1)]))
       guard ((paid.cards[0]?).any (·.place == .graveyard))
       let t ← resolve paid
-      return t.countersAt? (.object (r 1))) = some (some [.plusOne,.plusOne]) := by decide
+      return t.countersAt? (.object (r 1))) = some (some [.plusOne,.plusOne]) := by decide +kernel
 
 theorem triggered_departure :
     let observer := bear [] [.text (.triggered (.leavesBattlefield .any (some .exile)) (transferBody true))]
@@ -131,6 +163,6 @@ theorem triggered_departure :
     (do
       let stacked ← play? book left (.stackTriggers .one [.plain 0 [.object (r 0)]])
       let t ← resolve stacked
-      return t.countersAt? (.object (r 0))) = some (some [.plusOne]) := by decide
+      return t.countersAt? (.object (r 0))) = some (some [.plusOne]) := by decide +kernel
 
 end Qedh.Tests.Counters

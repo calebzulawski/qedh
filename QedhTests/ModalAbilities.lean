@@ -106,33 +106,13 @@ theorem specter_discard_choice : (do
     return (first.cards.map Card.place,second.cards.map Card.place)) =
       some ([.battlefield .one,.graveyard,.hand],[.battlefield .one,.hand,.graveyard]) := by decide +kernel
 
-private theorem read_modify {α β : Type} (read : α → β) (edit : α → α) (same : ∀ x, read (edit x) = read x)
-    (xs : List α) (n : Nat) : (xs.modify n edit).map read = xs.map read := by
-  induction xs generalizing n with
-  | nil => simp
-  | cons x xs ih => cases n <;> simp [same,ih]
-
 /-- CR 700.2f. Every spell selection and every captured ability program in the
 position is invariant under replacement of the targets of either stack kind. -/
 theorem retarget_preserves_programs (s : State α) (id : StackId) (ts : List Target) :
     let after := s.setStackTargets id ts
     after.cards.map Card.chosenModes = s.cards.map Card.chosenModes ∧
-    after.stackAbilities.map (·.ability.program) = s.stackAbilities.map (·.ability.program) := by
-  cases id with
-  | spell ref =>
-    refine ⟨read_modify _ _ ?_ _ _, rfl⟩
-    intro c
-    split
-    · dsimp only
-      split <;> rfl
-    · rfl
-  | ability id =>
-    refine ⟨rfl, ?_⟩
-    simp only [State.setStackTargets,List.map_map]
-    apply List.map_congr_left
-    intro e _
-    simp only [Function.comp_apply]
-    split <;> rfl
+    after.stackAbilities.map (·.ability.program) = s.stackAbilities.map (·.ability.program) :=
+  s.setStackTargets_modes id ts
 
 theorem copy_inherits_modes (s : State α) (face : Face α) (a : AbilityInstance α)
     (p : Player) (ts : List Target) (modes : ModeChoices) :

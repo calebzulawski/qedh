@@ -62,19 +62,19 @@ def activation? (v : Situation α) (book : Rulebook α) (r : Ref) (index : Nat)
   let program ← chosen.program.announce? modes
   let bodies ← program.bodies?
   guard (!(cost.tapSource || cost.untapSource || cost.loyalty.isSome) || o.zone == .battlefield)
-  let zoneCosts ← ZoneCost.bindPayments? cost.zoneCosts r choices.zonePayments
   guard (!cost.tapSource || canTapSource v.actor o)
   guard (!cost.untapSource || (!cost.tapSource && canUseTapSymbol v.actor o))
   let base ← cost.announcedBase? choices.toCostChoices
   if cost.loyalty.isSome then
     guard (decide (MainTiming v) && o.card.lastLoyaltyTurn != some v.game.turn)
   let original : AbilityInstance α :=
-    ⟨v.game.nextAbilityId, r, index, entry.key?, v.actor, .activation cost mode, program, [], none, [], none, choices.targetCounts, choices.divisions⟩
+    ⟨v.game.nextAbilityId, r, index, entry.key?, v.actor, .activation cost mode, program, [], none, [], none, choices.targetCounts, choices.divisions, entry.link?, 0⟩
   let provisional := v.game.pushAbility original ts
   let atStack : Situation α := ⟨provisional,provisional.board,v.actor⟩
   let src ← atStack.board.lookup r
   let declared ← declareCost? (atStack.costAdjustments book chosen.subject src ts)
     (some base) false choices.toCostChoices
+  let zoneCosts ← ZoneCost.bindPayments? (declared.zoneCosts cost.zoneCosts) r choices.zonePayments
   let schema := TargetSchema.ofBodies bodies
   let targetCounts ← schema.checkedCounts? provisional.targetContext (.ability original.id) ts choices.targetCounts
   let ability := {original with declaredCost := some declared, targetCounts}
@@ -126,32 +126,14 @@ def ActivationPayment.finish? (price : ActivationPayment) (book : Rulebook α) (
     else pure paid
   payActivationZoneCosts? book paid p id price.zoneCosts
 
-/-- Tapping a mana source can change which objects meet a cost's description.
-Try available mana actions in their actual positions. Each one taps a distinct
-permanent, so the number of cards bounds the recursion. -/
 def ActivationPayment.findPayment? (price : ActivationPayment) (book : Rulebook α) (s : State α)
     (p : Player) (source : Ref) (id : Nat) : Option Payment :=
-  search s.cards.length s
-where
-  search (fuel : Nat) (st : State α) : Option Payment := Id.run do
-    let required := st.board.spendableMana book p price.mana
-    let pool := (st.mana p).map fun m => (none, [m])
-    if let some payment := Payment.choose? (required.exact.map some ++ List.replicate required.generic none) pool then
-      if let some (_,funded) := payFromPool? book st p price.mana payment.spent then
-        if (price.finish? book funded p source id).isSome then return some payment
-    if price.mana == {} then return none
-    match fuel with
-    | 0 => return none
-    | n + 1 =>
-      let b := st.board
-      return b.findSome? fun o => (permittedOutputs ⟨st,b,p⟩ book o).findSome? fun m => do
-        let rest ← search n (produceMana st p o.ref m book)
-        return {rest with taps := (o.ref,m) :: rest.taps}
+  findManaPayment? book s p price.mana fun funded => price.finish? book funded p source id
 
 abbrev Activatable (v : Situation α) (book : Rulebook α) (r : Ref) (i : Nat) (ts : List Target) (choices : AnnouncementChoices := {}) (mode : Nat := 0) (modes : Option (List Nat) := none) : Prop :=
   HasPriority v ∧ Present (activation? v book r i ts choices mode modes) fun (cost, paying) =>
     if cost.zoneCosts.isEmpty then
-      CanFund (paying.board.spendableMana book v.actor cost.mana) (paying.mana v.actor) (fundingSources ⟨paying, paying.board, v.actor⟩ book)
+      (Situation.mk paying paying.board v.actor).CanPayMana book cost.mana
     else (cost.findPayment? book paying v.actor r v.game.nextAbilityId).isSome = true
 
 private theorem atLocation_category (text active : AbilityText) (location : AbilityLocation) (ordinary : Bool)

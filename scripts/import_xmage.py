@@ -9,7 +9,7 @@ from pathlib import Path
 from tree_sitter import Language, Parser
 import tree_sitter_java
 
-from xmage_replay import CARDS, FIXTURE_OPERATIONS as OPS, replay_case
+from xmage_replay import FIXTURE_OPERATIONS as OPS, Unsupported, replay_case
 
 REV = "f25dc2a1a59601c0f17fcf4363c1c708a909b130"
 MODULE_SHA256 = "f597d022bb124092c62e4879c856b5a0d869d264fa09af6a695aebe3067bcb04"
@@ -384,40 +384,6 @@ def select(units):
     return types, selected, inventory
 
 
-def reason(case, ignores, types, deps):
-    if ignores:
-        return "Upstream ignore: " + " / ".join(ignores)
-    if any("expected" in a or "timeout" in a for a in case["annotations"]):
-        return "XMage exception or timeout contract"
-    cards = []
-    for c, line in sorted(deps):
-        for m in types[c][0]["members"]:
-            if m["kind"] not in {"case", "helper"} or m["lines"][0] != line:
-                continue
-            for s in m["steps"]:
-                name = s.get("give")
-                if isinstance(name, str) and name not in CARDS:
-                    cards.append(name)
-    if cards:
-        return "Missing card definition: " + cards[0]
-    for s in case["steps"]:
-        alias = s.get("give")
-        if isinstance(alias, dict) and "ref" in alias:
-            return "Requires the scripted card binding " + alias["ref"]
-
-    for s in case["steps"]:
-        if "call" in s:
-            return "Requires upstream helper " + s["call"]
-        if "check" in s:
-            return "Requires scheduled check " + s["check"]
-        if "control" in s:
-            return "Requires the upstream " + s["control"] + " control flow"
-        if "cast" in s:
-            return "Requires the XMage scheduled casting and target choices"
-        if "attackWith" in s or "attemptToBlock" in s:
-            return "Requires replay of the complete attack and block declarations"
-    return "Requires the upstream fixture and scheduled choices to be replayed in full"
-
 SEATS = {"A": "Alice", "B": "Bob", "C": "Charlie", "D": "Dana", "E": "Eve"}
 PHASES = {"PRECOMBAT_MAIN": "first main", "POSTCOMBAT_MAIN": "second main", "END_TURN": "end step",
           "END_COMBAT": "end of combat", "BEGIN_COMBAT": "beginning of combat"}
@@ -602,8 +568,10 @@ def generate(units):
         case["steps"] = m["steps"]
         def replay_doc(key):
             return {**docs[key], "context": pretty_values(docs[key].get("context", []))}
-        if replay_case(replay_doc(c), pretty_values(case), [replay_doc(f) for f in case.get("uses", [])]) is None:
-            case["skip"] = reason(m, ignores, types, deps)
+        try:
+            replay_case(replay_doc(c), pretty_values(case), [replay_doc(f) for f in case.get("uses", [])])
+        except Unsupported as why:
+            case["skip"] = str(why)
         docs[c]["tests"].append(case)
     files = {}
     index = []

@@ -122,6 +122,89 @@ theorem creation_after_source_left : (do
     let loaded ← (XMage.roundTripState s).toOption
     return loaded == s) == some true
 
+/-- The release notes for Defenders of Humanity allow activating it in
+response to its own entry trigger. The two X values resolve independently
+even though paying the activation cost exiles the enchantment. -/
+theorem defenders_response : (do
+    let start : State Text := {
+      cards := [card XMage.defendersOfHumanity .hand],
+      mana := ⟨List.replicate 9 (.colored .white),[]⟩}
+    let cast ← Play.prepareCast? book start .one (r 0) (choices := {x := 1})
+    let entered ← replay book start (cast :: passes)
+    let [trigger] := entered.waiting | none
+    let obj ← entered.board.lookup (r 0 2)
+    guard (trigger.announcedX == 1 && obj.manaValue == 3)
+    let stacked ← play? book entered (.stackTriggers .one [.plain trigger.id])
+    let activate := fun (s : State Text) => Play.prepareActivation? book s .one (r 0 2) 1 [] {x := 2}
+    let withCreature := {stacked with cards := stacked.cards ++ [card creature (.battlefield .one)]}
+    guard ((activate withCreature).isNone && (activate {stacked with active := .two}).isNone)
+    let response ← activate stacked
+    let paid ← play? book stacked response
+    guard ((paid.board.lookup (r 0 3)).any (·.zone == .exile) && paid.stack.map StackObject.announcedX == [2,1])
+    let count := fun (s : State Text) => (s.board.inZone .battlefield).filter
+      (·.values.face.name == "Astartes Warrior Token") |>.length
+    let first ← replay book paid passes
+    let last ← replay book first passes
+    return (count first, count last)) = some (2,3) := by decide +kernel
+
+private def pendingX : Option (State Text) := do
+  let gain := Instruction.adjustLife .controller .gain .announcedX
+  let delayed := Instruction.delay stepEvent .once [] (.sequence gain (.delay stepEvent .once [] gain))
+  let program : AbilityBody := {instructions := [delayed]}
+  let price : PrintedManaCost := {symbols := [.variable]}
+  let artifact : Face Text := {
+    name := "Artifact", types := [.artifact],
+    abilities := [.text (.activated {mana := price, zoneCosts := [.source .sacrifice]} program)]}
+  let spell := {(instant program) with cost := some price}
+  let start : State Text := {
+    cards := [card spell .hand,card artifact (.battlefield .one)],
+    mana := ⟨List.replicate 5 .colorless,[]⟩}
+  let cast ← Play.prepareCast? book start .one (r 0) (choices := {x := 2})
+  let stacked ← play? book start cast
+  let activate ← Play.prepareActivation? book stacked .one (r 1) 0 [] {x := 3}
+  replay book stacked (activate :: passes ++ passes)
+
+/-- CR 107.3n. A spell and an activation leave different cost announcements
+in their registrations. Both sources are gone at the end step. When either
+trigger creates a further delayed trigger, its creator has no cost X. -/
+theorem delayed_cost_values : (do
+    let registered ← pendingX
+    guard (registered.delayedAbilities.map (·.inheritedX) == [3,2] &&
+      (registered.board.inZone (.graveyard .one)).length == 2)
+    let fired := recordEvent book registered (.stepBegan .one .endStep)
+    let [a,b] := fired.waiting | none
+    guard (a.announcedX == 3 && b.announcedX == 2)
+    let stacked ← play? book fired (.stackTriggers .one [.plain a.id,.plain b.id])
+    let done ← replay book stacked (passes ++ passes)
+    return (done.life.one, done.delayedAbilities.map (·.inheritedX))) = some (25,[0,0]) := by decide +kernel
+
+#guard (do
+    let registered ← pendingX
+    let fired := recordEvent book registered (.stepBegan .one .endStep)
+    let [a,b] := fired.waiting | none
+    let stacked ← play? book fired (.stackTriggers .one [.plain a.id,.plain b.id])
+    return [registered,fired,stacked].all fun s => (XMage.roundTripState s).toOption == some s) == some true
+
+-- An instruction that defines its number from the board reads that binding
+-- even when the delayed trigger already carries a different cost X.
+#guard (do
+    let registered ← pendingX
+    let fired := recordEvent book registered (.stepBegan .one .endStep)
+    let a ← fired.waiting.head?
+    let origin := StackObject.ability ⟨a,[],0⟩
+    let op : Instruction [] := .withNumber (.countObjects (.inZone (.graveyard .one)))
+      (.adjustLife .controller .gain (.bound .boundNumber))
+    return origin.announcedX == 3 && (op.apply book fired origin ⟨[],rfl⟩).life.one == 22) == some true
+
+-- Fixed-count token instructions from older replay snapshots use a bare number.
+#guard (do
+    let who : PlayerSelection [] := .controller
+    let spec : TokenSpec := {name := "Test token"}
+    let old := Lean.Json.mkObj [("createTokens", Lean.Json.mkObj [
+      ("who", Lean.toJson who), ("spec", Lean.toJson spec), ("amount", Lean.toJson 2)])]
+    let restored : Instruction [] ← Lean.fromJson? old
+    return restored == Instruction.createTokens who spec 2).toOption == some true
+
 private def pendingJourney : Option (State Text) := do
     let journey ← XMage.catalog.find? (·.name == "Otherworldly Journey")
     let start : State Text := {cards := [card journey (.stack .one [.object (r 1)]),

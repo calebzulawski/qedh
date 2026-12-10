@@ -1,4 +1,4 @@
-import Qedh
+import Qedh.Play
 
 namespace Qedh.Tests
 
@@ -20,8 +20,10 @@ inductive Expectation where
   | stats (object : Ref) (power toughness : Int)
   | playerCounters (player : Player) (kind : CounterKind) (count : Nat)
   | life (player : Player) (amount : Int)
+  | outcome (result : Option Outcome)
   | commandObjects (player : Player) (count : Nat)
   | libraryOrder (player : Player) (names : List String)
+  | exileCount (cardName : String) (count : Nat)
   | zoneCount (player : Player) (zone : Zone) (cardName : Option String) (count : Int)
   | turnStep (step : TurnStep)
   deriving DecidableEq, Repr
@@ -46,9 +48,11 @@ def Expectation.holds [DecidableEq α] (book : Rulebook α) (s : State α) : Exp
     ((s.board.lookup object).bind Object.creatureStats) == some ⟨power, toughness⟩
   | .playerCounters p k n => (s.playerCounters p).count k == n
   | .life p amount => s.life p == amount
+  | .outcome result => s.outcome == result
   | .commandObjects player count =>
     ((s.board.inZone .command).filter (·.values.controller == some player)).length == count
   | .libraryOrder player names => ((s.board.inZone (.library player)).map (·.values.face.name)) == names
+  | .exileCount name count => ((s.board.inZone .exile).filter (·.values.face.hasName name)).length == count
   | .zoneCount player z name count =>
     let cards := (s.board.inZone z).filter fun o =>
       (if z == .battlefield then o.values.controller == some player else o.card.owner == player) &&

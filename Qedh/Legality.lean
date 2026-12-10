@@ -11,17 +11,39 @@ variable {α : Type} [DecidableEq α]
 /-- SBA checks precede grants of priority, including priority immediately
 after casting. They do not interrupt an ongoing search or payment. -/
 abbrev Ready (v : Situation α) (book : Rulebook α := .empty) : Prop :=
-  v.game.step ≠ .untap ∧ (v.game.window.checksState = true → pendingOn v.game v.board book = [] ∧ v.game.waiting = [])
+  v.game.procedure.allowsBasicPlay = true ∧ v.game.step ≠ .untap ∧ (v.game.window.checksState = true → pendingOn v.game v.board book = [] ∧ v.game.waiting = [])
 
-/-- CR 508.1h–j and 509.1d–f. Affordability uses the position after
-attackers tap and the fixed price of this declaration. -/
-def PreparedCombat.payable (prepared : PreparedCombat α) (book : Rulebook α) (p : Player) : Bool :=
-  if prepared.charges.isEmpty then true else
-    let cost := prepared.total
-    let paying := {prepared.position with window := .manaPayment p}
-    let b := paying.board
-    (cost.life == 0 || canPayLife (paying.life p) cost.life (b.blocksLife book p .pay || b.blocksLife book p .lose)) &&
-      (cost.mana == {} || decide (CanFund (b.spendableMana book p cost.mana) (paying.mana p) (fundingSources ⟨paying,b,p⟩ book)))
+/-- Interpret a complete order on successive boards. The legalizer can ask
+for a witness from the pool. A submitted move supplies its exact expenditure. -/
+def CombatPaymentOperation.payAll? (ops : List CombatPaymentOperation) (book : Rulebook α)
+    (funded : State α) (payer : Player) (offered : Option (List Mana)) : Option (State α × List Mana) := do
+  let result ← ops.foldlM (init := (funded, [])) fun (st,spent) op => do
+    match op with
+    | .spend cost =>
+      let units ← match offered with
+        | some units => some units
+        | none => chooseFromPool? book st payer cost
+      let (_,paid) ← payFromPool? book st payer cost units
+      return (paid,units)
+    | .payLife n => return (← payLife? book st payer n, spent)
+    | .move bound =>
+      let (paid,_,_) ← bound.pay? book st payer
+      return (paid,spent)
+  guard (offered.all (· == result.2))
+  return result
+
+/-- CR 508.1h–j, 509.1d–f. Lock each price against the post-tap board,
+then find actual mana activations under which the chosen payment order works. -/
+def PreparedCombat.payment? (prepared : PreparedCombat α) (book : Rulebook α) (p : Player)
+    (choices : List CombatCostChoice) (order : List CombatPaymentPart) : Option Payment := do
+  if choices.isEmpty && order.isEmpty && prepared.charges.isEmpty then return {}
+  let costs ← prepared.lock? choices
+  let ops ← LockedCombatCost.paymentOrder? costs order
+  let mana := (LockedCombatCost.total costs).mana
+  let paying := if mana == {} then prepared.position else {prepared.position with window := .manaPayment p}
+  findFunding? book paying p mana fun st => do
+    guard (mana == {} || (chooseFromPool? book st p mana).isSome)
+    return (← CombatPaymentOperation.payAll? ops book st p none).2
 
 def Admissible (v : Situation α) (book : Rulebook α) : Action → Prop
   | .pass => HasPriority v
@@ -31,14 +53,14 @@ def Admissible (v : Situation α) (book : Rulebook α) : Action → Prop
   | .tapForMana r m =>
     (HasPriority v ∨ v.game.window = .manaPayment v.actor) ∧
     Present (v.board.lookup r) (fun o => m ∈ availableOutputs v o)
-  | .attack rs => v.game.window = .turnAction ∧ v.game.step = .attackers ∧ v.actor = v.game.active ∧
+  | .attack rs costs order => v.game.window = .turnAction ∧ v.game.step = .attackers ∧ v.actor = v.game.active ∧
     AttackersOK v.game v.board v.actor rs ∧
-    ((CombatDeclaration.attackers (rs.map fun r => ⟨r, .player v.actor.opponent⟩)).prepare v.game).payable book v.actor = true
-  | .attackDefenders attacks => v.game.window = .turnAction ∧ v.game.step = .attackers ∧ v.actor = v.game.active ∧
+    (((CombatDeclaration.attackers (rs.map fun r => ⟨r, .player v.actor.opponent⟩)).prepare v.game).payment? book v.actor costs order).isSome = true
+  | .attackDefenders attacks costs order => v.game.window = .turnAction ∧ v.game.step = .attackers ∧ v.actor = v.game.active ∧
     AttackDeclarationOK v.game v.board v.actor attacks ∧
-    ((CombatDeclaration.attackers attacks).prepare v.game).payable book v.actor = true
-  | .block bs => v.game.window = .turnAction ∧ v.game.step = .blockers ∧ v.actor = v.game.active.opponent ∧
-    BlockersOK v.game v.board bs ∧ ((CombatDeclaration.blockers bs).prepare v.game).payable book v.actor = true
+    (((CombatDeclaration.attackers attacks).prepare v.game).payment? book v.actor costs order).isSome = true
+  | .block bs costs order => v.game.window = .turnAction ∧ v.game.step = .blockers ∧ v.actor = v.game.active.opponent ∧
+    BlockersOK v.game v.board bs ∧ (((CombatDeclaration.blockers bs).prepare v.game).payment? book v.actor costs order).isSome = true
   | .damage hits => (v.game.step = .firstDamage ∨ v.game.step = .damage) ∧
     acceptsCombatDamage v.game v.board v.actor hits = true
   | .discard rs =>
@@ -81,6 +103,6 @@ theorem veto_overrides (h : vetoed ⟨s, s.board, p⟩ book a = true) : ¬ Legal
 
 theorem priority_requires_stable (atPriority : s.window = .priority holder)
     (h : Legal book s p a) : Stable s book := by
-  exact (h.2.1.2 (by simp [atPriority, Window.checksState])).1
+  exact (h.2.1.2.2 (by simp [atPriority, Window.checksState])).1
 
 end Qedh

@@ -36,4 +36,12 @@ def Face.isPermanentCard (f : Face α) : Bool := f.types.any CardType.permanent
 def Face.isPermanentSpell (f : Face α) : Bool :=
   f.isPermanentCard && !f.types.any [CardType.land, .instant, .sorcery].contains
 
+def ControllerCondition.holds (before : Board α) (controller : Player) (condition : ControllerCondition) : Bool :=
+  let count (f : ObjectFilter) := (before.filter fun o => o.zone == .battlefield &&
+    o.values.controller == some controller && f.matches before o).length
+  match condition with
+  | .always => true
+  | .controlsAtLeast n f => decide (count f ≥ n)
+  | .controlsAtMost n f => decide (count f ≤ n)
+
 end Qedh

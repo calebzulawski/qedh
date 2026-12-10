@@ -21,7 +21,9 @@ def CombatState.blockingEntryEvents (c : CombatState) (afterBlockers : Bool) (pa
   unblocked.map .becomesBlocked ++ pairs.map .blockedByCreature
 
 def CombatState.addBlockingEntrants (c : CombatState) (pairs : List Block) : CombatState :=
-  {c.markBlocked (pairs.map Block.attacker) with enteringBlocks := c.enteringBlocks ++ pairs}
+  {c.markBlocked (pairs.map Block.attacker) with
+    enteringBlocks := c.enteringBlocks ++ pairs
+    assignedBlocks := c.blockPairsAfterDeclarationOrEntry pairs}
 
 theorem CombatState.blocking_entry_preserves_declaration (c : CombatState) (pairs : List Block) :
     (c.addBlockingEntrants pairs).declaredBlockers = c.declaredBlockers := rfl

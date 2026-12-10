@@ -1,3 +1,4 @@
+import Qedh.Examples
 import QedhTests.XMage
 
 namespace Qedh.Tests.Priority
@@ -74,6 +75,33 @@ theorem untap_upkeep_before_priority :
         [.ability 3,.ability 1,.ability 0,.ability 2])
       let done ← replay book ready (List.flatten (List.replicate 4 (passes .one)))
       return (done.life,done.step,done.priorityHolder?)) = some (⟨27,12⟩,.upkeep,some .one) := by decide
+
+/-- CR 502.3. An optional land can use a shared allowance even if another
+land would normally have to untap. A stun counter replaces only a chosen
+untap. The other player's next-untap restriction survives both answers. -/
+theorem simultaneous_untap_choice :
+    let lands := ObjectFilter.hasType .land
+    let cap : StaticUntapRule := {objects := lands, adjustment := .atMost 1, sourceCondition := .neg .tapped}
+    let face := source [.text (.staticRules {untapRules := [cap]})]
+    let other : List UntapRule := [⟨lands, .atMost 0⟩]
+    let tapped := {card forest (.battlefield .one) with tapped := true}
+    let initial : State Text := {
+      cards := [card face (.battlefield .one), {tapped with counters := [.stun]}, tapped]
+      nextUntapRules := ⟨[⟨.ref (r 2), .optional⟩], other⟩}
+    let s := beginTurn initial .one 3 book
+    let offered : UntapOffer := ⟨[r 1], [r 2], [([r 1, r 2], 1)]⟩
+    (do
+      guard (Play.decision s book == .chooseUntap .one offered && (play? book s .finishUntap).isNone)
+      guard ([[], [r 1, r 2], [r 2, r 2], [r 1 1]].all fun rs => (play? book s (.chooseUntap .one rs)).isNone)
+      guard ((play? book s (.chooseUntap .two [r 1])).isNone)
+      let first ← play? book s (.chooseUntap .one [r 1])
+      let second ← play? book s (.chooseUntap .one [r 2])
+      let land ← first.board.lookup (r 1)
+      let stayed ← second.board.lookup (r 1)
+      let untapped ← second.board.lookup (r 2)
+      return first.step == .upkeep && land.card.tapped && land.card.counters.isEmpty &&
+        stayed.card.counters == [.stun] && !untapped.card.tapped && second.nextUntapRules == ⟨[], other⟩) =
+    some true := by decide +kernel
 
 theorem draw_before_priority :
     let s : State Text := {step := .upkeep, turn := 3, cards := [card spell .library,

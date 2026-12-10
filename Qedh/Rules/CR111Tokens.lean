@@ -36,8 +36,9 @@ private def allowedTokens [DecidableEq α] (book : Rulebook α) (s : State α)
 
 /-- Commit every token and its as-entry choices before observing the first entry event. -/
 def finishTokenEntry [DecidableEq α] (book : Rulebook α) (s : State α) (tokens : List (Card α))
-    (pairs : List Block := []) : State α :=
+    (pairs : List Block := []) (attacks : List Attack := []) : State α :=
   let combat := if pairs.isEmpty then s.toCombatState else s.addBlockingEntrants pairs
+  let combat := attacks.foldl (fun c a => c.addAttackingEntrant a.attacker a.defender) combat
   let entered := {s with cards := s.cards ++ tokens, toCombatState := combat}
   let refs := (List.range tokens.length).map fun i => Ref.mk (s.cards.length+i) 0
   let next := finishEntry book s entered refs
@@ -45,31 +46,44 @@ def finishTokenEntry [DecidableEq α] (book : Rulebook α) (s : State α) (token
   let board := next.board
   recordEventBatchOn book board next ((refs.zip tokens).map fun (r, token) => .tokenCreated token.owner r)
 
-/-- Each token chooses separately, after replacement and form choices. A
-defender can assign two simultaneous entrants to different attackers. All
-tokens and combat relationships commit together after the last choice. -/
+/-- Collect an independent assignment per entrant. All mandatory choices are
+made before committing any token or observing any entry trigger. -/
+private def assignEntrants (optionsFor : Ref → List choice) (assign : Ref → choice → assignment)
+    (commit : List assignment → State α)
+    (ask : Ref → List choice → List assignment → List Ref → State α)
+    (selected : List assignment) : List Ref → State α
+  | [] => commit selected
+  | r :: rest => match optionsFor r with
+    | [] => assignEntrants optionsFor assign commit ask selected rest
+    | [only] => assignEntrants optionsFor assign commit ask (selected ++ [assign r only]) rest
+    | options => ask r options selected rest
+
 def chooseTokenBlocks [DecidableEq α] (book : Rulebook α) (s : State α) (tokens : List (Card α))
-    (origin : Option (StackObject α)) (board : Board α) (request : EntryBlock)
-    (selected : List Block) : List Ref → State α
-  | [] => finishTokenEntry book s tokens selected
-  | r :: rest =>
-    match s.entryBlockOptions board r request with
-    | [] => chooseTokenBlocks book s tokens origin board request selected rest
-    | [a] => chooseTokenBlocks book s tokens origin board request (selected ++ [⟨r,a⟩]) rest
-    | options => match origin with
+    (origin : Option (StackObject α)) (board : Board α) (request : EntryBlock) :=
+  assignEntrants (fun r => s.entryBlockOptions board r request) Block.mk
+    (fun pairs => finishTokenEntry book s tokens pairs) fun r options selected rest =>
+      match origin with
       | none => s
-      | some top =>
-        let question := ResolutionQuestion.entryAttacker r options (.tokens tokens selected rest)
-        {s with resolutionPrompt := some ⟨s.active.opponent, question, top, []⟩}
+      | some top => {s with resolutionPrompt := some ⟨s.active.opponent,
+          .entryAttacker r options (.tokens tokens selected rest), top, []⟩}
+
+def chooseTokenAttacks [DecidableEq α] (book : Rulebook α) (s : State α) (tokens : List (Card α))
+    (origin : Option (StackObject α)) (board : Board α) (request : EntryAttack) :=
+  assignEntrants (fun r => s.entryAttackOptions board r request) Attack.mk
+    (fun attacks => finishTokenEntry book s tokens (attacks := attacks)) fun r options selected rest =>
+      match origin with
+      | none => s
+      | some top => {s with resolutionPrompt := some ⟨s.active,
+          .entryDefender options r (.entry (.tokens tokens selected rest)), top, []⟩}
 
 private def finishTokenChoices [DecidableEq α] (book : Rulebook α) (s : State α) (tokens : List (Card α))
     (origin : Option (StackObject α)) (plan : TokenEntryPlan) : State α :=
-  match plan.blocking with
-  | none => finishTokenEntry book s tokens
-  | some request =>
-    let board := ({s with cards := s.cards ++ tokens}).board
-    let refs := (List.range tokens.length).map fun i => Ref.mk (s.cards.length+i) 0
-    chooseTokenBlocks book s tokens origin board request [] refs
+  let board := ({s with cards := s.cards ++ tokens}).board
+  let refs := (List.range tokens.length).map fun i => Ref.mk (s.cards.length+i) 0
+  match plan.combat with
+  | .ordinary => finishTokenEntry book s tokens
+  | .blocking request => chooseTokenBlocks book s tokens origin board request [] refs
+  | .attacking request => chooseTokenAttacks book s tokens origin board request [] refs
 
 /-- CR 613.7m. Controllers order simultaneous attachment timestamps in APNAP order, before any entrant is observed. -/
 def orderTokenAttachments [DecidableEq α] (book : Rulebook α) (s : State α) (tokens : List (Card α))
@@ -114,7 +128,7 @@ def chooseTokenAttachments [DecidableEq α] (book : Rulebook α) (s : State α) 
 
 def tokenNameQuestion (book : Rulebook α) (proposed : List (Card α)) (current : TokenNameRequest)
     (remaining : List TokenNameRequest) (plan : TokenEntryPlan := {}) : ResolutionQuestion α :=
-  .cardName current.criterion (book.cardNameChoices current.criterion) (.tokens proposed current.index remaining plan)
+  .cardName current.criterion (book.cardNameChoices current.criterion) (.tokens proposed current.index remaining plan current.link)
 
 /-- Stage simultaneous tokens and gather every form and name choice before any
 entry event is observable. No option requires selecting a default for another player. -/
@@ -131,7 +145,7 @@ def stageTokenEntry [DecidableEq α] (book : Rulebook α) (s : State α) (tokens
       let question := ResolutionQuestion.entryForm options (.tokens tokens i plan)
       return {s with resolutionPrompt := some ⟨o.controllerOrOwner,question,top,[]⟩}
   let choices := entrants.flatMap fun (i,o) =>
-    (o.entryNames book).map fun c => TokenNameRequest.mk i o.controllerOrOwner c
+    (o.entryNameRules book).map fun (link,c) => TokenNameRequest.mk i o.controllerOrOwner c link
   let first :: rest := choices | return chooseTokenAttachments book s origin plan [] tokens
   let some top := origin | return s
   return {s with resolutionPrompt := some ⟨first.chooser,tokenNameQuestion book tokens first rest plan,top,[]⟩}
@@ -197,7 +211,7 @@ def prepareTokenCreation [DecidableEq α] (book : Rulebook α) (s : State α)
       if face.types.any [CardType.instant,.sorcery].contains then none else
         some ({
           printed := face, owner := group.creator, place := .battlefield group.creator,
-          kind := .token, objectTimestamp := s.nextEffectTimestamp} : Card α)
+          kind := .token, tapped := plan.tapped, arrivalLinks := plan.arrivalLink.toList, objectTimestamp := s.nextEffectTimestamp} : Card α)
     return prepareTokenCreation book s origin plan (ready ++ cs) later
 
 private def createEligibleTokens [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
@@ -213,17 +227,16 @@ def createTokenGroup [DecidableEq α] (book : Rulebook α) (s : State α) (playe
   createEligibleTokens book s players eligible origin
 
 def createTokenFaces [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
-    (face : Face α) (count : Nat) (origin : Option (StackObject α) := none) (attachment : Option EntryAttachment := none) : State α :=
+    (face : Face α) (count : Nat) (origin : Option (StackObject α) := none) (attachment : Option EntryAttachment := none) (arrivalLink : Option LinkKey := none) (combat : TokenCombatEntry := .ordinary) (tapped := false) : State α :=
   if face.types.any [CardType.instant, .sorcery].contains then s
-  else createEligibleTokens book s players (List.replicate count face) origin {attachment := attachment.getD .choose}
+  else createEligibleTokens book s players (List.replicate count face) origin {attachment := attachment.getD .choose, arrivalLink, combat, tapped}
 
 def createBlockingTokens [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
     (spec : TokenSpec) (count : Nat) (origin : StackObject α) (request : EntryBlock) : State α :=
-  let eligible := (List.replicate count spec.face).filter fun f => !f.types.any [CardType.instant, .sorcery].contains
-  createEligibleTokens book s players eligible (some origin) {blocking := some request}
+  createTokenFaces book s players spec.face count (some origin) (combat := .blocking request)
 
 def createTokens [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
-    (spec : TokenSpec) (count : Nat) (origin : Option (StackObject α) := none) : State α :=
-  createTokenFaces book s players spec.face count origin
+    (spec : TokenSpec) (count : Nat) (origin : Option (StackObject α) := none) (arrivalLink : Option LinkKey := none) : State α :=
+  createTokenFaces book s players spec.face count origin (arrivalLink := arrivalLink)
 
 end Qedh

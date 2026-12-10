@@ -76,6 +76,7 @@ def copyStackSpell? [DecidableEq α] (book : Rulebook α) (s : State α) (origin
   let selected ← face.selectedSpell? book ref o.card.chosenModes
   let chosen := newTargets.getD old
   let copied := s.putSpellCopy face controller chosen o.card.castingChoice o.card.declaredCost o.card.announcedX o.card.chosenModes o.card.targetCounts o.card.divisions
+  let copied := copied.setPaymentObjects ref (s.paymentObjects original)
   if newTargets.isSome && chosen != old then
     let spell ← copied.board.lookup ref
     let schema := TargetSchema.ofBodies (← spell.selectedSpell? book).bodies
@@ -92,6 +93,13 @@ def State.putAbilityCopy (s : State α) (original : AbilityInstance α) (p : Pla
 
 theorem State.putAbilityCopy_program (s : State α) (a : AbilityInstance α) (p : Player) (ts : List Target) :
     ((s.putAbilityCopy a p ts).stackAbilities.head?).map (·.ability.program) = some a.program := by
+  simp only [putAbilityCopy, State.watchAbility, State.watchDurations]
+  split <;> rfl
+
+/-- CR 707.10. A copied activation keeps its own cost announcement, and a
+copied trigger keeps the value bound when that instance was created. -/
+theorem State.putAbilityCopy_preserves_X (s : State α) (a : AbilityInstance α) (p : Player) (ts : List Target) :
+    ((s.putAbilityCopy a p ts).stackAbilities.head?).map (·.ability.announcedX) = some a.announcedX := by
   simp only [putAbilityCopy, State.watchAbility, State.watchDurations]
   split <;> rfl
 

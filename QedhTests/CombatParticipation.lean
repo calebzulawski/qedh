@@ -36,7 +36,7 @@ theorem restored_attacker : (do
     guard (damage.step == .damage && forcedDamage? damage == some [] &&
       !isLegal book damage .one (.damage [⟨ref 0, .player .two, 2⟩]))
     let done ← play? book damage (.act .one (.damage []))
-    return done.life.two) = some 20 := by decide
+    return done.life.two) = some 20 := by decide +kernel
 
 /-- Removing the last blocker preserves the attacker's blocked status. Trample
 then changes who can receive its damage. Neither creature damages the other. -/

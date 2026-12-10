@@ -113,6 +113,33 @@ theorem trigger_announcement : (do
     let stacked ← play? book waiting (.stackTriggers .one [{id := 0, targets := pair, targetCounts := [0,2]}])
     return stacked.stack.map StackObject.targetCounts) = some [[0,2],[]] := by decide +kernel
 
+/-- CR 115.8, 700.2c/d. Each repetition binds its own variable-size
+group. Both choices pause resolution before the following mode executes. -/
+theorem repeated_modal_groups : (do
+    let group := creatures (.upTo 2)
+    let recover : SpellMode := {body := AbilityBody.withTarget group fun refs =>
+      [.chooseBetween .controller (.returnToHand (.bound refs)) .nothing]}
+    let exile : SpellMode := {body := AbilityBody.withTarget group fun refs => [.exileObjects (.bound refs)]}
+    let land : SpellMode := {body := AbilityBody.withTarget (.permanent (.hasType .land)) fun _ => []}
+    let modes : ModalAbility := {
+      first := recover, second := exile, further := [land], allowRepeats := true, limit := .count 1 3}
+    let s := (start {}).edit ⟨0,0⟩ fun c => {c with printed.abilities := [.text (.modalSpell modes)]}
+    let targets := pair ++ [.object ⟨3,0⟩]
+    let move ← Play.prepareCast? book s .one ⟨0,0⟩ targets (choices := {targetCounts := [0,1,2]})
+      (modes := [[1,0,0]])
+    let stacked ← play? book s move
+    let replacement := [Target.object ⟨2,0⟩, .object ⟨1,0⟩, .object ⟨3,0⟩]
+    let changed ← changeStackTargets? book stacked (.spell ⟨0,1⟩) .any replacement
+    guard ((changed.cards[0]?).any fun c => c.chosenModes == [[0,0,1]] && c.targetCounts == [0,1,2])
+    let first ← finish changed
+    guard (Play.decision first book == .confirm .one [true,false])
+    let second ← play? book first (.confirm .one true)
+    guard (Play.decision second book == .confirm .one [true,false] &&
+      (second.board.inZone (.graveyard .one)).length == 3)
+    let done ← play? book second (.confirm .one true)
+    return ((← done.cards[1]?).place, (← done.cards[2]?).place, (← done.cards[3]?).place,
+      done.stack.isEmpty)) = some (.exile,.hand,.exile,true) := by decide +kernel
+
 #guard (do
   let s ← announce (start partition) pair [1,1]
   return (← (XMage.roundTripState s).toOption) == s) == some true

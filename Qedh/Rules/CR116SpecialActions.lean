@@ -79,7 +79,7 @@ def prepareSpecial? [DecidableEq α] (book : Rulebook α) (v : Situation α) :
     match action with
     | .discardSelf =>
       guard (prospectiveX == 0 && o.zone == .hand v.actor)
-      return {position := v.game.discardCard r}
+      return {position := v.game.discardCard r book}
     | .plot _ =>
       guard (prospectiveX == 0 && decide (MainTiming v))
       let moved := v.game.moveToTop r .exile
@@ -101,7 +101,7 @@ def SpecialPayable [DecidableEq α] (book : Rulebook α) (p : Player) (a : Prepa
   | some cost =>
     let paying := {a.position with window := .manaPayment p}
     (payLife? book paying p cost.life).isSome = true ∧
-      CanFund (paying.board.spendableMana book p cost.mana) (paying.mana p) (fundingSources ⟨paying, paying.board, p⟩ book)
+      (Situation.mk paying paying.board p).CanPayMana book cost.mana
 
 instance [DecidableEq α] (book : Rulebook α) (p : Player) (a : PreparedSpecial α) :
     Decidable (SpecialPayable book p a) := by unfold SpecialPayable; split <;> infer_instance

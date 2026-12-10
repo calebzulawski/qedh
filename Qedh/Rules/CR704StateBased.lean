@@ -1,6 +1,7 @@
 import Qedh.Rules.CR301Artifacts
-import Qedh.Rules.CR603Events
+import Qedh.Rules.CR701Destruction
 import Qedh.Rules.CR104Ending
+import Qedh.Rules.CR102Players
 
 namespace Qedh
 
@@ -8,8 +9,10 @@ inductive DeathCause | illegalAura | olderRole | zeroToughness | deathtouch | le
   deriving DecidableEq, Repr
 
 inductive StateBasedAction | lose (player : Player) | die (object : Ref) (cause : DeathCause)
+  | regenerate (object : Ref) (chooser : Player) (creators : List ResolutionSubject)
   | designateProtector (battle : Ref) (player : Player)
   | unattach (object : Ref)
+  | ceaseAbility (id : Nat)
   | ceaseToken (object : Ref) | ceaseCopy (object : Ref)
   | cancelCounters (object : Ref) (pairs : Nat)
   | excessCounters (object : Ref) (kind : CounterKind) (count : Nat)
@@ -148,24 +151,81 @@ def worldActions (s : State α) (board : Board α) : List StateBasedAction :=
     if o.isWorldPermanent then some (o.ref,(s.worldTenures.lookup o.ref).getD 0) else none
   (worldRuleVictims worlds).map fun r => .die r .worldRule
 
+/-- CR 701.8b, 704.5f–h. Only the two damage-based actions destroy.
+Other graveyard moves, including the legend rule, proceed independently. -/
+def StateBasedAction.destruction? : StateBasedAction → Option Ref
+  | .die r .lethalDamage | .die r .deathtouch => some r
+  | _ => none
+
+/-- CR 704.7. Collect the protection choices once per endangered permanent,
+even if two actions would destroy it in the same batch. -/
+def replaceDestructions (board : Board α) (actions : List StateBasedAction) : List StateBasedAction := Id.run do
+  if !board.any (fun o => !o.card.regeneration.isEmpty) then return actions
+  let offers := (actions.filterMap StateBasedAction.destruction?).eraseDups.filterMap fun r => do
+    let o ← board.lookup r
+    let options := o.card.regenerationChoices
+    guard (!options.isEmpty)
+    return (r, StateBasedAction.regenerate r o.controllerOrOwner options)
+  return actions.filter (fun a => !a.destruction?.any (fun r => (offers.lookup r).isSome)) ++ offers.map Prod.snd
+
+/-- Each permanent's controller supplies a choice when distinct protections
+apply. A forced choice can be omitted. Reject stale and duplicate answers. -/
+def regenerationSelections? (actions : List StateBasedAction) (choices : List (Ref × ResolutionSubject)) :
+    Option (List (Ref × ResolutionSubject)) := do
+  let offers := actions.filterMap fun | .regenerate r _ ids => some (r,ids) | _ => none
+  guard ((choices.map Prod.fst).Nodup && choices.all (fun (r,_) => (offers.lookup r).isSome))
+  offers.mapM fun (r,ids) => do
+    match choices.lookup r, ids with
+    | some selected, _ => guard (ids.contains selected); return (r,selected)
+    | none, [only] => return (r,only)
+    | _, _ => none
+
+/-- CR 704.5a–c. Life and poison are current quantities. A failed draw is
+remembered only until the next check, including a check that performs no actions. -/
+def State.lossAtCheck [DecidableEq α] (s : State α) (b : Board α) (book : Rulebook α) (p : Player) : Bool :=
+  (s.life p ≤ 0 || s.failedDraw p || 10 ≤ (s.playerCounters p).count .poison) &&
+    b.permitsGameResult book .lose p
+
+def State.finishStateBasedCheck (s : State α) : State α :=
+  {s with failedDraw := .both false, deathtouchDamage := []}
+
 /-- All members of a batch observe the same derived board (CR 704.3). -/
 def pendingOn [DecidableEq α] (s : State α) (b : Board α) (book : Rulebook α := .empty) : List StateBasedAction :=
   let losses := [Player.one, .two].filterMap fun p =>
-    if s.life p ≤ 0 || s.failedDraw p || 10 ≤ (s.playerCounters p).count .poison then some (.lose p) else none
-  losses ++ ObjectSBARule.collect objectStateBasedRules b ++ b.flatMap (permanentActions book b s) ++ (legendGroups b ++ worldActions s b)
+    if s.lossAtCheck b book p then some (.lose p) else none
+  replaceDestructions b <| losses ++ ObjectSBARule.collect objectStateBasedRules b ++ b.flatMap (permanentActions book b s) ++ (legendGroups b ++ worldActions s b ++ s.exiledAbilities.map fun e => .ceaseAbility e.ability.id)
 
 def pending [DecidableEq α] (s : State α) (book : Rulebook α := .empty) := pendingOn s s.board book
 
 abbrev Stable [DecidableEq α] (s : State α) (book : Rulebook α := .empty) : Prop := pending s book = []
 
+def State.nextTriggerController? (s : State α) : Option Player :=
+  duelSeating.nextChooser? s.active (s.waiting.map AbilityInstance.controller)
+
+inductive PriorityCheckpoint
+  | stateBased (batch : List StateBasedAction) | stackTriggers (actor : Player) | grant (holder : Player)
+  deriving DecidableEq, Repr
+
+/-- CR 117.5. A priority window records who is due to receive it. This
+query reports whether that player can act yet, or which work precedes it. -/
+def State.priorityCheckpoint? [DecidableEq α] (s : State α) (book : Rulebook α := .empty) : Option PriorityCheckpoint := do
+  let p ← s.procedure.priorityDue?
+  guard (s.step != .untap)
+  let batch := pending s book
+  if !batch.isEmpty then return .stateBased batch
+  if s.waiting.isEmpty then return .grant p
+  return .stackTriggers (← s.nextTriggerController?)
+
 /-- Commit one batch. The supplied slot order chooses the relative order of
 simultaneously arriving cards in each graveyard (CR 404.3). Omitted slots follow in board order. Existing graveyard cards remain below all new arrivals. -/
-private def applyBatch (s : State α) (batch : List StateBasedAction) (graveOrder : List Nat) : State α :=
-  let toGrave := (batch.filterMap fun | .die r _ => some r.slot | _ => none).eraseDups
-  let ordered := graveOrder ++ (toGrave.filter (!graveOrder.contains ·)).mergeSort
-  let arrivals := fun owner => ordered.filter (fun i => s.cards[i]?.any (fun c =>
-    c.owner == owner && c.counterDestination .graveyard == .graveyard))
-  let exiles := ordered.filter (fun i => s.cards[i]?.any (fun c => c.counterDestination .graveyard == .exile))
+private def applyBatch (before s : State α) (board : Board α) (batch : List StateBasedAction) (graveOrder : List Nat) : State α :=
+  let departing := (batch.filterMap fun | .die r _ => some r | _ => none).eraseDups
+  let leaving := departing.map Ref.slot
+  let toExile := (departing.filter fun r => board.graveyardDestination r == .exile).map Ref.slot
+  let ordered := graveOrder ++ (leaving.filter (!graveOrder.contains ·)).mergeSort
+  let exiles := ordered.filter toExile.contains
+  let arrivals := fun owner => ordered.filter fun i =>
+    !toExile.contains i && before.cards[i]?.any (·.owner == owner)
   let cards := s.cards.zipIdx.map fun (c, slot) =>
     let r : Ref := ⟨slot, c.generation⟩
     let c := match batch.findSome? (fun | .designateProtector battle p => if battle == r then some p else none | _ => none) with
@@ -174,8 +234,9 @@ private def applyBatch (s : State α) (batch : List StateBasedAction) (graveOrde
     if c.ceased then c
     else if batch.contains (.ceaseToken r) || batch.contains (.ceaseCopy r) then { c with ceased := true }
     else if batch.any (fun | .die ref _ => ref == r | _ => false) then
-      if c.counterDestination .graveyard == .exile then c.enter .exile (exiles.idxOf slot) (firstStickerTime := s.nextEffectTimestamp+1) (objectTimestamp := s.nextEffectTimestamp)
-      else c.enter .graveyard ((arrivals c.owner).idxOf slot) (firstStickerTime := s.nextEffectTimestamp+1) (objectTimestamp := s.nextEffectTimestamp)
+      if toExile.contains slot then
+        c.enter .exile (exiles.idxOf slot) (firstStickerTime := before.nextEffectTimestamp+1) (objectTimestamp := before.nextEffectTimestamp)
+      else c.enter .graveyard ((arrivals c.owner).idxOf slot) (firstStickerTime := before.nextEffectTimestamp+1) (objectTimestamp := before.nextEffectTimestamp)
     else if batch.contains (.unattach r) || c.attachedTo.any (fun host =>
         batch.any fun | .die victim _ | .ceaseCopy victim | .ceaseToken victim => victim == host | _ => false) then
       {c with attachment := none}
@@ -183,7 +244,7 @@ private def applyBatch (s : State α) (batch : List StateBasedAction) (graveOrde
     else if c.place == .exile then {c with position := c.position + exiles.length}
     else c
   let losers := batch.filterMap fun | .lose p => some p | _ => none
-  { s with cards, deathtouchDamage := [], outcome := Outcome.ofEvent losers <|> s.outcome }
+  { s.finishStateBasedCheck with cards, exiledAbilities := [], outcome := Outcome.ofEvent losers <|> s.outcome }
 
 /-- Update earlier departure triggers only for the unattached-Aura SBA.
 A destruction, a move to exile, or the loss of a different attachment cannot
@@ -200,13 +261,21 @@ def observeAuraDeaths (before after : State α) (actions : List StateBasedAction
     waiting := after.waiting.map update
     stackAbilities := after.stackAbilities.map fun e => {e with ability := update e.ability}}
 
+/-- CR 725.1c/2c add a check independent of the ordinary priority procedure. -/
+def State.stateBasedBatch? [DecidableEq α] (s : State α) (book : Rulebook α) : Option (List StateBasedAction) :=
+  match s.procedure with
+  | .openWindow (.ending _) =>
+    let batch := pending s book
+    if batch.isEmpty then none else some batch
+  | _ => match s.priorityCheckpoint? book with
+    | some (.stateBased batch) => some batch
+    | _ => none
+
 /-- One legal checkpoint round, when there is work to do. A resolving spell
 can expose a transient lethal state without triggering a round. -/
 def stateBasedRound [DecidableEq α] (s : State α) (graveOrder : List Nat) (keep : List Ref := [])
-    (book : Rulebook α := .empty) : Option (State α) := do
-  guard (s.outcome.isNone && s.step != .untap && s.window.checksState)
-  let batch := pending s book
-  guard (!batch.isEmpty)
+    (book : Rulebook α := .empty) (regeneration : List (Ref × ResolutionSubject) := []) : Option (State α) := do
+  let batch ← s.stateBasedBatch? book
   let groups := batch.filterMap fun | .legend _ _ members => some members | _ => none
   guard (keep.length == groups.length)
   -- Each colliding name has one choice. A permanent can belong to two
@@ -220,29 +289,34 @@ def stateBasedRound [DecidableEq α] (s : State α) (graveOrder : List Nat) (kee
         groups.all (fun rs => (keep.filter rs.contains).length == 1))
       pure (groups.flatten.filter (!keep.contains ·))
   let actions := batch ++ removed.map (fun r => .die r .legendRule)
-  guard (graveOrder.Nodup && graveOrder.all (fun i => actions.any (fun | .die r _ => r.slot == i && s.cards[i]?.any (fun c => c.counterDestination .graveyard == .graveyard) | _ => false)))
+  let before := s.board
+  guard (graveOrder.Nodup && graveOrder.all (fun i => actions.any (fun | .die r _ => r.slot == i && before.graveyardDestination r == .graveyard | _ => false)))
+  let shields ← regenerationSelections? actions regeneration
   let dying : List Ref := (actions.filterMap fun | .die r _ => some r | _ => none).eraseDups
-  let next := observeAuraDeaths s (applyBatch (s.rememberSources s.board dying) actions graveOrder) actions
   let removals := actions.flatMap fun action => match action with
     | .cancelCounters r n => [CounterRequest.mk (.object r) .plusOne (-(n : Int)) none false,
         ⟨.object r,.minusOne,-(n : Int),none,false⟩]
     | .excessCounters r kind n => [⟨.object r,kind,-(n : Int),none,false⟩]
     | _ => []
-  let next := changeCounterBatch book s.board next removals
+  let remembered := s.rememberSources before dying
+  let (changed,receipts) := applyCounterRequests book remembered removals (fun _ => before)
+  let regenerated := shields.foldl (fun st (r,creator) => st.regenerate r creator) changed
+  let next := observeAuraDeaths s (applyBatch s regenerated before actions graveOrder) actions
+  let next := recordCounterReceipts book next receipts before
   let next := actions.foldl (fun st action => Id.run do
     let .unattach r := action | return st
     let some gear := s.board.lookup r | return st
     let some link := gear.card.attachment | return st
     if dying.contains r || link.target.ref?.any dying.contains then return st
-    return recordEventOn book s.board st (.attachmentChanged .unattached r link.target)) next
-  return recordDepartures book s.board next dying
+    return recordEventOn book before st (.attachmentChanged .unattached r link.target)) next
+  return recordDepartures book before next dying
 
 /-- Reflexive at a stable or terminal state, otherwise take a complete batch
 and recheck. Each player choice of graveyard order gives a possible derivation. -/
 inductive SettlesWith [DecidableEq α] (book : Rulebook α) : State α → State α → Prop where
   | stable {s} : Stable s book → SettlesWith book s s
   | finished {s} : s.outcome.isSome = true → SettlesWith book s s
-  | batch {s u t} (order : List Nat) {keep : List Ref} : stateBasedRound s order keep book = some u →
+  | batch {s u t} (order : List Nat) {keep : List Ref} {regeneration : List (Ref × ResolutionSubject)} : stateBasedRound s order keep book regeneration = some u →
       SettlesWith book u t → SettlesWith book s t
 
 abbrev Settles [DecidableEq α] := @SettlesWith α _ Rulebook.empty

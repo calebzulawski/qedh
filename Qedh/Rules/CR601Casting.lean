@@ -40,11 +40,9 @@ def commitCast (book : Rulebook α) (s : State α) (p : Player) (r : Ref)
   guard (spellType o.values.face && announced.board.allowsLegendarySpell p o.values.face)
   let targetCounts ← spellTargetCounts? announced book o targets
   let declared ← announced.spellCost? book o choice.price choices.toCostChoices choice.spending
-  let moved := recordCardDepartures book s announced.game [r]
-  let locked := moved.edit spell fun c => {c with declaredCost := some declared, targetCounts}
-  let locked := locked.watchDurations (fun _ => announced.board) (.spell spell) spell p (o.values.face.spellBodies book o.card.chosenModes)
-  let funded ← payMana book {locked with window := .manaPayment p} p declared.manaToSpend payment
-  let paid ← payLife? book funded p declared.total.life
+  let locked := announced.lockSpell book o declared targetCounts (some (s,r))
+  let funded ← payMana book locked p declared.manaToSpend payment
+  let paid ← declared.finishSpellPayment? book funded p spell
   let paid := paid.edit spell fun c => {c with manaSpentToCast := payment.spent}
   let cast := recordEvent book paid (.spellCast p spell)
   return match s.window with

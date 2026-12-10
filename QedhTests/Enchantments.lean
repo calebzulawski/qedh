@@ -51,7 +51,7 @@ theorem direct_entry_and_choices : (do
     guard ((play? book waiting (.chooseAttachment .two (.object (r 1)))).isNone &&
       (play? book waiting (.chooseAttachment .one (.player .one))).isNone)
     let done ← play? book waiting (.chooseAttachment .one (.object (r 1)))
-    return (atHost done 0,done.life.one,done.stack.length)) = some (some (.object (r 1)),19,0) := by decide
+    return (atHost done 0,done.life.one,done.stack.length)) = some (some (.object (r 1)),19,0) := by decide +kernel
 
 theorem failed_designation : (do
     let host : AttachmentRecipient [] := .object (.specific (r 9))
@@ -62,7 +62,7 @@ theorem failed_designation : (do
     let noHost ← reanimate {cards := [card holyStrength .graveyard,effectSource (restore none)]} (r 1)
     let hit := fun (s : State Text) => ((s.cards[0]?).map Card.place, atHost s 0, s.life.one)
     return [aura,gear,other,noHost].map hit) = some [(some .graveyard,none,19),(some (.battlefield .one),none,19),
-      (some (.battlefield .one),none,19),(some .graveyard,none,19)] := by decide
+      (some (.battlefield .one),none,19),(some .graveyard,none,19)] := by decide +kernel
 
 theorem players_and_nonpermanents : (do
     let curse := {holyStrength with abilities := [.enchant (.player .opponents),.text (.activated {} {instructions := [.damagePlayer .enchantedPlayer 2]})]}
@@ -76,7 +76,7 @@ theorem players_and_nonpermanents : (do
     let s : State Text := {cards := [card grave .hand,card giantGrowth .graveyard .two,card grizzlyBears .graveyard .two],mana := ⟨[white],[]⟩}
     guard (!isLegal book s .one (.cast (r 0) [.object (r 2)]))
     let done ← resolve (← castAura s (r 0) (.object (r 1)))
-    return (atHost done 0,pending (done.moveToTop (r 1) .hand) book)) = some (some (.object (r 1)),[.die (r 0 2) .illegalAura]) := by decide
+    return (atHost done 0,pending (done.moveToTop (r 1) .hand) book)) = some (some (.object (r 1)),[.die (r 0 2) .illegalAura]) := by decide +kernel
 
 theorem token_roles : (do
     let role := {holyStrength with name := "Role witness",subtypes := holyStrength.subtypes ++ [.classified .enchantment "Role"]}
@@ -90,14 +90,14 @@ theorem token_roles : (do
     let b' ← play? b result (.orderEntryAttachments .one [0,1])
     guard (pending a b == [.die (r 3) .olderRole] && pending b' b == [.die (r 2) .olderRole])
     let shared := a.edit (r 3) fun c => {c with place := .battlefield .two}
-    return (atHost a 2,atHost a 3,pending shared b)) = some (some (.object (r 1)),some (.object (r 1)),[]) := by decide
+    return (atHost a 2,atHost a 3,pending shared b)) = some (some (.object (r 1)),some (.object (r 1)),[]) := by decide +kernel
 
 theorem no_aura_token : (do
     let create := fun what => effectSource {instructions := [.createAttachedTokens .controller (.oracleCard what) 1 (.object (.specific (r 17)))]}
     let attempt := fun name => reanimate {cards := [create name]} (r 0)
     let noAura ← attempt holyStrength.name
     let gear ← attempt ghostfireBlade.name
-    return (noAura.cards.length,gear.cards.length,atHost gear 1)) = some (1,2,none) := by decide
+    return (noAura.cards.length,gear.cards.length,atHost gear 1)) = some (1,2,none) := by decide +kernel
 
 /-- An attached permanent's controller selects a single host, even when an opponent controls the resolving instruction. -/
 theorem choose_single_host : (do
@@ -108,7 +108,7 @@ theorem choose_single_host : (do
     let waiting ← reanimate s (r 3)
     guard (Play.decision waiting book == .chooseAttachment .two [.object (r 1),.object (r 2)])
     let done ← play? book waiting (.chooseAttachment .two (.object (r 1)))
-    return (atHost done 0,done.stack.length)) = some (some (.object (r 1)),0) := by decide
+    return (atHost done 0,done.stack.length)) = some (some (.object (r 1)),0) := by decide +kernel
 
 /-- The Aura goes to its owner's graveyard in a second SBA round when it becomes a creature. -/
 theorem aura_creature_and_self : (do
@@ -133,7 +133,7 @@ theorem restrictions_and_identity : (do
     let attached ← enterBattlefield? book s (r 0) .one (attachment := .specified (some (.object (r 1))))
     let both ← enterBattlefield? book attached (r 4) .one (attachment := .specified (some (.player .one)))
     return both.attachPermanent book (r 0 1) (.object (r 2)) == both && both.attachPermanent book (r 4 1) (.player .two) == both &&
-      atHost both 0 == some (.object (r 1)) && atHost both 4 == some (.player .one)) = some true := by decide
+      atHost both 0 == some (.object (r 1)) && atHost both 4 == some (.player .one)) = some true := by decide +kernel
 
 theorem aura_spell_copy : (do
     let stack ← castAura twoBears (r 0) (.object (r 2))
@@ -166,7 +166,7 @@ theorem remembered_recipient : (do
     let departed ← entry.ability.lastKnownSource
     guard (departed.card.attachment.map Attachment.target == some (.player .two) && (atHost stack 0).isNone)
     let done ← resolve stack
-    return (done.life.one,done.life.two)) = some (20,18) := by decide
+    return (done.life.one,done.life.two)) = some (20,18) := by decide +kernel
 
 theorem prohibited_entry_form : (do
     let noFlyers := field {forest with abilities := [.text (.staticRules {prohibitions := [.enter {entrant := .hasKeyword .flying}]})]}

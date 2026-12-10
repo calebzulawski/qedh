@@ -12,6 +12,17 @@ private def duel : State Text := {
   cards := [card voidWinnower (.battlefield .two) .two, card blaze .hand],
   mana := ⟨List.replicate 5 red, []⟩}
 
+/-- The replay verifier checks all symbol choices when it certifies a refused
+cast. A missing interpretation of a cost cannot certify a refusal. -/
+private def rejectionCheck (symbol : ManaSymbol) (pool : List Mana) : Except String (State Text) :=
+  let face : Face Text := {name := "Payment probe", types := [.artifact], cost := some {symbols := [symbol]}}
+  let s : State Text := {cards := [card face .hand], mana := ⟨pool, []⟩}
+  XMage.replayFrom book s [.expectLegal (.cast .one face.name none) false]
+
+#guard (rejectionCheck (.hybrid (.unit (.colored .blue)) (.unit red)) [red]).isOk == false
+#guard (rejectionCheck (.hybrid (.unit (.colored .blue)) (.unit red)) []).isOk
+#guard (rejectionCheck .snow [.colorless]).isOk == false
+
 /-- CR 601.3 and 601.2e. For any actor, initial state, cost payment and
 announced choices, a prohibition on that proposal excludes every successor. -/
 theorem veto_excludes_every_successor [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
@@ -103,7 +114,7 @@ theorem existing_prices_stay_locked : (do
     guard (!isLegal book taxed .one (.cast (r 3) []) && !isLegal book taxed .one (.activate (r 1) 0 []))
     let initialCost ← first.cards[0]?.bind Card.declaredCost
     return ((taxed.cards[0]?.bind Card.declaredCost) == some initialCost &&
-      old.ability.declaredCost.isSome && current.ability.declaredCost == old.ability.declaredCost)) = some true := by decide
+      old.ability.declaredCost.isSome && current.ability.declaredCost == old.ability.declaredCost)) = some true := by decide +kernel
 
 theorem winnower_blocking : (do
     let blockers : State Text := {

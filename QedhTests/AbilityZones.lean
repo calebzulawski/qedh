@@ -90,7 +90,7 @@ theorem default_and_explicit_cast_scopes :
     let canCast := fun (a : Ability Text) =>
       let face := {grizzlyBears with cost := some {}, abilities := [a]}
       isLegal book {cards := [card face .one .hand]} .one (.cast (r 0) [])
-    canCast (.text veto) = true ∧ canCast (.text (.scoped (.only [.hand]) veto)) = false ∧
+    canCast (.text veto) = false ∧ canCast (.text (.scoped (.only [.hand]) veto)) = false ∧
     canCast (.text (.scoped (.except [.hand]) veto)) = false ∧
     canCast (.text (.scoped (.only [.stack]) veto)) = false ∧
     canCast (.text (.scoped (.except [.hand,.stack]) veto)) = true := by decide

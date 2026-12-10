@@ -1,3 +1,5 @@
+import Qedh.Rules.CR725Ending
+import Qedh.Rules.CR605TriggeredMana
 import Qedh.Rules.CR608Divisions
 import Qedh.Rules.CR712DoubleFaced
 import Qedh.Rules.CR118Costs
@@ -5,6 +7,8 @@ import Qedh.Rules.CR114Emblems
 import Qedh.Rules.CR107Numbers
 import Qedh.Rules.CR106Mana
 import Qedh.Rules.CR104Ending
+import Qedh.Rules.CR610OneShotEffects
+import Qedh.Rules.CR607Linked
 import Qedh.Rules.CR102Players
 import Qedh.Rules.CR707Copies
 import Qedh.Rules.CR120Damage
@@ -15,8 +19,10 @@ import Qedh.Rules.CR701Scry
 import Qedh.Rules.CR701Search
 import Qedh.Rules.CR701Shuffle
 import Qedh.Rules.CR701Attach
+import Qedh.Rules.CR701Exchange
+import Qedh.Rules.CR701Double
 import Qedh.Rules.CR701Actions
-import Qedh.Rules.CR305Lands
+import Qedh.Rules.CR701Play
 import Qedh.Rules.CR509AssignedBlocks
 import Qedh.Rules.CR508Reselection
 
@@ -47,10 +53,19 @@ private def entryBlockRequest (which : Option (ObjectOperand slots)) (s : State 
   | none => .choose
   | some operand => .specified ((operand.live? s origin targets).map Object.ref)
 
+private def AttackDestination.request (defender : AttackDestination slots) (s : State α)
+    (origin : StackObject α) (targets : TargetBindings slots) : EntryAttack :=
+  match defender with
+  | .choose => .choose
+  | .player who => .specified ((who.resolve s origin targets).map Target.player)
+  | .permanent object => .specified ((object.live? s origin targets).map fun d => .object d.ref)
+
 private def ObjectSelection.refs (which : ObjectSelection slots) (s : State α) (origin : StackObject α)
     (targets : TargetBindings slots) : List Ref :=
   let live := fun (operand : ObjectOperand slots) => ((operand.live? s origin targets).map Object.ref).toList
   match which with
+  | .linkedObjects zone channel => s.board.linkedObjects (origin.linkKey? channel) zone
+  | .hands whose => (whose.players s origin targets).flatMap fun p => (s.board.handCards p).map Object.ref
   | .cardsIn zone whose condition =>
     let b := s.board
     ((whose.resolve s origin targets).toList.flatMap (fun p => b.inZone (zone.ofPlayer p))).filterMap fun o =>
@@ -74,7 +89,7 @@ private def ObjectSelection.refs (which : ObjectSelection slots) (s : State α) 
   | .bearer type => live (.bearer type)
   | .namedBySource scope =>
     let b := s.board
-    let names := ((origin.currentOrLastSource? s).map (·.card.chosenCardNames)).getD []
+    let names := ((origin.currentOrLastSource? s).map (·.card.namesFor origin.abilityLink?)).getD []
     (b.filter fun o => scope.matches b o && names.any o.values.face.hasName).map Object.ref
   | .enchantingAuras => match origin with
     | .spell _ => []
@@ -90,7 +105,7 @@ private def ObjectSelection.refs (which : ObjectSelection slots) (s : State α) 
       f.matches b o).map Object.ref
   | .permanents f =>
     let b := s.board
-    (b.filter fun o => o.zone == .battlefield && f.matches b o).map Object.ref
+    (b.filter ((ObjectDescription.permanent.select f).matches b)).map Object.ref
   | .controlled f =>
     let b := s.board
     (b.filter fun o => o.zone == .battlefield && o.values.controller == some origin.controller && f.matches b o).map Object.ref
@@ -153,11 +168,44 @@ theorem Effect.fromResolution_fixes_values (origin : StackObject α) (refs : Lis
     simp_all
   · contradiction
 
+private def addContinuousGroups (s : State α) (origin : StackObject α) (duration : Duration)
+    (groups : List (List Ref × List (Layer × Modification α))) : State α :=
+  let stamp := s.nextEffectTimestamp
+  let bound := duration.bindTurn s.turn
+  let effects := groups.flatMap fun (refs, parts) => Effect.fromResolution origin refs stamp bound parts
+  {s with effects := s.effects ++ effects}
+
+private def applyContinuousGroups (s : State α) (origin : StackObject α) (duration : Duration)
+    (groups : List (List Ref × List (Layer × Modification α))) : State α :=
+  if !duration.canBegin s origin then s else s.observeTransition (addContinuousGroups s origin duration groups)
+
+/-- Publish exchange events only after both assignments have taken effect. -/
+def Exchange.perform [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
+    (env : TargetBindings slots) (what : Exchange slots) : State α := Id.run do
+  let some plan := what.plan? book s origin env | return s
+  let parts := plan.effects.map (ExchangeEffect.component (α := α))
+  let groups := (parts.map Prod.fst).eraseDups.map fun r =>
+    ([r], parts.filterMap fun (ref, part) => if ref == r then some part else none)
+  let changed := (addContinuousGroups s origin .indefinite groups).withLifeChanges plan.life
+  let next := s.observeTransition changed
+  return recordEventBatchOn book next.board next (plan.life.filterMap (·.event? origin.sourceRef))
+
+theorem Exchange.perform_of_impossible [DecidableEq α] (book : Rulebook α) (s : State α)
+    (origin : StackObject α) (env : TargetBindings slots) (what : Exchange slots)
+    (h : what.plan? book s origin env = none) : what.perform book s origin env = s := by
+  simp [perform, h]
+
 private def applyContinuous (s : State α) (origin : StackObject α) (refs : List Ref)
     (parts : List (Layer × Modification α)) (duration : Duration) : State α :=
-  if !duration.canBegin s origin then s else
-  let effects := Effect.fromResolution origin refs s.nextEffectTimestamp duration parts
-  s.observeTransition {s with effects := s.effects ++ effects}
+  applyContinuousGroups s origin duration [(refs, parts)]
+
+private def ObjectSelection.placeCounters [DecidableEq α] (objects : ObjectSelection slots)
+    (book : Rulebook α) (s : State α) (origin : StackObject α) (targets : TargetBindings slots)
+    (chosen : Option StickerId) (kind : CounterKind) (expr : NumberExpr slots) :=
+  let amount := (expr.eval s origin targets chosen).toNat
+  let requests := (objects.refs s origin targets).eraseDups.map fun r =>
+    CounterRequest.mk (.object r) kind amount (some origin.controller) true
+  changeCounterBatchReporting book s.board s requests
 
 private def DamageDestination.resolve (s : State α) (origin : StackObject α) (targets : TargetBindings slots) :
     DamageDestination slots → Option Target
@@ -181,6 +229,13 @@ private def damageRecipient [DecidableEq α] (book : Rulebook α) (s : State α)
 A blocked move or a hidden destination produces an empty local binding. -/
 def ObjectOperation.run [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
     (targets : TargetBindings slots) : ObjectOperation slots → State α × Option Ref
+  | .gainControl operand duration => Id.run do
+    let some o := operand.live? s origin targets | return (s,none)
+    if o.zone != .battlefield then return (s,none)
+    let next := applyContinuous s origin [o.ref] [(.control,.setController origin.controller)] duration
+    let gained := o.values.controller != some origin.controller &&
+      (next.board.lookup o.ref).any (·.values.controller == some origin.controller)
+    return (next, if gained then some o.ref else none)
   | .move operand destination =>
     match operand.live? s origin targets with
     | none => (s,none)
@@ -188,6 +243,20 @@ def ObjectOperation.run [DecidableEq α] (book : Rulebook α) (s : State α) (or
       let moved := s.moveToTop o.ref destination.place
       let after := recordDeparture book s.board moved o.ref
       (after, after.publicSuccessor? o.ref)
+
+  | .moveUntilLeaves operand destination boundary under => Id.run do
+    let some o := operand.live? s origin targets | return (s,none)
+    let some permanent := boundary.reference? s origin targets | return (s,none)
+    let controller := under.bind (SinglePlayer.resolve s origin targets)
+    if under.isSome && controller.isNone then return (s,none)
+    return moveUntilDeparture book s o.ref destination permanent.ref controller
+
+private def State.grantPhases (s : State α) (recipient : Option Player) (phases : List ScheduledPhase) : State α :=
+  match recipient with
+  | none => s
+  | some p =>
+    let granted := s.currentTurnPhases.insert s.step.phase s.active p phases
+    if granted.plan == s.turnPhases.plan then s else {s with turnPhases := granted}
 
 /-- An instruction result exists exactly when the named live object acquired a new,
 public incarnation. A replacement may change the destination of the attempted move. -/
@@ -209,6 +278,16 @@ theorem ObjectOperation.move_result_iff [DecidableEq α] (book : Rulebook α) (s
 def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α) (targets : TargetBindings slots) (op : Instruction slots) (chosen : Option StickerId := none) : State α :=
   match op with
   | .nothing => s
+  | .noteValue value channel => s.noteForLink (origin.linkKey? channel) value
+  | .noteNumber value channel => s.noteForLink (origin.linkKey? channel) (.number (value.eval s origin targets chosen))
+  | .ifLastNoted value body channel =>
+    if (s.valuesForLink (origin.linkKey? channel)).head? == some value then
+      body.apply book s origin targets chosen else s
+  | .withNotedNumber channel body =>
+    match (s.valuesForLink (origin.linkKey? channel)).head? with
+    | some (.number n) => body.apply book s origin (targets.bindNumber n) chosen
+    | _ => s
+  | .rememberArrival result zone channel => s.rememberArrival (origin.linkKey? channel) (result.read targets) zone
   | .delay event lifetime newTargets body test divisionTotals =>
     s.registerDelayed origin event lifetime
       {targetSlots := newTargets, divisionTotals, instructions := [.withCaptured slots targets body]} test
@@ -231,11 +310,12 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     | .chooseOne who =>
       let some p := who.resolve s origin targets | return run []
       match refs with
-      | [] | [_] => return run refs
+      | [] => return run []
       | _ =>
         let choice : SelectionBody := ⟨slots, body, targets, chosen⟩
-        return {s with resolutionPrompt := some ⟨p,.selectObject refs choice,origin,[]⟩}
-  | .discardCard card => ((card.live? s origin targets).map fun o => s.discardCard o.ref).getD s
+        return {s with resolutionPrompt := some ⟨p,.instructionChoice (.bindObject refs choice),origin,[]⟩}
+  | .discardCards objects => discardDuringResolution book s origin (objects.refs s origin targets)
+  | .discardCard card => ((card.live? s origin targets).map fun o => s.discardCard o.ref book).getD s
   | .withResult operation body =>
     let (moved, result) := operation.run book s origin targets
     body.apply book (s.observeTransition moved) origin (targets.bindObject result) chosen
@@ -268,27 +348,33 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     return (enterDuringResolution? book s origin o.ref p tapped (.enterBlocking request)).getD s
   | .createBlockingTokens who spec count attacker =>
     Qedh.createBlockingTokens book s (who.players s origin targets) spec count origin (entryBlockRequest attacker s origin targets)
+  | .createAttackingTokens who spec count defender tapped =>
+    createTokenFaces book s (who.players s origin targets) spec.face count (some origin)
+      (combat := .attacking (defender.request s origin targets)) (tapped := tapped)
   | .putAttacking what who defender tapped => Id.run do
     let some o := what.live? s origin targets | return s
     let some p := who.resolve s origin targets | return s
-    let request := match defender with
-      | .choose => EntryAttack.choose
-      | .player player => .specified ((player.resolve s origin targets).map Target.player)
-      | .permanent object => .specified ((object.live? s origin targets).map fun d => .object d.ref)
+    let request := defender.request s origin targets
     return (enterDuringResolution? book s origin o.ref p tapped (.enterAttacking request)).getD s
-  | .putOnBattlefield what who host tapped counters => Id.run do
+  | .putOnBattlefield what who host tapped counters channel => Id.run do
     let some o := what.live? s origin targets | return s
     let some p := who.resolve s origin targets | return s
     let after := match host with
       | none => EntryNameReturn.resumeInstructions
       | some which => .resumeWithAttachment (which.resolve s origin targets)
-    let after := if counters.isEmpty then after else .enterWithCounters counters (after.attachment origin)
+    let key := channel.bind origin.linkKey?
+    let after := if counters.isEmpty && key.isNone then after else .enterWithCounters counters (after.attachment origin) key
     return (enterDuringResolution? book s origin o.ref p tapped after).getD s
   | .createAttachedTokens who definition count host => Id.run do
     let some face := definition.face? book | return s
     return createTokenFaces book s (who.players s origin targets) face count (some origin) (some (.specified (host.resolve s origin targets)))
   | .unattach equipment => match equipment.live? s origin targets with
     | some gear => s.unattach book gear.ref | none => s
+  | .chooseBetween who yes no_ => Id.run do
+    let some p := who.resolve s origin targets | return s
+    let bind := fun op => BoundInstruction.mk slots op targets chosen
+    let menu := ChoiceMenu.mk [(true, .instructions [bind yes]), (false, .instructions [bind no_])]
+    return {s with resolutionPrompt := some ⟨p,.instructionChoice (.yesNo menu),origin,[]⟩}
   | .byPlayer who one two => match who.resolve s origin targets with
     | some .one => one.apply book s origin targets chosen
     | some .two => two.apply book s origin targets chosen
@@ -312,13 +398,17 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let some p := who.resolve s origin targets | return declined.apply book s origin targets chosen
     let some bound := cost.bind? origin targets s chosen | return declined.apply book s origin targets chosen
     if requirement == .mandatory && !bound.requiresPaymentChoice then
-      match bound.payFixed? book s p with
+      match bound.payFixed? book s p (some origin) with
       | some next =>
         let next := s.observeTransition next
         if next.outcome.isSome then return next
+        if let some prompt := next.resolutionPrompt then
+          return {next with resolutionPrompt := some {prompt with remaining := prompt.remaining ++ [⟨slots,paid,targets,chosen⟩]}}
         if next.drawChoice.isSome then return next.awaitDrawChoice origin [⟨slots,paid,targets,chosen⟩]
         return paid.apply book next origin targets chosen
       | none => return declined.apply book s origin targets chosen
+    if let .mill recipient n := bound then
+      if !s.canMill recipient n then return declined.apply book s origin targets chosen
     if let .draw recipient n := bound then
       if !s.permitsDrawCount book recipient n then return declined.apply book s origin targets chosen
     let yes := BoundInstruction.mk slots paid targets chosen
@@ -331,7 +421,8 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     return {s with resolutionPrompt := some ⟨p,question,origin,[]⟩}
   | .createDamageRule rule duration =>
     if !duration.canBegin s origin then s else
-    {s with damageRules := {origin := origin.sourceRef, controller := origin.controller, rule, duration} :: s.damageRules}
+    {s with damageRules := {origin := origin.sourceRef, controller := origin.controller, rule,
+                            duration := duration.bindTurn s.turn} :: s.damageRules}
   | .chooseDamageSource who rule duration => Id.run do
     if !duration.canBegin s origin then return s
     let some p := who.resolve s origin targets | return s
@@ -379,8 +470,8 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     | none => s
   | .winGame who alsoLosing =>
     let losers := (alsoLosing.map (·.players s origin targets)).getD []
-    { s with outcome := Outcome.ofEvent losers (who.resolve s origin targets) }
-  | .loseGame who => { s with outcome := Outcome.ofEvent (who.players s origin targets) }
+    { s with outcome := s.board.effectOutcome book losers (who.resolve s origin targets) }
+  | .loseGame who => { s with outcome := s.board.effectOutcome book (who.players s origin targets) }
   | .drawGame => { s with outcome := some .draw }
   | .changeLife who delta =>
     let board := s.board
@@ -393,10 +484,7 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let players := (affected.players s origin targets).eraseDups
     if (players.map s.life.get).eraseDups.length ≤ 1 then return s
     return {s with resolutionPrompt := some ⟨p,.redistributeLife players,origin,[]⟩}
-  | .exchangeLife left right =>
-    match left.resolve s origin targets, right.resolve s origin targets with
-    | some a, some b => Qedh.exchangeLife book s origin.sourceRef a b
-    | _, _ => s
+  | .exchange what => what.perform book s origin targets
   | .givePlayerCounters who kind n => changeCounterBatch book s.board s
       ((who.players s origin targets).map fun p => ⟨.player p,kind,n,some origin.controller,true⟩)
   | .addManaSymbol who symbol => Id.run do
@@ -404,15 +492,16 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let x := origin.announcedX
     match manaOutputs symbol x with
     | [units] => return {s with mana := s.mana.set p (units ++ s.mana p)}
-    | _ =>
-      let some glyph := symbol | return s
-      return {s with resolutionPrompt := some ⟨p, .manaOutput glyph, origin, []⟩}
+    | options => return {s with resolutionPrompt := some ⟨p,.instructionChoice (.produceMana options),origin,[]⟩}
   | .addManaAmount who mana expr =>
     let units := List.replicate (expr.eval s origin targets chosen).toNat mana
     (who.players s origin targets).foldl
       (fun st p => {st with mana := st.mana.set p (units ++ st.mana p)}) s
   | .addMana who mana => (who.players s origin targets).foldl
       (fun st p => {st with mana := st.mana.set p (mana ++ st.mana p)}) s
+  | .addTappedManaType => match origin.manaTap? with
+    | some (p,m) => {s with mana := s.mana.set p (m :: s.mana p)}
+    | none => s
   | .transferMana fromPlayer toPlayer => Id.run do
     let some src := fromPlayer.resolve s origin targets | return s
     let some dst := toPlayer.resolve s origin targets | return s
@@ -425,20 +514,19 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
   | .getEmblem who key => match book.emblems.lookup key with
     | none => s
     | some definition => (who.players s origin targets).foldl (·.giveEmblem · definition) s
-  | .createNamedTokens who definition n => match definition.face? book with
-    | some face => createTokenFaces book s (who.players s origin targets) face n (some origin)
+  | .createNamedTokens who definition n channel => match definition.face? book with
+    | some face => createTokenFaces book s (who.players s origin targets) face n (some origin) (arrivalLink := channel.bind origin.linkKey?)
     | none => s
   | .createTokenGroup who tokens => Qedh.createTokenGroup book s (who.players s origin targets) (tokens.map TokenSpec.face) (some origin)
-  | .createTokens who spec n => Qedh.createTokens book s (who.players s origin targets) spec n (some origin)
+  | .createTokensBy who spec amount channel =>
+    Qedh.createTokens book s (who.players s origin targets) spec (amount.eval s origin targets chosen).toNat
+      (some origin) (channel.bind origin.linkKey?)
   | .createTokenCopy who original count => match original.read targets with
     | some r => createTokenCopies book s (who.players s origin targets) r count (some origin)
     | none => s
-  | .offerCastFromExile who card face price => Id.run do
+  | .offerCardPlays who cards mode price fromZone => Id.run do
     let some p := who.resolve s origin targets | return s
-    let some o := card.live? s origin targets | return s
-    if o.zone != .exile || o.card.kind != .card then return s
-    if face == .transformed && (book.transformingBack? o.card).isNone then return s
-    return {s with resolutionPrompt := some ⟨p, .castFromExile o.ref face price, origin, []⟩}
+    return Qedh.offerCardPlays book s origin p (cards.refs s origin targets) mode price fromZone
   | .offerCastCardCopy who original price => Id.run do
     let some p := who.resolve s origin targets | return s
     let some r := original.read targets | return s
@@ -469,9 +557,38 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
       return beginShuffle book next origin actor owner []
   | .putTopIntoHand who => (who.resolve s origin targets).elim s (s.putTopIntoHand ·)
   | .drawWithFollowUp who afterDraw => (drawFor book s (who.resolve s origin targets).toList 1 afterDraw).awaitDrawChoice origin
+  | .endEarly part => beginEarlyEnd book s part
+  | .extraTurns who count afterTurns =>
+    let recipients := extraTurnRecipients s.active (who.players s origin targets) count
+    if recipients.isEmpty then s else
+      let r := s.currentTurnRecord
+      {s with turnOrder := some {r with schedule := r.schedule.insertExtras recipients afterTurns}}
+  | .skipTurns who amount => Id.run do
+    let count := (amount.eval s origin targets chosen).toNat
+    let players := who.players s origin targets
+    if count == 0 || players.isEmpty then return s
+    let record := s.currentTurnRecord
+    let skips := players.foldl (fun remaining p => remaining.set p (remaining p + count)) record.skips
+    return {s with turnOrder := some {record with skips}}
+  | .additionalPhases who phases => s.grantPhases (who.resolve s origin targets) phases
+  | .repeatPhase who phase count => s.grantPhases (who.resolve s origin targets)
+      (List.replicate (count.eval s origin targets chosen).toNat phase)
+  | .addBeginningSteps who where_ steps => Id.run do
+    let some player := who.resolve s origin targets | return s
+    let phases := s.turnPhases.insertBeginningSteps s.step (s.turn == 1) s.active player where_ steps
+    return {s with turnPhases := phases}
+  | .skipNextCombat who => Id.run do
+    let some p := who.resolve s origin targets | return s
+    return {s with turnPhases := s.currentTurnPhases.skipNext p}
   | .drawCards who n => (drawFor book s (who.players s origin targets) n).awaitDrawChoice origin
   | .drawCardsBy who amount => (drawFor book s (who.players s origin targets) (amount.eval s origin targets chosen).toNat).awaitDrawChoice origin
-  | .millCards who n => (who.players s origin targets).foldl (mill origin n) s
+  | .millCards who n => (beginMill book s origin (who.players s origin targets) n).1
+  | .withMilled who amount body =>
+    let continuation : SelectionBody := ⟨slots,body,targets,chosen⟩
+    let (next,selected) := beginMill book s origin (who.players s origin targets)
+      (amount.eval s origin targets chosen).toNat (some continuation)
+    if next.resolutionPrompt.isSome then next else
+      body.apply book (s.observeTransition next) origin (targets.bindObjects (next.millArrivals selected)) chosen
   | .damageTarget slot amount => Id.run do
     let some t := slot.read targets | return s
     return damageRecipient book s origin t amount
@@ -493,8 +610,10 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
   | .exileTarget slot => (ObjectOperation.exile (.object slot) |>.run book s origin targets).1
   | .returnToHand objects => returnToHandTogether book s (objects.refs s origin targets)
   | .exileObjects objects => exileTogether book s (objects.refs s origin targets)
-  | .destroyTarget slot => match slot.read targets with
-    | some r => destroyPermanent book s r
+  | .regeneration objects rule =>
+    (objects.refs s origin targets).foldl (fun st r => st.addRegeneration r rule origin.spellOrAbilityInfo.subject) s
+  | .destroyTarget slot allowed => match slot.read targets with
+    | some r => destroyDuringResolution book s origin r allowed
     | _ => s
   | .goad objects =>
     (objects.refs s origin targets).foldl (fun st r => st.edit r fun c =>
@@ -510,6 +629,12 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let creatures := s.attackingCreatures.filter eligible.contains
     if creatures.isEmpty then return s
     return {s with resolutionPrompt := some ⟨chooser,.reselectDefenders creatures optional,origin,[]⟩}
+  | .assignAttacker operand destination => Id.run do
+    let some o := operand.live? s origin targets | return s
+    match s.entryAttackOptions s.board o.ref (destination.request s origin targets) with
+    | [] => return s
+    | [t] => return (s.assignAttack? o.ref t).getD s
+    | options => return {s with resolutionPrompt := some ⟨s.active,.entryDefender options o.ref .existing,origin,[]⟩}
   | .assignBlocks blockers attackers =>
     let opponents := attackers.refs s origin targets
     let pairs := (blockers.refs s origin targets).flatMap fun b => opponents.map (Block.mk b)
@@ -521,6 +646,17 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let some o := creature.live? s origin targets | return s
     return s.becomeBlocked book o.ref
   | .removeFromCombat objects => {s with toCombatState := s.remove (objects.refs s origin targets)}
+  | .multiplyStats creatures axes factor duration =>
+    let bonuses := s.board.statBonuses (creatures.refs s origin targets) axes factor
+    applyContinuousGroups s origin duration (bonuses.map fun (r, pt) => ([r], [(.ptModify, .addStats pt)]))
+  | .doubleCounters recipients kind =>
+    let board := s.board
+    let holders := match recipients with
+      | .players which => (which.players s origin targets).map CounterHolder.player
+      | .permanents which => (which.refs s origin targets).filterMap fun r => do
+        guard ((board.lookup r).any (·.zone == .battlefield))
+        return CounterHolder.object r
+    changeCounterBatch book board s (s.doubleCounterRequests origin.controller holders kind)
   | .continuous objects change additional duration =>
     let refs := objects.refs s origin targets
     let value := fun (n : NumberExpr slots) => n.eval s origin targets chosen
@@ -537,6 +673,13 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let some r := original.read targets | return s
     let some face := s.copiableFace? r | return s
     return applyContinuous s origin (objects.refs s origin targets) [(.copy,.copyFace face)] duration
+  | .nextUntap who rule among => Id.run do
+    let some p := who.resolve s origin targets | return s
+    let rule := match among with
+      | none => rule
+      | some selection => {rule with objects := .both rule.objects (.refs (selection.refs s origin targets))}
+    return {s with nextUntapRules := s.nextUntapRules.set p (rule :: s.nextUntapRules p)}
+  | .tapObjects objects => s.tapObjects (objects.refs s origin targets)
   | .untapObjects objects => Qedh.untapObjects book s (objects.refs s origin targets)
   | .sticker who fromObject dest kind optional onPlaced => Id.run do
     let some p := who.resolve s origin targets | return s
@@ -563,8 +706,13 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
     let some obj := fromObject.live? s origin targets | return s
     let reqs := counterRequestsFrom origin.controller obj.ref obj.card.counters which
     return changeCounterBatch book s.board s (reqs.map fun req => {req with delta := -req.delta})
-  | .putCountersBy objects kind expr =>
-    let amount := (expr.eval s origin targets chosen).toNat
-    changeCounterBatch book s.board s ((objects.refs s origin targets).map fun r => ⟨.object r,kind,amount,some origin.controller,true⟩)
+  | .putCountersBy objects kind expr => (objects.placeCounters book s origin targets chosen kind expr).1
+  | .withCountersPlaced objects kind expr body =>
+    let (next, receipts) := objects.placeCounters book s origin targets chosen kind expr
+    let changed := receipts.filterMap fun receipt => do
+      let .object r := receipt.holder | none
+      guard (receipt.kind == kind && receipt.after > receipt.before)
+      return r
+    body.apply book (s.observeTransition next) origin (targets.bindObjects changed) chosen
 
 end Qedh

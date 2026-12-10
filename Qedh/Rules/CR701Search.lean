@@ -121,9 +121,9 @@ def beginSearch [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player
 
 private def Instruction.hasSearchOrShuffle : Instruction slots → Bool
   | .search .. | .shuffleLibrary .. => true
-  | .sequence a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b => a.hasSearchOrShuffle || b.hasSearchOrShuffle
+  | .sequence a b | .chooseBetween _ a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b => a.hasSearchOrShuffle || b.hasSearchOrShuffle
   | .withNumber _ body | .withCaptured _ _ body | .divideAmong _ _ _ _ body _ | .withResult _ body
-  | .withSelection _ _ body | .sticker _ _ _ _ _ body => body.hasSearchOrShuffle
+  | .withCountersPlaced _ _ _ body | .withMilled _ _ body | .withSelection _ _ body | .sticker _ _ _ _ _ body => body.hasSearchOrShuffle
   | _ => false
 
 private def Instruction.linearize (env : TargetBindings slots) (sticker : Option StickerId) :

@@ -13,15 +13,18 @@ def Situation.allowedLandPlays [DecidableEq α] (v : Situation α) (book : Ruleb
         | _ => n) total) (v.game.landLimit v.actor)
 
 def Situation.canPlayLandFrom [DecidableEq α] (v : Situation α) (book : Rulebook α) (land : Object α) : Bool :=
-  land.zone == .hand v.actor || v.hasAbilityRule book fun src rules =>
+  land.zone == .hand v.actor || v.hasPlayRule book fun src rules scope _ =>
     rules.playLandsFrom.any fun grant =>
-      grant.players.includes src.controllerOrOwner v.actor && grant.zone.eval v.actor == land.zone &&
+      scope.admits grant.onlySelf && (!grant.onlySelf || src.ref == land.ref) && grant.players.includes src.controllerOrOwner v.actor && grant.zone.eval v.actor == land.zone &&
       grant.filter.matches v.board land && (!grant.topOnly || (v.board.inZone land.zone).head?.any (·.ref == land.ref))
 
 /-- CR 305.2a–3. These conditions also apply when an effect instructs a player
 to play a land. The permission itself determines the origin and timing. -/
 def landPlayAvailable [DecidableEq α] (book : Rulebook α) (v : Situation α) (o : Object α) : Bool :=
-  v.actor == v.game.active && o.card.kind == .card && o.values.face.types.contains .land &&
+  let forbidden := v.hasPlayRule book fun source rules scope link => rules.prohibitions.any fun
+    | .playLand condition => scope.admits condition.requiresThisCard && condition.eval v source o (link := link)
+    | _ => false
+  !forbidden && v.actor == v.game.active && o.card.kind == .card && o.values.face.types.contains .land &&
     v.game.landsPlayed v.actor < v.allowedLandPlays book
 
 abbrev LandPlayable [DecidableEq α] (book : Rulebook α) (v : Situation α) (o : Object α) : Prop :=
@@ -56,6 +59,6 @@ theorem playLandFrom_consumes_allowance [DecidableEq α] {book : Rulebook α} {v
       simp [playLandFrom?, ok, entry, guard] at h
       subst t
       simp only [landPlayAvailable, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at ok
-      exact ⟨ok.1.1.1,ok.2,rfl⟩
+      exact ⟨ok.1.1.1.2,ok.2,rfl⟩
 
 end Qedh

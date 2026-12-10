@@ -30,7 +30,42 @@ theorem CombatState.withDefender_participation (c : CombatState) (r : Ref) (t : 
     (c.withDefender r t).attackingCreatures = c.attackingCreatures ∧
     (c.withDefender r t).blocks = c.blocks ∧
     (c.withDefender r t).blockedByEffects = c.blockedByEffects := by
-  cases t <;> simp [withDefender,attackingCreatures,allAttackers] <;> split <;> simp
+  cases t <;> simp [withDefender,attackingCreatures,originalAttackers] <;> split <;> simp
+
+/-- CR 506.3g, 508.4b/c. Join the current attack without declaring an attacker.
+A fresh role cannot revive old blocking relationships after removal from combat.
+A creature already attacking keeps its current blocked or unblocked status. -/
+def State.assignAttack? (s : State α) (r : Ref) (target : Target) : Option (State α) := do
+  guard ((s.entryAttackOptions s.board r (.specified (some target))).contains target)
+  let c := s.toCombatState.withDefender r target
+  if s.attackingCreatures.contains r then return {s with toCombatState := c}
+  let fresh := if c.blocks.any (·.attacker == r) then c.markUnblocked [r]
+    else {c with blockedByEffects := c.blockedByEffects.erase r, unblockedByEffects := c.unblockedByEffects.erase r}
+  return {s with toCombatState := {fresh with assignedAttackers := fresh.assignedAttackers ++ [r]}}
+
+theorem State.assignAttack_iff (s : State α) (r : Ref) (t : Target) :
+    (s.assignAttack? r t).isSome = true ↔
+      s.step.phase = .combat ∧ (combatant s.board s.active r).isSome = true ∧
+        legalDefender s.board s.active t = true := by
+  have options := s.specified_entry_defender_iff s.board r (some t) t
+  simp only [true_and, eq_self] at options
+  rw [← options]
+  by_cases mem : t ∈ s.entryAttackOptions s.board r (.specified (some t))
+  · simp [assignAttack?, mem, guard]
+    split <;> rfl
+  · simp [assignAttack?, mem, guard]
+
+/-- CR 508.4. Making a creature attack leaves its card in place, preserves the
+attack declaration history, and queues no attack triggers. -/
+theorem State.assignAttack_preserves_history (s next : State α) (r : Ref) (t : Target)
+    (accepted : s.assignAttack? r t = some next) :
+    next.cards = s.cards ∧ next.attackHistory = s.attackHistory ∧ next.waiting = s.waiting := by
+  by_cases mem : t ∈ s.entryAttackOptions s.board r (.specified (some t))
+  · simp [assignAttack?, mem, guard] at accepted
+    split at accepted <;> cases accepted <;> exact ⟨rfl,rfl,rfl⟩
+  · have ok := (s.assignAttack_iff r t).mp (by rw [accepted]; rfl)
+    exact (mem ((s.specified_entry_defender_iff s.board r (some t) t).mpr
+      ⟨ok.1,ok.2.1,rfl,ok.2.2⟩)).elim
 
 /-- Each supplied answer is for a distinct participating creature and a legal
 defender. A mandatory instruction also requires an answer for every creature. -/

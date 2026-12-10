@@ -1,3 +1,4 @@
+import Qedh.Rules.CR113AbilityScope
 import Qedh.Rules.CR303Enchantments
 import Qedh.Rules.CR700Modes
 
@@ -24,19 +25,11 @@ def Ability.loyaltySymbol? [DecidableEq α] (book : Rulebook α) (a : Ability α
 
 /-- CR 113.3. Each modeled ability has a category independently of where it functions. -/
 def Ability.category [DecidableEq α] (book : Rulebook α) : Ability α → AbilityCategory
-  | .text definition => definition.category
-  | .named key => (book.lookup key).category
+  | .text definition _ | .linked _ definition => definition.category
+  | .named key _ => (book.lookup key).category
   | .crew _ | .attachmentActivation .. | .tapForMana .. | .tapForCircledColors _ => .activated
   | .keyword (.afflict _) | .keyword (.bushido _) | .keyword .persist | .keyword .undying => .triggered
-  | .continuous .. | .enchant _ | .rejectsAttachment _ | .forbidsAttachment .. | .bearerBonus .. | .bearerGrants .. | .defineStats .. | .chooseEntryForm .. | .chooseOpponentAsEnters | .circleColors _ | .keyword _ | .blockAllowance _ | .combatRestriction _ | .combatRequirement _ | .combatCost _ | .opening _ | .counterLimit .. | .deckLimit _ => .staticAbility
-
-def AbilityScope.includes (scope : AbilityScope) (location : AbilityLocation) : Bool :=
-  let inZones := fun (zs : List ZoneKind) => match location with
-    | .zone z => zs.contains z
-    | .beforeGame | .outsideGame => false
-  match scope with
-  | .only zs => inZones zs
-  | .except zs => !inZones zs
+  | .continuous .. | .enchant _ | .rejectsAttachment _ | .forbidsAttachment .. | .bearerBonus .. | .bearerGrants .. | .defines .. | .chooseEntryForm .. | .chooseOpponentAsEnters | .circleColors _ | .keyword _ | .blockAllowance _ | .combatRestriction _ | .combatRequirement _ | .combatCost _ | .opening _ | .exileInsteadOfGraveyard _ | .counterLimit .. | .deckLimit _ => .staticAbility
 
 /-- CR 113.6b/c. A stated scope replaces the ordinary location of this ability.
 Nested explicit restrictions must all hold. Inspection of the printed text is separate. -/
@@ -64,6 +57,36 @@ def Object.activeText? [DecidableEq α] (o : Object α) (book : Rulebook α) (a 
     (ordinaryZone := o.values.face.abilityZone o.card.kind) : Option AbilityText :=
   (a.text? book).bind fun raw =>
     raw.atLocation (.zone o.zone.kind) (o.zone.kind == raw.ordinaryZone ordinaryZone)
+
+/-- CR 604.6 and 113.6e–f. Away from its usual location only clauses about
+playing this very card can supply a permission or restriction. An explicit
+zone restriction still governs the entire declaration. -/
+inductive PlayRuleScope | ordinary | thisCard
+  deriving DecidableEq, Repr
+
+def CastCondition.requiresThisCard : CastCondition → Bool
+  | .sameObject => true
+  | .both left right => left.requiresThisCard || right.requiresThisCard
+  | _ => false
+
+/-- For a self-permission the source and the prospective spell are the same
+card. A positive zone clause on either operand specifies an origin. -/
+def CastCondition.specifiesOrigin : CastCondition → Bool
+  | .inZone .. => true
+  | .both left right => left.specifiesOrigin || right.specifiesOrigin
+  | _ => false
+
+def PlayRuleScope.admits (scope : PlayRuleScope) (onlySelf : Bool) : Bool :=
+  scope == .ordinary || onlySelf
+
+def Object.playRules? [DecidableEq α] (o : Object α) (book : Rulebook α) (a : Ability α) :
+    Option (StaticRules × PlayRuleScope) := do
+  let text ← a.text? book
+  let loc := AbilityLocation.zone o.zone.kind
+  let usual := o.zone.kind == text.ordinaryZone (o.values.face.abilityZone o.card.kind)
+  if let some (.staticRules rules) := text.atLocation loc usual then return (rules,.ordinary)
+  let .staticRules rules ← text.atLocation loc true | none
+  return (rules,.thisCard)
 
 /-- CR 700.2c/h. Selected paragraphs determine both the target schema and the
 mandatory mode costs. Each body keeps its local target numbering. -/

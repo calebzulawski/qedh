@@ -1,5 +1,5 @@
 import Qedh.Rules.CR405Stack
-import Qedh.Rules.CR506Combat
+import Qedh.Rules.CR506Timing
 
 namespace Qedh
 
@@ -13,10 +13,14 @@ abbrev MainTiming (v : Situation α) : Prop :=
   v.game.stack.isEmpty = true
 
 def ActionTiming.allows (v : Situation α) : ActionTiming → Bool
+  | .provided timing condition => timing.allows v && condition.holds v.board v.actor
   | .asInstant => decide (HasPriority v)
   | .asSorcery => decide (MainTiming v)
+  | .duringTurn players => decide (HasPriority v) && players.includes v.actor v.game.active
   | .duringStep step => decide (HasPriority v) && v.game.step == step
-  | .afterBlockers => decide (HasPriority v) && v.game.afterBlockers
+  | .afterBlockers => decide (HasPriority v) && CombatTiming.afterBlockers.holds v.game v.actor
+  | .combat when => decide (HasPriority v) && when.holds v.game v.actor
+  | .duringMain n => decide (HasPriority v) && v.game.turnPhases.mainPhaseNumber? v.game.step.phase == some n
 
 /-- CR 307.5a. Sample the original situation before announcing the spell. -/
 def Situation.castRecord (v : Situation α) : CastRecord :=

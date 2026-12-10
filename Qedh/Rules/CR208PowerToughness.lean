@@ -1,4 +1,5 @@
 import Qedh.Rules.CR200CardParts
+import Qedh.Rules.CR604StaticAbilities
 
 namespace Qedh
 
@@ -64,8 +65,8 @@ theorem Object.startingPT_ref (o : Object α) : o.startingPT.ref = o.ref := by
 def Face.outsideGameStats? (f : Face α) (owner : Player) (board : Board α) : Option Stats := do
   let initial ← if f.types.contains .creature || !f.starred.isEmpty then some (f.stats.getD ⟨0,0⟩) else f.stats
   let initial := if f.hasEntryForm then ⟨0,0⟩ else initial
-  return f.abilities.foldl (fun pt a => match a with
-    | .defineStats d none => d.evaluate board ⟨owner,none⟩ pt
+  return f.abilities.foldl (fun pt a => match a.definitionAt .outsideGame with
+    | some (.stats d,_) => d.evaluate board ⟨owner,none⟩ pt
     | _ => pt) initial
 
 def CardPrinting.printedPTFields (p : CardPrinting α) := p.textAt .powerToughness .lowerRight

@@ -8,12 +8,12 @@ def GameEvent.player? : GameEvent → Option Player
   | .resolved event => some event.controller
   | .spellCountered fact => some fact.controller
   | .cardsLeftGraveyards (first :: rest) => if rest.all (·.owner == first.owner) then some first.owner else none
-  | .sacrificed p .. => some p
+  | .sacrificed p .. | .cardsMilled p _ | .cardsDiscarded p _ => some p
   | .stickerPlaced id .. => some id.owner
   | .countersChanged e => e.actor
   | .scried p .. | .searched p _ => some p
   | .libraryShuffled e => some e.shuffler
-  | .attackersDeclared p _ | .revealed p _ | .cardDrawn p .. | .stepBegan p _ | .tappedForMana p .. | .spellCast p _ | .tokenCreated p _ | .gainedLife p .. | .lostLife p .. => some p
+  | .attackersDeclared p _ | .revealed p _ | .cardDrawn p .. | .stepBegan p .. | .tappedForMana p .. | .spellCast p _ | .tokenCreated p _ | .gainedLife p .. | .lostLife p .. => some p
   | .damageDealt (hit :: rest) => match hit.target with
     | .player p => if rest.all (·.target == .player p) then some p else none
     | _ => none
@@ -57,7 +57,7 @@ def StackObject.currentOrLastSource? (origin : StackObject α) (s : State α) : 
 
 def ObjectOperand.reference? (s : State α) (origin : StackObject α) (targets : TargetBindings slots) :
     ObjectOperand slots → Option (ObjectReference α)
-  | .onlyMember group => match group.read targets with | [r] => some ⟨r,none⟩ | _ => none
+  | .onlyMember group => match group.read targets with | [r] => some ⟨r,s.resolutionDepartures.lookup r⟩ | _ => none
   | .source => some (origin.sourceReference s)
   | .specific r => some ⟨r,none⟩
   | .object slot => (slot.read targets).map (⟨·,none⟩)
@@ -65,9 +65,15 @@ def ObjectOperand.reference? (s : State α) (origin : StackObject α) (targets :
   | .attachedObject => do return ⟨← (← origin.currentOrLastSource? s).card.attachedTo,none⟩
   | .bearer type => do return ⟨(← (← origin.currentOrLastSource? s).bearer? s.board type).ref,none⟩
   | .mentioned which => do
-    let .ability entry := origin | none
-    let ref ← which.ref? entry.ability
-    return ⟨ref,entry.lastKnown? s ref⟩
+    match origin with
+    | .ability entry =>
+      let ref ← which.ref? entry.ability
+      return ⟨ref,entry.lastKnown? s ref⟩
+    | .spell spell =>
+      let .zonePayment component identity := which | none
+      let declared ← spell.card.declaredCost
+      let ref ← declared.paymentIdentity? component identity
+      return ⟨ref, (s.paymentObjects spell.ref).lookup ref⟩
   | .enchantingAura which => do
     let .ability entry := origin | none
     let original ← which.reference? s origin targets
@@ -83,6 +89,7 @@ def ObjectOperand.information? (s : State α) (origin : StackObject α) (targets
 def SinglePlayer.resolve (s : State α) (origin : StackObject α) (targets : TargetBindings slots) : SinglePlayer slots → Option Player
   | .controller => some origin.controller
   | .specified p => some p
+  | .opponentOf who => (who.resolve s origin targets).map Player.opponent
   | .ownerOf .source => ((origin.currentOrLastSource? s).map (·.card.owner)) <|>
       ((s.cards[origin.sourceRef.slot]?).map (·.owner))
   | .defendingPlayerOf attacker => do
@@ -146,16 +153,33 @@ def AttachmentRecipient.resolve (s : State α) (origin : StackObject α) (target
   | .object which => (which.live? s origin targets).map (fun o => .object o.ref)
   | .player which => (which.resolve s origin targets).map AttachmentTarget.player
 
-/-- CR 107.3k. Each activation keeps its own announcement through resolution and copying. -/
+/-- CR 107.3n. Only a creator that had X in its own cost supplies a cost
+announcement to the delayed ability it creates. -/
+def AbilityInstance.costX (a : AbilityInstance α) : Nat :=
+  match a.origin with
+  | .activation .. => (a.declaredCost.map (·.choices.x)).getD 0
+  | .trigger .. => 0
+
+def StackObject.costX : StackObject α → Nat
+  | .spell o => o.card.announcedX
+  | .ability entry => entry.ability.costX
+
+def AbilityInstance.announcedX (a : AbilityInstance α) : Nat :=
+  match a.origin with
+  | .activation .. => a.costX
+  | .trigger .. => a.inheritedX
+
+/-- CR 107.3k/m/n. The stack instance carries the value its text can use,
+including after the source changes zones or another instance is announced. -/
 def StackObject.announcedX : StackObject α → Nat
   | .spell o => o.card.announcedX
-  | .ability a => (a.ability.declaredCost.map (·.choices.x)).getD 0
+  | .ability entry => entry.ability.announcedX
 
 /-- CR 107.3k. Pushing another instance adds precisely its own X and
 preserves every previous ability's X, including instances from the same source. -/
 theorem State.pushAbility_announcedXs (s : State α) (a : AbilityInstance α) (targets : List Target) :
     ((s.pushAbility a targets).stackAbilities.map (fun entry => (StackObject.ability entry).announcedX)) =
-      (a.declaredCost.map (·.choices.x)).getD 0 ::
+      a.announcedX ::
         s.stackAbilities.map (fun entry => (StackObject.ability entry).announcedX) := by
   simp [State.pushAbility, State.makeRoomAtTop, StackObject.announcedX, List.map_map, Function.comp_def]
 
@@ -175,6 +199,9 @@ def NumberExpr.eval (s : State α) (origin : StackObject α) (targets : TargetBi
         | .triggering, .ability a => match a.ability.origin with | .trigger _ (.stickerPlaced id ..) _ => some id | _ => none
         | _, _ => none
       ((id.bind s.sticker?).map (·.text.measure metric)).getD 0
+  | .groupQuantity objects q =>
+    let board := s.board
+    ((objects.read targets).filterMap fun r => ((board.lookup r <|> s.resolutionDepartures.lookup r).map q.eval)).sum
   | .objectQuantity obj q => ((obj.information? s origin targets).map q.eval).getD 0
   | .powerOf who => ((who.information? s origin targets).bind (·.stat? .power)).getD 0
   | .statOf who axis view => ((who.information? s origin targets).bind (·.stat? axis view)).getD 0
@@ -186,6 +213,7 @@ def NumberExpr.eval (s : State α) (origin : StackObject α) (targets : TargetBi
     let some p := who.resolve s origin targets | return 0
     let board := s.board
     return (board.filter fun o => o.zone == .battlefield && o.values.controller == some p && filter.matches board o).length
+  | .manaInPool who kind => ((who.resolve s origin targets).map fun p => (s.mana p).count kind).getD 0
   | .manaSpentToCastSource kind =>
     let units := ((origin.currentOrLastSource? s).map (·.card.manaSpentToCast)).getD []
     match kind with | none => units.length | some mana => units.count mana
@@ -193,7 +221,7 @@ def NumberExpr.eval (s : State α) (origin : StackObject α) (targets : TargetBi
   | .eventAmount => match origin with
     | .ability e => match e.ability.origin with
       | .trigger _ (.damageDealt hits) _ => (hits.map (·.amount)).sum
-      | .trigger _ (.cardsLeftGraveyards cards) _ => cards.length
+      | .trigger _ (.cardsMilled _ cards) _ | .trigger _ (.cardsLeftGraveyards cards) _ | .trigger _ (.cardsDiscarded _ cards) _ => cards.length
       | .trigger _ (.excessDamageDealt _ n _) _ => n
       | .trigger _ (.countersChanged e) _ => max e.after e.before - min e.after e.before
       | .trigger _ (.gainedLife _ n _) _ | .trigger _ (.lostLife _ n _) _ => n

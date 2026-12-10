@@ -3,9 +3,10 @@ import argparse
 import hashlib
 import json
 import sys
+from functools import cache
 from pathlib import Path
 
-from xmage_replay import CARDS, compile_script, replay_case
+from xmage_replay import CARDS, Unsupported, compile_script, replay_case
 
 ROOT = Path(__file__).resolve().parents[1] / "testdata/xmage"
 
@@ -23,61 +24,80 @@ def decode(data):
     return json.loads(data, object_pairs_hook=unique_keys)
 
 
-def load():
+def load(selector=None):
     index = decode((ROOT / "manifest.json").read_bytes())
     if index["format"] != 1:
         raise ValueError("Unsupported XMage fixture format")
     folder = ROOT / "suite"
-    files = set()
-    classes = {}
+    entries = {}
     for path, count, sha in index["files"]:
         rel = Path(path)
-        if rel.is_absolute() or ".." in rel.parts or path in files:
+        c = "org.mage.test." + ".".join(rel.with_suffix("").parts)
+        if rel.is_absolute() or ".." in rel.parts or rel.suffix != ".json" or c in entries:
             raise ValueError(f"Invalid or repeated fixture path {path}")
-        files.add(path)
-        data = (folder / path).read_bytes()
+        entries[c] = (rel, count, sha)
+
+    @cache
+    def fixture(c):
+        if c not in entries:
+            raise ValueError(f"Unknown shared fixture {c}")
+        rel, count, sha = entries[c]
+        data = (folder / rel).read_bytes()
         if hashlib.sha256(data).hexdigest() != sha:
-            raise ValueError(f"Fixture differs from the pinned translation: {path}")
+            raise ValueError(f"Fixture differs from the pinned translation: {rel}")
         doc = decode(data)
-        c = doc["class"]
-        if c in classes or doc["source"]["revision"] != index["revision"] or len(doc["tests"]) != count:
+        if doc["class"] != c or doc["source"]["revision"] != index["revision"] or len(doc["tests"]) != count:
             raise ValueError(f"Inconsistent manifest for {c}")
-        classes[c] = doc
-    if files != {p.relative_to(folder).as_posix() for p in folder.rglob("*.json")}:
-        raise ValueError("The manifest and suite directory list different files")
-    return index, classes
+        return doc
 
+    if selector is None:
+        if {rel for rel, _, _ in entries.values()} != {p.relative_to(folder) for p in folder.rglob("*.json")}:
+            raise ValueError("The manifest and suite directory list different files")
+        names, method = entries, None
+    else:
+        suffix, sep, method = selector.partition("#")
+        if not suffix or not sep or not method or "#" in method:
+            raise ValueError("Expected a case name of the form CLASS#METHOD")
+        names = [c for c in entries if c == suffix or c.endswith("." + suffix)]
 
-def audit(index, classes):
     tests = {}
     inherited = ignored = 0
-    for c, doc in classes.items():
-        for t in doc["tests"]:
+    for c in names:
+        for t in fixture(c)["tests"]:
+            if method is not None and t["name"] != method:
+                continue
             key = c + "#" + t["name"]
             if key in tests:
                 raise ValueError(f"Duplicate test {key}")
             if not isinstance(t["steps"], list) or not t["steps"] or not all(isinstance(s, dict) and s for s in t["steps"]):
                 raise ValueError(f"Invalid play sequence in {key}")
             start, end = t["lines"]
-            if not (0 < start <= end) or any(f not in classes for f in t.get("uses", [])):
+            if not (0 < start <= end) or any(f not in entries for f in t.get("uses", [])):
                 raise ValueError(f"Invalid source or shared fixture in {key}")
             if owner := t.get("definedIn"):
                 inherited += 1
                 if not any(m["name"] == t["name"] and m["lines"] == t["lines"] and m["steps"] == t["steps"]
-                           for m in classes[owner]["tests"]):
+                           for m in fixture(owner)["tests"]):
                     raise ValueError(f"Missing inherited definition in {key}")
             ignored += bool(t.get("upstreamIgnore"))
             tests[key] = t
-    if (len(tests), inherited, ignored) != (index["total"], index["inherited"], index["ignored"]):
+    if selector is not None:
+        if not tests:
+            raise ValueError(f"No XMage case matches {selector!r}")
+        if len(tests) > 1:
+            raise ValueError(f"Ambiguous XMage case {selector!r}. Matches: " + ", ".join(sorted(tests)))
+    elif (len(tests), inherited, ignored) != (index["total"], index["inherited"], index["ignored"]):
         raise ValueError("The manifest and fixture counts disagree")
-    return tests
+    return index, fixture, tests
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--show", metavar="CLASS#METHOD", help="print one case, its dependencies and its exact upstream link")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--show", metavar="CLASS#METHOD", help="print one case, its dependencies and its exact upstream link")
+    mode.add_argument("--case", metavar="CLASS#METHOD", help="select one imported case for the focused Lean runner")
+    mode.add_argument("--replay", type=Path, help="read a JSON script with an explicit starting state")
     parser.add_argument("--for-lean", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--replay", type=Path, help="read a JSON script with an explicit starting state")
     args = parser.parse_args()
     if args.replay:
         data = decode(args.replay.read_bytes())
@@ -89,49 +109,53 @@ def main():
             raise ValueError("Run an explicit position with lake test -- --replay PATH")
         print(json.dumps(dict(total=1, skipped=0, ignored=0, active=[replay], cards=sorted(CARDS))))
         return
-    index, classes = load()
-    tests = audit(index, classes)
-    if args.show:
-        matches = [name for name in tests if name == args.show or name.endswith("." + args.show)]
-        if len(matches) != 1:
-            raise ValueError(f"Expected one match for {args.show!r}, found {len(matches)}")
-        key = matches[0]
-        t = tests[key]
-        c = key.split("#")[0]
-        origin = classes[t.get("definedIn", c)]["source"]
-        start, end = t["lines"]
-        print(f'{index["repository"]}/blob/{origin["revision"]}/{origin["file"]}#L{start}-L{end}')
-        print(key)
-        for step in t["steps"]:
-            print(json.dumps(step, ensure_ascii=False))
-        if t.get("skip"):
-            print("Skipped:", t["skip"])
-        for fixture in [c, *t.get("uses", [])]:
-            if classes[fixture].get("context"):
-                print("Shared setup and helpers:", classes[fixture]["source"]["file"], "→",
-                      ROOT / "suite" / (fixture.removeprefix("org.mage.test.").replace(".", "/") + ".json"))
-        return
+    selector = args.case if args.case is not None else args.show
+    index, fixture, tests = load(selector)
     active = []
+    ignored = 0
     for key, test in tests.items():
         c = key.split("#")[0]
-        replay = replay_case(classes[c], test, [classes[f] for f in test.get("uses", [])])
-        if replay is None:
-            if not isinstance(test.get("skip"), str) or not test["skip"].strip():
-                raise ValueError(f"{key}: incomplete replay without a skip reason")
-        else:
-            if "skip" in test:
-                raise ValueError(f"{key}: supported sequence is still marked skipped")
+        doc = fixture(c)
+        parents = [fixture(f) for f in test.get("uses", [])]
+        ignored += bool(test.get("upstreamIgnore"))
+        blocker = None
+        try:
+            replay = replay_case(doc, test, parents)
+        except Unsupported as why:
+            blocker = str(why)
+        if selector is None and test.get("skip") != blocker:
+            raise ValueError(f"{key}: recorded skip {test.get('skip')!r} differs from current blocker {blocker!r}")
+        if selector is not None:
+            origin = fixture(test.get("definedIn", c))["source"]
+            start, end = test["lines"]
+            url = f'{index["repository"]}/blob/{origin["revision"]}/{origin["file"]}#L{start}-L{end}'
+            if args.show is not None:
+                print(url)
+                print(key)
+                for step in test["steps"]:
+                    print(json.dumps(step, ensure_ascii=False))
+                if blocker:
+                    print("Skipped:", blocker)
+                for f in [doc, *parents]:
+                    if f.get("context"):
+                        print("Shared setup and helpers:", f["source"]["file"], "→", ROOT / "suite" /
+                              (f["class"].removeprefix("org.mage.test.").replace(".", "/") + ".json"))
+                return
+            if blocker:
+                print(f"SKIP {key}: {blocker}\n{url}", file=sys.stderr)
+                return 2
+        if blocker is None:
             replay["source"] = key
             active.append(replay)
     skipped = len(tests) - len(active)
     if args.for_lean:
-        print(json.dumps(dict(total=len(tests), skipped=skipped, ignored=index["ignored"], active=active, cards=sorted(CARDS))))
+        print(json.dumps(dict(total=len(tests), skipped=skipped, ignored=ignored, active=active, cards=sorted(CARDS))))
     else:
         print(f"XMage play sequences: {len(tests)} loaded, {skipped} skipped, {len(active)} ready for Lean.")
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (ValueError, OSError, KeyError, TypeError) as e:
         sys.exit(str(e))

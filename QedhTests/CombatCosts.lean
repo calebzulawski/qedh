@@ -63,7 +63,7 @@ theorem locked_attack_price : (do
     let src := bear .one [tax (.attack .any) 2 0 (.neg .tapped),.tapForMana green]
     let s := attack [bear .one,src,inPlay .one forest]
     let d := attacks [r 0]
-    let cost := (d.prepare s).total
+    let cost := LockedCombatCost.total (← (d.prepare s).lock? [])
     let payment : Payment := {taps := [(r 1,green),(r 2,green)],spent := [green,green]}
     guard ((play? book s (.act .one (.attack [r 0]) {taps := [(r 1,green)], spent := [green]})).isNone)
     let t ← play? book s (.act .one (.attack [r 0]) payment)
@@ -80,7 +80,7 @@ cost once and the per-pair cost twice. It can tap itself to make the mana. -/
 theorem multi_block_payment : (do
     let pairs := [Block.mk (r 2) (r 0),Block.mk (r 2) (r 1)]
     let d := CombatDeclaration.blockers pairs
-    let cost := (d.prepare blocking).total
+    let cost := LockedCombatCost.total (← (d.prepare blocking).lock? [])
     guard (isLegal book blocking .two (.block []))
     guard ((play? book blocking (.act .two (.block pairs))).isNone)
     let move ← Play.prepareCombat? book blocking .two d
@@ -101,5 +101,68 @@ theorem free_block_and_life_only : (do
     guard (!isLegal book poor .two (.block [free,paid]))
     let t ← play? book s (.act .two (.block [free,paid]))
     return (t.life .two,t.blocks.length,t.mana .two)) = some (18,2,[]) := by decide
+
+/-- A tax occurs twice. The two occurrences allow different answers and
+reject a missing answer even when both mana and life are available. -/
+theorem independent_combat_symbols : (do
+    let white := Mana.colored .white
+    let fee : Ability Text := .combatCost {scope := .attack .any, price.mana.symbols := [.phyrexian .white]}
+    let s := {attack [bear .one, bear .one, bear .two [fee]] with mana := ⟨[white],[]⟩}
+    let d := attacks [r 0,r 1]
+    let cs : List CombatCostChoice := [{charge := 0, symbols := [.mana (.unit white)]}, {charge := 1, symbols := [.life]}]
+    guard (!isLegal book s .one (.attack [r 0,r 1] (cs.take 1)))
+    guard (!isLegal book s .one (.attack [r 0,r 1] (cs ++ cs)))
+    let m ← Play.prepareCombat? book s .one d cs
+    let t ← play? book s m
+    return (t.life.one,t.mana.one,t.attackingCreatures)) = some (18,[],[r 0,r 1]) := by decide +kernel
+
+/-- An optional payment never excuses a free required attack. Electing to
+sacrifice the attacker pays the cost before the game records any attacker. -/
+theorem optional_payment_before_declaration : (do
+    let offer : Ability Text := .combatCost {scope := .asAttack .thisObject, zoneCosts := [.source .sacrifice]}
+    let s := attack [bear .one [mustAttack,offer,.text (.triggered .selfDies {})]]
+    guard (!isLegal book s .one (.attack []))
+    let free ← play? book s (.act .one (.attack [r 0]))
+    let paid ← play? book s (.act .one (.attack [r 0] [{charge := 0}]))
+    return (free.attackingCreatures,paid.attackingCreatures,(← paid.cards[0]?).place,
+      paid.waiting.map AbilityInstance.source)) = some ([r 0],[],.graveyard,[r 0]) := by decide +kernel
+
+/-- A blocker pays a tax after activating its land's mana ability. Sacrificing
+the tapped land removes a life-payment prohibition. Paying life first fails.
+Both the legalizer and exact move reject an incomplete or repeated order. -/
+theorem block_costs_in_payers_order : (do
+    let fee : Ability Text := .combatCost {
+      scope := .block .thisObject
+      price := {mana.generic := 1, life := 1}
+      zoneCosts := [.choose .sacrifice .tapped]}
+    let land := {forest with abilities := [.tapForMana green,
+      .text (.staticRules {lifeRestrictions := [(.controller,.pay)]})]}
+    let s := {blocking with cards := [bear .one,bear .one,bear .two [fee],inPlay .two land]}
+    let pairs := [Block.mk (r 2) (r 0)]
+    let cs : List CombatCostChoice := [{charge := 0,zonePayments := [(0,r 3)]}]
+    let parts : List CombatPaymentPart := [.zone 0 0,.life 0,.mana]
+    let pay : Payment := {taps := [(r 3,green)],spent := [green]}
+    guard (!isLegal book s .two (.block pairs cs [.life 0,.zone 0 0,.mana]))
+    guard ((play? book s (.act .two (.block pairs cs (parts.drop 1)) pay)).isNone)
+    guard (!isLegal book s .two (.block pairs cs (parts ++ [.zone 0 0])))
+    let move ← Play.prepareCombat? book s .two (.blockers pairs) cs parts
+    let t ← play? book s move
+    return (t.blocks, t.life.two, t.mana.two, (← t.cards[3]?).place)) =
+      some ([⟨r 2,r 0⟩],19,[],.graveyard) := by decide +kernel
+
+/-- Two costs may follow the same physical card through two incarnations.
+Reusing the hand reference for the exile, or paying the exile first, fails. -/
+theorem discard_then_exile_as_attack_cost : (do
+    let fee : Ability Text := .combatCost {
+      scope := .attack .thisObject
+      zoneCosts := [.choose .discard .any, .choose (.exileFrom .graveyard) .any]}
+    let s := attack [bear .one [fee], {printed := grizzlyBears, owner := .one, place := .hand}]
+    let choose : Ref → List CombatCostChoice := fun ref => [{charge := 0, zonePayments := [(0,r 1),(1,ref)]}]
+    let action := Action.attack [r 0] (choose (r 1).next)
+    guard (!isLegal book s .one (.attack [r 0] (choose (r 1))))
+    guard (!isLegal book s .one (.attack [r 0] (choose (r 1).next) [.zone 0 1,.zone 0 0]))
+    let t ← play? book s (.act .one action)
+    return ((← t.board.lookup (r 1).next.next).zone, t.attackingCreatures)) =
+      some (.exile,[r 0]) := by decide +kernel
 
 end Qedh.Tests.CombatCosts
