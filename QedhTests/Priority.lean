@@ -209,7 +209,7 @@ theorem mana_during_resolution :
       let stacked ← play? book paid (.stackTriggers .one [.plain 0 [],.plain 1 [],.plain 2 []])
       let done ← replay book stacked ((List.replicate 3 (passes .one)).flatten)
       return (done.life .two,done.priorityHolder?,done.stack.map StackObject.id)) =
-      some (17,some .one,[.spell (r 0)]) := by decide
+      some (17,some .one,[.spell (r 0)]) := by decide +kernel
 
 theorem payment_restores_continuation :
     let ops : List (Instruction []) := [.sequence (.ifPaysMana .controller {} (.changeLife .controller 2) .nothing)

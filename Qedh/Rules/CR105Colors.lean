@@ -4,6 +4,8 @@ namespace Qedh
 
 def Color.all : List Color := [.white, .blue, .black, .red, .green]
 
+def ColorChoice.colors : List ColorChoice := Color.all.map .color
+
 /-- Store distinct colors in WUBRG order. This also canonicalizes repeated symbols. -/
 def Color.normalize (xs : List Color) := Color.all.filter xs.contains
 

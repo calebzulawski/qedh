@@ -29,8 +29,9 @@ instance : FromJson Subtype where
     | .str "mountain" => return .mountain | .str "forest" => return .forest
     | _ => decodeSubtype j
 
-deriving instance FromJson, ToJson for TypeLineChange,
-  FaceCriterion, CardNameChoice, StickerKind, StickerMetric, StickerId, BasicLandType, LandType, Keyword, CounterKeyword, CounterKind
+deriving instance FromJson, ToJson for Ref, AbilityLink, ColorChoice, TypeLineChange, FaceCriterion, ProtectionQuality,
+  AttachmentOccurrence, AttachmentProtectionGrant, ProtectionAuraException,
+  CardNameChoice, StickerKind, StickerMetric, StickerId, BasicLandType, LandType, Keyword, CounterKeyword, CounterKind
 
 private def decodeCounterKind (j : Json) : Except String CounterKind := fromJson? j
 attribute [-instance] instFromJsonCounterKind_qedhTests
@@ -51,7 +52,11 @@ instance : FromJson PrintedManaCost where
 instance : ToJson PrintedManaCost where
   toJson c := (toJson c.toCost).setObjVal! "symbols" (toJson c.symbols)
 
-deriving instance FromJson, ToJson for Ref, AbilityLink, LinkKey, LinkedValue, CostChoices, ManaCostChoice, CombatCostChoice, CombatPaymentPart
+deriving instance FromJson, ToJson for ResourcePrice, StackCastKind
+
+deriving instance FromJson, ToJson for LinkKey, LinkedValue, SpellAdditionKey,
+  SpellAdditionChoice, SpliceChoice, SpellAdditionCount, SpellAdditionTest, ActivationPaymentPart, CostChoices,
+  ManaCostChoice, CombatCostChoice, CombatPaymentPart
 private def decodeCostChoices (j : Json) : Except String CostChoices := fromJson? j
 attribute [-instance] instFromJsonCostChoices_qedhTests
 instance : FromJson CostChoices where
@@ -60,6 +65,11 @@ instance : FromJson CostChoices where
     let j := if (j.getObjVal? "x").isOk then j else j.setObjVal! "x" (toJson 0)
     let j := if (j.getObjVal? "tappedForCost").isOk then j else j.setObjVal! "tappedForCost" (.arr #[])
     let j := if (j.getObjVal? "zonePayments").isOk then j else j.setObjVal! "zonePayments" (.arr #[])
+    let j := if (j.getObjVal? "spellAdditions").isOk then j else j.setObjVal! "spellAdditions" (.arr #[])
+    let j := if (j.getObjVal? "splices").isOk then j else j.setObjVal! "splices" (.arr #[])
+    let j := if (j.getObjVal? "spellTapPayments").isOk then j else j.setObjVal! "spellTapPayments" (.arr #[])
+    let j := if (j.getObjVal? "revealPayments").isOk then j else j.setObjVal! "revealPayments" (.arr #[])
+    let j := if (j.getObjVal? "activationCostOrder").isOk then j else j.setObjVal! "activationCostOrder" (.arr #[])
     decodeCostChoices (if (j.getObjVal? "symbolPayments").isOk then j else j.setObjVal! "symbolPayments" (.arr #[]))
 
 /-- Old actions stored the cost fields directly. Keep this flat wire format
@@ -93,10 +103,15 @@ instance : FromJson DurationEndpoint where
 instance : ToJson DurationEndpoint where
   toJson e := if e == legacyNextTurn then (writeEndpoint e).setObjVal! "phaseOnly" (.bool true) else writeEndpoint e
 
-deriving instance FromJson, ToJson for BeginningStep, StepStart, StepInsertion, ScheduledPhase, MiddlePhasePlan, FinishedCombat, BeginningProgress, TurnPhases, CombatPoint, CombatLimit, CombatTiming, BlockStatus, StatAxis, StatView, CounterSelection, Stats, TokenSpec, PredefinedToken, TokenDefinition, ObjectKind, PrivateZone, ResourceCost, ManaSpending, StickerTask, CostOrigin, CastFace, CardPlayMode, CastPrice, CastWindow, CastRecord, Zone, ZoneKind, AbilityScope, StackId, ResolutionSubject, RegenerationRule, DestructionReplacement, Target, Place, ObjectFilter, DurationCondition, Duration, DurationWatch, CharacteristicPlayer, CharacteristicDomain, CharacteristicMeasure, CharacteristicExpr, StatDefinition, CastObject, ZoneExpr, ControllerCondition, ActionTiming, CastCondition,
-  UntapAdjustment, UntapRule, StaticUntapRule, EntryRestriction, GameResultAction, Prohibition, EnchantQuality, TargetDescription, StackFilter, TargetChange, TargetRange, ObjectTargetCriterion, DivisionDomain, DivisionAmount, DistributedEffect, TargetSlot, TargetBinding,
+deriving instance FromJson, ToJson for BeginningStep, StepStart, StepInsertion, PhaseDirection, PhasedOut, ScheduledPhase, MiddlePhasePlan, FinishedCombat, BeginningProgress, TurnPhases, CombatPoint, CombatLimit, CombatTiming, BlockStatus, StatAxis, StatView, CounterSelection, Stats, TokenSpec, PredefinedToken, TokenDefinition, ObjectKind, PrivateZone, ResourceCost, ManaSpending, StickerTask, CostOrigin, SplitChoice, InsetKind, CastFace, CardPlayMode, CastPrice, CastWindow, Zone, ZoneKind, CastRecord, AbilityScope, StackId, ResolutionSubject, RegenerationRule, DestructionReplacement, Target, Place, ObjectFilter, DurationCondition, Duration, DurationWatch, CharacteristicPlayer, CharacteristicDomain, CharacteristicMeasure, CharacteristicExpr, StatDefinition, CastObject, ZoneExpr, ControllerCondition, ActionTiming, CastCondition,
+  UntapAdjustment, UntapRule, StaticUntapRule, EntryRestriction, GameResultAction, BeamRestriction, Prohibition, EnchantQuality, TargetDescription, StackFilter, TargetChange, TargetRange, ObjectTargetCriterion, DivisionDomain, DivisionAmount, DistributedEffect, CounterHolder, TargetSlot, TargetBinding,
   LandTypeChange, TemporaryChange, ContinuousRule, Rounding,
-  CastTiming, CastMethod, CastingChoice, CardSpecialAction, SpecialAction, LandPermission
+  Door, DoorChange, UnlockedDoors, CastTiming, CardSpecialAction, SpecialAction, LandPermission
+
+private def decodeCastRecord (j : Json) : Except String CastRecord := fromJson? j
+attribute [-instance] instFromJsonCastRecord_qedhTests
+instance : FromJson CastRecord where
+  fromJson? j := decodeCastRecord (withNullField j "origin")
 
 private def decodeTurnPhases (j : Json) : Except String TurnPhases := fromJson? j
 attribute [-instance] instFromJsonTurnPhases_qedhTests
@@ -115,12 +130,53 @@ instance : FromJson LandPermission where
   fromJson? j := decodeLandPermission (if (j.getObjVal? "onlySelf").isOk then j else j.setObjVal! "onlySelf" (.bool false))
 
 
-deriving instance FromJson, ToJson for ZoneCostAction, ZoneCost, CostAdjustment, CostOccurrence, PaymentIdentity, PaidZoneChange, CostDeclaration
+deriving instance FromJson, ToJson for TapGroupCost
+
+private def decodeTapGroup (j : Json) : Except String TapGroupCost := fromJson? j
+attribute [-instance] instFromJsonTapGroupCost_qedhTests
+instance : FromJson TapGroupCost where
+  fromJson? j := do
+    let j := if (j.getObjVal? "count").isOk then j else j.setObjVal! "count" (toJson ({} : TargetRange))
+    decodeTapGroup (if (j.getObjVal? "sharesColorWithSource").isOk then j
+      else j.setObjVal! "sharesColorWithSource" (.bool false))
+
+deriving instance FromJson, ToJson for SpellTapCost, SpellTapCause, ReturnCostKind, ZoneCostAction, ZoneCost,
+  RevealQuantity, RevealCost, CostAdjustment
+deriving instance FromJson, ToJson for GraveyardCast, StackCastAlternative, CastAbilityLocation, StackCastGrant, CastMethod, CastingChoice
+
+private def decodeStackCastGrant (j : Json) : Except String StackCastGrant := fromJson? j
+attribute [-instance] instFromJsonStackCastGrant_qedhTests
+instance : FromJson StackCastGrant where
+  fromJson? j := decodeStackCastGrant j <|> do
+    let (permission, timestamp) ← fromJson? (α := GraveyardCast × Nat) j
+    return .graveyard permission timestamp
+
+private def decodeCostAdjustment (j : Json) : Except String CostAdjustment := fromJson? j
+attribute [-instance] instFromJsonCostAdjustment_qedhTests
+instance : FromJson CostAdjustment where
+  fromJson? j := do
+    if let .ok cost := j.getObjVal? "additionalZone" then
+      return .additionalZone (← cost.getObjValAs? ZoneCostAction "action") (← cost.getObjValAs? ObjectFilter "objects")
+    decodeCostAdjustment j
+
+deriving instance FromJson, ToJson for ReturnedPermanent, PaidZoneChange
+
+private def decodePaidZoneChange (j : Json) : Except String PaidZoneChange := fromJson? j
+attribute [-instance] instFromJsonPaidZoneChange_qedhTests
+instance : FromJson PaidZoneChange where
+  fromJson? j := decodePaidZoneChange (withNullField j "returned")
+
+deriving instance FromJson, ToJson for CostOccurrence, PaymentIdentity,
+  ManaSubstitution, PaidManaSubstitution, PaidTapGroup, PaidRevealGroup, SpellPaymentPart, CostDeclaration
 
 private def decodeDeclaredCost (j : Json) : Except String CostDeclaration := fromJson? j
 attribute [-instance] instFromJsonCostDeclaration_qedhTests
 instance : FromJson CostDeclaration where
-  fromJson? j := decodeDeclaredCost (if (j.getObjVal? "zoneChanges").isOk then j else j.setObjVal! "zoneChanges" (.arr #[]))
+  fromJson? j := do
+    let j := if (j.getObjVal? "zoneChanges").isOk then j else j.setObjVal! "zoneChanges" (.arr #[])
+    let j := if (j.getObjVal? "tapPayments").isOk then j else j.setObjVal! "tapPayments" (.arr #[])
+    let j := if (j.getObjVal? "revealPayments").isOk then j else j.setObjVal! "revealPayments" (.arr #[])
+    decodeDeclaredCost (if (j.getObjVal? "manaSubstitutions").isOk then j else j.setObjVal! "manaSubstitutions" (.arr #[]))
 
 private def decodeTargetSlot (j : Json) : Except String TargetSlot := fromJson? j
 attribute [-instance] instFromJsonTargetSlot_qedhTests
@@ -159,9 +215,12 @@ instance : FromJson SpecialAction where
     if let .ok args := j.getObjVal? "playLand" then
       let names ← if (args.getObjVal? "names").isOk then args.getObjValAs? (List String) "names" else pure []
       let forms ← if (args.getObjVal? "forms").isOk then args.getObjValAs? (List Nat) "forms" else pure []
-      return .playLand (← args.getObjValAs? Ref "card") names forms
+      let startingLore ← (withNullField args "startingLore").getObjValAs? (Option Nat) "startingLore"
+      let colors ← if (args.getObjVal? "colors").isOk then args.getObjValAs? (List Color) "colors" else pure []
+      return .playLand (← args.getObjValAs? Ref "card") names forms startingLore colors
     let j := defaultConstructorField j "fromAbility" "prospectiveX" (toJson (0 : Nat))
-    decodeSpecial (defaultConstructorField j "fromAbility" "price" (toJson ({} : ManaCostChoice)))
+    let j := defaultConstructorField j "fromAbility" "price" (toJson ({} : ManaCostChoice))
+    decodeSpecial (defaultConstructorField j "unlockDoor" "price" (toJson ({} : ManaCostChoice)))
 
 private def decodeGrantFields (j : Json) : Except String CastPermission := fromJson? j
 attribute [-instance] instFromJsonCastPermission_qedhTests
@@ -245,7 +304,8 @@ private partial def readOperand (slots : List TargetSlot) (j : Json) : Except St
 
 instance : FromJson (ObjectOperand slots) := ⟨readOperand slots⟩
 
-deriving instance FromJson, ToJson for SinglePlayer, ExchangeValue, Exchange, AttackDestination, MoveDestination, ObjectOperation, AttachmentRecipient, StickerSubject, NumberExpr, DamageDestination, DamageAssignment, PlayerSelection, ObjectSelection, CounterRecipients, SelectionMode, LibraryPosition, ShuffleMethod, SearchCriterion, SearchQuality, SearchQuantity, SearchZone, SearchSpec
+deriving instance FromJson, ToJson for SinglePlayer, ExchangeValue, Exchange, AttackDestination, MoveDestination, ObjectOperation, AttachmentRecipient, StickerSubject, NumberExpr, DamageDestination, DamageAssignment, PlayerSelection, ObjectSelection, CounterRecipients, SelectionMode, InspectionAccess, PileMembership, LibraryPosition, ShuffleMethod, SearchCriterion, SearchQuality, SearchQuantity, SearchZone, SearchSpec
+deriving instance FromJson, ToJson for DamageShieldRecipients
 
 private def decodePlayerSelection (j : Json) : Except String (PlayerSelection slots) := fromJson? j
 attribute [-instance] instFromJsonPlayerSelection_qedhTests
@@ -258,7 +318,9 @@ instance : FromJson (PlayerSelection slots) where
       return .group (← fromJson? (toJson i))
     decodePlayerSelection j
 
-deriving instance FromJson, ToJson for DamageObjectMatch, DamageRecipientMatch, CombatRequirement, CombatEffect, DamagePattern, DamageRuleKind, DamageRule, DrawFollowUp, LifeAdjustment, CostRequirement, ResourcePrice, ResolutionCost, BoundCost
+deriving instance FromJson, ToJson for DamageObjectMatch, DamageRecipientMatch, CombatRequirement, CombatEffect, DamagePattern,
+  DamageRedirection, PreventionAmount, PreventionFollowUp, DamageRuleKind, DamageRule, DrawFollowUp, LifeAdjustment,
+  CostRequirement, ResolutionCost, BoundCost
 
 private def decodeResolutionCost (slots : List TargetSlot) (j : Json) : Except String (ResolutionCost slots) := fromJson? j
 private def decodeBoundCost (j : Json) : Except String BoundCost := fromJson? j
@@ -268,7 +330,8 @@ attribute [-instance] instFromJsonResolutionCost_qedhTests instFromJsonBoundCost
 instance : FromJson (ResolutionCost slots) where
   fromJson? j := decodeResolutionCost slots (defaultConstructorField j "resources" "x" (toJson (NumberExpr.constant (slots := slots) 0)))
 instance : FromJson BoundCost where
-  fromJson? j := decodeBoundCost (defaultConstructorField j "resources" "x" (toJson (0 : Nat)))
+  fromJson? j := decodeBoundCost (defaultConstructorField
+    (defaultConstructorField j "resources" "x" (toJson (0 : Nat))) "gainLife" "repetitions" (toJson (1 : Nat)))
 
 instance : ToJson (TargetBindings slots) where toJson b := toJson b.values
 
@@ -278,7 +341,8 @@ instance : FromJson (TargetBindings slots) where
     let some bound := TargetBindings.ofList? slots values | throw "bindings do not match the declared target slots"
     return bound
 
-deriving instance FromJson, ToJson for CounterDomain, CounterChange, DamageGrouping, AttackGrouping, AttackTrigger, BlockEventKind, BlockTrigger, OccurrenceGrouping, GraveyardDepartureTrigger, Trigger, DelayedLifetime, RuleCondition
+deriving instance FromJson, ToJson for RuleCondition, CardCastEffect
+deriving instance FromJson, ToJson for CounterDomain, CounterChange, DamageGrouping, AttackGrouping, AttackTrigger, BlockEventKind, BlockTrigger, OccurrenceGrouping, GraveyardDepartureTrigger, ZoneArrivalTrigger, TargetOccurrence, ExploreReveal, ExploreMatch, ExploreEvent, ConniveEvent, PendingConnive, AmassAction, AmassEvent, ProliferateEvent, Trigger, DelayedLifetime
 
 private def readLegacyInstruction (slots : List TargetSlot)
     (read : Json → Except String (Instruction slots)) (tag : String) (fields : Json) :
@@ -314,11 +378,15 @@ The standard indexed-inductive derivation includes the index as a wire field. -/
 private def normalizeInstructionFields (tag : String) (fields : Json) : Json :=
   let fields := if ["putOnBattlefield","createNamedTokens","createTokens"].contains tag && !(fields.getObjVal? "linkChannel").isOk then
     fields.setObjVal! "linkChannel" Json.null else fields
+  let fields := if tag == "offerCardPlays" && !(fields.getObjVal? "castEffect").isOk then
+    fields.setObjVal! "castEffect" (toJson CardCastEffect.none) else fields
   let fields := if tag == "destroyTarget" && !(fields.getObjVal? "allowRegeneration").isOk then
     fields.setObjVal! "allowRegeneration" (.bool true) else fields
   let fields := if tag == "delay" && !(fields.getObjVal? "divisionTotals").isOk then
     fields.setObjVal! "divisionTotals" (.arr #[]) else fields
-  if ["counterStackObject", "counterTargetSpell", "counterSpellObject"].contains tag &&
+  let fields := if tag == "ifPaysCost" && !(fields.getObjVal? "observePayment").isOk then
+    fields.setObjVal! "observePayment" (.bool false) else fields
+  if ["counterStackObject", "counterTargetingObject", "counterTargetSpell", "counterSpellObject"].contains tag &&
       !(fields.getObjVal? "destination").isOk then
     fields.setObjVal! "destination" (toJson MoveDestination.ownersGraveyard)
   else if tag == "sacrifice" && !(fields.getObjVal? "byPlayer").isOk then
@@ -392,14 +460,9 @@ instance : FromJson AbilityBody where
     let j := if (j.getObjVal? "divisionTotals").isOk then j else j.setObjVal! "divisionTotals" (.arr #[])
     decodeBodyFields (if (j.getObjVal? "distinctSlots").isOk then j else j.setObjVal! "distinctSlots" (.arr #[]))
 
-deriving instance FromJson, ToJson for CounterRuleAction, CounterRule, EntryPlacer, EntryCounters, HandSizeChange, DamageSources, DamageMultiplier,
+deriving instance FromJson, ToJson for CounterRuleAction, CounterRule, EntryPlacer, EntryCounters, EntryDamageQuantity, DamageEntryCounters, HandSizeChange, DamageSources, DamageMultiplier,
   DrawMatch, DrawCondition, DrawPlayer, DrawInstead, DrawReplacement, TokenCreationChange, TokenReplacement,
-  LifeRestriction, CostSubject, CostRule, TapGroupCost
-
-private def decodeTapGroup (j : Json) : Except String TapGroupCost := fromJson? j
-attribute [-instance] instFromJsonTapGroupCost_qedhTests
-instance : FromJson TapGroupCost where
-  fromJson? j := decodeTapGroup (if (j.getObjVal? "count").isOk then j else j.setObjVal! "count" (toJson ({} : TargetRange)))
+  LifeRestriction, CostSubject, CostRule
 
 deriving instance FromJson, ToJson for ActivationCost, TriggerIncrease, StaticRules
 
@@ -409,14 +472,19 @@ attribute [-instance] instFromJsonStaticRules_qedhTests
 instance : FromJson StaticRules where
   fromJson? j := do
     let _ ← j.getObj?
+    let j := if (j.getObjVal? "entersPrepared").isOk then j else j.setObjVal! "entersPrepared" (.bool false)
+    let j := if (j.getObjVal? "sunburst").isOk then j else j.setObjVal! "sunburst" (.bool false)
     let j := if (j.getObjVal? "castAsThoughFlash").isOk then j else j.setObjVal! "castAsThoughFlash" (.arr #[])
     let j := if (j.getObjVal? "untapRules").isOk then j else j.setObjVal! "untapRules" (.arr #[])
     let j := if (j.getObjVal? "handSizeChanges").isOk then j else j.setObjVal! "handSizeChanges" (.arr #[])
     let j := if (j.getObjVal? "additionalTriggers").isOk then j else j.setObjVal! "additionalTriggers" (.arr #[])
     let j := if (j.getObjVal? "chooseNameAsEnters").isOk then j else j.setObjVal! "chooseNameAsEnters" Json.null
+    let j := if (j.getObjVal? "chooseColorAsEnters").isOk then j else j.setObjVal! "chooseColorAsEnters" (.bool false)
     let j := if (j.getObjVal? "entersWith").isOk then j else j.setObjVal! "entersWith" (.arr #[])
+    let j := if (j.getObjVal? "entersWithDamage").isOk then j else j.setObjVal! "entersWithDamage" (.arr #[])
     let j := if (j.getObjVal? "counterRules").isOk then j else j.setObjVal! "counterRules" (.arr #[])
     let j := if (j.getObjVal? "librarySearchLimits").isOk then j else j.setObjVal! "librarySearchLimits" (.arr #[])
+    let j := if (j.getObjVal? "additionalSurveilCards").isOk then j else j.setObjVal! "additionalSurveilCards" (toJson (0 : Nat))
     let j := if (j.getObjVal? "drawLimits").isOk then j else j.setObjVal! "drawLimits" (.arr #[])
     let j := if (j.getObjVal? "drawReplacements").isOk then j else j.setObjVal! "drawReplacements" (.arr #[])
     let j := if (j.getObjVal? "tokenReplacements").isOk then j else j.setObjVal! "tokenReplacements" (.arr #[])
@@ -432,12 +500,24 @@ private def decodeActivationCost (j : Json) : Except String ActivationCost := fr
 attribute [-instance] instFromJsonActivationCost_qedhTests
 instance : FromJson ActivationCost where
   fromJson? j := do
+    let j := if (j.getObjVal? "removeCountersFromSource").isOk then j
+      else j.setObjVal! "removeCountersFromSource" (.arr #[])
+    let j := if (j.getObjVal? "revealCosts").isOk then j else j.setObjVal! "revealCosts" (.arr #[])
     if (j.getObjVal? "zoneCosts").isOk then return ← decodeActivationCost j
     let sacrifice ← j.getObjValAs? Bool "sacrificeSource" <|> pure false
     let costs : List ZoneCost := if sacrifice then [.source .sacrifice] else []
     decodeActivationCost (j.setObjVal! "zoneCosts" (toJson costs))
 
-deriving instance FromJson, ToJson for SpellMode, ModeLimit, ModalAbility, EntryForm, AbilityText
+deriving instance FromJson, ToJson for SpellAdditionPrice
+
+private def decodeSpellAdditionPrice (j : Json) : Except String SpellAdditionPrice := fromJson? j
+attribute [-instance] instFromJsonSpellAdditionPrice_qedhTests
+instance : FromJson SpellAdditionPrice where
+  fromJson? j := do
+    let j := if (j.getObjVal? "taps").isOk then j else j.setObjVal! "taps" (.arr #[])
+    decodeSpellAdditionPrice (if (j.getObjVal? "reveals").isOk then j else j.setObjVal! "reveals" (.arr #[]))
+
+deriving instance FromJson, ToJson for SpellMode, ModeLimit, ModalAbility, EntryForm, SpellAddition, AbilityText
 
 private def decodeAbilityTextFields (j : Json) : Except String AbilityText := fromJson? j
 attribute [-instance] instFromJsonAbilityText_qedhTests
@@ -490,7 +570,7 @@ attribute [-instance] instFromJsonFace_qedhTests
 instance [FromJson α] : FromJson (Face α) where
   fromJson? j := do
     let _ ← j.getObj?
-    let supplied := [("additionalNames", Json.arr #[]), ("colorIndicator", Json.arr #[]),
+    let supplied := [("additionalNames", Json.arr #[]), ("colorIndicator", Json.arr #[]), ("separateCostGlyphs", Json.null),
       ("starred",Json.arr #[]), ("rulesManaSymbols",Json.arr #[]), ("circledColors",Json.arr #[]),
       ("handModifier", Json.null), ("lifeModifier", Json.null)].foldl (fun v (key,value) =>
       if (v.getObjVal? key).isOk then v else v.setObjVal! key value) j
@@ -504,7 +584,7 @@ instance [FromJson α] : FromJson (Face α) where
       return decoded
     return {face with subtypes := subs}
 
-deriving instance FromJson, ToJson for Card
+deriving instance FromJson, ToJson for InsetFace, SplicedText, Card
 
 private def decodeCardFields [FromJson α] (j : Json) : Except String (Card α) := fromJson? j
 attribute [-instance] instFromJsonCard_qedhTests
@@ -526,10 +606,21 @@ def upgradeAttachment (j : Json) : Except String Json := do
 
 instance [FromJson α] : FromJson (Card α) where
   fromJson? j := do
+    let j := if (j.getObjVal? "controlAcquired").isOk then j else
+      j.setObjVal! "controlAcquired" (toJson (PerPlayer.both (none : Option Nat)))
     let j := if (j.getObjVal? "linkedCardNames").isOk then j else j.setObjVal! "linkedCardNames" (.arr #[])
     let j := if (j.getObjVal? "arrivalLinks").isOk then j else j.setObjVal! "arrivalLinks" (.arr #[])
     let j ← upgradeAttachment (← upgradeCardKind j)
     let j := if (j.getObjVal? "castRecord").isOk then j else j.setObjVal! "castRecord" Json.null
+    let j := withNullField j "stackCastGrant"
+    let j := withNullField j "discardedOn"
+    let j := withNullField (withNullField j "splitRight") "splitCast"
+    let j := ["inset", "castInset", "adventuredFor", "preparedSpell", "preparedFrom", "phasedOut"].foldl withNullField j
+    let j := withNullField (withNullField j "startingLore") "enteredBattlefieldOn"
+    let j := if (j.getObjVal? "unlockedDoors").isOk then j else
+      j.setObjVal! "unlockedDoors" (toJson ({} : UnlockedDoors))
+    let j := if (j.getObjVal? "proposedAdditions").isOk then j else j.setObjVal! "proposedAdditions" (.arr #[])
+    let j := if (j.getObjVal? "splices").isOk then j else j.setObjVal! "splices" (.arr #[])
     let j := if (j.getObjVal? "entryForms").isOk then j else j.setObjVal! "entryForms" (.arr #[])
     let j := if (j.getObjVal? "backFaceUp").isOk then j else j.setObjVal! "backFaceUp" Json.null
     let j := if (j.getObjVal? "protector").isOk then j else j.setObjVal! "protector" Json.null
@@ -540,6 +631,7 @@ instance [FromJson α] : FromJson (Card α) where
     let j := if (j.getObjVal? "targetCounts").isOk then j else j.setObjVal! "targetCounts" (.arr #[])
     let j := if (j.getObjVal? "announcedX").isOk then j else j.setObjVal! "announcedX" (toJson 0)
     let j := if (j.getObjVal? "chosenCardNames").isOk then j else j.setObjVal! "chosenCardNames" (.arr #[])
+    let j := if (j.getObjVal? "chosenColors").isOk then j else j.setObjVal! "chosenColors" (.arr #[])
     let j := if (j.getObjVal? "stickers").isOk then j else j.setObjVal! "stickers" (.arr #[])
     let j := if (j.getObjVal? "counterStamps").isOk then j else j.setObjVal! "counterStamps" (.arr #[])
     let j := if (j.getObjVal? "objectTimestamp").isOk then j else j.setObjVal! "objectTimestamp" (toJson 0)
@@ -548,7 +640,7 @@ instance [FromJson α] : FromJson (Card α) where
     let j := if (j.getObjVal? "combatEffects").isOk then j else j.setObjVal! "combatEffects" (.arr #[])
     decodeCardFields (if (j.getObjVal? "manaSpentToCast").isOk then j else j.setObjVal! "manaSpentToCast" (.arr #[]))
 
-deriving instance FromJson, ToJson for CardNameUse, EntryFormUse, AttachmentChoiceUse
+deriving instance FromJson, ToJson for CardNameUse, EntryFormUse, EntryNumberUse, AttachmentChoiceUse
 
 /-- Older snapshots carried only an attachment request while staging a token. -/
 private def withTokenPlan (fields : Json) (oldField : String) : Json := Id.run do
@@ -564,12 +656,23 @@ private def upgradeTokenEntry (j : Json) (oldField := "attachment") : Json := Id
 private def readNameUse [FromJson α] (j : Json) : Except String (CardNameUse α) := fromJson? j
 private def readFormUse [FromJson α] (j : Json) : Except String (EntryFormUse α) := fromJson? j
 private def readAttachmentUse [FromJson α] (j : Json) : Except String (AttachmentChoiceUse α) := fromJson? j
-attribute [-instance] instFromJsonCardNameUse_qedhTests instFromJsonEntryFormUse_qedhTests instFromJsonAttachmentChoiceUse_qedhTests
+private def readEntryNumberUse [FromJson α] (j : Json) : Except String (EntryNumberUse α) := fromJson? j
+attribute [-instance] instFromJsonCardNameUse_qedhTests instFromJsonEntryFormUse_qedhTests instFromJsonAttachmentChoiceUse_qedhTests instFromJsonEntryNumberUse_qedhTests
 instance [FromJson α] : FromJson (CardNameUse α) := ⟨fun j => readNameUse (defaultConstructorField (upgradeTokenEntry j) "tokens" "link" Json.null)⟩
 instance [FromJson α] : FromJson (EntryFormUse α) := ⟨fun j => readFormUse (upgradeTokenEntry j)⟩
-instance [FromJson α] : FromJson (AttachmentChoiceUse α) := ⟨fun j => readAttachmentUse (upgradeTokenEntry j "request")⟩
+instance [FromJson α] : FromJson (AttachmentChoiceUse α) :=
+  ⟨fun j => readAttachmentUse (defaultConstructorField
+    (defaultConstructorField (upgradeTokenEntry j "request") "card" "startingLore" .null) "card" "colors" (.arr #[]))⟩
+instance [FromJson α] : FromJson (EntryNumberUse α) :=
+  ⟨fun j => readEntryNumberUse (defaultConstructorField j "card" "colors" (.arr #[]))⟩
 
-deriving instance FromJson, ToJson for Values, Object
+deriving instance FromJson, ToJson for RoomFaces, Values
+
+private def decodeValues [FromJson α] (j : Json) : Except String (Values α) := fromJson? j
+attribute [-instance] instFromJsonValues_qedhTests
+instance [FromJson α] : FromJson (Values α) := ⟨fun j => decodeValues (withNullField (withNullField j "room") "inset")⟩
+
+deriving instance FromJson, ToJson for Object
 
 private def decodeObjectFields [FromJson α] (j : Json) : Except String (Object α) := fromJson? j
 attribute [-instance] instFromJsonObject_qedhTests
@@ -577,24 +680,28 @@ attribute [-instance] instFromJsonObject_qedhTests
 instance [FromJson α] : FromJson (Object α) where
   fromJson? j := decodeObjectFields (if (j.getObjVal? "basePT").isOk then j else j.setObjVal! "basePT" Json.null)
 
-deriving instance FromJson, ToJson for Layer, Modification, Attack, DeclaredAttacks, Block, AssignedBlock, BlockEvent, Hit, DamageReceipt,
-  Window, Outcome, LifeLossCause, CounterHolder, CounterReceipt, ShuffleEvent, SpellOrAbilityInfo, CounteredSpell, CardDeparture, GameEvent
+deriving instance FromJson, ToJson for Layer, Modification, Attack, DeclaredAttacks, Block, AssignedBlock, BlockEvent, Hit, DamageReceipt, DamagePreventionReceipt,
+  Window, Outcome, LifeLossCause, CounterReceipt, ChapterAdvance, ShuffleEvent, SpellOrAbilityInfo, CounteredSpell, CardDeparture, ZoneChange, DiscardCause, RoomDoorEvent, GameEvent
 
 private def decodeGameEvent (j : Json) : Except String GameEvent := fromJson? j
 attribute [-instance] instFromJsonGameEvent_qedhTests
 instance : FromJson GameEvent where
-  fromJson? j := decodeGameEvent (defaultConstructorField
-    (defaultConstructorField j "stepBegan" "start" (toJson StepStart.ordinary)) "stepBegan" "priorUpkeeps" (toJson 0))
+  fromJson? j := do
+    let j := defaultConstructorField j "stepBegan" "start" (toJson StepStart.ordinary)
+    let j := defaultConstructorField j "stepBegan" "priorUpkeeps" (toJson 0)
+    let j := defaultConstructorField j "cardsDiscarded" "cause" (toJson DiscardCause.ordinary)
+    decodeGameEvent (defaultConstructorField j "spellCast" "prior" (toJson (PerPlayer.both (0 : Nat))))
 
-deriving instance FromJson, ToJson for AbilityOrigin
+deriving instance FromJson, ToJson for StateTriggerOccurrence, AbilityOrigin
 
-private def decodeOrigin (j : Json) : Except String AbilityOrigin := fromJson? j
+private def decodeOrigin [FromJson α] (j : Json) : Except String (AbilityOrigin α) := fromJson? j
 attribute [-instance] instFromJsonAbilityOrigin_qedhTests
-instance : FromJson AbilityOrigin where
+instance [FromJson α] : FromJson (AbilityOrigin α) where
   fromJson? j := do
     if let .ok a := j.getObjVal? "activation" then
       return .activation (← a.getObjValAs? ActivationCost "cost") (← fromJson? ((a.getObjVal? "mode").toOption.getD (toJson 0)))
-    decodeOrigin (defaultConstructorField j "trigger" "interveningIf" .null)
+    decodeOrigin (defaultConstructorField
+      (defaultConstructorField j "trigger" "interveningIf" .null) "stateTrigger" "interveningIf" .null)
 
 deriving instance FromJson, ToJson for AbilityProgram, EnchantingAura, DelayedOrigin, DelayedAbility
 
@@ -605,13 +712,21 @@ private def decodeDelayed [FromJson α] (j : Json) : Except String (DelayedAbili
 attribute [-instance] instFromJsonDelayedAbility_qedhTests
 instance [FromJson α] : FromJson (DelayedAbility α) := ⟨fun j => decodeDelayed (withInheritedX (withNullField j "link"))⟩
 
+deriving instance FromJson, ToJson for SpellCopySource
+
+private def readSpellCopySource [FromJson α] (j : Json) : Except String (SpellCopySource α) := fromJson? j
+attribute [-instance] instFromJsonSpellCopySource_qedhTests
+instance [FromJson α] : FromJson (SpellCopySource α) :=
+  ⟨fun j => readSpellCopySource (withNullField (withNullField j "room") "inset")⟩
+
 deriving instance FromJson, ToJson for AbilityInstance
 
 private def decodeInstance [FromJson α] (j : Json) : Except String (AbilityInstance α) := fromJson? j
 attribute [-instance] instFromJsonAbilityInstance_qedhTests
 instance [FromJson α] : FromJson (AbilityInstance α) where
   fromJson? j := do
-    let j := withInheritedX (withNullField j "link")
+    let j := withInheritedX (withNullField (withNullField j "link") "departedSpell")
+    let j := if (j.getObjVal? "copied").isOk then j else j.setObjVal! "copied" (.bool false)
     let j := if (j.getObjVal? "divisions").isOk then j else j.setObjVal! "divisions" (.arr #[])
     let j := if (j.getObjVal? "targetCounts").isOk then j else j.setObjVal! "targetCounts" (.arr #[])
     let j := if (j.getObjVal? "delayed").isOk then j else j.setObjVal! "delayed" Json.null
@@ -623,7 +738,24 @@ instance [FromJson α] : FromJson (AbilityInstance α) where
     let source := (j.getObjVal? "lastKnownSource").toOption.getD Json.null
     decodeInstance (j.setObjVal! "lastKnown" (.arr (if source == .null then #[] else #[source])))
 
-deriving instance FromJson, ToJson for StackedAbility, StackObject, Effect, BoundInstruction
+deriving instance FromJson, ToJson for StackedAbility
+
+private def decodeStackedAbility [FromJson α] (j : Json) : Except String (StackedAbility α) := fromJson? j
+attribute [-instance] instFromJsonStackedAbility_qedhTests
+instance [FromJson α] : FromJson (StackedAbility α) where
+  fromJson? j := do
+    if (j.getObjVal? "revealedCards").isOk then return ← decodeStackedAbility j
+    let revealsSource ← match j.getObjVal? "revealsSource" with
+      | .ok flag => fromJson? (α := Bool) flag
+      | .error _ => pure false
+    let revealed ← if revealsSource then do
+      let ability ← j.getObjVal? "ability"
+      let source ← ability.getObjValAs? Ref "source"
+      pure [source]
+    else pure []
+    decodeStackedAbility (j.setObjVal! "revealedCards" (toJson revealed))
+
+deriving instance FromJson, ToJson for StackObject, Effect, BoundInstruction
 
 private def decodeEffect [FromJson α] (j : Json) : Except String (Effect α) := fromJson? j
 attribute [-instance] instFromJsonEffect_qedhTests
@@ -681,8 +813,61 @@ instance : FromJson PermanentAttack where
       return {attacker, defender}
     decodePermanentAttack j
 
-deriving instance FromJson, ToJson for ReplacementRuleId, TokenOccurrence, TokenCreationGroup, TokenCreationChoice, DrawOccurrence, DrawStage, DrawTask, DrawWork, DrawDecision, DrawChoice, DamageSourceChoice, ActiveDamageRule, GraveyardChoice, CombatEntryUse, AttackingUse, ChoiceBody, DivisionOffer, SearchPlan, OpenSearch, LibraryFind, CombinedSearch, LibraryLook, LibrarySplit, PendingScry, GraveyardOrderUse
-deriving instance FromJson, ToJson for ChoiceContinuation, ChoiceMenu, InstructionChoice, ResolutionQuestion
+deriving instance FromJson, ToJson for ReplacementRuleId, TokenOccurrence, TokenCreationGroup
+
+deriving instance FromJson, ToJson for DamageSourceChoice, ActiveDamageRule
+
+private def readActiveDamageRule (j : Json) : Except String ActiveDamageRule := fromJson? j
+attribute [-instance] instFromJsonActiveDamageRule_qedhTests
+instance : FromJson ActiveDamageRule := ⟨fun j => readActiveDamageRule (withNullField j "recipient")⟩
+
+deriving instance FromJson, ToJson for DamageEvent, DamageEffectId, DamageModification, DamageOccurrence,
+  StaticDamageRule, DamagePacket, DamageSelection, DamageReplacementOption, PendingPreventionAction
+
+private def readDamagePacket [FromJson α] (j : Json) : Except String (DamagePacket α) := fromJson? j
+attribute [-instance] instFromJsonDamagePacket_qedhTests
+instance [FromJson α] : FromJson (DamagePacket α) :=
+  ⟨fun j => readDamagePacket (if (j.getObjVal? "used").isOk then j else j.setObjVal! "used" (.arr #[]))⟩
+
+deriving instance FromJson, ToJson for PendingDamage
+
+private def readPendingDamage [FromJson α] (j : Json) : Except String (PendingDamage α) := fromJson? j
+attribute [-instance] instFromJsonPendingDamage_qedhTests
+instance [FromJson α] : FromJson (PendingDamage α) where
+  fromJson? j :=
+    readPendingDamage (["staticRules","preventionActions","preventions"].foldl (fun fields name =>
+      if (fields.getObjVal? name).isOk then fields else fields.setObjVal! name (.arr #[])) j)
+
+private def readTokenCreationGroup [FromJson α] (j : Json) : Except String (TokenCreationGroup α) := fromJson? j
+attribute [-instance] instFromJsonTokenCreationGroup_qedhTests
+instance [FromJson α] : FromJson (TokenCreationGroup α) :=
+  ⟨fun j => readTokenCreationGroup (withNullField (withNullField j "copiedRoom") "copiedInset")⟩
+
+deriving instance FromJson, ToJson for CombatEntryUse
+
+private def readCombatEntryUse [FromJson α] [FromJson β] (j : Json) : Except String (CombatEntryUse α β) := fromJson? j
+attribute [-instance] instFromJsonCombatEntryUse_qedhTests
+instance [FromJson α] [FromJson β] : FromJson (CombatEntryUse α β) :=
+  ⟨fun j => readCombatEntryUse (defaultConstructorField
+    (defaultConstructorField j "card" "startingLore" .null) "card" "colors" (.arr #[]))⟩
+
+deriving instance FromJson, ToJson for TokenCreationChoice, DrawOccurrence, DrawStage, DrawTask, DrawWork, DrawDecision, DrawChoice, GraveyardChoice, AttackingUse, ChoiceBody, PlannedZoneMove, OrderedZone, ZoneMoveOrder, PendingZoneMoves, DivisionOffer, SearchPlan, OpenSearch, LibraryFind, CombinedSearch, LibraryLook, LibrarySplit, LibrarySplitAction, GraveyardOrderUse
+
+private def readLibrarySplit (j : Json) : Except String LibrarySplit := fromJson? j
+attribute [-instance] instFromJsonLibrarySplit_qedhTests
+instance : FromJson LibrarySplit where
+  fromJson? j := do
+    if (j.getObjVal? "rest").isOk then return ← readLibrarySplit j
+    readLibrarySplit (j.setObjVal! "rest" (← j.getObjVal? "bottom"))
+
+deriving instance FromJson, ToJson for PendingLibrarySplit
+
+private def readPendingLibrarySplit (j : Json) : Except String PendingLibrarySplit := fromJson? j
+attribute [-instance] instFromJsonPendingLibrarySplit_qedhTests
+instance : FromJson PendingLibrarySplit :=
+  ⟨fun j => readPendingLibrarySplit (withNullField j "after")⟩
+
+deriving instance FromJson, ToJson for ChoiceContinuation, ChoiceMenu, PileOffer, NumberOffer, ObjectGroupOffer, HolderGroupOffer, InstructionChoice, SpellCopyBatch, ColorChoiceUse, ResolutionQuestion
 
 private def readTokenCreationChoice [FromJson α] (j : Json) : Except String (TokenCreationChoice α) := fromJson? j
 private def readResolutionQuestion [FromJson α] (j : Json) : Except String (ResolutionQuestion α) := fromJson? j
@@ -690,8 +875,12 @@ attribute [-instance] instFromJsonTokenCreationChoice_qedhTests instFromJsonReso
 instance [FromJson α] : FromJson (TokenCreationChoice α) := ⟨fun j => readTokenCreationChoice (withTokenPlan j "attachment")⟩
 instance [FromJson α] : FromJson (ResolutionQuestion α) where
   fromJson? j := do
+    if let .ok fields := j.getObjVal? "scry" then
+      return .scry (← fields.getObjValAs? _ "batch" <|> fromJson? fields)
     if let .ok fields := j.getObjVal? "castFromExile" then
-      return ← readResolutionQuestion (Json.mkObj [("castOfferedCard",fields.setObjVal! "zone" (toJson Zone.exile))])
+      let fields := (fields.setObjVal! "zone" (toJson Zone.exile)).setObjVal! "castEffect" (toJson CardCastEffect.none)
+      let fields := (fields.setObjVal! "otherFaces" (.arr #[])).setObjVal! "landOption" (.bool false)
+      return ← readResolutionQuestion (Json.mkObj [("castOfferedCard",fields)])
     if let .ok fields := j.getObjVal? "entryDefender" then
       if let .ok use := fields.getObjVal? "use" then
         if (use.getObjVal? "tokens").isOk || (use.getObjVal? "card").isOk then
@@ -704,26 +893,59 @@ instance [FromJson α] : FromJson (ResolutionQuestion α) where
       return .entryDefender options object.next (.entry use)
     if let .ok fields := j.getObjVal? "attachmentOrder" then
       return ← readResolutionQuestion (j.setObjVal! "attachmentOrder" (withTokenPlan fields "attachment"))
+    let j := defaultConstructorField j "copyTargets" "batch" .null
+    let j := defaultConstructorField j "castOfferedCard" "castEffect" (toJson CardCastEffect.none)
+    let j := defaultConstructorField j "castOfferedCard" "otherFaces" (.arr #[])
+    let j := defaultConstructorField j "castOfferedCard" "landOption" (.bool false)
+    let j := defaultConstructorField j "castCardCopy" "faces" (toJson [CastFace.front])
     readResolutionQuestion (defaultConstructorField j "graveyardOrder" "use" (toJson GraveyardOrderUse.move))
 
-deriving instance FromJson, ToJson for ZoneReturn, ReturnEntryChoice, ResolutionPrompt, State,
+deriving instance FromJson, ToJson for ReturnEntryChoice
+
+private def readReturnEntryChoice (j : Json) : Except String ReturnEntryChoice := fromJson? j
+attribute [-instance] instFromJsonReturnEntryChoice_qedhTests
+instance : FromJson ReturnEntryChoice := ⟨fun j =>
+  let j := if (j.getObjVal? "colors").isOk then j else j.setObjVal! "colors" (.arr #[])
+  readReturnEntryChoice (withNullField j "startingLore")⟩
+
+deriving instance FromJson, ToJson for InspectionAudience, InspectionScope, ReflexiveScope, ZoneReturn, ResolutionPrompt, TurnActivity, PlayerProtection, State,
   Action, Payment, TriggerChoice
+
+private def decodePayment (j : Json) : Except String Payment := fromJson? j
+attribute [-instance] instFromJsonPayment_qedhTests
+instance : FromJson Payment where
+  fromJson? j := do
+    let j := if (j.getObjVal? "substitutions").isOk then j else j.setObjVal! "substitutions" (.arr #[])
+    decodePayment (if (j.getObjVal? "spellOrder").isOk then j else j.setObjVal! "spellOrder" (.arr #[]))
 
 private def decodeStateFields [FromJson α] (j : Json) : Except String (State α) := fromJson? j
 attribute [-instance] instFromJsonState_qedhTests
 
 instance [FromJson α] : FromJson (State α) where
   fromJson? j := do
+    let j := if (j.getObjVal? "placingTriggerIds").isOk then j else j.setObjVal! "placingTriggerIds" (.arr #[])
+    let j := if (j.getObjVal? "upkeepsStarted").isOk then j else
+      j.setObjVal! "upkeepsStarted" (toJson (PerPlayer.both (0 : Nat)))
     let j := if (j.getObjVal? "exiledAbilities").isOk then j else j.setObjVal! "exiledAbilities" (.arr #[])
     let j := if (j.getObjVal? "endingAfterResolution").isOk then j else j.setObjVal! "endingAfterResolution" Json.null
     let j := if (j.getObjVal? "linkedInformation").isOk then j else j.setObjVal! "linkedInformation" (.arr #[])
     let j := if (j.getObjVal? "nextUntapRules").isOk then j else j.setObjVal! "nextUntapRules" (toJson (PerPlayer.both ([] : List UntapRule)))
     let j := if (j.getObjVal? "turnPhases").isOk then j else j.setObjVal! "turnPhases" (toJson ({} : TurnPhases))
+    let j := if (j.getObjVal? "inspections").isOk then j else j.setObjVal! "inspections" (.arr #[])
+    let j := if (j.getObjVal? "reflexiveScopes").isOk then j else j.setObjVal! "reflexiveScopes" (.arr #[])
+    let j := if (j.getObjVal? "phasingDone").isOk then j else j.setObjVal! "phasingDone" (toJson false)
     let j := if (j.getObjVal? "turnOrder").isOk then j else j.setObjVal! "turnOrder" Json.null
     let j := if (j.getObjVal? "creatureDeathsThisTurn").isOk then j else j.setObjVal! "creatureDeathsThisTurn" (toJson 0)
+    let j := if (j.getObjVal? "permanentsToGraveyardThisTurn").isOk then j else j.setObjVal! "permanentsToGraveyardThisTurn" (toJson 0)
+    let j := if (j.getObjVal? "spellsCastThisTurn").isOk then j else j.setObjVal! "spellsCastThisTurn" (toJson (PerPlayer.both (0 : Nat)))
+    let j := if (j.getObjVal? "manaSpentCastingThisTurn").isOk then j else j.setObjVal! "manaSpentCastingThisTurn" (toJson (PerPlayer.both (0 : Nat)))
+    let j := if (j.getObjVal? "turnActivity").isOk then j else j.setObjVal! "turnActivity" (toJson ({} : TurnActivity))
     let j := if (j.getObjVal? "baseMaximumHandSize").isOk then j else j.setObjVal! "baseMaximumHandSize" (toJson (PerPlayer.both (7 : Int)))
     let j := if (j.getObjVal? "worldTenures").isOk then j else j.setObjVal! "worldTenures" (.arr #[])
+    let j := if (j.getObjVal? "attachmentProtection").isOk then j else j.setObjVal! "attachmentProtection" (.arr #[])
     let j := if (j.getObjVal? "tokenChoice").isOk then j else j.setObjVal! "tokenChoice" Json.null
+    let j := withNullField j "damageChoice"
+    let j := if (j.getObjVal? "playerProtections").isOk then j else j.setObjVal! "playerProtections" (.arr #[])
     let j := if (j.getObjVal? "assignedBlocks").isOk then j else j.setObjVal! "assignedBlocks" (.arr #[])
     let j := if (j.getObjVal? "unblockedByEffects").isOk then j else j.setObjVal! "unblockedByEffects" (.arr #[])
     let j := if (j.getObjVal? "enteringBlocks").isOk then j else j.setObjVal! "enteringBlocks" (.arr #[])
@@ -766,7 +988,7 @@ instance : FromJson Action where
     let j := match j.getObjVal? "activate" with
       | .ok args => if (args.getObjVal? "mode").isOk then j else j.setObjVal! "activate" (args.setObjVal! "mode" (toJson 0))
       | .error _ => j
-    if let .ok args := j.getObjVal? "playLand" then return .playLand (← args.getObjValAs? Ref "card")
+    if (j.getObjVal? "playLand").isOk then return .special (← fromJson? j)
     for tag in ["attack","attackDefenders","block"] do
       if let .ok fields := j.getObjVal? tag then
         let fields := if (fields.getObjVal? "costs").isOk then fields else fields.setObjVal! "costs" (.arr #[])
@@ -779,6 +1001,8 @@ instance : FromJson Action where
         let fields := if (fields.getObjVal? "choices").isOk then fields else fields.setObjVal! "choices" (toJson ({} : CostChoices))
         let fields := if (fields.getObjVal? "modes").isOk then fields else
           fields.setObjVal! "modes" (if tag == "cast" then (.arr #[]) else .null)
+        let fields := if tag == "cast" && !(fields.getObjVal? "face").isOk then
+          fields.setObjVal! "face" (toJson CastFace.front) else fields
         return ← decodeActionFields (j.setObjVal! tag fields)
     decodeActionFields j
 
@@ -795,9 +1019,16 @@ deriving instance FromJson, ToJson for ResolutionAnswer
 private def decodeAnswerFields (j : Json) : Except String ResolutionAnswer := fromJson? j
 attribute [-instance] instFromJsonResolutionAnswer_qedhTests
 instance : FromJson ResolutionAnswer where
-  fromJson? j := match j.getObjVal? "castFromExile" with
-    | .ok fields => decodeAnswerFields (Json.mkObj [("castOfferedCard",fields)])
-    | _ => decodeAnswerFields j
+  fromJson? j := do
+    let j := match j.getObjVal? "castFromExile" with
+      | .ok fields => Json.mkObj [("castOfferedCard",fields)]
+      | _ => j
+    let j := defaultConstructorField j "castOfferedCard" "face" .null
+    let j := defaultConstructorField j "castCardCopy" "face" .null
+    let j := defaultConstructorField j "castOfferedCard" "alternative" .null
+    let j := defaultConstructorField j "castCardCopy" "alternative" .null
+    let j := defaultConstructorField j "answerCost" "symbols" (.arr #[])
+    decodeAnswerFields (defaultConstructorField j "answerCost" "zonePayments" (.arr #[]))
 
 deriving instance FromJson, ToJson for Move, Expectation, Cards.Text
 
@@ -825,7 +1056,6 @@ instance instFromJsonSavedMove : FromJson Move where
     let j := defaultConstructorField j "stateBased" "keepLegends" (.arr #[])
     let j := defaultConstructorField j "stateBased" "regeneration" (.arr #[])
     if let .ok move := decodeMoveFields j then return move
-    let j := defaultConstructorField j "answerCost" "symbols" (.arr #[])
     let [(tag, fields)] := (← j.getObj?).toList | decodeMoveFields j
     let _ ← fields.getObj?
     let fields := if ["castCardCopy","castOfferedCard","castFromExile"].contains tag then

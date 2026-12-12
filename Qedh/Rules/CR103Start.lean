@@ -2,6 +2,7 @@ import Qedh.Rules.CR211Vanguard
 import Qedh.Rules.CR810SharedLife
 import Qedh.Rules.CR123Stickers
 import Qedh.Rules.CR500Turn
+import Qedh.Rules.CR709SplitCards
 
 namespace Qedh
 
@@ -107,6 +108,7 @@ def openingCards (p : Player) (deck : List (Face α)) (rounds : List OpeningRoun
 
 inductive PregameAction
   | useCard (player : Player) (object : Ref) (action : OpeningAbility) (names : List String := []) (forms : List Nat := [])
+      (startingLore : Option Nat := none) (colors : List Color := [])
   | finish (player : Player)
   deriving DecidableEq, Repr
 
@@ -123,14 +125,16 @@ def Pregame.step? [DecidableEq α] (g : Pregame α) (book : Rulebook α) : Prega
   | .finish p => do
     guard (g.remaining.head? == some p)
     return { g with remaining := g.remaining.tail }
-  | .useCard p r action names forms => do
+  | .useCard p r action names forms startingLore colors => do
     guard (g.remaining.head? == some p)
     let o ← g.state.board.lookup r
     guard (o.zone == .hand p && o.values.face.abilities.contains (.opening action))
     match action with
-    | .beginOnBattlefield => return {g with state := ← enterBattlefield? book g.state r p (names := names) (forms := forms)}
+    | .beginOnBattlefield =>
+      let state ← enterBattlefield? book g.state r p (names := names) (forms := forms) (startingLore := startingLore) (colors := colors)
+      return {g with state}
     | .reveal =>
-      guard (names.isEmpty && forms.isEmpty && !g.revealed.contains r)
+      guard (names.isEmpty && forms.isEmpty && colors.isEmpty && startingLore.isNone && !g.revealed.contains r)
       return { g with revealed := r :: g.revealed }
 
 def Pregame.beginTurn? [DecidableEq α] (g : Pregame α) (book : Rulebook α := .empty) : Option (State α) := do
@@ -156,7 +160,7 @@ def prepareRegisteredGame [DecidableEq α] (first : Player) (format : MatchForma
     active := first
     stickerSheets := ⟨one.chosen,two.chosen⟩
     window := .resolving
-    cards := a ++ b ++ command
+    cards := (a ++ b).map (fun c => book.withInset (book.withSplitHalf c)) ++ command
     -- The command-zone face supplies its hand modifier throughout play.
     baseMaximumHandSize := if vanguards.isSome then .both 7 else ⟨rules.one.baseMaximumHandSize,rules.two.baseMaximumHandSize⟩
     life := ⟨rules.one.life, rules.two.life⟩
@@ -178,20 +182,27 @@ theorem Pregame.opening_places [DecidableEq α] (first : Player) (format : Match
     rcases List.mem_append.mp member with h | h
     · exact dealOpening_places _ _ _ _ _ ha c h
     · exact dealOpening_places _ _ _ _ _ hb c h
+  have dealt (a b : List (Card α)) (rules : PerPlayer OpeningRules)
+      (ha : dealOpening .one decks.one.main openings.one rules.one = some a)
+      (hb : dealOpening .two decks.two.main openings.two rules.two = some b)
+      (c : Card α) (member : c ∈ (a ++ b).map (fun c => book.withInset (book.withSplitHalf c))) :
+      c.place = .hand ∨ c.place = .library := by
+    obtain ⟨original, inDeck, rfl⟩ := List.mem_map.mp member
+    simpa using decksOff a b rules ha hb original inDeck
   cases vanguards with
   | none =>
     simp only [prepareRegisteredGame, bind, pure, Option.bind_some, Option.bind_eq_some_iff,
       Option.some.injEq] at opened
     obtain ⟨_, _, _, _, _, _, a, ha, b, hb, rfl⟩ := opened
     intro c member
-    have h := decksOff a b rules ha hb c (by simpa using member)
+    have h := dealt a b rules ha hb c (by simpa using member)
     rcases h with h | h <;> simp [h]
   | some faces =>
     simp only [prepareRegisteredGame, bind, pure, Option.bind_eq_some_iff, Option.some.injEq] at opened
     obtain ⟨_, _, _, _, _, _, chosen, _, a, ha, b, hb, rfl⟩ := opened
     intro c member
     rcases List.mem_append.mp member with deck | command
-    · rcases decksOff a b chosen ha hb c deck with h | h <;> simp [h]
+    · rcases dealt a b chosen ha hb c deck with h | h <;> simp [h]
     · simp at command
       rcases command with rfl | rfl <;> simp
 
@@ -217,6 +228,9 @@ def startGame [DecidableEq α] (first : Player) (one two : List (Face α)) (open
   let b ← openingCards .two two openingTwo
   let sheetsA ← stickers.one.reveal? .constructed book.stickerSheets
   let sheetsB ← stickers.two.reveal? .constructed book.stickerSheets
-  return beginTurn { cards := a ++ b, stickerSheets := ⟨sheetsA.chosen,sheetsB.chosen⟩ } first 1 book
+  let state : State α := {
+    cards := (a ++ b).map (fun c => book.withInset (book.withSplitHalf c))
+    stickerSheets := ⟨sheetsA.chosen,sheetsB.chosen⟩ }
+  return beginTurn state first 1 book
 
 end Qedh

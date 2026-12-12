@@ -132,7 +132,8 @@ def twoDoublers : Scenario Text where
     cards := [card grizzlyBears Alice (.battlefield Alice), card doubler Alice (.battlefield Alice),
               card doubler Alice (.battlefield Alice)]
     attackers := [⟨0,0⟩], step := .damage, window := .turnAction }
-  steps := [When Alice performs (.damage [⟨⟨0,0⟩, .player Bob, 2⟩]), Then Bob has life 12]
+  steps := [When Alice performs (.damage [⟨⟨0,0⟩, .player Bob, 2⟩]),
+    When (Move.chooseDamageReplacement Bob ⟨.multiplier ⟨⟨1,0⟩,0,0⟩,some 0⟩), Then Bob has life 12]
 
 theorem twice_from_each_source : twoDoublers.check book = .passed := by decide
 theorem regrower_divides_damage : dividingCombatDamage.check book = .passed := by decide

@@ -2,10 +2,10 @@ import Qedh.Rules.CR611Effects
 
 namespace Qedh.Resolution
 
-/-- Perform one bound instruction and observe the resulting game event. -/
+/-- Perform one bound instruction and observe its completed game change. -/
 def perform [DecidableEq α] (book : Rulebook α) (origin : StackObject α)
     (s : State α) (op : BoundInstruction) : State α :=
-  s.observeTransition (op.op.apply book s origin op.targets op.chosenSticker)
+  s.observeGameTransition (op.op.apply book s origin op.targets op.chosenSticker) book
 
 def awaitAnswer (s : State α) (prompt : ResolutionPrompt α)
     (remaining : List BoundInstruction) : State α :=

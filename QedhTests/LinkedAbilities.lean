@@ -17,7 +17,7 @@ private def writer : AbilityInstance Text where
   program := .fixed {}
   link := some family
 
-private def origin : StackObject Text := .ability ⟨writer,[],0⟩
+private def origin : StackObject Text := .ability ⟨writer,[],0,[]⟩
 
 private def start : State Text :=
   {cards := [{printed := grizzlyBears, owner := .one, place := .battlefield .one},

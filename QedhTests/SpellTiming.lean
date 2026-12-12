@@ -40,11 +40,12 @@ theorem shared_spell_types :
 /-- CR 304.4, 307.4. The exclusion uses the object's current types and preserves
 its generation and the entire state, including other cards' zone order. -/
 theorem cannot_enter (s : State α) (r : Ref) (p : Player) (o : Object α)
-    (found : s.board.lookup r = some o) (bad : o.values.face.types.any [CardType.instant, .sorcery].contains = true) :
+    (found : s.board.lookup r = some o) (bad : o.values.face.types.any [CardType.instant, .sorcery].contains = true)
+    (unreplaced : s.destinationAfterReplacements r (.battlefield p) none = .battlefield p) :
     s.moveToTop r (.battlefield p) = s := by
   cases atSlot : s.cards[r.slot]? with
   | none => simp [State.moveToTop, State.moveDestination?, atSlot]
-  | some c => simp [State.moveToTop, State.moveDestination?, atSlot, State.destinationAfterReplacements, Place.zone, found, bad]
+  | some c => simp [State.moveToTop, State.moveDestination?, atSlot, unreplaced, Place.zone, found, bad]
 
 /-- CR 304.5, 307.5. The only card in this game is an artifact that forbids casting.
 Its two activated abilities retain exactly their own timing restrictions. -/
@@ -90,10 +91,10 @@ theorem cast_record_through_play : (do
     let flash : Face Text := {name := "Flash permanent", types := [.artifact], cost := some {}, abilities := [.keyword .flash]}
     let s : State Text := {cards := [card watch (.battlefield .one), card (lifeSpell .instant) .hand, card flash .hand]}
     let first ← play? book s (cast .one 1)
-    guard (first.waiting.isEmpty && (first.cards[1]?.bind Card.castRecord) == some ⟨.one,.sorceryTime⟩)
+    guard (first.waiting.isEmpty && (first.cards[1]?.bind Card.castRecord) == some ⟨.one,.sorceryTime,some (.hand .one)⟩)
     let next ← play? book first (cast .one 2)
     let trigger ← next.waiting.head?
-    guard (trigger.origin == .trigger (.casts .everyone (.castDuring .outsideSorceryTime)) (.spellCast .one (ref 2 1)))
+    guard (trigger.origin == .trigger (.casts .everyone (.castDuring .outsideSorceryTime)) (.spellCast .one (ref 2 1) ⟨1,0⟩))
     let copied ← copyStackSpell? book next (ref 2 1) .two
     let copy ← copied.board.lookup (ref 3)
     guard (copy.card.castRecord.isNone && !(ObjectFilter.castDuring .outsideSorceryTime).matches copied.board copy)
@@ -102,7 +103,7 @@ theorem cast_record_through_play : (do
     let permanent ← entered.board.lookup (ref 2 2)
     guard (permanent.zone == .battlefield && (ObjectFilter.castDuring .outsideSorceryTime).matches entered.board permanent)
     return (permanent.card.castRecord, (entered.moveToTop permanent.ref .exile).cards[2]?.bind Card.castRecord)) =
-    some (some ⟨.one,.outsideSorceryTime⟩, none) := by decide +kernel
+    some (some ⟨.one,.outsideSorceryTime,some (.hand .one)⟩, none) := by decide +kernel
 
 -- A previously saved activated ability lacks a timing field, even inside a
 -- zone scope. A new sorcery restriction and a completed cast survive a round trip.
@@ -119,6 +120,6 @@ theorem cast_record_through_play : (do
   let played ← play? book state (cast .one 0)
   let saved ← (XMage.roundTripState played).toOption
   return decoded == .scoped scope (.activated cost body .asInstant) && current == restricted &&
-    saved == played && (saved.cards[0]?.bind Card.castRecord) == some ⟨.one,.outsideSorceryTime⟩) == some true
+    saved == played && (saved.cards[0]?.bind Card.castRecord) == some ⟨.one,.outsideSorceryTime,some (.hand .one)⟩) == some true
 
 end Qedh.Tests.SpellTiming

@@ -14,6 +14,8 @@ def SearchSpec.resolve? (spec : SearchSpec slots) (s : State α) (origin : Stack
     | .sameNameAs which =>
       let names := ((which.information? s origin targets).map (·.values.face.rulesNames)).getD []
       if names.isEmpty then .undefined else .matching (.nameIn names)
+    | .sameManaValueAs which =>
+      (which.information? s origin targets).elim .undefined fun o => .matching (.manaValue o.manaValue)
   return (actor,⟨zone,quality,spec.quantity⟩)
 
 /-- A token or spell copy can be in a library transiently before a priority
@@ -121,9 +123,18 @@ def beginSearch [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player
 
 private def Instruction.hasSearchOrShuffle : Instruction slots → Bool
   | .search .. | .shuffleLibrary .. => true
-  | .sequence a b | .chooseBetween _ a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b => a.hasSearchOrShuffle || b.hasSearchOrShuffle
+  | .reflexive .. | .finishReflexive .. => true
+  | .withSurveilled .. | .continueSurveil .. => true
+  | .explore .. | .exploreNext .. | .finishExplore .. => true
+  | .withAmassed .. | .chooseAmassArmy .. | .finishAmass .. => true
+  | .proliferate .. | .finishProliferate .. => true
+  | .connive .. | .conniveNext .. | .conniveDiscard .. | .conniveSelected .. | .finishConnive .. => true
+  | .sequence a b | .chooseBetween _ a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b _ => a.hasSearchOrShuffle || b.hasSearchOrShuffle
+  | .chooseColor _ w u b r g artifacts _ => w.hasSearchOrShuffle || u.hasSearchOrShuffle ||
+    b.hasSearchOrShuffle || r.hasSearchOrShuffle || g.hasSearchOrShuffle || artifacts.hasSearchOrShuffle
   | .withNumber _ body | .withCaptured _ _ body | .divideAmong _ _ _ _ body _ | .withResult _ body
-  | .withCountersPlaced _ _ _ body | .withMilled _ _ body | .withSelection _ _ body | .sticker _ _ _ _ _ body => body.hasSearchOrShuffle
+  | .withCountersPlaced _ _ _ body | .withMilled _ _ body | .withSelection _ _ body | .sticker _ _ _ _ _ body
+  | .withInspection _ _ body | .withZoneMoves _ body _ | .divideIntoPiles _ _ _ body _ | .choosePile _ _ body | .chooseNumber _ _ _ body => body.hasSearchOrShuffle
   | _ => false
 
 private def Instruction.linearize (env : TargetBindings slots) (sticker : Option StickerId) :

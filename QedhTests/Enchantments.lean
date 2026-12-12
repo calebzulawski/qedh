@@ -152,7 +152,7 @@ theorem enchant_intersection (a b : EnchantQuality) (p : Player) (source : Optio
 
 theorem forbidden_attach_noop [DecidableEq α] (s : State α) (book : Rulebook α) (source : Ref) (o : Object α)
     (t : AttachmentTarget) (asCreature : Bool) (found : s.board.lookup source = some o)
-    (cannot : o.canAttach s.board t asCreature = false) : s.attachPermanent book source t asCreature = s := by
+    (cannot : o.canAttach s.board t asCreature s.playerProtections = false) : s.attachPermanent book source t asCreature = s := by
   simp [State.attachPermanent,found,cannot]
 
 /-- A departing source keeps its link for an instruction that reads the enchanted player on resolution. -/

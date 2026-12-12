@@ -3,6 +3,11 @@ import Qedh.Rules.CR107Numbers
 import Qedh.Rules.CR121Draw
 import Qedh.Rules.CR701Actions
 import Qedh.Rules.CR118ZonePayments
+import Qedh.Rules.CR118RevealPayments
+import Qedh.Rules.CR118CounterPayments
+import Qedh.Rules.CR702SpellAdditions
+import Qedh.Rules.CR702GraveyardCasting
+import Qedh.Rules.CR702ReturnCasting
 
 namespace Qedh
 
@@ -61,23 +66,31 @@ def Cost.reduceSymbols? (cost : Cost) (symbols : List ManaSymbol) (halves : List
 
 /-- CR 601.2f. Increases and selected additional costs are included before
 reductions. Effects that directly set a floor on total mana apply last. -/
+structure OptionalCostPrice where
+  chosen : ResourceCost
+  fallback : ResourceCost := {}
+  deriving DecidableEq, Repr
+
 structure CostSchedule where
   alternatives : List ResourceCost := []
   mandatory : ResourceCost := {}
-  optional : List ResourceCost := []
+  optional : List OptionalCostPrice := []
   reductions : List ManaSymbol := []
   minimum : Nat := 0
   deriving DecidableEq, Repr
 
 def CostSchedule.ofChanges (changes : List CostAdjustment) : CostSchedule :=
-  changes.foldl (init := {}) fun plan change => match change with
-    | .alternative price => {plan with alternatives := plan.alternatives ++ [price]}
-    | .additional price true => {plan with optional := plan.optional ++ [price]}
-    | .additional price false => {plan with mandatory := plan.mandatory.plus price}
-    | .loyalty _ | .additionalZone .. => plan
-    | .increase mana => {plan with mandatory := plan.mandatory.plus {mana}}
-    | .reduce symbol => {plan with reductions := plan.reductions ++ [symbol]}
-    | .minimumMana n => {plan with minimum := max plan.minimum n}
+  changes.foldl (init := {}) fun plan change =>
+    if let some price := change.optionalPrice? then
+      let fallback := match change with | .revealOrPay _ cost => cost | _ => {}
+      {plan with optional := plan.optional ++ [⟨price, fallback⟩]}
+    else match change with
+      | .alternative price | .alternativeReveal _ price => {plan with alternatives := plan.alternatives ++ [price]}
+      | .additional price _ => {plan with mandatory := plan.mandatory.plus price}
+      | .loyalty _ | .additionalMove .. | .additionalReveal .. | .revealOrPay .. | .spellTap .. => plan
+      | .increase mana => {plan with mandatory := plan.mandatory.plus {mana}}
+      | .reduce symbol => {plan with reductions := plan.reductions ++ [symbol]}
+      | .minimumMana n => {plan with minimum := max plan.minimum n}
 
 def CostSchedule.total? (schedule : CostSchedule) (base : Option ResourceCost) (maySubstitute : Bool)
     (choices : CostChoices) : Option ResourceCost := do
@@ -85,8 +98,11 @@ def CostSchedule.total? (schedule : CostSchedule) (base : Option ResourceCost) (
     | none => base
     | some i => do guard maySubstitute; schedule.alternatives[i]?
   guard (decide choices.additions.Nodup)
+  let fallback := schedule.optional.zipIdx.foldl (fun acc (price, i) =>
+    if choices.additions.contains i then acc else acc.plus price.fallback) {}
   let price ← choices.additions.foldlM (init := price.plus schedule.mandatory) fun acc i => do
-    return acc.plus (← schedule.optional[i]?)
+    return acc.plus (← schedule.optional[i]?).chosen
+  let price := price.plus fallback
   let mana ← price.mana.reduceSymbols? schedule.reductions choices.reductionHalves
   return {price with mana := {mana with generic := max mana.generic (schedule.minimum - mana.exact.length)}}
 
@@ -113,7 +129,10 @@ def Situation.costAdjustments [DecidableEq α] (v : Situation α) (book : Rulebo
     let some (.staticRules rules) := text | return []
     return rules.costRules.zipIdx.filterMap fun (rule,i) =>
       if (rule.subject == subject || (rule.subject == .activatedAbility && (subject != .spell))) &&
-          (match rule.change with | .loyalty _ => subject == .loyaltyAbility | _ => true) && rule.players.includes source.controllerOrOwner v.actor &&
+          (match rule.change with
+           | .loyalty _ => subject == .loyaltyAbility
+           | .spellTap .. => subject == .spell
+           | _ => true) && rule.players.includes source.controllerOrOwner v.actor &&
           (!rule.onlySelf || source.ref == object.ref) && (ordinary.isSome || rule.onlySelf) &&
           rule.sourceCondition.matches v.board source && rule.objects.matches v.board object &&
           rule.targeting.all (fun f => targets.any fun | .object r => (v.board.lookup r).any (f.matches v.board) | _ => false) then
@@ -127,21 +146,16 @@ def declareCost? (changes : List CostOccurrence) (base : Option ResourceCost) (a
     (choices : CostChoices) (spending := ManaSpending.asProduced) : Option CostDeclaration := do
   if changes.isEmpty then
     guard (choices.alternative.isNone && choices.additions.isEmpty && choices.reductionHalves.isEmpty)
-    return ⟨base,[],choices,← base,spending,[]⟩
+    return {base, adjustments := [], choices, total := ← base, spending}
   let total ← (CostSchedule.ofChanges (changes.map CostOccurrence.change)).total? base allowAlternative choices
-  return ⟨base,changes,choices,total,spending,[]⟩
+  return {base, adjustments := changes, choices, total, spending}
 
 /-- Query the exact occurrence even if an identical optional cost was
 supplied by another source, or the source has since changed zones. -/
-def CostDeclaration.paidAdditional (d : CostDeclaration) (origin : CostOrigin) : Bool := Id.run do
-  let mut optional := 0
-  for occurrence in d.adjustments do
-    if let .additionalZone .. := occurrence.change then
-      if occurrence.origin == origin then return true
-    if let .additional _ isOptional := occurrence.change then
-      if occurrence.origin == origin then return !isOptional || d.choices.additions.contains optional
-      if isOptional then optional := optional + 1
-  return false
+def CostDeclaration.paidAdditional (d : CostDeclaration) (origin : CostOrigin) : Bool :=
+  d.chosenAdjustments.any fun occurrence => occurrence.origin == origin && match occurrence.change with
+    | .additional .. | .additionalMove .. | .additionalReveal .. | .revealOrPay .. | .spellTap .. => true
+    | _ => false
 
 /-- CR 118.14. As-though spending changes which units the payer may
 spend, while the spell's locked cost still records its actual colors. -/
@@ -168,10 +182,16 @@ def Board.spendableMana [DecidableEq α] (board : Board α) (book : Rulebook α)
 additional costs and reductions. The outer option rejects invalid choices.
 The inner option represents an absent, ordinarily unpayable mana cost. -/
 def CastPrice.announcedBase? (price : CastPrice) (printed : Option PrintedManaCost)
-    (choices : CostChoices) : Option (Option ResourceCost) := do
-  if price == .printed && choices.alternative.isNone then
-    if let some cost := printed then return some (← cost.payment? choices.x choices.symbolPayments)
-  guard (choices.x == 0 && choices.symbolPayments.isEmpty)
+    (choices : CostChoices) (additionBindsX := false) : Option (Option ResourceCost) := do
+  if (price == .printed && choices.alternative.isNone) || price == .manaCostAsAlternative then
+    if let some cost := printed then
+      return some (← cost.payment? choices.x choices.symbolPayments additionBindsX)
+  -- CR 107.3b. If the printed cost has X and is skipped, an additional
+  -- cost alone cannot override zero. A variable alternative binds its own X.
+  let externalX := additionBindsX && !printed.any (·.symbols.contains .variable)
+  if let .alternative cost := price then
+    return some (← cost.payment? choices.x choices.symbolPayments externalX)
+  guard ((choices.x == 0 || externalX) && choices.symbolPayments.isEmpty)
   -- Retain the ordinary fixed price when an alternative replaces it.
   return price.resources? (printed.bind fun cost => if cost.symbols.isEmpty then some cost.toCost else none)
 
@@ -182,20 +202,49 @@ def CostChoices.withSymbolPayments (choices : CostChoices) (symbols : List ManaS
 
 def CastPrice.symbolChoices (price : CastPrice) (cost : Option PrintedManaCost)
     (choices : CostChoices) : List CostChoices :=
-  if price == .printed && choices.alternative.isNone then
-    choices.withSymbolPayments ((cost.map (·.symbols)).getD [])
-  else [choices]
+  match price with
+  | .alternative resource => choices.withSymbolPayments resource.mana.symbols
+  | .manaCostAsAlternative => choices.withSymbolPayments ((cost.map (·.symbols)).getD [])
+  | .printed => if choices.alternative.isNone then choices.withSymbolPayments ((cost.map (·.symbols)).getD []) else [choices]
+  | .withoutManaCost => [choices]
+
+private def SpellAdditionPrice.changes? (price : SpellAdditionPrice) (x : Nat) (symbols : List SymbolPayment)
+    (key : Option SpellAdditionKey := none) : Option (List CostAdjustment) := do
+  let resources ← price.resources.payment? x symbols true
+  return .additional resources :: (price.moves.map .additionalMove ++
+    price.taps.map (fun group => .spellTap {group, addition := key}) ++
+    price.reveals.map .additionalReveal)
 
 def Situation.spellCost? [DecidableEq α] (v : Situation α) (book : Rulebook α) (spell : Object α)
     (price : CastPrice) (choices : CostChoices) (spending := ManaSpending.asProduced)
     (proposalOnly := false) : Option CostDeclaration := do
-  let base ← price.announcedBase? spell.values.face.cost choices
+  let splices := spell.card.splices
+  guard (spell.card.spellAdditions == choices.spellAdditions &&
+    splices.map SplicedText.choice == choices.splices && choices.activationCostOrder.isEmpty)
+  let additions ← spell.bindSpellAdditions? book choices.spellAdditions
+  let additionBindsX := additions.any (fun (_, addition, _) => addition.price.resources.mana.symbols.contains .variable) ||
+    splices.any (·.price.resources.mana.symbols.contains .variable)
+  let base ← price.announcedBase? spell.values.face.cost choices additionBindsX
   let text ← spell.selectedSpell? book
+  let added ← additions.mapM fun (i, addition, symbols) =>
+    (addition.price.changes? choices.x symbols (some addition.key)).map (·.map (i, ·))
+  let priced := added.flatten.zipIdx.map fun ((ability, change), rule) =>
+    CostOccurrence.mk ⟨spell.ref, ability, rule⟩ change
+  let spliceCosts ← splices.mapM fun splice => do
+    let changes ← splice.price.changes? choices.x splice.choice.symbols
+    return changes.zipIdx.map fun (change, rule) =>
+      CostOccurrence.mk ⟨splice.choice.card,splice.choice.ability,rule⟩ change
   let targets := match spell.card.place with | .stack _ ts => ts | _ => []
-  let changes := text.costs ++ v.costAdjustments book .spell spell targets
+  let harmonize ← spell.harmonizeCostOccurrences? v.board v.actor choices
+  let changes := harmonize ++ spell.graveyardCostOccurrences ++ spell.stackAlternativeCostOccurrences ++
+    text.costs ++ priced ++ spliceCosts.flatten ++ v.costAdjustments book .spell spell targets
   let declared ← declareCost? changes (if proposalOnly then some (base.getD {}) else base) (price == .printed) choices spending
   if !(proposalOnly && choices.zonePayments.isEmpty) then
     guard (ZoneCost.bindPayments? declared.zoneCosts spell.ref choices.zonePayments).isSome
+  if !(proposalOnly && choices.spellTapPayments.isEmpty) then
+    guard (SpellTapCost.bindPayments? declared.tapCosts choices.spellTapPayments).isSome
+  if !(proposalOnly && choices.revealPayments.isEmpty) then
+    guard (RevealCost.bindPayments? declared.revealCosts spell.ref choices.revealPayments).isSome
   return declared
 
 /-- Determine the announced mana obligation only when its life component can
@@ -218,6 +267,18 @@ theorem Object.manaCostToPay_iff (o : Object α) (bound : BoundCost) :
   simp only [manaCostToPay?, Option.map_eq_some_iff, beq_iff_eq]
   exact exists_congr fun _ => and_congr_right fun _ => eq_comm
 
+/-- CR 702.24a. A single price represents every occurrence. In particular,
+repetition preserves individual symbol choices and zone payment components. -/
+def BoundCost.repeat (n : Nat) (cost : BoundCost) : BoundCost :=
+  if n == 0 then .resources {} else if n == 1 then cost else match cost with
+  | .resources price x => .resources (price.repeat n) x
+  | .mill recipient amount => .mill recipient (n * amount)
+  | .draw recipient amount => .draw recipient (n * amount)
+  | .gainLife source recipient amount repetitions => .gainLife source recipient amount (n * repetitions)
+  | .removeCounters holder kind amount => .removeCounters holder kind (n * amount)
+  | .zonePayments source costs => .zonePayments source (List.replicate n costs).flatten
+  | .sacrifice object => .zonePayments object (List.replicate n (.source .sacrifice))
+
 def ResolutionCost.bind? (origin : StackObject α) (targets : TargetBindings slots) (s : State α)
     (cost : ResolutionCost slots) (chosen : Option StickerId := none) : Option BoundCost := match cost with
   | .resources price x => some (.resources price (x.eval s origin targets chosen).toNat)
@@ -225,12 +286,27 @@ def ResolutionCost.bind? (origin : StackObject α) (targets : TargetBindings slo
   | .mill who n => do return .mill (← who.resolve s origin targets) n
   | .draw who n => do return .draw (← who.resolve s origin targets) n
   | .gainLife who n => do return .gainLife origin.sourceRef (← who.resolve s origin targets) n
+  | .removeCounters object kind amount => do
+    return .removeCounters (.object (← object.reference? s origin targets).ref) kind amount
+  | .zonePayments costs => some (.zonePayments origin.sourceRef costs)
+  | .repeated cost count => do
+    let n := (count.eval s origin targets chosen).toNat
+    if n == 0 then return .resources {}
+    return (← cost.bind? origin targets s chosen).repeat n
   | .sacrificeSource => some (.sacrifice origin.sourceRef)
   | .sacrificeTarget slot => (slot.read targets).map BoundCost.sacrifice
 
+/-- CR 603.12a. A zero-repetition election accepts an empty price but does
+not pay the repeated cost. An ordinary price of zero still counts as paid. -/
+def ResolutionCost.hasPayments (origin : StackObject α) (targets : TargetBindings slots)
+    (s : State α) (chosen : Option StickerId) : ResolutionCost slots → Bool
+  | .repeated cost count => 0 < (count.eval s origin targets chosen).toNat &&
+    cost.hasPayments origin targets s chosen
+  | _ => true
+
 def BoundCost.requiresPaymentChoice : BoundCost → Bool
-  | .resources .. => true
-  | .mill .. | .draw .. | .gainLife .. | .sacrifice _ => false
+  | .resources .. | .zonePayments .. => true
+  | .mill .. | .draw .. | .gainLife .. | .removeCounters .. | .sacrifice _ => false
 
 /-- Pay a resolution cost that requires no choice of mana. The payment result
 records whether it was possible to start paying, independently of any triggers. -/
@@ -250,10 +326,13 @@ def BoundCost.payFixed? [DecidableEq α] (book : Rulebook α) (s : State α) (p 
   | .draw recipient n => do
     guard (s.permitsDrawCount book recipient n)
     return drawFor book s [recipient] n
-  | .gainLife source recipient n => do
-    let board := s.board
-    guard (board.permitsLifeChange book recipient n)
-    return changeLifeOn book board s source recipient n
+  | .gainLife source recipient n repetitions =>
+    (List.range repetitions).foldlM (init := s) fun st _ => do
+      let board := st.board
+      guard (board.permitsLifeChange book recipient n)
+      return changeLifeOn book board st source recipient n
+  | .removeCounters holder kind amount => removeExactCounters? book s p holder kind amount
+  | .zonePayments .. => none
   | .sacrifice r => do
     let obj ← s.board.lookup r
     guard (obj.zone == .battlefield && obj.values.controller == some p)

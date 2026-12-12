@@ -43,11 +43,11 @@ theorem State.may_pass_iff (s : State α) (p : Player) (book : Rulebook α) :
     change s.window = .priority p at window
     obtain ⟨stable, waiting⟩ := checkpoint (by simp [window, Window.checksState])
     refine ⟨active, step, window, stable, waiting, ?_⟩
-    cases tokens : s.tokenChoice <;> cases draw : s.drawChoice <;>
+    cases tokens : s.tokenChoice <;> cases draw : s.drawChoice <;> cases damage : s.damageChoice <;>
       simp_all [State.procedure, GameProcedure.allowsBasicPlay]
-  · rintro ⟨active, step, window, stable, waiting, tokens, draw⟩
+  · rintro ⟨active, step, window, stable, waiting, tokens, draw, damage⟩
     refine ⟨active, ⟨?_, step, fun _ => ⟨stable, waiting⟩⟩, rfl, window⟩
-    simp [State.procedure, active, tokens, draw, window, GameProcedure.allowsBasicPlay, Window.inBasicPlay]
+    simp [State.procedure, active, tokens, draw, damage, window, GameProcedure.allowsBasicPlay, Window.inBasicPlay]
 
 /-- The state reached by a committed prefix can be used as a starting position for any continuation. -/
 theorem Plays.replay_append (committed : Plays book start prior before) (rest : List Move) :

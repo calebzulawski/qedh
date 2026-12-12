@@ -1,4 +1,5 @@
 import Qedh.World
+import Qedh.Rules.CR702StackExit
 
 namespace Qedh
 
@@ -32,19 +33,27 @@ theorem Board.graveyardDestination_of_replacement (board : Board α) (moving : O
     (live : board.lookup moving.ref = some moving) (applies : board.exilesInstead moving = true) :
     board.graveyardDestination moving.ref = .exile := by simp [graveyardDestination,live,applies]
 
-/-- Only the proposed graveyard destination can be replaced by this family.
+/-- Flashback and jump-start can replace any departure from the stack.
 The optional board fixes the characteristics for all moves in the same event. -/
 def State.destinationAfterReplacements (s : State α) (r : Ref) (to : Place) (before : Option (Board α)) : Place :=
   match to with
-  | .graveyard => (match before with | some board => board | none => s.board).graveyardDestination r
-  | other => other
+  | .exile | .stack .. => to
+  | other =>
+    if s.exilesOnStackExit r before then .exile
+    else if other == .graveyard then (match before with | some b => b | none => s.board).graveyardDestination r else other
+
+theorem State.stack_exit_replaced (s : State α) (r : Ref) (b : Option (Board α))
+    (applies : s.exilesOnStackExit r b = true) (dest : Place)
+    (leaves : dest.zone owner ≠ .stack) :
+    s.destinationAfterReplacements r dest b = .exile := by
+  cases dest <;> simp_all [destinationAfterReplacements, Place.zone]
 
 theorem State.destinationAfterReplacements_idempotent (s : State α) (r : Ref) (to : Place)
     (before : Option (Board α)) :
     s.destinationAfterReplacements r (s.destinationAfterReplacements r to before) before =
       s.destinationAfterReplacements r to before := by
-  cases to <;> try rfl
-  simp only [destinationAfterReplacements, Board.graveyardDestination]
+  cases h : s.exilesOnStackExit r before <;> cases to <;>
+    simp [destinationAfterReplacements, h, Board.graveyardDestination]
   split <;> simp_all
 
 end Qedh

@@ -12,6 +12,8 @@ structure TargetContext (α : Type) where
   attackers : List (Ref × BlockStatus) := []
   attackDestinations : List (Ref × Target) := []
   blockers : List Ref := []
+  proposedSource : Option (Object α) := none
+  playerProtections : List PlayerProtection := []
   deriving DecidableEq, Repr
 
 def State.targetContext (s : State α) : TargetContext α :=
@@ -19,9 +21,10 @@ def State.targetContext (s : State α) : TargetContext α :=
   let attackers := s.attackingCreatures.filterMap fun r =>
     (combatant b s.active r).map fun _ => (r, s.statusOfAttacker s.pastBlockDeclarationPoint r)
   let destinations := attackers.filterMap fun (r,_) => (defendingTarget s b r).map (r, ·)
-  ⟨b, s.stackAbilities, none, attackers, destinations, s.blockingCreatures⟩
+  {board := b, abilities := s.stackAbilities, attackers, attackDestinations := destinations,
+    blockers := s.blockingCreatures, playerProtections := s.playerProtections}
 
-instance : Coe (Board α) (TargetContext α) := ⟨fun board => ⟨board, [], none, [], [], []⟩⟩
+instance : Coe (Board α) (TargetContext α) := ⟨fun board => {board}⟩
 
 def Target.stackId? : Target → Option StackId
   | .object r => some (.spell r)
@@ -83,13 +86,29 @@ def Object.targetableBy (o : Object α) (controller : Option Player) : Bool :=
 def TargetContext.controllerOf (ctx : TargetContext α) (self : StackId) : Option Player :=
   ((ctx.lookup self).map StackObject.controller).orElse (fun _ => ctx.proposedController)
 
+/-- CR 702.16b, 608.2b. An ability's source supplies its qualities even
+after it has left the zone. The ability still supplies its own controller. -/
+def TargetContext.sourceOf (ctx : TargetContext α) (self : StackId) : Option (Object α) :=
+  (ctx.lookup self).bind (fun
+    | .spell o => some o
+    | .ability e => ctx.board.lookup e.ability.source <|> e.ability.lastKnown.lookup e.ability.source) <|>
+    ctx.proposedSource
+
+private def TargetContext.protectsFrom (ctx : TargetContext α) (self : StackId) (target : Target) : Bool :=
+  let forbids := fun (quality : ProtectionQuality) => quality.matches (ctx.sourceOf self) (ctx.controllerOf self)
+  match target with
+  | .player p => (ctx.board.playerProtectionGrants ctx.playerProtections).any (fun rule =>
+      rule.player == p && forbids rule.quality)
+  | .object r => (ctx.board.lookup r).any fun o => o.protections.any fun (_,q,_) => forbids q
+  | .ability _ => false
+
 private def TargetContext.acceptsEnchant (ctx : TargetContext α) (self : StackId) (qs : List EnchantQuality) (t : AttachmentTarget) :=
   (ctx.controllerOf self).any fun actor =>
     let source := match self with | .spell ref => some ref | _ => none
     EnchantQuality.allows qs actor source ctx.board t
 
 /-- CR 115.5. An ability can target its own source, but never itself. -/
-def TargetSlot.accepts (ctx : TargetContext α) (self : StackId) (slot : TargetSlot) (t : Target) : Bool :=
+private def TargetSlot.fitsDescription (ctx : TargetContext α) (self : StackId) (slot : TargetSlot) (t : Target) : Bool :=
   match slot with
   | .stackObject f => t.stackId?.any fun id => self != id && (ctx.lookup id).any (fun obj => f.matches ctx obj (ctx.controllerOf self))
   | .enchantObject qs => match t with
@@ -110,10 +129,11 @@ def TargetSlot.accepts (ctx : TargetContext α) (self : StackId) (slot : TargetS
         (ctx.board.lookup r).any fun o => o.zone == .battlefield && o.values.face.types.contains .creature &&
           o.targetableBy (ctx.controllerOf self)
     | _ => false
-  | .object f | .controlledObject _ f | .inPrivateZone _ _ f => match t with
+  | .object f | .oneObject (.otherObject f) | .controlledObject _ f | .inPrivateZone _ _ f => match t with
     | .object r => self != .spell r && (ctx.board.lookup r).any fun o =>
       let actor := ctx.controllerOf self
       let eligible := match slot with
+        | .oneObject (.otherObject _) => (ctx.lookup self).any (·.sourceRef != r)
         | .inPrivateZone zone holders _ => actor.any fun p =>
           [p, p.opponent].any fun holder => holders.includes p holder && o.zone == zone.ofPlayer holder
         | .controlledObject who _ => actor.any (fun p => o.values.controller.any (who.includes p))
@@ -123,8 +143,16 @@ def TargetSlot.accepts (ctx : TargetContext α) (self : StackId) (slot : TargetS
   | .anyDamageTarget => match t with
     | .object r => (ctx.board.lookup r).any (fun o => o.canReceiveDamage && o.targetableBy (ctx.controllerOf self))
     | .player _ => true | _ => false
+  | .damagePlayerOr kind => match t with
+    | .object r => (ctx.board.lookup r).any fun o =>
+      o.canReceiveDamage && o.values.face.types.contains kind && o.targetableBy (ctx.controllerOf self)
+    | .player _ => true | _ => false
   | .player => match t with | .player _ => true | _ => false
-  | .objectsResult | .objectResult | .divisionResult | .numberResult | .objectGroup .. | .playerGroup _ | .divided .. => false
+  | .objectsResult | .objectResult | .divisionResult | .numberResult | .pilesResult | .holdersResult
+  | .objectGroup .. | .playerGroup _ | .divided .. => false
+
+def TargetSlot.accepts (ctx : TargetContext α) (self : StackId) (slot : TargetSlot) (t : Target) : Bool :=
+  slot.fitsDescription ctx self t && !ctx.protectsFrom self t
 
 private def TargetSlot.minimumCount (slot : TargetSlot) : Nat :=
   (slot.groupRange?.map TargetRange.minimum).getD 1
@@ -148,7 +176,8 @@ private def inferTargetCount? (range : TargetRange) (rest : List TargetSlot) (to
 private def splitTargetSlotsAux (explicitCounts : Bool) : List TargetSlot → List α → List Nat →
     Option (List (TargetSlot × List α))
   | [], ts, counts => if ts.isEmpty && counts.isEmpty then some [] else none
-  | .objectsResult :: _, _, _ | .objectResult :: _, _, _ | .divisionResult :: _, _, _ | .numberResult :: _, _, _ => none
+  | .objectsResult :: _, _, _ | .objectResult :: _, _, _ | .divisionResult :: _, _, _
+  | .numberResult :: _, _, _ | .pilesResult :: _, _, _ | .holdersResult :: _, _, _ => none
   | slot :: rest, ts, counts => do
     if let some range := slot.groupRange? then
       let (n, remaining) ← match counts with

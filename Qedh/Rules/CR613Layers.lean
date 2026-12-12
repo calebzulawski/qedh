@@ -3,6 +3,7 @@ import Qedh.Rules.CR310Battles
 import Qedh.Rules.CR205TypeLine
 import Qedh.Rules.CR208PowerToughness
 import Qedh.Rules.CR109Objects
+import Qedh.Rules.CR702Protection
 import Qedh.Rules.CR113AbilityScope
 import Qedh.Rules.CR611Conditions
 
@@ -41,6 +42,12 @@ def Ability.asGranted (a : Ability α) (time : Option Nat := some 0) : Ability �
   | .linked link definition => .linked {link with acquiredAt := time} definition
   | .continuous rule _ => .continuous rule time
   | .defines definition _ => .defines definition time
+  | .graveyardCast permission _ => .graveyardCast permission time
+  | .stackAlternative permission _ => .stackAlternative permission time
+  | .protectsPlayer who quality link => .protectsPlayer who (quality.atGrant time) (link.map fun l => {l with acquiredAt := time})
+  | .keyword (.protection quality except) => .keyword (.protection (quality.atGrant time) except)
+  | .bearerGrants host (.keyword (.protection quality except)) =>
+    .bearerGrants host (.keyword (.protection (quality.atGrant time) except))
   | .keyword .changeling => .defines (.keyword .changeling) time
   | .keyword .devoid => .defines (.keyword .devoid) time
   | .tapForCircledColors _ => .tapForCircledColors false
@@ -54,11 +61,35 @@ def Ability.copyLinks (a : Ability α) (time : Option Nat) : Ability α :=
   | .text definition _ => .text definition none
   | .linked link definition => .linked {link with acquiredAt := time} definition
   | .defines definition _ => .defines definition none
+  | .graveyardCast permission _ => .graveyardCast permission none
+  | .stackAlternative permission _ => .stackAlternative permission none
+  | .protectsPlayer who quality link => .protectsPlayer who (quality.atGrant time) (link.map fun l => {l with acquiredAt := none})
+  | .keyword (.protection quality except) => .keyword (.protection (quality.atGrant time) except)
+  | .bearerGrants host (.keyword (.protection quality except)) =>
+    .bearerGrants host (.keyword (.protection (quality.atGrant time) except))
   | other => other
 
-def Modification.apply (change : Modification α) (v : Values α) (grantTime : Option Nat := some 0) : Values α :=
+def Modification.apply (change : Modification α) (v : Values α) (grantTime : Option Nat := some 0)
+    (roomView : RoomFaces α → Face α := RoomFaces.combined) : Values α :=
   match change with
-  | .copyFace face => {v with face := {face with colors := face.baseColors, abilities := face.abilities.map (·.copyLinks grantTime)}, manaValueBasis := none}
+  | .copyFace face =>
+    {v with
+      face := {face with colors := face.baseColors, abilities := face.abilities.map (·.copyLinks grantTime)}
+      manaValueBasis := none
+      room := none
+      inset := none}
+  | .copyRoom faces =>
+    let linked := fun (face : Face α) => {face with abilities := face.abilities.map (·.copyLinks grantTime)}
+    let room : RoomFaces α := ⟨linked faces.left, linked faces.right⟩
+    let face := roomView room
+    {v with face := {face with colors := face.baseColors}, manaValueBasis := none, room := some room, inset := none}
+  | .copyInset face inset =>
+    let linked := fun f : Face α => {f with abilities := f.abilities.map (·.copyLinks grantTime)}
+    {v with
+      face := linked {face with colors := face.baseColors}
+      manaValueBasis := none
+      room := none
+      inset := some {inset with face := linked inset.face}}
   | .insertName words after => {v with face.name := insertNameSticker v.face.rulesName words after, face.interchangeableName := none}
   | .setName name => {v with face.name := name, face.interchangeableName := none, face.additionalNames := []}
   | .addNames more => {v with face.additionalNames := (v.face.additionalNames ++ more).eraseDups}
@@ -81,6 +112,10 @@ def Modification.apply (change : Modification α) (v : Values α) (grantTime : O
   | .addStats delta =>
     let pt := v.face.stats.getD ⟨0, 0⟩
     { v with face.stats := some ⟨pt.power + delta.power, pt.toughness + delta.toughness⟩ }
+
+private def Modification.applyToObject (change : Modification α) (o : Object α) (time : Option Nat) : Object α :=
+  let view := fun (room : RoomFaces α) => room.visible o.card.place o.card.unlockedDoors o.card.splitCast
+  {o with values := change.apply o.values time view}
 
 private def Modification.needsStats : Modification α → Bool
   | .switchStats | .setStat .. | .setStats _ | .addStats _ => true
@@ -162,7 +197,7 @@ private structure LayerOperations (α : Type) where
 
 private def LayerOperations.write (ops : LayerOperations α) (op : Modification α) (o : Object α) : Object α :=
   if ops.recipients.contains o.ref && op.applicable o then
-    {o with values := op.apply o.values ops.grantTime}
+    op.applyToObject o ops.grantTime
   else o
 
 private def LayerOperations.applyTo (ops : LayerOperations α) (o : Object α) : Object α :=
@@ -236,14 +271,16 @@ def Effect.work (e : Effect α) (b : Board α) : LayerWork :=
 def Effect.apply (e : Effect α) (b : Board α) : Board α :=
   let p := e.staticSource.bind (·.activePlayer? b)
   if e.additional.isEmpty then
-    b.map fun o => {o with values := if e.change.applicable o && e.inScope b p o then
-      (e.operation p).apply o.values e.grantTime else o.values}
+    b.map fun o =>
+      if e.change.applicable o && e.inScope b p o then (e.operation p).applyToObject o e.grantTime else o
   else b.map ((e.operations b p).applyTo ·)
 
 theorem Effect.preserves_refs (e : Effect α) (b : Board α) :
     (e.apply b).map Object.ref = b.map Object.ref := by
   unfold apply
-  split <;> simp [List.map_map,Function.comp_def,LayerOperations.applyTo_ref]
+  split
+  · simp [List.map_map,Function.comp_def,apply_ite,Modification.applyToObject]
+  · simp [List.map_map,Function.comp_def,LayerOperations.applyTo_ref]
 
 private def Layer.ordersCDA (l : Layer) := Layer.control.ctorIdx ≤ l.ctorIdx && l.ctorIdx ≤ Layer.ability.ctorIdx
 
@@ -298,9 +335,12 @@ private def entryFormEffects (b : Board α) : List (Effect α) :=
 
 /-- CR 613.2, 707.2. Capture copiable characteristics before control, text,
 type, color, ability and P/T changes, counters, or intrinsic mana abilities. -/
-def State.copiableFace? (s : State α) (r : Ref) : Option (Face α) :=
+def State.copiableValues? (s : State α) (r : Ref) : Option (Values α) :=
   let copying := entryFormEffects s.baseBoard ++ s.effects.filter fun e => e.layer == .copy || e.layer == .faceDown
-  ((applyEffects s.baseBoard (orderedBy Effect.precedes copying)).lookup r).map (·.values.face)
+  ((applyEffects s.baseBoard (orderedBy Effect.precedes copying)).lookup r).map (·.values)
+
+def State.copiableFace? (s : State α) (r : Ref) : Option (Face α) :=
+  (s.copiableValues? r).map Values.face
 
 /-- CR 613.7c. Every keyword counter of this kind has the time of its latest placement. -/
 private def keywordEffects (base : Board α) : List (Effect α) :=
@@ -333,7 +373,8 @@ def State.nextEffectTimestamp (s : State α) : Nat :=
   let clocks := s.cards.flatMap fun c => [c.objectTimestamp, c.attachmentTimestamp] ++ c.counterStamps.map Prod.snd ++ c.stickers.map PlacedSticker.timestamp ++ c.entryForms.map Prod.fst
   -- A resolved grant can outlive its effect in a link or a pending ability.
   let linkTimes := s.cards.flatMap (fun c =>
-      c.arrivalLinks.filterMap (·.link.acquiredAt) ++ c.linkedCardNames.filterMap (·.1.acquiredAt))
+      c.arrivalLinks.filterMap (·.link.acquiredAt) ++ c.linkedCardNames.filterMap (·.1.acquiredAt) ++
+      c.chosenColors.filterMap (fun (link,_) => link.bind (·.acquiredAt)))
     ++ s.linkedInformation.filterMap (·.1.link.acquiredAt)
     ++ s.waiting.filterMap (·.link.bind AbilityLink.acquiredAt)
     ++ s.stackAbilities.filterMap (·.ability.link.bind AbilityLink.acquiredAt)
@@ -454,6 +495,16 @@ def Board.bearerEffects (board : Board α) (layer : Layer) : List (Effect α) :=
   return o.values.face.abilities.filterMap fun a => do
     let (condition,change) ← match a,layer with
       | .bearerBonus condition delta, .ptModify => some (condition,Modification.addStats delta)
+      | .bearerGrants condition (.keyword (.protection quality except)), .ability =>
+        let choice := match quality with | .chosenColor link => some link | _ => none
+        let grants : List (Ability α) := (quality.forCard o.card).map fun q =>
+          let exception := match except with
+            | .grantingAura => .aura o.ref
+            | .alreadyAttached controllers =>
+              .capturedAttachments ⟨o.attachmentOccurrence,host.ref,q,controllers,choice⟩
+            | other => other
+          .keyword (.protection q exception)
+        if grants.isEmpty then none else some (condition,.grantAbilities grants)
       | .bearerGrants condition granted, .ability => some (condition,.grantAbilities [granted])
       | _,_ => none
     return {layer, timestamp := o.card.attachmentTimestamp, selector := .both (.ref host.ref) condition, change}
@@ -486,6 +537,8 @@ private def Ability.hasMultipleParts : Ability α → Bool
 private def Modification.supplies (test : Ability α → Bool) : Modification α → Bool
   | .grantAbilities as | .setAbilities as => as.any test
   | .copyFace f => f.abilities.any test
+  | .copyRoom faces => faces.left.abilities.any test || faces.right.abilities.any test
+  | .copyInset f _ => f.abilities.any test
   | _ => false
 
 def Effect.supplies (e : Effect α) (test : Ability α → Bool) :=
@@ -629,15 +682,40 @@ private theorem LayerPass.derive_refs (b : Board α) (es : List (Effect α)) :
   simp only [List.foldl_cons,List.foldl_nil,LayerPass.run_refs,List.map_map,Function.comp_def,
     addIntrinsicAbilities,retainBase]
 
+/-- CR 400.7g. The acquired ability still acts in layer six on the stack.
+Only the ability whose permission was used follows the card. -/
+private def stackCastGrantEffects (b : Board α) : List (Effect α) :=
+  b.filterMap fun o => do
+    guard (o.zone == .stack)
+    let grant ← o.card.stackCastGrant
+    let (ability, timestamp) : Ability α × Nat := match grant with
+      | .graveyard permission time => (.graveyardCast permission,time)
+      | .alternative permission time => (.stackAlternative permission,time)
+    return {
+      layer := .ability, timestamp, selector := .ref o.ref
+      change := .grantAbilities [ability]}
+
+/-- CR 612 and 702.47c. The text is added after copying characteristics.
+It comes from the casting choices of this stack incarnation. -/
+private def spliceTextEffects (b : Board α) : List (Effect α) :=
+  b.filterMap fun o => do
+    guard (o.zone == .stack && !o.card.splices.isEmpty)
+    return {
+      layer := .text, timestamp := o.card.objectTimestamp, selector := .ref o.ref
+      change := .grantAbilities o.card.spliceAbilities}
+
 /-- CR 613.4. Read base P/T immediately after 7b. Counters and other
 modifiers apply in 7c. Each switch acts on the resulting numbers in 7d. -/
 def State.deriveBoard (s : State α) (base : Board α) : Board α :=
-  if s.effects.isEmpty && base.all (fun o => o.card.stickers.isEmpty && o.card.counters.isEmpty && o.card.entryForms.isEmpty && o.card.attachment.isNone && !o.values.face.abilities.any Ability.isContinuous) then
+  if s.effects.isEmpty && base.all (fun o => o.card.stickers.isEmpty && o.card.counters.isEmpty && o.card.entryForms.isEmpty &&
+      o.card.attachment.isNone && o.card.stackCastGrant.isNone && o.card.splices.isEmpty &&
+      !o.values.face.abilities.any Ability.isContinuous) then
     if base.any (fun o => o.values.face.abilities.any fun | .defineStats .. | .chooseEntryForm .. => true | _ => false) then
       setBaseStats ((base.map Object.startingPT).map addIntrinsicAbilities) []
     else base.map addIntrinsicAbilities
   else
-    let ordered := orderedBy Effect.precedes (reconfigureEffects base ++ entryFormEffects base ++ keywordEffects base ++ stickerEffects base ++ s.effects)
+    let ordered := orderedBy Effect.precedes (reconfigureEffects base ++ entryFormEffects base ++ keywordEffects base ++
+      stickerEffects base ++ stackCastGrantEffects base ++ spliceTextEffects base ++ s.effects)
     let (copy,others) := ordered.partition (·.layer.ctorIdx ≤ Layer.faceDown.ctorIdx)
     let printed := (applyEffects base copy).map Object.startingPT
     let discover := printed.any (fun o => o.card.attachment.isSome || o.values.face.abilities.any Ability.isContinuous) ||

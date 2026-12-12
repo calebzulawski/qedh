@@ -48,7 +48,8 @@ def PreparedCombat.payment? (prepared : PreparedCombat α) (book : Rulebook α) 
 def Admissible (v : Situation α) (book : Rulebook α) : Action → Prop
   | .pass => HasPriority v
   | .special action => HasPriority v ∧ Present (prepareSpecial? book v action) (SpecialPayable book v.actor)
-  | .cast r ts method choices modes => Present (v.board.lookup r) (fun o => Castable v book o ts method choices (modes := modes))
+  | .cast r ts method choices modes face =>
+    Present (v.board.lookup r) (fun o => Castable v book o ts method choices (modes := modes) (face := face))
   | .activate r i ts choices mode modes => Activatable v book r i ts choices mode modes
   | .tapForMana r m =>
     (HasPriority v ∨ v.game.window = .manaPayment v.actor) ∧
@@ -83,10 +84,11 @@ instance (book : Rulebook α) (s : State α) (p : Player) (a : Action) :
 /-- CR 118.6. Check whether casting may be proposed through announcement
 and target selection. Completing the move also needs an actual payment. -/
 def canProposeCast (book : Rulebook α) (s : State α) (p : Player) (r : Ref) (ts : List Target)
-    (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Bool :=
+    (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {}) (modes : ModeChoices := [])
+    (face : CastFace := .front) : Bool :=
   let v : Situation α := ⟨s,s.board,p⟩
-  s.outcome.isNone && decide (Ready v book) && !vetoed v book (.cast r ts method choices modes) &&
-    (v.board.lookup r).any fun o => decide (Castable v book o ts method choices .proposal modes)
+  s.outcome.isNone && decide (Ready v book) && !vetoed v book (.cast r ts method choices modes face) &&
+    (v.board.lookup r).any fun o => decide (Castable v book o ts method choices .proposal modes face)
 
 def isLegal (book : Rulebook α) (s : State α) (p : Player) (a : Action) : Bool :=
   decide (Legal book s p a)

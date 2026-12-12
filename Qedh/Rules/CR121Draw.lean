@@ -29,6 +29,9 @@ def State.topOfLibrary? (s : State α) (p : Player) : Option Ref :=
 def State.putTopIntoHand (s : State α) (p : Player) : State α :=
   (s.topOfLibrary? p).elim s (fun r => s.moveToTop r .hand)
 
+def State.putTopIntoHandRecording [DecidableEq α] (s : State α) (book : Rulebook α) (p : Player) : State α :=
+  recordCardDepartures book s (s.putTopIntoHand p) (s.topOfLibrary? p).toList
+
 /-- CR 121.1, 121.4. Carry the actual hand incarnation and the ordinal on
 this turn. The state-based loss is checked separately before priority. -/
 def performCardDraw (book : Rulebook α) (s : State α) (p : Player) : State α × Option GameEvent :=
@@ -41,7 +44,8 @@ def performCardDraw (book : Rulebook α) (s : State α) (p : Player) : State α 
     else
       let n := s.drawsThisTurn p + 1
       let event := GameEvent.cardDrawn p handRef n
-      (recordEvent book {moved with drawsThisTurn := s.drawsThisTurn.set p n} event,some event)
+      let counted := {moved with drawsThisTurn := s.drawsThisTurn.set p n}
+      (recordEvent book (recordCardDepartures book s counted [r]) event, some event)
 
 def State.permitsDrawCount (s : State α) (book : Rulebook α) (p : Player) (n : Nat) : Bool :=
   n == 0 || s.board.all fun o => o.values.face.abilities.all fun a => match o.activeText? book a with
@@ -135,7 +139,7 @@ private def performWithin (book : Rulebook α) : (fuel : Nat) → (s : State α)
     match t with
     | .win p => {s with outcome := s.board.effectOutcome book [] (some p)}
     | .loseLife p n source => changeLifeOn book s.board s source p (-(n : Int))
-    | .putTopIntoHand p => s.putTopIntoHand p
+    | .putTopIntoHand p => (s.putTopIntoHandRecording book p).observeStateTriggers book
     | .attempt drawer stage rules afterDraw used => Id.run do
       if stage == .individual && !s.permitsDrawCount book drawer 1 then return s
       let live := (s.drawReplacements book).filter fun e => !used.contains e.id

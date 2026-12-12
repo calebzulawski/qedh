@@ -81,7 +81,7 @@ theorem condition_begins_during_resolution : (do
       clean.effects.all (·.duration == .indefinite)) = some true := by decide +kernel
 
 private def ability (source : Ref) (id : Nat) : StackObject Text :=
-  .ability ⟨{id,source,index := 0,key := none,controller := .one,origin := .activation {},program := .fixed {}},[],0⟩
+  .ability ⟨{id,source,index := 0,key := none,controller := .one,origin := .activation {},program := .fixed {}},[],0,[]⟩
 private def control (source target : Ref) (time : Nat) : Effect Text :=
   {layer := .control,timestamp := time,selector := .ref target,change := .setController .one,
    duration, resolvedFrom := some (ability source time)}

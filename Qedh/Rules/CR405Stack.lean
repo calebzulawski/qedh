@@ -58,6 +58,7 @@ def StackObject.spellOrAbilityInfo (obj : StackObject α) : SpellOrAbilityInfo :
       | .trigger .. => match e.ability.delayed with
         | some d => .delayed e.ability.id e.ability.source d.creator
         | none => .triggered e.ability.id e.ability.source e.ability.index
+      | .stateTrigger .. => .triggered e.ability.id e.ability.source e.ability.index
   ⟨subject, obj.controller, obj.targets⟩
 
 abbrev StackObject.resolutionEvent (obj : StackObject α) := obj.spellOrAbilityInfo
@@ -76,8 +77,9 @@ def State.stack (s : State α) : List (StackObject α) :=
     | _ => none
   orderedBy (fun x y => x.position ≤ y.position) (spells ++ s.stackAbilities.map StackObject.ability)
 
-def State.pushAbility (s : State α) (a : AbilityInstance α) (targets : List Target) : State α :=
+def State.pushAbility (s : State α) (a : AbilityInstance α) (targets : List Target)
+    (revealedCards : List Ref := []) : State α :=
   let raised := s.makeRoomAtTop .stack
-  { raised with stackAbilities := ⟨a, targets, 0⟩ :: raised.stackAbilities }
+  { raised with stackAbilities := ⟨a, targets, 0, revealedCards⟩ :: raised.stackAbilities }
 
 end Qedh

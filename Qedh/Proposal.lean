@@ -4,12 +4,16 @@ import Qedh.Rules.CR601Announcement
 namespace Qedh
 
 inductive SpecialAction
-  | playLand (card : Ref) (names : List String := []) (forms : List Nat := [])
+  | playLand (card : Ref) (names : List String := []) (forms : List Nat := []) (startingLore : Option Nat := none)
+      (colors : List Color := [])
   | fromAbility (source : Ref) (index : Nat) (prospectiveX : Nat := 0) (price : ManaCostChoice := {})
+  | unlockDoor (room : Ref) (door : Door) (price : ManaCostChoice := {})
   deriving DecidableEq, Repr
 
 inductive Action
-  | pass | special (action : SpecialAction) | cast (spell : Ref) (targets : List Target) (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {}) (modes : ModeChoices := [])
+  | pass | special (action : SpecialAction)
+  | cast (spell : Ref) (targets : List Target) (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {})
+      (modes : ModeChoices := []) (face : CastFace := .front)
   | tapForMana (source : Ref) (mana : Mana)
   | activate (source : Ref) (index : Nat) (targets : List Target) (choices : AnnouncementChoices := {}) (mode : Nat := 0) (modes : Option (List Nat) := none)
   | attack (creatures : List Ref) (costs : List CombatCostChoice := []) (order : List CombatPaymentPart := [])
@@ -18,7 +22,9 @@ inductive Action
   | damage (assignment : List Hit) | discard (cards : List Ref)
   deriving DecidableEq, Repr
 
-@[match_pattern] abbrev Action.playLand (card : Ref) (names : List String := []) (forms : List Nat := []) : Action := .special (.playLand card names forms)
+@[match_pattern] abbrev Action.playLand (card : Ref) (names : List String := []) (forms : List Nat := [])
+    (startingLore : Option Nat := none) (colors : List Color := []) : Action :=
+  .special (.playLand card names forms startingLore colors)
 
 def ZoneExpr.eval (p : Player) : ZoneExpr → Zone
   | .fixed z => z
@@ -39,6 +45,7 @@ def CastCondition.test (v : Situation α) (source spell : Object α) (proposed :
   | .afterUpkeep whoseTurn => whoseTurn.includes v.actor v.game.active && v.game.turnPhases.completedUpkeeps v.game.step > 0
   | .afterBlockDeclaration => CombatTiming.afterBlockers.holds v.game v.actor
   | .combatTime when => when.holds v.game v.actor
+  | .usingAlternative kind => proposed.spell.card.stackAlternative?.any (·.kind == kind)
   | .searchingOwnLibrary => v.game.window == .searching v.actor v.actor
   | .both l r => l.test v source spell proposed link && r.test v source spell proposed link
   | .neg c => !c.test v source spell proposed link
@@ -80,7 +87,7 @@ def StaticRules.grantsCast (text : StaticRules) (v : Situation α) (source spell
     (scope := PlayRuleScope.ordinary) (flashTiming otherOrigin : Unit → Bool := fun _ => false) : Bool :=
   text.castPermissions.any fun grant => grant.availableFrom scope v.actor spell otherOrigin &&
     grant.price == .printed && grant.condition.test v source spell proposed link &&
-    grant.timing.allowsWith v spell flashTiming
+    grant.timing.allowsWith v (spell.forCastTiming proposed.spell) flashTiming
 
 def Situation.hasScopedAbilityRule [DecidableEq α] (v : Situation α) (book : Rulebook α)
     (test : Object α → StaticRules → Option AbilityLink → Bool) : Bool :=
@@ -102,15 +109,17 @@ def Situation.forbidsCast [DecidableEq α] (v : Situation α) (book : Rulebook �
   let prohibits := fun source (rules : StaticRules) (scope : PlayRuleScope) link => rules.prohibitions.any fun
     | .cast condition => scope.admits condition.requiresThisCard && condition.eval v source original proposed link
     | _ => false
-  v.hasPlayRule book prohibits || {v with board := proposed.board}.hasPlayRule book fun source rules scope link =>
+  original.forbidsAftermath proposed.spell.values.face ||
+    (original.card.preparedFrom.isSome && !original.canCastPreparedCopy v.board v.actor) ||
+    v.hasPlayRule book prohibits || {v with board := proposed.board}.hasPlayRule book fun source rules scope link =>
     let identified := if source.ref == proposed.spell.ref then {source with ref := original.ref} else source
     prohibits identified rules scope link
 
 def vetoed [DecidableEq α] (v : Situation α) (book : Rulebook α) : Action → Bool
-  | .cast r targets method choices modes =>
+  | .cast r targets method choices modes face =>
     (v.board.lookup r).any fun original =>
-      ((v.announce r targets (.byAction method) choices.x (modes := modes) (targetCounts := choices.targetCounts) (divisions := choices.divisions)).proposedSpell? r).any
-        (v.forbidsCast book original)
+      ((v.announceCast? book original targets (.byAction method) choices modes face).bind
+        (·.proposedSpell? r)).any (v.forbidsCast book original)
   | _ => false
 
 /-- Lift a predicate to a possibly missing object, or a possibly absent cost. -/

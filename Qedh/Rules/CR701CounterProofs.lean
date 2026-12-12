@@ -18,6 +18,7 @@ private theorem counterSpell_resources_of_success (s t : State α) [DecidableEq 
   obtain ⟨spell, _, _, _, arrived, _, _, _, rfl⟩ := success
   let moved := s.moveToTop r destination.place (before := some s.board)
   have preserved := resources_after_move s r destination.place s.board
+  simp only [recordZoneChanges_mana, recordZoneChanges_life]
   change (if cause.any (fun (x : StackObject α) => x.id == StackId.spell r) then moved else moved.endDurations (.spell r)).mana = s.mana ∧
     (if cause.any (fun (x : StackObject α) => x.id == StackId.spell r) then moved else moved.endDurations (.spell r)).life = s.life
   split

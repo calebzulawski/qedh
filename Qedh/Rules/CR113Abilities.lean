@@ -1,18 +1,24 @@
 import Qedh.Rules.CR113AbilityScope
 import Qedh.Rules.CR303Enchantments
 import Qedh.Rules.CR700Modes
+import Qedh.Rules.CR702TimeCounters
 
 namespace Qedh
+
+/-- CR 702.62b. The current exiled card qualifies regardless of how it got there. -/
+def Object.isSuspended [DecidableEq α] (o : Object α) (book : Rulebook α) : Bool :=
+  o.card.kind == .card && o.zone == .exile && o.card.counters.contains .time &&
+    o.values.face.abilities.any fun a => (a.text? book).any AbilityText.hasSuspend
 
 inductive AbilityCategory | spell | activated | triggered | staticAbility
   deriving DecidableEq, Repr
 
 def AbilityText.category : AbilityText → AbilityCategory
   | .scoped _ text => text.category
-  | .spell _ | .modalSpell _ => .spell
+  | .spell _ | .spellIfPaid .. | .modalSpell _ | .modalSpellIfPaid .. => .spell
   | .activated .. | .modalActivated .. => .activated
   | .triggered .. | .modalTriggered .. => .triggered
-  | .staticRules _ | .specialAction _ => .staticAbility
+  | .staticRules _ | .castAddition _ | .splice .. | .specialAction _ => .staticAbility
 
 /-- CR 209.2, 606.2. Identify the symbol in the cost even when the ability is inactive. -/
 def AbilityText.loyaltySymbol? : AbilityText → Option LoyaltySymbol
@@ -27,9 +33,11 @@ def Ability.loyaltySymbol? [DecidableEq α] (book : Rulebook α) (a : Ability α
 def Ability.category [DecidableEq α] (book : Rulebook α) : Ability α → AbilityCategory
   | .text definition _ | .linked _ definition => definition.category
   | .named key _ => (book.lookup key).category
-  | .crew _ | .attachmentActivation .. | .tapForMana .. | .tapForCircledColors _ => .activated
+  | .crew _ | .attachmentActivation .. | .tapForMana .. | .tapForCircledColors _ | .cycling .. => .activated
   | .keyword (.afflict _) | .keyword (.bushido _) | .keyword .persist | .keyword .undying => .triggered
-  | .continuous .. | .enchant _ | .rejectsAttachment _ | .forbidsAttachment .. | .bearerBonus .. | .bearerGrants .. | .defines .. | .chooseEntryForm .. | .chooseOpponentAsEnters | .circleColors _ | .keyword _ | .blockAllowance _ | .combatRestriction _ | .combatRequirement _ | .combatCost _ | .opening _ | .exileInsteadOfGraveyard _ | .counterLimit .. | .deckLimit _ => .staticAbility
+  | .keyword .storm | .keyword .gravestorm | .keyword .prowess | .keyword .exalted => .triggered
+  | .graveyardCast .. | .stackAlternative .. => .staticAbility
+  | .continuous .. | .enchant _ | .rejectsAttachment _ | .forbidsAttachment .. | .bearerBonus .. | .bearerGrants .. | .protectsPlayer .. | .defines .. | .chooseEntryForm .. | .chooseOpponentAsEnters | .circleColors _ | .keyword _ | .blockAllowance _ | .combatRestriction _ | .combatRequirement _ | .combatCost _ | .opening _ | .exileInsteadOfGraveyard _ | .counterLimit .. | .deckLimit _ => .staticAbility
 
 /-- CR 113.6b/c. A stated scope replaces the ordinary location of this ability.
 Nested explicit restrictions must all hold. Inspection of the printed text is separate. -/
@@ -47,7 +55,8 @@ def Face.abilityZone (f : Face α) (kind : ObjectKind) : ZoneKind :=
 zone supplies the activation zone. The modeled activation costs do not move the
 source there. A multi-instruction cost or a delayed trigger needs its own analysis. -/
 def AbilityText.ordinaryZone (usual : ZoneKind) : AbilityText → ZoneKind
-  | .specialAction _ => .hand
+  | .specialAction _ | .splice .. => .hand
+  | .castAddition _ => .stack
   | .activated _ body _ => match body.instructions.head? with
     | some (.returnSourceToBattlefield z _) => z
     | _ => usual
@@ -98,20 +107,31 @@ structure SelectedSpell where
 private def Face.stackText? [DecidableEq α] (face : Face α) (book : Rulebook α) (a : Ability α) :=
   (a.text? book).bind fun raw => raw.atLocation (.zone .stack) (face.abilityZone .card == .stack)
 
-def Face.modeAnnouncements [DecidableEq α] (face : Face α) (book : Rulebook α) : List ModeChoices :=
+private def AbilityText.announcedModal? (text : AbilityText) (additions : List SpellAdditionChoice) :
+    Option ModalAbility :=
+  match text with
+  | .modalSpell m => some m
+  | .modalSpellIfPaid m test limit => some (if test.holds additions then {m with limit} else m)
+  | _ => none
+
+def Face.modeAnnouncements [DecidableEq α] (face : Face α) (book : Rulebook α)
+    (additions : List SpellAdditionChoice := []) : List ModeChoices :=
   face.abilities.foldr (init := [[]]) fun a tails =>
-    match face.stackText? book a with
-    | some (.modalSpell m) => m.selections.flatMap fun group => tails.map (group :: ·)
-    | _ => tails
+    match (face.stackText? book a).bind (·.announcedModal? additions) with
+    | some m => m.selections.flatMap fun group => tails.map (group :: ·)
+    | none => tails
 
 def Face.selectedSpell? [DecidableEq α] (face : Face α) (book : Rulebook α) (source : Ref)
-    (choices : ModeChoices) : Option SelectedSpell := do
+    (choices : ModeChoices) (additions : List SpellAdditionChoice := []) : Option SelectedSpell := do
   let mut remaining := choices
   let mut selected : SelectedSpell := {bodies := if face.isAura then [{targetSlots := [face.enchantSlot]}] else []}
   for (ability,index) in face.abilities.zipIdx do
     match face.stackText? book ability with
     | some (.spell body) => selected := {selected with bodies := selected.bodies ++ [body]}
-    | some (.modalSpell modal) =>
+    | some (.spellIfPaid test body) =>
+      if test.holds additions then selected := {selected with bodies := selected.bodies ++ [body]}
+    | some text =>
+      let some modal := text.announcedModal? additions | continue
       let group :: rest := remaining | none
       remaining := rest
       let entries ← modal.select? group
@@ -123,11 +143,12 @@ def Face.selectedSpell? [DecidableEq α] (face : Face α) (book : Rulebook α) (
   guard remaining.isEmpty
   return selected
 
-def Face.spellBodies [DecidableEq α] (face : Face α) (book : Rulebook α) (modes : ModeChoices := []) : List AbilityBody :=
-  ((face.selectedSpell? book ⟨0,0⟩ modes).map SelectedSpell.bodies).getD []
+def Face.spellBodies [DecidableEq α] (face : Face α) (book : Rulebook α) (modes : ModeChoices := [])
+    (additions : List SpellAdditionChoice := []) : List AbilityBody :=
+  ((face.selectedSpell? book ⟨0,0⟩ modes additions).map SelectedSpell.bodies).getD []
 
 def Object.selectedSpell? [DecidableEq α] (o : Object α) (book : Rulebook α) : Option SelectedSpell :=
-  o.values.face.selectedSpell? book o.ref o.card.chosenModes
+  o.values.face.selectedSpell? book o.ref o.card.chosenModes o.card.spellAdditions
 
 /-- CR 113.6g. A spell's own counter/copy prohibition functions on the stack.
 The spell can still be chosen as a target. -/

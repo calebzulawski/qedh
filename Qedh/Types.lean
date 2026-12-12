@@ -54,6 +54,20 @@ theorem orderedBy_positions (position : β → Nat) (xs : List β) :
   | nil => exact .nil
   | cons x xs ih => exact insert_sorted x _ ih
 
+structure Ref where
+  slot : Nat
+  generation : Nat := 0
+  deriving DecidableEq, Repr
+
+def Ref.next (r : Ref) : Ref := {r with generation := r.generation + 1}
+
+/-- A card declaration names its linked abilities. A grant gives a new instance of
+the same declaration its own identity (CR 607.5). -/
+structure AbilityLink where
+  declaration : String
+  acquiredAt : Option Nat := none
+  deriving DecidableEq, Repr
+
 inductive Player | one | two
   deriving DecidableEq, Repr
 
@@ -85,6 +99,10 @@ def RelativePlayers.includes (controller p : Player) : RelativePlayers → Bool
   | .everyone => true
 
 inductive Color | white | blue | black | red | green
+  deriving DecidableEq, Repr
+
+/-- CR 105.4. Some effects offer artifacts as a separate alternative to a color. -/
+inductive ColorChoice | color (value : Color) | artifacts
   deriving DecidableEq, Repr
 
 inductive Mana | colored (color : Color) | colorless
@@ -187,6 +205,40 @@ inductive FaceCriterion
   | neg (test : FaceCriterion) | both (left right : FaceCriterion) | either (left right : FaceCriterion)
   deriving DecidableEq, Repr
 
+/-- CR 702.16a, j–k. A card name is an explicit kind of quality. -/
+inductive ProtectionQuality
+  | characteristic (test : FaceCriterion)
+  | spells (test : FaceCriterion := .any)
+  | named (name : String)
+  | chosenName
+  | chosenColor (link : AbilityLink)
+  | colorless | everything
+  | fromPlayer (player : Player)
+  deriving DecidableEq, Repr
+
+/-- CR 701.3c. Reattaching the same permanent gives the attachment a new identity. -/
+structure AttachmentOccurrence where
+  object : Ref
+  timestamp : Nat
+  deriving DecidableEq, Repr
+
+/-- CR 702.16p. The derived grant identifies its source attachment, the
+recipient, the protected quality and any linked choice that supplied it. -/
+structure AttachmentProtectionGrant where
+  source : AttachmentOccurrence
+  host : Ref
+  quality : ProtectionQuality
+  controllers : RelativePlayers
+  choice : Option AbilityLink := none
+  deriving DecidableEq, Repr
+
+/-- CR 702.16n/p. Each exception belongs to a single grant of protection. -/
+inductive ProtectionAuraException
+  | none | grantingAura | aura (source : Ref) | allAuras
+  | alreadyAttached (controllers : RelativePlayers := .controller)
+  | capturedAttachments (grant : AttachmentProtectionGrant)
+  deriving DecidableEq, Repr
+
 structure CardNameChoice where
   spelling : String
   canonical : String
@@ -226,10 +278,17 @@ inductive BlockStatus | undetermined | blocked | unblocked
   deriving DecidableEq, Repr
 
 inductive Keyword | shroud | hexproof | firstStrike | doubleStrike | flash | haste | indestructible | trample | flying | reach | vigilance | defender
+  | convoke | delve | improvise
+  | storm | gravestorm | prowess
   | persist | undying | changeling | devoid
   | landwalk (quality : FaceCriterion) | afflict (amount : Nat) | bushido (amount : Nat)
   | decayed | exalted | menace | shadow | hexproofFromColor (color : Color)
   | deathtouch | infect | wither | lifelink | toxic (value : Nat)
+  | fuse | phasing | readAhead
+  | protection (quality : ProtectionQuality) (exception : ProtectionAuraException := .none)
+  deriving DecidableEq, Repr
+
+inductive PhaseDirection | out | in_
   deriving DecidableEq, Repr
 
 inductive StatAxis | power | toughness
@@ -370,18 +429,10 @@ structure StickerId where
   index : Nat
   deriving DecidableEq, Repr
 
-structure Ref where
-  slot : Nat
-  generation : Nat := 0
-  deriving DecidableEq, Repr
-
-def Ref.next (r : Ref) : Ref := {r with generation := r.generation + 1}
-
-/-- A card declaration names its linked abilities. A grant gives a new instance of
-the same declaration its own identity (CR 607.5). -/
-structure AbilityLink where
-  declaration : String
-  acquiredAt : Option Nat := none
+/-- CR 702.26a,g. An indirectly phased-out permanent returns with its host. -/
+structure PhasedOut where
+  controller : Player
+  indirectHost : Option Ref := none
   deriving DecidableEq, Repr
 
 /-- An ability may participate in several pairs by using distinct channels (CR 607.4). -/
@@ -517,7 +568,7 @@ def CounterKeyword.grants : CounterKeyword → Keyword
   | .menace => .menace | .reach => .reach | .shadow => .shadow | .trample => .trample
   | .vigilance => .vigilance | .hexproofFromColor c => .hexproofFromColor c
 
-inductive CounterKind | energy | ticket | poison | loyalty | defense | time | shield | stun | finality | rad | hone
+inductive CounterKind | energy | ticket | poison | loyalty | defense | time | fade | age | shield | stun | finality | rad | hone | lore
   | powerToughness (power toughness : Int) | keyword (which : CounterKeyword) | named (name : String)
   deriving DecidableEq, Repr
 
@@ -544,6 +595,11 @@ inductive CastWindow | sorceryTime | outsideSorceryTime
 structure CastRecord where
   caster : Player
   window : CastWindow
+  origin : Option Zone := none
+  deriving DecidableEq, Repr
+
+/-- CR 716, 721, 723. The frame determines the rules of the inset spell. -/
+inductive InsetKind | adventure | omen | preparation
   deriving DecidableEq, Repr
 
 /-- Selectors read the derived board at the point where the rule is applied. -/
@@ -551,6 +607,9 @@ inductive ObjectFilter
   | colorless | hasColor (color : Color) | goaded | attachedTo (host : ObjectFilter)
   | hasCounter (kind : CounterKind)
   | castDuring (window : CastWindow)
+  | castFrom (zone : ZoneKind) | escaped | hasCycling
+  | hasInset (kind : InsetKind) | castAsInset (kind : InsetKind)
+  | prepared | livePreparedCopy
   | manaValue (value : Nat) | manaValueAtMost (maximum : Nat) | evenManaValue
   | hasName (english : String) | nameIn (englishNames : List String) | sharesNameWith (object : Ref) | subtypeChosenBy (source : Ref) | namedBy (object : Ref)
   | stickered (kind : Option StickerKind := none)
@@ -568,6 +627,7 @@ controller of the spell or ability that creates the effect. -/
 inductive DurationCondition
   | source (test : ObjectFilter) (controlledBy : Option RelativePlayers := none)
   | existsObject (test : ObjectFilter) (controlledBy : Option RelativePlayers := none)
+  | controls (object : Ref) (controller : Player)
   deriving DecidableEq, Repr
 
 /-- CR 500.4–5, 514.2. Cleanup expiration is a turn-based action within a step. -/
@@ -587,6 +647,15 @@ structure DurationEndpoint where
 
 inductive Duration | indefinite | untilEndOfTurn | asLongAs (condition : DurationCondition)
   | until (endpoint : DurationEndpoint)
+  deriving DecidableEq, Repr
+
+/-- CR 702.16. A resolving effect fixes its beneficiary and quality. -/
+structure PlayerProtection where
+  player : Player
+  source : Ref
+  controller : Player
+  quality : ProtectionQuality
+  duration : Duration
   deriving DecidableEq, Repr
 
 def Duration.untilEndOfCombat : Duration := .until ⟨.ends (.phase .combat),.everyone,.any⟩

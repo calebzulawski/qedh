@@ -25,7 +25,7 @@ private theorem mapM_binding_iff {bindOne : α → Option β} {choice : β → �
 
 /-- The information a binding must preserve about its printed cost. -/
 private def matchesComponent (costs : List ZoneCost) (source : Ref) (b : BoundZoneCost) : Prop :=
-  costs[b.component]? = some b.cost ∧ ∀ action, b.cost = .source action → b.object = source
+  costs[b.component]? = some b.cost ∧ b.cost.allowsObject source b.object
 
 private theorem option_failure : (failure : Option α) = none := rfl
 
@@ -33,7 +33,7 @@ private theorem component_iff (costs : List ZoneCost) (source : Ref) (answer : N
     (do
       let (i,r) := answer
       let spec ← costs[i]?
-      if let .source _ := spec then guard (source == r)
+      guard (spec.allowsObject source r)
       pure (⟨i,spec,r⟩ : BoundZoneCost)) = some b ↔
       (b.component,b.object) = answer ∧ matchesComponent costs source b := by
   rcases answer with ⟨i,r⟩
@@ -41,18 +41,18 @@ private theorem component_iff (costs : List ZoneCost) (source : Ref) (answer : N
   cases found : costs[i]? with
   | none => simp [matchesComponent,found]; grind
   | some spec =>
-    cases spec <;> by_cases h : source = r <;> simp [matchesComponent,found,guard,h,option_failure] <;> grind
+    by_cases h : spec.allowsObject source r <;>
+      simp [matchesComponent,found,guard,h,option_failure] <;> grind
 
 /-- CR 601.2h and 602.2b. An explicitly ordered list binds exactly when its indices
 are distinct, it has the declared size, and every resulting entry preserves the
-chosen object and the printed cost. A cost naming the source fixes that object. -/
+chosen object and the printed cost, including whether it may name the source. -/
 theorem ZoneCost.bind_explicit_iff (costs : List ZoneCost) (source : Ref)
     (answers : List (Nat × Ref)) (explicit : answers ≠ []) (bound : List BoundZoneCost) :
     bindPayments? costs source answers = some bound ↔
       answers.length = costs.length ∧ (answers.map Prod.fst).Nodup ∧
       bound.map (fun b => (b.component,b.object)) = answers ∧
-      ∀ b ∈ bound, costs[b.component]? = some b.cost ∧
-        ∀ action, b.cost = .source action → b.object = source := by
+      ∀ b ∈ bound, costs[b.component]? = some b.cost ∧ b.cost.allowsObject source b.object := by
   simp only [bindPayments?, List.isEmpty_iff, explicit, ↓reduceIte, pure_bind]
   by_cases ok : answers.length = costs.length ∧ (answers.map Prod.fst).Nodup
   · simp [guard,ok.1,ok.2]
@@ -109,8 +109,9 @@ even when a replacement changes the destination. Any immediately following
 component trying to pay with that same reference must fail. -/
 theorem BoundZoneCost.no_second_payment [DecidableEq α] (book : Rulebook α)
     (payer : Player) (s next : State α) (first second : BoundZoneCost) (old : Object α)
-    (receipt : PaidZoneChange) (paid : first.pay? book s payer = some (next,receipt,old))
-    (same : second.object = first.object) : second.pay? book next payer = none := by
+    (receipt : PaidZoneChange) {firstCycling secondCycling : Option Nat}
+    (paid : first.pay? book s payer firstCycling = some (next,receipt,old))
+    (same : second.object = first.object) : second.pay? book next payer secondCycling = none := by
   unfold BoundZoneCost.pay? at paid
   obtain ⟨o,found,rest⟩ := Option.bind_eq_some_iff.mp paid
   obtain ⟨_,_,rest⟩ := Option.bind_eq_some_iff.mp rest
@@ -119,16 +120,21 @@ theorem BoundZoneCost.no_second_payment [DecidableEq α] (book : Rulebook α)
   obtain ⟨arrived,successor,_⟩ := Option.bind_eq_some_iff.mp recorded
   have identity : old.ref = first.object := eq_of_beq (List.find?_some (p := fun o : Object α => o.ref == first.object) found)
   have gone := State.stale_of_successor _ _ successor
-  simp [BoundZoneCost.pay?,same,← identity,gone]
+  rw [← identity] at same
+  simp only [BoundZoneCost.pay?, same, gone]
+  rfl
 
 /-- CR 118.9d. Selecting a different base price, including a free price,
-preserves all mandatory zone components from the same active adjustments. -/
+preserves the zone components from the same active adjustments and elections. -/
 theorem declared_zone_costs_independent_of_base
     (first : declareCost? changes base₁ allow₁ choices₁ spend₁ = some d₁)
-    (second : declareCost? changes base₂ allow₂ choices₂ spend₂ = some d₂) (printed : List ZoneCost) :
+    (second : declareCost? changes base₂ allow₂ choices₂ spend₂ = some d₂)
+    (elections : choices₁.additions = choices₂.additions) (printed : List ZoneCost) :
     d₁.zoneCosts printed = d₂.zoneCosts printed := by
-  simp only [CostDeclaration.zoneCosts, (declareCost_preserves_choices first).2.1,
-    (declareCost_preserves_choices second).2.1]
+  simp only [CostDeclaration.zoneCosts, CostDeclaration.chosenAdjustments,
+    (declareCost_preserves_choices first).2.1, (declareCost_preserves_choices second).2.1,
+    (declareCost_preserves_choices first).2.2.1, (declareCost_preserves_choices second).2.2.1,
+    elections]
 
 /-- CR 601.2h. Successful prefixes feed their actual board to later
 components. Failure in either part leaves no committed result. -/

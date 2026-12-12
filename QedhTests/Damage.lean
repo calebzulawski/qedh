@@ -32,16 +32,14 @@ theorem positive_dealt [DecidableEq α] (book : Rulebook α) (s : State α) (eve
     0 < e.amount := of_decide_eq_true (List.all_eq_true.mp (prepareDamage book s events).positive e h)
 
 theorem zero_damage [DecidableEq α] (book : Rulebook α) (s : State α) (e : DamageEvent α) :
-    dealDamage book s [{e with amount := 0}] = s := by
-  simp [dealDamage, prepareDamage, DamageEvent.coalesce, changeCounterBatch, changeCounterBatchReporting]
+    dealDamage book s [{e with amount := 0}] = s := dealDamage_zero book s e
 
 /-- CR 614.7a. A zero assignment anywhere in a simultaneous batch cannot
 supply a damage event to a replacement or change any other assignment. -/
 theorem ignore_zero_assignment [DecidableEq α] (book : Rulebook α) (s : State α)
     (before after : List (DamageEvent α)) (e : DamageEvent α) :
     prepareDamage book s (before ++ {e with amount := 0} :: after) =
-      prepareDamage book s (before ++ after) := by
-  simp [prepareDamage,List.filter_append]
+      prepareDamage book s (before ++ after) := prepareDamage_erase_zero book s before after e
 
 theorem legal_recipients :
     let s : State Text := {cards := [card forest, bear, {bear with place := .hand},
@@ -96,6 +94,19 @@ theorem simultaneous_toxic :
     let hitPlayer := hit s 0 (.player .two) 1 true
     let t := dealDamage book s [hitPlayer,hitPlayer]
     (t.playerCounters .two).count .poison = 2 ∧ t.life.two = 18 := by decide
+
+/-- CR 702.164a–c. Duplicate toxic values add, with no effect on the amount
+of ordinary life loss. Noncombat assignments and noncreature sources add no poison. -/
+theorem toxic_total_and_combat :
+    let keys : List (Ability Text) := [.keyword (.toxic 2),.keyword (.toxic 2),.keyword .lifelink]
+    let creature := bear keys
+    let artifact := {creature with printed.types := [.artifact]}
+    let s : State Text := {cards := [creature,artifact]}
+    let dealt := dealDamage book s [hit s 0 (.player .two) 1 true,hit s 1 (.player .two) 1 true,
+      hit s 0 (.player .two) 1]
+    (keys[0]?).any (fun a => a.category book == .staticAbility) ∧
+      creature.printed.totalToxicValue = 4 ∧ (dealt.playerCounters .two).count .poison = 4 ∧
+      dealt.life = ⟨23,17⟩ := by decide +kernel
 
 theorem excess_multiple_types :
     let watch := bear [.text (.triggered (.excessDamage .any) {})]

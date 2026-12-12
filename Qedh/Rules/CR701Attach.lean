@@ -9,9 +9,11 @@ def State.attachPermanent [DecidableEq α] (s : State α) (book : Rulebook α) (
     (target : AttachmentTarget) (asCreature := false) : State α := Id.run do
   let before := s.board
   let some gear := before.lookup r | return s
-  if (gear.card.attachment.map (·.target)) == some target || !gear.canAttach before target asCreature then return s
+  if (gear.card.attachment.map (·.target)) == some target ||
+      !gear.canAttach before target asCreature s.playerProtections then return s
   let link := gear.attachmentFor target
-  let attached := s.edit r fun c => {c with attachment := some link, attachmentTimestamp := s.nextEffectTimestamp}
+  let attached := (s.edit r fun c =>
+    {c with attachment := some link, attachmentTimestamp := s.nextEffectTimestamp}).observeAttachmentProtection
   let observed := match gear.card.attachment with
     | some prior => recordEventOn book before attached (.attachmentChanged .unattached r prior.target)
     | none => attached
@@ -24,7 +26,7 @@ def State.unattach [DecidableEq α] (s : State α) (book : Rulebook α) (r : Ref
   let before := s.board
   let some gear := before.lookup r | return s
   let some link := gear.card.attachment | return s
-  let next := s.edit r fun c => {c with attachment := none}
+  let next := (s.edit r fun c => {c with attachment := none}).observeAttachmentProtection
   return recordEventOn book before next (.attachmentChanged .unattached r link.target)
 
 end Qedh

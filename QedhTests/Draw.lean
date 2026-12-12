@@ -32,7 +32,7 @@ theorem separated_draws :
     let t := drawFor book s [.one,.two] 2
     events t = [.cardDrawn .two ⟨3,1⟩ 1,.cardDrawn .two ⟨4,1⟩ 2,
       .cardDrawn .one ⟨1,1⟩ 1,.cardDrawn .one ⟨2,1⟩ 2] ∧
-      t.drawsThisTurn = .both 2 ∧ t.failedDraw = .both false := by decide
+      t.drawsThisTurn = .both 2 ∧ t.failedDraw = .both false := by decide +kernel
 
 theorem non_draw :
     let s : State Text := {cards := [watcher,enchant .one {drawReplacements := [doubled]},limit .one 0] ++ library .one 1}

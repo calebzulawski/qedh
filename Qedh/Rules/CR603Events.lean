@@ -7,6 +7,9 @@ import Qedh.Rules.CR201Names
 import Qedh.Rules.CR122Counters
 import Qedh.Rules.CR107Numbers
 import Qedh.Rules.CR700Deaths
+import Qedh.Rules.CR723Preparation
+import Qedh.Rules.CR609DamageSources
+import Qedh.Rules.CR715Sagas
 
 namespace Qedh
 
@@ -23,6 +26,7 @@ def DamageRecipientMatch.accepts (which : DamageRecipientMatch) (board : Board �
   | .any, _ => true
   | .player who, .player p => who.includes controller p
   | .permanent matcher, .object r => matcher.accepts board origin controller r (board.lookup r)
+  | .either left right, t => left.accepts board origin controller t || right.accepts board origin controller t
   | _, _ => false
 
 def DamagePattern.accepts (pattern : DamagePattern) (board : Board α) (origin : Ref) (controller : Player)
@@ -119,6 +123,12 @@ def BlockTrigger.accepts (pattern : BlockTrigger) (b : Board α) (observer : Obj
 
 /-- CR 603.6/10. Use the post-entry board for entrants and the pre-exit board for deaths. -/
 private def Trigger.matchesSingle (b : Board α) (source : Object α) (controller : Player) : Trigger → GameEvent → Bool
+  | .phases direction which, .phased actual ref _ =>
+    direction == actual && which.accepts b source.ref controller ref (b.lookup ref)
+  | .doorUnlocked door, .roomDoorsChanged event => source.ref == event.room && event.unlocked door
+  | .roomFullyUnlocked who, .roomDoorsChanged event =>
+    who.includes controller event.player && event.fullyUnlocked
+  | .chapter n, .loreAdvanced advance => advance.crosses source n
   | .blocking pattern, .blocking fact => pattern.accepts b source fact controller
   | .crews c v, .crews creature vehicle =>
     c.accepts b source.ref controller creature (b.lookup creature) &&
@@ -131,8 +141,17 @@ private def Trigger.matchesSingle (b : Board α) (source : Object α) (controlle
   | .numberedUpkeep n, .stepBegan _ .upkeep _ prior => n == prior + 1
   | .tappedForMana who f, .tappedForMana p r _ =>
     who.includes controller p && (b.lookup r).any (f.matches b)
+  | .tappedForManaOf who f types, .tappedForMana p r produced =>
+    types.contains produced && who.includes controller p && (b.lookup r).any (f.matches b)
+  | .taps which, .tapped r | .taps which, .crews r _ | .taps which, .tappedForSpellCost r _ =>
+    which.accepts b source.ref controller r (b.lookup r)
+  | .tapsForTeamwork which, .tappedForSpellCost r ⟨_, _, _, some (.teamwork _)⟩ =>
+    which.accepts b source.ref controller r (b.lookup r)
   | .untaps f, .untapped r => (b.lookup r).any (f.matches b)
   | .scries who, .scried p .. => who.includes controller p
+  | .surveils who, .surveilled p .. => who.includes controller p
+  | .amasses who, .amassed fact => who.includes controller fact.action.player
+  | .proliferates who, .proliferated fact => who.includes controller fact.player
   | .searches who kind ownZone, .searched p zone =>
     who.includes controller p && zone.kind == kind && (!ownZone || zone.holder? == some p)
   | .shuffles who whose ownLibrary ownCause, .libraryShuffled e =>
@@ -141,9 +160,16 @@ private def Trigger.matchesSingle (b : Board α) (source : Object α) (controlle
   | .draws who ordinal, .cardDrawn p _ n => who.includes controller p && ordinal.all (· == n)
   | .losesLife who, .lostLife p _ _ => who.includes controller p
   | .gainsLife who, .gainedLife p _ _ => who.includes controller p
-  | .castsEqual who castValue sourceValue, .spellCast p r =>
+  | .selfCasts, .spellCast p r _ => r == source.ref && p == controller
+  | .castsNth who ordinal which, .spellCast p r prior =>
+    prior.get p + 1 == ordinal && who.includes controller p && (b.lookup r).any (which.matches b)
+  | .castsOrCopies who f, .spellCast p r _ | .castsOrCopies who f, .spellCopied p r =>
+    who.includes controller p && (b.lookup r).any (f.matches b)
+  | .expends who n, .castingManaSpent p _ prior spent =>
+    who.includes controller p && prior < n && n ≤ prior + spent.length
+  | .castsEqual who castValue sourceValue, .spellCast p r _ =>
     who.includes controller p && (b.lookup r).any (fun spell => castValue.eval spell == sourceValue.eval source)
-  | .reveals who f, .revealed p r | .casts who f, .spellCast p r | .createsToken who f, .tokenCreated p r =>
+  | .reveals who f, .revealed p r | .casts who f, .spellCast p r _ | .createsToken who f, .tokenCreated p r =>
     who.includes controller p && (b.lookup r).any (f.matches b)
   | .putsSticker who condition kind, .stickerPlaced id subject placed _ =>
     who.includes controller id.owner && kind.all (· == placed) && (b.lookup subject).any (condition.matches b)
@@ -159,6 +185,8 @@ private def Trigger.matchesSingle (b : Board α) (source : Object α) (controlle
   | .dies condition, .died r => (b.lookup r).any (condition.matches b)
   | .selfEnters, .enteredBattlefield r => source.ref == r
   | .enters condition, .enteredBattlefield r => (b.lookup r).any (condition.matches b)
+  | .entersControlled who condition, .enteredBattlefield r => (b.lookup r).any fun o =>
+    o.values.controller.any (who.includes controller) && condition.matches b o
   | _, _ => false
 
 private def StackFilter.observes (which : StackFilter) (ctx : TargetContext α) (sources : Board α)
@@ -168,6 +196,14 @@ private def StackFilter.observes (which : StackFilter) (ctx : TargetContext α) 
     | _ => none
   which.matchesEvent ctx item spell (some controller)
 
+private def TargetOccurrence.matches (ctx : TargetContext α) (source : Ref) (controller : Player) :
+    TargetOccurrence → Target → Bool
+  | .any, _ => true
+  | .thisObject, .object r => r == source
+  | .matching description, target => description.matches ctx target
+  | .player who, .player p => who.includes controller p
+  | _, _ => false
+
 /-- CR 603.10a. Select cards on the pre-event board before counting the
 occurrences. Each occurrence carries exactly the cards it matched. -/
 def GraveyardDepartureTrigger.events (pattern : GraveyardDepartureTrigger) (before : Board α)
@@ -175,6 +211,14 @@ def GraveyardDepartureTrigger.events (pattern : GraveyardDepartureTrigger) (befo
   let matching := cards.filter fun c => pattern.owner.includes controller c.owner &&
     pattern.destination.all (· == c.destination.kind) && (before.lookup c.card).any (pattern.card.matches before)
   (pattern.grouping.groups matching).map GameEvent.cardsLeftGraveyards
+
+def ZoneArrivalTrigger.events (pattern : ZoneArrivalTrigger) (board : Board α) (observer : Object α)
+    (controller : Player) (changes : List ZoneChange) : List GameEvent :=
+  let matchingMoves := changes.filter fun change =>
+    let subject := change.subject
+    pattern.destination == change.destination.kind && pattern.owner.includes controller change.owner &&
+      pattern.object.accepts board observer.ref controller subject (board.lookup subject)
+  (pattern.grouping.groups matchingMoves).map GameEvent.changedZones
 
 /-- CR 120.8–10, 603.2c. Preserve just the damage named by each occurrence.
 A source that left its zone can supply last known characteristics. -/
@@ -199,13 +243,21 @@ def Trigger.occurrences (board : Board α) (observer : Object α) (condition : T
   | .otherObject inner, .cardsMilled p cards =>
     inner.occurrences board observer (.cardsMilled p (cards.filter (·.card != observer.ref)))
       sources step abilities controller
-  | .discards who grouping, .cardsDiscarded p cards =>
-    if who.includes controller p then (grouping.groups cards).map (GameEvent.cardsDiscarded p) else []
-  | .otherObject inner, .cardsDiscarded p cards =>
-    inner.occurrences board observer (.cardsDiscarded p (cards.filter (·.card != observer.ref)))
+  | .discards who grouping, .cardsDiscarded p cards cause =>
+    if who.includes controller p then (grouping.groups cards).map (fun group => .cardsDiscarded p group cause) else []
+  | .cycles who, .cardsDiscarded p [_] (.cycling _) =>
+    if who.includes controller p then [event] else []
+  | .selfCycles, .cardsDiscarded _ [card] (.cycling _) =>
+    if observer.ref == card.card.next && observer.zone == card.destination then [event] else []
+  | .otherObject inner, .cardsDiscarded p cards cause =>
+    inner.occurrences board observer (.cardsDiscarded p (cards.filter fun card =>
+      card.card != observer.ref && card.card.next != observer.ref) cause)
       sources step abilities controller
   | .otherObject inner, .cardsLeftGraveyards cards =>
     inner.occurrences board observer (.cardsLeftGraveyards (cards.filter (·.card != observer.ref)))
+      sources step abilities controller
+  | .otherObject inner, .changedZones changes =>
+    inner.occurrences board observer (.changedZones (changes.filter (·.subject != observer.ref)))
       sources step abilities controller
   | .otherObject inner, _ =>
     (inner.occurrences board observer event sources step abilities controller).filter fun occurrence =>
@@ -216,9 +268,27 @@ def Trigger.occurrences (board : Board α) (observer : Object α) (condition : T
   | .resolves which item, .resolved fact =>
     if item.all (fun id => fact.subject.stackId? == some id) &&
         which.observes {board, abilities} sources fact controller then [event] else []
+  | .becomesTarget which byObject, .becameTarget fact target =>
+    let ctx : TargetContext α := {board, abilities}
+    if which.matches ctx observer.ref controller target && byObject.observes ctx sources fact controller then [event]
+    else []
   | .leavesGraveyard pattern, .cardsLeftGraveyards cards => pattern.events board controller cards
+  | .arrivesFromAnywhere pattern, .changedZones changes => pattern.events board observer controller changes
   | .counters domain kind change, .countersChanged e =>
     if domain.observes board sources observer controller e.holder && kind.all (· == e.kind) && change.matches e
+    then [event] else []
+  | .explores who object revealed, .explored fact =>
+    if who.includes controller fact.player && revealed.accepts fact.revealed &&
+      object.accepts board observer.ref controller fact.object
+        (board.lookup fact.object <|> sources.lookup fact.object)
+    then [event] else []
+  | .connives who object, .connived fact =>
+    if who.includes controller fact.player &&
+      object.accepts board observer.ref controller fact.object
+        (board.lookup fact.object <|> sources.lookup fact.object)
+    then [event] else []
+  | .evolves object, .evolved r =>
+    if object.accepts board observer.ref controller r (board.lookup r <|> sources.lookup r)
     then [event] else []
   | .spellCountered which byEffect, .spellCountered fact =>
     let ctx : TargetContext _ := {board, abilities}
@@ -235,6 +305,12 @@ def Trigger.occurrences (board : Board α) (observer : Object α) (condition : T
   | .damage pattern grouping, .damageDealt hits =>
     grouping.events (hits.filter fun hit => hit.amount > 0 && pattern.accepts board observer.ref controller hit
       (sources.lookup hit.source <|> board.lookup hit.source))
+  | .damagePrevented pattern bySelf, .damagePrevented receipt =>
+    if bySelf && receipt.provider != observer.ref then [] else
+    let filtered := receipt.prevented.filter fun hit =>
+      hit.amount > 0 && pattern.accepts board observer.ref controller hit
+        (sources.lookup hit.source <|> board.lookup hit.source)
+    if filtered.isEmpty then [] else [.damagePrevented {receipt with prevented := filtered}]
   | .excessDamage which, .excessDamageDealt r n _ =>
     if n > 0 && which.accepts board observer.ref controller r (board.lookup r) then [event] else []
   | _, _ => if condition.matchesSingle board observer controller event then [event] else []
@@ -267,38 +343,51 @@ def Trigger.matches (board : Board α) (observer : Object α) (condition : Trigg
     (step : Option TurnStep := none) : Bool :=
   !(condition.occurrences board observer event (step := step)).isEmpty
 
-def RuleCondition.holds (s : State α) (origin : StackObject α) (targets : TargetBindings slots) :
+def RuleCondition.holds [DecidableEq α] (s : State α) (origin : StackObject α)
+    (targets : TargetBindings slots) (book : Rulebook α) :
     RuleCondition slots → Bool
   | .atLeast value minimum => decide (minimum.eval s origin targets ≤ value.eval s origin targets)
+  | .greaterStat left right axis => Id.run do
+    let some lhs := (left.information? s origin targets).bind (·.creatureStats) | return false
+    let some rhs := (right.information? s origin targets).bind (·.creatureStats) | return false
+    return rhs.get axis < lhs.get axis
   | .matches object description => (object.live? s origin targets).any (description.matches s.board)
-  | .both left right => left.holds s origin targets && right.holds s origin targets
-  | .neg inner => !inner.holds s origin targets
+  | .isSuspended object => (object.live? s origin targets).any (·.isSuspended book)
+  | .cameUnderControlSincePreviousUpkeep object who =>
+    (who.resolve s origin targets).any fun p =>
+      (object.information? s origin targets).any (fun o => s.cameUnderControlSincePreviousUpkeep o p)
+  | .both left right => left.holds s origin targets book && right.holds s origin targets book
+  | .neg inner => !inner.holds s origin targets book
 
 /-- CR 603.4. Test the captured clause in the current position. The controller
 and triggering event belong to the occurrence even after its source leaves. -/
-def StackObject.interveningIfHolds (origin : StackObject α) (s : State α) : Bool :=
+def StackObject.interveningIfHolds [DecidableEq α] (origin : StackObject α) (s : State α)
+    (book : Rulebook α := .empty) : Bool :=
   match origin with
   | .spell _ => true
   | .ability entry => entry.ability.origin.interveningIf?.all fun condition =>
-      condition.holds s origin ⟨[], rfl⟩
+      condition.holds s origin ⟨[], rfl⟩ book
 
 /-- A zone-change occurrence may already have lost its source or subject by
 the time it is observed. Capture their information before testing its clause. -/
-def AbilityInstance.captureTrigger? (a : AbilityInstance α) (source : Object α)
-    (board : Board α) (s : State α) : Option (AbilityInstance α) :=
-  let stillPresent := fun (r : Ref) => (s.cards[r.slot]?).any fun c => c.generation == r.generation && !c.ceased
+def AbilityInstance.captureTrigger? [DecidableEq α] (a : AbilityInstance α) (source : Object α)
+    (board : Board α) (s : State α) (book : Rulebook α) : Option (AbilityInstance α) :=
+  let stillPresent := fun (r : Ref) => (s.cards[r.slot]?).any fun c => c.generation == r.generation && !c.ceased && c.phasedOut.isNone
   let a := if stillPresent source.ref then a else a.rememberSource source
   let a := match a.origin.subject? with
     | some r => if stillPresent r then a else a.rememberSubject board r
     | none => match a.origin with
       | .trigger _ (.cardsLeftGraveyards cards) _ => cards.foldl (fun saved c =>
         (board.lookup c.card).elim saved saved.rememberObject) a
+      | .trigger _ (.changedZones changes) _ => changes.foldl (fun saved change =>
+        (board.lookup change.subject).elim saved saved.rememberObject) a
       | _ => a
-  (some a).filter fun captured => (StackObject.ability ⟨captured, [], 0⟩).interveningIfHolds s
+  (some a).filter fun captured => (StackObject.ability ⟨captured, [], 0, []⟩).interveningIfHolds s book
 
-theorem AbilityInstance.captured_condition (a captured : AbilityInstance α) (source : Object α)
-    (board : Board α) (s : State α) (found : a.captureTrigger? source board s = some captured) :
-    (StackObject.ability ⟨captured, [], 0⟩).interveningIfHolds s = true := by
+theorem AbilityInstance.captured_condition [DecidableEq α] (a captured : AbilityInstance α) (source : Object α)
+    (board : Board α) (s : State α) (book : Rulebook α)
+    (found : a.captureTrigger? source board s book = some captured) :
+    (StackObject.ability ⟨captured, [], 0, []⟩).interveningIfHolds s book = true := by
   simp only [captureTrigger?, Option.filter_eq_some_iff] at found
   exact found.2
 
@@ -357,30 +446,128 @@ def GameEvent.entryX (event : GameEvent) (source : Object α) : Nat :=
   | .enteredBattlefield r => if r == source.ref then source.card.announcedX else 0
   | _ => 0
 
+/-- CR 603.10a–b. Look-back events supply the previous board as sources. -/
+private def GameEvent.triggerBoard (event : GameEvent) (board sources : Board α) : Board α :=
+  match event with
+  | .phased .out .. => sources
+  | .changedZones (first :: _) => if first.destination.isPublic then board else sources
+  | _ => board
+
+/-- CR 603.12. Take the same view of each event as an ordinary ability.
+Remember the relevant public incarnations while their event board is available. -/
+private def ReflexiveScope.observe (scope : ReflexiveScope α) (s : State α) (board sources : Board α)
+    (event : GameEvent) : ReflexiveScope α :=
+  let eventBoard := event.triggerBoard board sources
+  let observer := (eventBoard.lookup scope.source.ref).getD scope.source
+  let matches_ := scope.condition.occurrences eventBoard observer event sources (some s.step)
+    s.stackAbilities scope.controller
+  let snapshots := fun (hit : GameEvent) =>
+    let refs := hit.references.filterMap fun | .object r => some r | .ability _ => none
+    (refs ++ hit.publicArrivals).eraseDups.filterMap fun r =>
+      (eventBoard.lookup r <|> sources.lookup r <|> s.board.lookup r).filter fun o =>
+        o.zone.isPublic || s.hasRevealGrant r || hit.revealedCard? == some r
+  {scope with occurrences := scope.occurrences ++ matches_.map fun hit => (hit, snapshots hit)}
+
+def ReflexiveScope.causes (scope : ReflexiveScope α) : List (GameEvent × Board α) :=
+  if scope.whenOccurs then scope.occurrences
+  else if scope.occurrences.isEmpty then [(.reflexiveActionOmitted, [])] else []
+
+theorem ReflexiveScope.causes_of_occurrence (scope : ReflexiveScope α)
+    (positive : scope.whenOccurs = true) : scope.causes = scope.occurrences := by
+  simp [causes, positive]
+
+theorem ReflexiveScope.omission_iff (scope : ReflexiveScope α)
+    (negative : scope.whenOccurs = false) :
+    scope.causes = [(.reflexiveActionOmitted, [])] ↔ scope.occurrences = [] := by
+  simp [causes, negative]
+
+/-- Check the scoped events immediately and enqueue one delayed occurrence per
+match. This path bypasses increases to triggered abilities of an object. -/
+def State.finishReflexive [DecidableEq α] (s : State α) (origin : StackObject α)
+    (body : AbilityBody) : State α := Id.run do
+  let scope :: rest := s.reflexiveScopes | return s
+  unless scope.creator == origin.id do return s
+  let condition := if scope.whenOccurs then scope.condition else .reflexiveOmission scope.condition
+  let source := (origin.currentOrLastSource? s).getD scope.source
+  let abilities := scope.causes.zipIdx.map fun ((event, snapshots), index) =>
+    let ability : AbilityInstance α :=
+      { id := s.nextAbilityId + index
+        source := source.ref
+        index := 0
+        key := none
+        controller := scope.controller
+        origin := .trigger condition event
+        program := .fixed body
+        delayed := some ⟨scope.creator, []⟩
+        link := origin.abilityLink?
+        inheritedX := origin.costX }
+    let remembered := snapshots.foldl (fun a o =>
+      a.rememberObject ((s.resolutionDepartures.lookup o.ref).getD o)) ability
+    remembered.rememberObject source
+  let board := s.board
+  let watched := abilities.foldl (fun acc a => acc.watchAbility board a) s
+  return {watched with
+    reflexiveScopes := rest
+    waiting := s.waiting ++ abilities
+    nextAbilityId := s.nextAbilityId + abilities.length}
+
+def State.clearReflexiveScopes (s : State α) (id : StackId) : State α :=
+  {s with reflexiveScopes := s.reflexiveScopes.filter (·.creator != id)}
+
+/-- CR 603.12a. Only the scope for this payment receives its receipt. -/
+def State.recordReflexivePayment (s : State α) (creator : StackId) (payer : Option Player)
+    (paid : Bool) : State α :=
+  match s.reflexiveScopes with
+  | scope :: rest =>
+    if scope.creator == creator && scope.condition == .reflexivePayment paid then
+      {s with reflexiveScopes := {scope with
+        occurrences := scope.occurrences ++ [(.resolvingCost payer paid, [])]} :: rest}
+    else s
+  | [] => s
+
+/-- CR 603.2f. Sources of arrival and reveal triggers must be visible during
+their event. A reveal batch exposes all its cards at the same time. -/
+private def State.canObserveEvent (s : State α) (event : GameEvent) (source : Object α)
+    (revealed : List Ref) : Bool :=
+  match event with
+  | .changedZones changes =>
+    source.zone.isPublic || s.hasRevealGrant source.ref ||
+      changes.any (fun change => change.subject == source.ref) ||
+      (s.cards[source.ref.slot]?).any (fun c =>
+        c.generation == source.ref.next.generation && !c.ceased && (c.place.zone c.owner).isPublic)
+  | .revealed .. => source.zone.isPublic || revealed.contains source.ref || s.hasRevealGrant source.ref
+  | _ => true
+
 /-- Collect every matching occurrence from the same board before any player
 orders or targets the triggers. Allocate a distinct ID for each occurrence. -/
-private def collectEvent [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α) (event : GameEvent) (sources : Board α) : List (AbilityInstance α) × Nat := Id.run do
+private def collectEvent [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
+    (event : GameEvent) (sources : Board α) (revealed : List Ref) : List (AbilityInstance α) × Nat := Id.run do
+  let board := event.triggerBoard board sources
   let auras := s.enchantingAtDeparture board event
   let increases : Thunk (List (Object α × TriggerIncrease)) := ⟨fun _ => triggerIncreases book board⟩
   let mut fresh := s.nextAbilityId
   let mut captured := []
   for source in board do
+    unless s.canObserveEvent event source revealed do continue
     for (entry, index) in source.values.face.abilities.zipIdx do
-      let some ⟨condition, program, interveningIf⟩ :=
-        (source.activeText? book entry).bind AbilityText.triggerDeclaration? | continue
-      for occurrence in condition.occurrences board source event sources (some s.step) s.stackAbilities do
-        let controller := match occurrence with
-          | .chaosEnsued _ planarController => planarController
-          | _ => source.controllerOrOwner
-        let a : AbilityInstance α :=
-          ⟨fresh, source.ref, index, entry.key?, controller, .trigger condition occurrence interveningIf, program, [], none, auras, none, [], [], entry.link?, occurrence.entryX source⟩
-        let some a := a.captureTrigger? source (sources ++ board) s | continue
-        let cause := match event with | .sacrificed .. => event | _ => occurrence
-        let extras := increases.get.filterMap fun (grantor, rule) =>
-          if rule.applies grantor source controller board sources s cause then some rule.additional else none
-        let instances := a.triggerInstances extras
-        captured := instances.reverseAux captured
-        fresh := fresh + instances.length
+      let texts := if source.zone == .exile && (entry.text? book).any AbilityText.hasSuspend then
+        AbilityText.suspendTriggers else (source.activeText? book entry).toList
+      for ⟨condition, program, interveningIf⟩ in texts.filterMap AbilityText.triggerDeclaration? do
+        for occurrence in condition.occurrences board source event sources (some s.step) s.stackAbilities do
+          let controller := match occurrence with
+            | .chaosEnsued _ planarController => planarController
+            | _ => source.controllerOrOwner
+          let a : AbilityInstance α := {
+            id := fresh, source := source.ref, index, key := entry.key?, controller,
+            origin := .trigger condition occurrence interveningIf, program,
+            enchantingAuras := auras, link := entry.link?, inheritedX := occurrence.entryX source}
+          let some a := a.captureTrigger? source (sources ++ board) s book | continue
+          let cause := match event with | .sacrificed .. => event | _ => occurrence
+          let extras := increases.get.filterMap fun (grantor, rule) =>
+            if rule.applies grantor source controller board sources s cause then some rule.additional else none
+          let instances := a.triggerInstances extras
+          captured := instances.reverseAux captured
+          fresh := fresh + instances.length
   return (captured.reverse, fresh)
 
 /-- CR 603.7d–e. Capture the controller of the resolving stack item. Its
@@ -417,7 +604,7 @@ theorem DelayedLifetime.groupOccurrences_preserve (duration : DelayedLifetime) (
 /-- All simultaneous facts are observed on one board. A one-shot registration
 creates one waiting ability with the matching alternatives. A stated duration
 creates a separate waiting ability for every occurrence. -/
-private def collectDelayed (s : State α) (board sources : Board α) (events : List GameEvent)
+private def collectDelayed [DecidableEq α] (book : Rulebook α) (s : State α) (board sources : Board α) (events : List GameEvent)
     (first : Nat) : List (AbilityInstance α) × List (DelayedAbility α) × Nat := Id.run do
   let mut captured := []
   let mut retained := []
@@ -425,12 +612,14 @@ private def collectDelayed (s : State α) (board sources : Board α) (events : L
   for d in s.delayedAbilities do
     let observer := (board.lookup d.source.ref).getD d.source
     let candidates := events.flatMap fun event =>
-      (d.condition.occurrences board observer event sources (some s.step) s.stackAbilities d.controller).filterMap fun e =>
+      let eventBoard := event.triggerBoard board sources
+      let observer := (eventBoard.lookup d.source.ref).getD observer
+      (d.condition.occurrences eventBoard observer event sources (some s.step) s.stackAbilities d.controller).filterMap fun e =>
         let a : AbilityInstance α := {
           id := fresh, source := observer.ref, index := 0, key := none,
           controller := d.controller, origin := .trigger d.condition e d.interveningIf, program := .fixed d.body,
           lastKnown := [observer], delayed := some ⟨d.creator, []⟩, link := d.link, inheritedX := d.inheritedX}
-        (a.captureTrigger? observer (sources ++ board) s).map (e, ·)
+        (a.captureTrigger? observer (sources ++ board) s book).map (e, ·)
     if d.lifetime != .once || candidates.isEmpty then retained := d :: retained
     for ((_, a), alternatives) in d.lifetime.groupOccurrences candidates do
       let saved := alternatives.foldl (fun acc pair => pair.2.lastKnown.foldl AbilityInstance.rememberObject acc) a
@@ -439,26 +628,111 @@ private def collectDelayed (s : State α) (board sources : Board α) (events : L
   return (captured.reverse, retained.reverse, fresh)
 
 private def collectOrdinaryBatch [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
-    (sources : Board α) : List GameEvent → List (AbilityInstance α) × Nat
+    (sources : Board α) (revealed : List Ref) : List GameEvent → List (AbilityInstance α) × Nat
   | [] => ([], s.nextAbilityId)
-  | [event] => collectEvent book board s event sources
+  | [event] => collectEvent book board s event sources revealed
   | event :: rest =>
-    let (head, fresh) := collectEvent book board s event sources
-    let (tail, last) := collectOrdinaryBatch book board {s with nextAbilityId := fresh} sources rest
+    let (head, fresh) := collectEvent book board s event sources revealed
+    let (tail, last) := collectOrdinaryBatch book board {s with nextAbilityId := fresh} sources revealed rest
     (head ++ tail, last)
+
+/-- CR 603.8. Only an original occurrence waiting or on the stack suppresses
+the next trigger. Copying the stack object leaves its captured origin intact. -/
+def AbilityInstance.blocksStateTrigger [DecidableEq α] (a : AbilityInstance α)
+    (source : Ref) (declaration : Ability α) (ordinal : Nat) : Bool :=
+  match a.origin with
+  | .stateTrigger _ occurrence _ =>
+    a.id == occurrence.original && a.source == source &&
+      occurrence.declaration == declaration && occurrence.ordinal == ordinal
+  | _ => false
+
+private def collectStateTriggers [DecidableEq α] (book : Rulebook α) (s : State α)
+    (board : Board α) : List (AbilityInstance α) × Nat := Id.run do
+  if s.outcome.isSome then return ([], s.nextAbilityId)
+  let increases := Thunk.mk fun _ => triggerIncreases book board
+  let outstanding := s.waiting ++ s.stackAbilities.map StackedAbility.ability
+  let mut captured := []
+  let mut fresh := s.nextAbilityId
+  for source in board do
+    if !source.zone.isPublic then continue
+    let abilities := source.values.face.abilities
+    for (entry, index) in abilities.zipIdx do
+      let some ⟨.state condition, program, test⟩ :=
+        (source.activeText? book entry).bind AbilityText.triggerDeclaration? | continue
+      let ordinal := (abilities.take index).count entry
+      if outstanding.any (·.blocksStateTrigger source.ref entry ordinal) then continue
+      let a : AbilityInstance α := {
+        id := fresh, source := source.ref, index, key := entry.key?, link := entry.link?,
+        controller := source.controllerOrOwner, program,
+        origin := .stateTrigger condition ⟨entry, ordinal, fresh⟩ test }
+      let item := StackObject.ability ⟨a, [], 0, []⟩
+      if !condition.holds s item ⟨[], rfl⟩ book || !item.interveningIfHolds s book then continue
+      let extra := (increases.get.filterMap fun (grantor, rule) =>
+        if rule.cause.isNone && rule.abilitiesOf.matches board source &&
+           rule.controllers.includes grantor.controllerOrOwner a.controller then some rule.additional else none).sum
+      for offset in List.range (extra + 1) do
+        let id := fresh + offset
+        captured := {a with id, origin := .stateTrigger condition ⟨entry, ordinal, id⟩ test} :: captured
+      fresh := fresh + extra + 1
+  return (captured.reverse, fresh)
+
+/-- Check the sources of ability text before deriving the board. Copy and
+grant effects and the abilities on attached objects can introduce new text. -/
+private def Ability.canSupplyTrigger [DecidableEq α] (book : Rulebook α) (accepts : Trigger → Bool) : Ability α → Bool
+  | .bearerGrants _ ability => ability.canSupplyTrigger book accepts
+  | ability => ((ability.text? book).bind AbilityText.triggerDeclaration?).any (fun t => accepts t.condition)
+
+private def State.hasStateTriggerSource [DecidableEq α] (s : State α) (book : Rulebook α) : Bool :=
+  let supplies := Ability.canSupplyTrigger book (fun | .state _ => true | _ => false)
+  s.cards.any (fun card => !card.ceased && (card.place.zone card.owner).isPublic &&
+    (card.characteristicFace.abilities.any supplies || !card.stickers.isEmpty)) ||
+    s.effects.any (·.supplies supplies)
+
+/-- CR 603.8. Observe the live position, including derived abilities, even
+when the surrounding procedure cannot put anything onto the stack yet. -/
+def State.observeStateTriggers [DecidableEq α] (book : Rulebook α) (s : State α) : State α :=
+  let (captured, fresh, watches) :=
+    if !s.hasStateTriggerSource book then ([], s.nextAbilityId, s.durationWatches) else
+      let current := s.expireDurations
+      let board := current.board
+      let (captured, fresh) := collectStateTriggers book current board
+      let watched := captured.foldl (fun acc a => acc.watchAbility board a) s
+      (captured, fresh, watched.durationWatches)
+  {s with
+    waiting := s.waiting ++ captured, nextAbilityId := fresh,
+    durationWatches := watches}
+
+/-- Capturing state triggers only queues their occurrences. The stack,
+timing window and any ongoing resolution choice are left intact. -/
+theorem State.stateTriggers_only_wait [DecidableEq α] (book : Rulebook α) (s : State α) :
+    (s.observeStateTriggers book).stack = s.stack ∧
+    (s.observeStateTriggers book).window = s.window ∧
+    (s.observeStateTriggers book).resolutionPrompt = s.resolutionPrompt :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- Observe a completed game change before the enclosing procedure continues. -/
+def State.observeGameTransition [DecidableEq α] (prior next : State α) (book : Rulebook α) : State α :=
+  (prior.observeTransition next).observeStateTriggers book
 
 def recordEventBatchOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
     (events : List GameEvent) (sources : Board α := []) : State α :=
   let (captured, retained, fresh) := match events with
     | [] => ([], s.delayedAbilities, s.nextAbilityId)
     | _ :: _ =>
-      let (regular, nextId) := collectOrdinaryBatch book board s sources events
+      let (regular, nextId) := collectOrdinaryBatch book board s sources (events.filterMap GameEvent.revealedCard?) events
       if s.delayedAbilities.isEmpty then (regular, [], nextId) else
-        let (delayed, remaining, last) := collectDelayed s board sources events nextId
+        let (delayed, remaining, last) := collectDelayed book s board sources events nextId
         (regular ++ delayed, remaining, last)
   let watched := captured.foldl (fun acc a => acc.watchAbility board a) s
-  {s with waiting := s.waiting ++ captured, durationWatches := watched.durationWatches,
-          delayedAbilities := retained, nextAbilityId := fresh}
+  let recorded := {s with
+    waiting := s.waiting ++ captured, durationWatches := watched.durationWatches,
+    delayedAbilities := retained, nextAbilityId := fresh,
+    reflexiveScopes := events.foldl (fun (scopes : List (ReflexiveScope α)) event =>
+      scopes.map fun scope => ReflexiveScope.observe scope s board sources event) s.reflexiveScopes}
+  let observed := if events.isEmpty then recorded else recorded.observeStateTriggers book
+  {recorded with
+    waiting := observed.waiting, durationWatches := observed.durationWatches,
+    nextAbilityId := observed.nextAbilityId}
 
 @[simp] theorem recordEventBatchOn_nil [DecidableEq α] (book : Rulebook α) (board : Board α)
     (s : State α) (sources : Board α) : recordEventBatchOn book board s [] sources = s := by
@@ -469,6 +743,37 @@ def recordEventOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : 
 
 def recordEvent [DecidableEq α] (book : Rulebook α) (s : State α) (event : GameEvent) : State α :=
   recordEventOn book s.board s event
+
+/-- Tap status belongs to this battlefield incarnation (CR 110.5). -/
+def State.tapStatus? (s : State α) (r : Ref) : Option Bool := do
+  let card ← s.cards[r.slot]?
+  guard (!card.ceased && card.phasedOut.isNone && card.generation == r.generation && card.place.zone card.owner == .battlefield)
+  return card.tapped
+
+/-- CR 603.2e. A tap event needs the same live permanent on both sides of
+the change. A permanent entering tapped has no earlier untapped status. -/
+def State.tapEvents (before after : State α) (candidates : List Ref)
+    (forSpell : Option SpellTapCause := none) : List GameEvent :=
+  (candidates.eraseDups.filter fun r =>
+    before.tapStatus? r == some false && after.tapStatus? r == some true).map fun r =>
+      match forSpell with
+      | none => .tapped r
+      | some cause => .tappedForSpellCost r cause
+
+theorem State.mem_tapEvents_iff (before after : State α) (candidates : List Ref) (r : Ref) :
+    .tapped r ∈ before.tapEvents after candidates ↔
+      r ∈ candidates ∧ before.tapStatus? r = some false ∧ after.tapStatus? r = some true := by
+  simp [tapEvents, mem_eraseDups, Bool.and_eq_true, and_assoc]
+  grind
+
+/-- Every member of a simultaneous tap uses the completed battlefield to
+match triggers. A crew event already identifies the creature that tapped. -/
+def recordTaps [DecidableEq α] (book : Rulebook α) (before after : State α)
+    (candidates : List Ref) (forSpell : Option SpellTapCause := none) : State α :=
+  let events := before.tapEvents after candidates forSpell
+  if events.isEmpty then after else
+    let current := before.observeControlAfterStatusChange after.expireDurations
+    recordEventBatchOn book current.board current events
 
 /-- Observe blocking on the same completed battlefield as the entry triggers. -/
 def recordBlockingEntry [DecidableEq α] (book : Rulebook α) (before entered : State α)
@@ -487,9 +792,22 @@ def applyCounterRequests [DecidableEq α] (book : Rulebook α) (s : State α) (r
     (after,e.elim rs (· :: rs))
   (next, receipts.reverse)
 
+/-- CR 715.2b. Each lore placement observes the complete change on the
+recipient, even when several players contributed counters to that placement. -/
+def chapterAdvances (turn : Nat) (receipts : List CounterReceipt) : List GameEvent :=
+  let lore := receipts.filter (·.kind == .lore)
+  let sagas := (lore.filterMap fun e => match e.holder with | .object r => some r | _ => none).eraseDups
+  sagas.filterMap fun r => do
+    let received := lore.filter (·.holder == .object r)
+    let first ← received.head?
+    let last ← received.getLast?
+    guard (first.before < last.after)
+    return .loreAdvanced ⟨r,first.before,last.after,turn⟩
+
 def recordCounterReceipts [DecidableEq α] (book : Rulebook α) (s : State α) (receipts : List CounterReceipt)
     (before : Board α := []) : State α :=
-  if receipts.isEmpty then s else recordEventBatchOn book s.board s (receipts.map GameEvent.countersChanged) before
+  if receipts.isEmpty then s else
+    recordEventBatchOn book s.board s (receipts.map GameEvent.countersChanged ++ chapterAdvances s.turn receipts) before
 
 /-- Entry can provide a prospective board per recipient. All counter triggers
 observe the completed event. -/
@@ -504,6 +822,67 @@ def changeCounterBatch [DecidableEq α] (book : Rulebook α) (board : Board α) 
     (requests : List CounterRequest) (prior : Option (Board α) := none)
     (viewFor : CounterHolder → Board α := fun _ => board) : State α :=
   (changeCounterBatchReporting book board s requests prior viewFor).1
+
+private def Trigger.observesZoneArrival : Trigger → Bool
+  | .arrivesFromAnywhere _ => true
+  | .either a b => a.observesZoneArrival || b.observesZoneArrival
+  | .otherObject inner | .duringStep _ inner | .attachedPlayerEvent inner => inner.observesZoneArrival
+  | _ => false
+
+private def State.hasZoneArrivalSource [DecidableEq α] (s : State α) (book : Rulebook α) : Bool :=
+  let supplies := Ability.canSupplyTrigger book Trigger.observesZoneArrival
+  s.delayedAbilities.any (·.condition.observesZoneArrival) ||
+    s.reflexiveScopes.any (·.condition.observesZoneArrival) ||
+    s.cards.any (fun c => !c.ceased && c.phasedOut.isNone &&
+      (c.characteristicFace.abilities.any supplies || !c.stickers.isEmpty)) ||
+    s.effects.any (·.supplies supplies)
+
+/-- CR 603.6c, 603.10a. Identify each real move from the common position.
+New zone identities that remain in exile or command are not zone changes. -/
+def State.visibleZoneChanges (s : State α) (before : Board α) (refs : List Ref)
+    (castPlacement : Bool := false) : List ZoneChange :=
+  refs.eraseDups.filterMap fun r => do
+    let old ← before.lookup r
+    let now ← s.cards[r.slot]?
+    guard (!now.ceased && now.generation == r.next.generation)
+    let destination := now.place.zone now.owner
+    guard (old.zone != destination && (destination != .stack || castPlacement))
+    guard (destination.isPublic || old.zone.isPublic || s.hasRevealGrant r)
+    return ⟨r, old.zone, destination, now.owner⟩
+
+/-- Publish only arrival occurrences. The caller handles any other facts of the movement. -/
+def recordZoneChanges [DecidableEq α] (book : Rulebook α) (before : Board α) (s : State α)
+    (refs : List Ref) (castPlacement : Bool := false) : State α := Id.run do
+  if refs.isEmpty then return s
+  let supplies := Ability.canSupplyTrigger book Trigger.observesZoneArrival
+  unless s.hasZoneArrivalSource book || before.any (·.values.face.abilities.any supplies) do return s
+  let (publicArrivals, concealed) := (s.visibleZoneChanges before refs castPlacement).partition (·.destination.isPublic)
+  let event := fun (changes : List ZoneChange) => if changes.isEmpty then [] else [GameEvent.changedZones changes]
+  if publicArrivals.isEmpty && concealed.isEmpty then return s
+  return recordEventBatchOn book s.expireDurations.board s (event concealed ++ event publicArrivals) before
+
+theorem recordZoneChanges_preserves_resources [DecidableEq α] (book : Rulebook α) (before : Board α)
+    (s : State α) (refs : List Ref) (castPlacement : Bool) :
+    (recordZoneChanges book before s refs castPlacement).mana = s.mana ∧
+    (recordZoneChanges book before s refs castPlacement).life = s.life := by
+  unfold recordZoneChanges
+  dsimp only
+  repeat' first | exact ⟨rfl, rfl⟩ | split
+
+@[simp] theorem recordZoneChanges_mana [DecidableEq α] (book : Rulebook α) (before : Board α)
+    (s : State α) (refs : List Ref) (castPlacement : Bool) :
+    (recordZoneChanges book before s refs castPlacement).mana = s.mana :=
+  (recordZoneChanges_preserves_resources book before s refs castPlacement).1
+
+@[simp] theorem recordZoneChanges_life [DecidableEq α] (book : Rulebook α) (before : Board α)
+    (s : State α) (refs : List Ref) (castPlacement : Bool) :
+    (recordZoneChanges book before s refs castPlacement).life = s.life :=
+  (recordZoneChanges_preserves_resources book before s refs castPlacement).2
+
+/-- CR 601.2i. Observe a card's stack arrival only after the cast has
+committed and its costs and as-cast modifications have been applied. -/
+def recordCastArrival [DecidableEq α] (book : Rulebook α) (before : Board α) (s : State α) (r : Ref) : State α :=
+  recordZoneChanges book before s [r] (castPlacement := true)
 
 /-- CR 122.2/8. The leaving event retains counters from the old generation.
 A death trigger additionally requires arrival in the graveyard. -/
@@ -523,7 +902,7 @@ private def departureEvents (before : Board α) (s : State α) (sacrificedBy : O
     (if old.zone.diesTo dest then [.died r] else [])
 
 private def captureDepartures [DecidableEq α] (book : Rulebook α) (before : Board α) (s : State α) (refs : List Ref)
-    (sacrificedBy : Option Player := none) : State α :=
+    (sacrificedBy : Option Player := none) (sacrifices : List (Ref × Player) := []) : State α :=
   let leaving := refs.eraseDups
   let cards := leaving.filterMap fun r => do
     let old ← before.lookup r
@@ -531,12 +910,16 @@ private def captureDepartures [DecidableEq α] (book : Rulebook α) (before : Bo
     let now ← s.cards[r.slot]?
     guard (now.generation == r.next.generation && !now.ceased)
     return GraveyardDeparture.mk r old.card.owner (now.place.zone now.owner)
-  let events := leaving.flatMap (departureEvents before s sacrificedBy) ++
+  let events := leaving.flatMap (fun r => departureEvents before s (sacrifices.lookup r <|> sacrificedBy) r) ++
     (if cards.isEmpty then [] else [.cardsLeftGraveyards cards])
-  if events.isEmpty then s else
+  let after := if events.isEmpty then s else
+    let buried := permanentGraveyardArrivals events
     let deaths := creatureDeathsIn before events
-    let after := if deaths == 0 then s else {s with creatureDeathsThisTurn := s.creatureDeathsThisTurn + deaths}
+    let after := {s with
+      creatureDeathsThisTurn := s.creatureDeathsThisTurn + deaths
+      permanentsToGraveyardThisTurn := s.permanentsToGraveyardThisTurn + buried.length}
     recordEventBatchOn book before after events
+  recordZoneChanges book before after leaving
 
 /-- Casting and entry often move a card from hand or stack without ending
 any attachment. Inspect the physical sources first and derive the pre-move
@@ -548,12 +931,15 @@ private def captureCardDepartures [DecidableEq α] (book : Rulebook α) (before 
     z == .battlefield || z == .graveyard c.owner || c.attachment.isSome
   if observed || before.cards.any (fun c => c.attachedTo.any refs.contains) then
     captureDepartures book before.board after refs
+  else if after.hasZoneArrivalSource book || before.hasZoneArrivalSource book then
+    recordZoneChanges book before.board after refs
   else after
 
 /-- All replacements see the position before this group entered. All entry
 triggers see the resulting board after every entrant has its status and counters. -/
 def finishEntry [DecidableEq α] (book : Rulebook α) (before after : State α) (refs : List Ref)
-    (additional : List CounterRequest := []) (otherDepartures : List Ref := []) : State α :=
+    (additional : List CounterRequest := []) (otherDepartures : List Ref := [])
+    (resolving : Option Ref := none) : State α :=
   let prospective := after.board
   let base := before.baseBoard
   let viewFor := fun r : Ref => if refs.length ≤ 1 then prospective else Id.run do
@@ -569,8 +955,18 @@ def finishEntry [DecidableEq α] (book : Rulebook α) (before after : State α) 
       | _ => false
     let opponent := if f.abilities.contains .chooseOpponentAsEnters then some controller.opponent else o.card.chosenPlayer
     return st.edit o.ref fun c =>
-      {c with tapped := c.tapped || tapped, chosenPlayer := opponent, protector := f.duelProtector? controller}) after
-  let requests := entrants.flatMap (·.entryCounters book)
+      {c with
+        tapped := c.tapped || tapped, chosenPlayer := opponent, protector := f.duelProtector? controller,
+        enteredBattlefieldOn := some before.turn, startingLore := none}) after
+  let entered := entrants.foldl (fun st o =>
+    if o.values.inset.any (·.kind == .preparation) && o.values.face.abilities.any (fun a =>
+      match o.activeText? book a .battlefield with
+      | some (.staticRules rules) => rules.entersPrepared
+      | _ => false) then st.setPreparation o.ref true else st) entered
+  let requests := entrants.flatMap fun o =>
+    o.entryCounters book (fun () =>
+      if resolving == some o.ref then (after.copiableFace? o.ref).map Face.sunburstCounter else none)
+      before.turnActivity.damageReceived
   -- The same player putting counters of the same kind on one entrant is a
   -- single placement, including counters supplied by the resolving instruction.
   let groups := groupsBy (requests ++ additional) fun req => (req.holder, req.kind, req.actor, req.byEffect)
@@ -586,14 +982,26 @@ def finishEntry [DecidableEq α] (book : Rulebook α) (before after : State α) 
   let entered := captureCardDepartures book before entered (previous ++ otherDepartures)
   let board := entered.board
   let facts := refs.flatMap fun r =>
-    let link := (board.lookup r).bind (·.card.attachment)
-    .enteredBattlefield r :: (link.map fun l => GameEvent.attachmentChanged .attached r l.target).toList
+    let permanent := board.lookup r
+    let link := permanent.bind (·.card.attachment)
+    let doors : Option RoomDoorEvent := do
+      let room ← permanent
+      guard (room.values.room.isSome && room.card.unlockedDoors != {})
+      return ⟨r, room.controllerOrOwner, {}, room.card.unlockedDoors⟩
+    .enteredBattlefield r :: ((link.map fun l => GameEvent.attachmentChanged .attached r l.target).toList ++
+      (doors.map GameEvent.roomDoorsChanged).toList)
   recordEventBatchOn book board entered facts
 
 def Object.entryFormOptions (o : Object α) : List (List EntryForm) :=
   o.values.face.abilities.filterMap fun
     | .chooseEntryForm a b more => some (a :: b :: more)
     | _ => none
+
+def Object.entryColorLinks [DecidableEq α] (o : Object α) (book : Rulebook α) : List (Option AbilityLink) :=
+  o.values.face.abilities.filterMap fun a => do
+    let .staticRules rules ← o.activeText? book a .battlefield | none
+    guard rules.chooseColorAsEnters
+    return a.link?
 
 def prospectiveEntry? [DecidableEq α] (book : Rulebook α) (s : State α) (r : Ref)
     (controller : Player) (attachment := EntryAttachment.choose) : Option (State α) := do
@@ -615,7 +1023,8 @@ def prospectiveEntry? [DecidableEq α] (book : Rulebook α) (s : State α) (r : 
   let before := s.board
   let board := entering.board
   let entrant ← board.lookup ref
-  guard (attachment != .choose || entrant.values.face.isAura || !entrant.entryFormOptions.isEmpty || !entryForbidden book before board (before.lookup r) entrant)
+  guard (attachment != .choose || entrant.values.face.isAura || !entrant.entryFormOptions.isEmpty ||
+      !(entrant.entryColorLinks book).isEmpty || !entryForbidden book before board (before.lookup r) entrant)
   return entering
 
 def Object.entryNameRules [DecidableEq α] (o : Object α) (book : Rulebook α) : List (Option AbilityLink × FaceCriterion) :=
@@ -638,20 +1047,27 @@ private def prepareEntryForms (next : State α) (o : Object α) (choices : List 
   let marked := next.edit o.ref fun c => {c with entryForms := forms.zipIdx.map fun (f,i) => (start+i,f)}
   return (marked,requests.drop choices.length)
 
-private def refusedEntry (s : State α) (r : Ref) : State α :=
-  if (s.cards[r.slot]?).any (fun c => c.place.zone c.owner == .stack) then s.moveToTop r .graveyard else s
+private def refusedEntry [DecidableEq α] (book : Rulebook α) (s : State α) (r : Ref) : State α :=
+  if (s.cards[r.slot]?).any (fun c => c.place.zone c.owner == .stack) then
+    captureCardDepartures book s (s.moveToTop r .graveyard) [r]
+  else s
 
 private def preparedEntry [DecidableEq α] (book : Rulebook α) (s next : State α) (r : Ref)
-    (tapped : Bool) (names : List String) (link : Option Attachment := none) (recheck := false) : Option (State α) :=
+    (tapped : Bool) (names : List String) (link : Option Attachment := none) (recheck := false)
+    (colors : List Color := []) : Option (State α) :=
   let entrant := {r with generation := r.generation + 1}
-  let marked := if !tapped && names.isEmpty then next else
-    let rules := ((next.board.lookup entrant).map (·.entryNameRules book)).getD []
-    next.edit entrant fun c => (rules.zip names).foldl (fun acc (rule,name) => acc.rememberName rule.1 name)
-      {c with tapped := c.tapped || tapped}
+  let marked := if !tapped && names.isEmpty && colors.isEmpty then next else
+    let entrant := next.board.lookup entrant
+    let rules := (entrant.map (·.entryNameRules book)).getD []
+    let colorLinks := (entrant.map (·.entryColorLinks book)).getD []
+    next.edit r.next fun c =>
+      let named := (rules.zip names).foldl (fun acc (rule,name) => acc.rememberName rule.1 name)
+        {c with tapped := c.tapped || tapped}
+      (colorLinks.zip colors).foldl (fun acc (writer,color) => acc.rememberColor writer color) named
   let linked := match link with
     | none => marked
     | some a => marked.edit entrant fun c => {c with attachment := some a,attachmentTimestamp := next.nextEffectTimestamp}
-  if recheck || !names.isEmpty || link.isSome || (linked.cards[r.slot]?).any (fun c => !c.entryForms.isEmpty) then
+  if recheck || !names.isEmpty || !colors.isEmpty || link.isSome || (linked.cards[r.slot]?).any (fun c => !c.entryForms.isEmpty) then
     let board := linked.board
     if (board.lookup entrant).any (entryForbidden book s.board board (s.board.lookup r)) then none else some linked
   else some linked
@@ -667,14 +1083,20 @@ private def prepareReturnEntry? [DecidableEq α] (book : Rulebook α) (s : State
   let entrant ← next.board.lookup r.next
   let forms := (answer.map (·.forms)).getD []
   let names := (answer.map (·.names)).getD []
+  let colors := (answer.map (·.colors)).getD []
   let host := answer.bind (·.attachTo)
-  guard (answer.all fun a => a.player == p && (!forms.isEmpty || !names.isEmpty || host.isSome))
+  let startingLore := answer.bind (·.startingLore)
+  guard (answer.all fun a => a.player == p &&
+    (!forms.isEmpty || !names.isEmpty || !colors.isEmpty || host.isSome || startingLore.isSome))
   let (marked,[]) ← prepareEntryForms next entrant forms | none
   let o ← marked.board.lookup r.next
+  guard (o.acceptsStartingLore book startingLore)
+  let marked := if startingLore.isNone then marked else marked.edit r.next fun c => {c with startingLore}
   let nameRules := o.entryNames book
   guard (nameRules.length == names.length)
+  guard ((o.entryColorLinks book).length == colors.length)
   let chosen ← (nameRules.zip names).mapM fun (test,name) => book.resolveName? test name
-  let plan := o.entryAttachment s.board .choose
+  let plan := o.entryAttachment s.board .choose s.playerProtections
   if plan == .impossible then
     guard host.isNone
     return none
@@ -685,7 +1107,7 @@ private def prepareReturnEntry? [DecidableEq α] (book : Rulebook α) (s : State
       let target ← host
       guard (options.contains target)
       pure (some (o.attachmentFor target))
-  let some ready := preparedEntry book s marked r false chosen link true | return none
+  let some ready := preparedEntry book s marked r false chosen link true colors | return none
   return ready.cards[r.slot]?
 
 /-- CR 610.3d. Move every eligible card first, then observe a single entry
@@ -709,6 +1131,8 @@ def applyZoneReturns [DecidableEq α] (book : Rulebook α) (before : State α)
       after := after.moveToTop r (.battlefield p) (before := some before.board)
       after := after.edit r.next fun actual => {actual with
         entryForms := c.entryForms, chosenCardNames := c.chosenCardNames, linkedCardNames := c.linkedCardNames,
+        chosenColors := c.chosenColors,
+        startingLore := c.startingLore,
         attachment := c.attachment, attachmentTimestamp := c.attachmentTimestamp}
       entries := r.next :: entries
     | dest =>
@@ -720,14 +1144,15 @@ def applyZoneReturns [DecidableEq α] (book : Rulebook α) (before : State α)
 /-- Departing permanents are identified by generation. Ordinary departure
 triggers observe the event before the second one-shot effects take place. -/
 def recordDepartures [DecidableEq α] (book : Rulebook α) (before : Board α) (s : State α)
-    (refs : List Ref) (sacrificedBy : Option Player := none) : State α :=
-  let next := captureDepartures book before s refs sacrificedBy
+    (refs : List Ref) (sacrificedBy : Option Player := none) (sacrifices : List (Ref × Player) := []) : State α :=
+  let next := captureDepartures book before s refs sacrificedBy sacrifices
   if s.zoneReturns.isEmpty then next else
     let departed := fun r => refs.contains r && (before.lookup r).any (·.zone == .battlefield) &&
       (s.cards[r.slot]?).any (·.generation == r.next.generation)
     let (due,later) := s.zoneReturns.partition (fun claim => departed claim.untilLeaves)
     let next := {next with zoneReturns := later.filter (fun claim => (next.board.lookup claim.object).isSome)}
-    if due.isEmpty then next else applyZoneReturns book next due
+    if due.isEmpty then next else
+      applyZoneReturns book next.observeAttachmentProtection due
 
 def recordCardDepartures [DecidableEq α] (book : Rulebook α) (before after : State α) (refs : List Ref) :=
   if before.zoneReturns.isEmpty then captureCardDepartures book before after refs else
@@ -762,13 +1187,22 @@ private def finishCardEntry [DecidableEq α] (book : Rulebook α) (before next :
         counters.eraseDups.map fun kind =>
           ⟨.object r, kind, counters.count kind, o.values.controller, true⟩
     | _ => []
-  finishEntry book before next [r] extra
+  let resolving := match afterEntry with
+    | .finishSpell | .finishSpellAttacking _ => some r
+    | _ => none
+  finishEntry book before next [r] extra (resolving := resolving)
+
+private def EntryNameReturn.attack? : EntryNameReturn → Option EntryAttack
+  | .enterAttacking request => some request
+  | .finishSpellAttacking defender => some (.specified defender)
+  | _ => none
 
 /-- Both a fully witnessed move and a suspended resolution use this same
 entry computation. Until all forms are chosen the entrant stays in its old zone. -/
 private def prepareChosenEntry? [DecidableEq α] (book : Rulebook α) (s : State α) (r : Ref)
     (controller : Player) (tapped : Bool) (names : List String) (forms : List Nat) (intent : EntryAttachment)
-    (afterEntry : EntryNameReturn) : Option (State α × Option (Player × ResolutionQuestion α)) := do
+    (afterEntry : EntryNameReturn) (startingLore : Option Nat) (colors : List Color) :
+    Option (State α × Option (Player × ResolutionQuestion α)) := do
   let next ← prospectiveEntry? book s r controller intent
   let ref := {r with generation := r.generation + 1}
   let initial ← next.board.lookup ref
@@ -779,10 +1213,21 @@ private def prepareChosenEntry? [DecidableEq α] (book : Rulebook α) (s : State
   let criteria := o.entryNames book
   guard (criteria.length == names.length)
   let chosen ← (criteria.zip names).mapM fun (test,name) => book.resolveName? test name
-  match o.entryAttachment s.board intent with
+  let colorLinks := o.entryColorLinks book
+  guard (colors.length ≤ colorLinks.length)
+  let host := match intent with | .specified h => h | .choose => none
+  if colors.length < colorLinks.length then
+    let use := ColorChoiceUse.entering r controller tapped names forms colors afterEntry host startingLore
+    return (s,some (o.controllerOrOwner,.color ColorChoice.colors use))
+  if let (some offer, none) := (o.readAheadOffer book, startingLore) then
+    let use := EntryNumberUse.card r controller tapped names forms afterEntry host colors
+    return (s,some (o.controllerOrOwner,.entryNumber offer use))
+  guard (o.acceptsStartingLore book startingLore)
+  let marked := if startingLore.isNone then marked else marked.edit ref fun c => {c with startingLore}
+  match o.entryAttachment s.board intent s.playerProtections with
   | .ready link =>
-    let some ready := preparedEntry book s marked r tapped chosen link (intent != .choose || o.values.face.isAura)
-      | return (refusedEntry s r,none)
+    let some ready := preparedEntry book s marked r tapped chosen link (intent != .choose || o.values.face.isAura) colors
+      | return (refusedEntry book s r,none)
     let finish := fun st => finishCardEntry book s st ref afterEntry
     if let .enterBlocking request := afterEntry then
       match ready.entryBlockOptions ready.board ref request with
@@ -792,37 +1237,41 @@ private def prepareChosenEntry? [DecidableEq α] (book : Rulebook α) (s : State
         let entered := finish {ready with toCombatState := ready.addBlockingEntrants pairs}
         return (recordBlockingEntry book s entered pairs, none)
       | options =>
-        let use := CombatEntryUse.card r controller tapped names forms (link.map (·.target))
+        let use := CombatEntryUse.card r controller tapped names forms (link.map (·.target)) startingLore colors
         return (s, some (ready.active.opponent, .entryAttacker ref options use))
-    let .enterAttacking request := afterEntry | return (finish ready,none)
+    let some request := afterEntry.attack? | return (finish ready,none)
     match s.entryAttackOptions ready.board ref request with
     | [] => return (finish ready,none)
     | [t] => return (finish {ready with toCombatState := ready.addAttackingEntrant ref t},none)
     | options =>
-      let use := CombatEntryUse.card r controller tapped names forms (link.map (·.target))
+      let use := CombatEntryUse.card r controller tapped names forms (link.map (·.target)) startingLore colors
       return (s, some (ready.active, .entryDefender options ref (.entry use)))
-  | .select options => return (s,some (o.controllerOrOwner,.attachmentChoice options (.card r controller tapped names forms afterEntry)))
-  | .impossible => return (refusedEntry s r,none)
+  | .select options =>
+    return (s,some (o.controllerOrOwner,.attachmentChoice options (.card r controller tapped names forms afterEntry startingLore colors)))
+  | .impossible => return (refusedEntry book s r,none)
 
 /-- Supply witnesses for as-entry names, forms and attachments without a resolution prompt. -/
 def enterBattlefield? [DecidableEq α] (book : Rulebook α) (s : State α) (r : Ref)
     (controller : Player) (tapped := false) (names : List String := []) (forms : List Nat := [])
-    (attachment := EntryAttachment.choose) : Option (State α) := do
-  let (entered,none) ← prepareChosenEntry? book s r controller tapped names forms attachment .resumeInstructions | none
+    (attachment := EntryAttachment.choose) (startingLore : Option Nat := none) (colors : List Color := []) :
+    Option (State α) := do
+  let (entered,none) ← prepareChosenEntry? book s r controller tapped names forms attachment .resumeInstructions startingLore colors | none
   return entered
 
 def EntryNameReturn.attachment (afterEntry : EntryNameReturn) (origin : StackObject α) : EntryAttachment :=
   match afterEntry,origin with
-  | .finishSpell,.spell o => if o.values.face.isAura then .specified (origin.targets.head?.bind Target.attachmentTarget?) else .choose
+  | .finishSpell,.spell o | .finishSpellAttacking _,.spell o =>
+    if o.values.face.isAura then .specified (origin.targets.head?.bind Target.attachmentTarget?) else .choose
   | .enterWithCounters _ attachment _,_ => attachment
   | .resumeWithAttachment host,_ => .specified host
   | _,_ => .choose
 
 def enterAfterNames? [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
     (r : Ref) (p : Player) (tapped : Bool) (afterEntry : EntryNameReturn)
-    (names : List String) (forms : List Nat) (choice : Option AttachmentTarget := none) : Option (State α) := do
+    (names : List String) (forms : List Nat) (choice : Option AttachmentTarget := none)
+    (startingLore : Option Nat := none) (colors : List Color := []) : Option (State α) := do
   let intent := (choice.map (fun h => EntryAttachment.specified (some h))).getD (afterEntry.attachment origin)
-  let (entered,remaining) ← prepareChosenEntry? book s r p tapped names forms intent afterEntry
+  let (entered,remaining) ← prepareChosenEntry? book s r p tapped names forms intent afterEntry startingLore colors
   let some (chooser,question) := remaining | return entered
   return {s with resolutionPrompt := some ⟨chooser,question,origin,[]⟩}
 
@@ -832,8 +1281,9 @@ def enterDuringResolution? [DecidableEq α] (book : Rulebook α) (s : State α) 
   let o ← next.board.lookup {r with generation := r.generation + 1}
   match o.entryNames book with
   | [] =>
-    if o.entryFormOptions.isEmpty && !o.values.face.isAura && afterEntry.attachment origin == .choose &&
-        (match afterEntry with | .enterAttacking _ | .enterBlocking _ => false | _ => true) then
+    if o.entryFormOptions.isEmpty && (o.entryColorLinks book).isEmpty && (o.readAheadOffer book).isNone &&
+        !o.values.face.isAura && afterEntry.attachment origin == .choose &&
+        afterEntry.attack?.isNone && (match afterEntry with | .enterBlocking _ => false | _ => true) then
       return finishCardEntry book s (← preparedEntry book s next r tapped []) r.next afterEntry
     else enterAfterNames? book s origin r p tapped afterEntry [] []
   | test :: rest =>

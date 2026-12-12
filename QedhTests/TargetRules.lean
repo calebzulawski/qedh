@@ -25,7 +25,15 @@ theorem accepted_change_keeps_arity (schema : TargetSchema) (ctx next : TargetCo
 theorem illegal_self_target (ctx : TargetContext α) (f : StackFilter) (r : Ref) (id : Nat) :
     (TargetSlot.stackObject f).accepts ctx (.spell r) (.object r) = false ∧
     (TargetSlot.stackObject f).accepts ctx (.ability id) (.ability id) = false := by
-  simp [TargetSlot.accepts, Target.stackId?]
+  constructor
+  · apply Bool.and_eq_false_iff.mpr
+    left
+    change ((StackId.spell r != StackId.spell r) && _) = false
+    simp
+  · apply Bool.and_eq_false_iff.mpr
+    left
+    change ((StackId.ability id != StackId.ability id) && _) = false
+    simp
 
 theorem one_occurrence_per_member :
     let g := [TargetSlot.anyNumberOfPlayers]

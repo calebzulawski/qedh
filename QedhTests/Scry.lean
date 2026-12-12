@@ -3,6 +3,8 @@ import QedhTests.XMage.Snapshot
 namespace Qedh.Tests.Scry
 open Cards
 
+set_option maxHeartbeats 1000000
+
 private def r (i : Nat) : Ref := ⟨i,0⟩
 private def card (face : Face Text) (p : Player) (place : Place) (position := 0) : Card Text :=
   {printed := face,owner := p,place,position}
@@ -39,7 +41,8 @@ theorem simultaneous : (do
       waiting.scryView? .one == some [r 1,r 2] && Play.decision waiting book == .scry .one [r 1,r 2] &&
       (play? book waiting firstChoice).isNone && (play? book waiting (.act .one .pass)).isNone)
     let done ← play? book waiting (.chooseScry .one ⟨[],[r 2,r 1]⟩)
-    return (done.library .one == [r 3,r 2,r 1] && done.library .two == [r 6,r 7,r 4,r 5] &&
+    return (done.library .one == [r 3,(r 2).next,(r 1).next] &&
+      done.library .two == [(r 6).next,r 7,(r 4).next,(r 5).next] &&
       done.life.one == 3 && events done == [.scried .two 3 3 2,.scried .one 2 2 2] &&
       (done.scryView? .two).isNone)) = some true := by decide
 

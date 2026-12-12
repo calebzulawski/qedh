@@ -19,11 +19,17 @@ theorem DurationWatch.ended_while_waiting (w : DurationWatch) (h : w.ended = tru
   simp [observe,h,pending]
 
 def Instruction.durationConditions : Instruction slots → List DurationCondition
-  | .multiplyStats _ _ _ d | .continuous _ _ _ d | .becomeCopy _ _ d | .chooseDamageSource _ _ d | .createDamageRule _ d =>
+  | .multiplyStats _ _ _ d | .continuous _ _ _ d | .becomeCopy _ _ d | .chooseDamageSource _ _ d | .createDamageRule _ d
+  | .grantPlayerProtection _ _ d =>
     d.condition?.toList
   | .withResult (.gainControl _ d) body => d.condition?.toList ++ body.durationConditions
   | .withNumber _ body | .divideAmong _ _ _ _ body _ | .withCountersPlaced _ _ _ body | .withMilled _ _ body | .withSelection _ _ body | .withCaptured _ _ body | .withResult _ body | .sticker _ _ _ _ _ body => body.durationConditions
-  | .sequence a b | .chooseBetween _ a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b => a.durationConditions ++ b.durationConditions
+  | .withInspection _ _ body | .withZoneMoves _ body _ | .divideIntoPiles _ _ _ body _ | .choosePile _ _ body | .chooseNumber _ _ _ body => body.durationConditions
+  | .reflexive action .. => action.durationConditions
+  | .withSurveilled _ _ body | .continueSurveil _ _ body => body.durationConditions
+  | .sequence a b | .chooseBetween _ a b | .byPlayer _ a b | .ifPaysCost _ _ _ a b _ => a.durationConditions ++ b.durationConditions
+  | .chooseColor _ w u b r g artifacts _ => w.durationConditions ++ u.durationConditions ++
+    b.durationConditions ++ r.durationConditions ++ g.durationConditions ++ artifacts.durationConditions
   | _ => []
 
 def State.watchDurations (s : State α) (board : Unit → Board α) (id : StackId) (src : Ref) (p : Player)
@@ -58,6 +64,9 @@ def Effect.durationHolds (e : Effect α) (b : Board α) : Bool :=
 def ActiveDamageRule.durationHolds (e : ActiveDamageRule) (b : Board α) : Bool :=
   e.duration.condition?.all (·.holds b e.origin e.controller)
 
+def PlayerProtection.durationHolds (e : PlayerProtection) (b : Board α) : Bool :=
+  e.duration.condition?.all (·.holds b e.source e.controller)
+
 private def State.hasDurationItem (s : State α) : StackId → Bool
   | .ability id => s.waiting.any (·.id == id) || s.stackAbilities.any (·.ability.id == id)
   | .spell ref => (s.cards[ref.slot]?).any fun c => !c.ceased && c.generation == ref.generation &&
@@ -77,7 +86,8 @@ private def State.expireRound (s : State α) : State α :=
   {s with
     durationWatches := (s.observeDurationWatches b).durationWatches
     effects := s.effects.filter (·.durationHolds b)
-    damageRules := s.damageRules.filter (·.durationHolds b)}
+    damageRules := s.damageRules.filter (·.durationHolds b)
+    playerProtections := s.playerProtections.filter (·.durationHolds b)}
 
 private def State.expireRounds (s : State α) : Nat → State α
   | 0 => s
@@ -86,7 +96,8 @@ private def State.expireRounds (s : State α) : Nat → State α
     if kept.effects.length == s.effects.length then kept else kept.expireRounds n
 
 def State.expireDurations (s : State α) : State α :=
-  if !s.effects.any (·.duration.condition?.isSome) && !s.damageRules.any (·.duration.condition?.isSome) then
+  if !s.effects.any (·.duration.condition?.isSome) && !s.damageRules.any (·.duration.condition?.isSome) &&
+      !s.playerProtections.any (·.duration.condition?.isSome) then
     if s.durationWatches.isEmpty then s else s.observeDurationWatches s.board
   else s.expireRounds (s.effects.length + 1)
 
@@ -114,7 +125,8 @@ theorem State.expireDurations_subset (s : State α) : s.expireDurations.effects 
 final board, including when expiration changes the controller of another source. -/
 def State.DurationsHold (s : State α) : Prop :=
   (∀ e ∈ s.effects, e.durationHolds s.board = true) ∧
-  (∀ e ∈ s.damageRules, e.durationHolds s.board = true)
+  (∀ e ∈ s.damageRules, e.durationHolds s.board = true) ∧
+  (∀ e ∈ s.playerProtections, e.durationHolds s.board = true)
 
 private theorem State.sameBoard {s t : State α} (cards : s.cards = t.cards)
     (effects : s.effects = t.effects) : s.board = t.board := by
@@ -127,7 +139,7 @@ private theorem State.stableRound (s : State α) (stable : s.expireRound.effects
     s.expireRound.DurationsHold := by
   have equal : s.expireRound.effects = s.effects := List.filter_sublist.eq_of_length stable
   have board := State.sameBoard (s := s.expireRound) (t := s) rfl equal
-  constructor <;> intro e h <;> rw [board] <;> exact (List.mem_filter.mp h).2
+  refine ⟨?_,?_,?_⟩ <;> intro e h <;> rw [board] <;> exact (List.mem_filter.mp h).2
 
 private theorem State.expireRounds_valid (s : State α) (n : Nat) (enough : s.effects.length < n) :
     (s.expireRounds n).DurationsHold := by
@@ -146,9 +158,10 @@ private theorem State.expireRounds_valid (s : State α) (n : Nat) (enough : s.ef
 
 private theorem State.unconditional_valid (s : State α)
     (chars : s.effects.any (·.duration.condition?.isSome) = false)
-    (damage : s.damageRules.any (·.duration.condition?.isSome) = false) : s.DurationsHold := by
-  rw [List.any_eq_false] at chars damage
-  constructor
+    (damage : s.damageRules.any (·.duration.condition?.isSome) = false)
+    (protection : s.playerProtections.any (·.duration.condition?.isSome) = false) : s.DurationsHold := by
+  rw [List.any_eq_false] at chars damage protection
+  refine ⟨?_,?_,?_⟩
   · intro e mem
     unfold Effect.durationHolds
     cases d : e.duration.condition? with
@@ -159,6 +172,11 @@ private theorem State.unconditional_valid (s : State α)
     cases d : e.duration.condition? with
     | none => rfl
     | some test => simpa [d] using damage e mem
+  · intro e mem
+    unfold PlayerProtection.durationHolds
+    cases d : e.duration.condition? with
+    | none => rfl
+    | some test => simpa [d] using protection e mem
 
 theorem State.expireDurations_valid (s : State α) : s.expireDurations.DurationsHold := by
   unfold expireDurations
@@ -166,9 +184,9 @@ theorem State.expireDurations_valid (s : State α) : s.expireDurations.Durations
   · next h =>
       simp only [Bool.and_eq_true,Bool.not_eq_true'] at h
       split
-      · exact s.unconditional_valid h.1 h.2
+      · exact s.unconditional_valid h.1.1 h.1.2 h.2
       · unfold observeDurationWatches
-        split <;> apply State.unconditional_valid <;> first | exact h.1 | exact h.2
+        split <;> apply State.unconditional_valid <;> first | exact h.1.1 | exact h.1.2 | exact h.2
   · exact s.expireRounds_valid _ (Nat.lt_succ_self _)
 
 end Qedh

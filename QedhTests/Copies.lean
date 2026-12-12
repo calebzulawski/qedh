@@ -38,7 +38,9 @@ theorem legendary_token_text (name : String) (types : List Subtype) :
 
 theorem nonexistent_token_copy (s : State Text) (original : Ref) (players : List Player) (n : Nat)
     (missing : s.copiableFace? original = none) :
-    createTokenCopies book s players original n = s := by simp [createTokenCopies, missing]
+    createTokenCopies book s players original n = s := by
+  simp only [State.copiableFace?, Option.map_eq_none_iff] at missing
+  simp [createTokenCopies, missing]
 
 theorem forbidden_token_face (s : State Text) (f : Face Text) (ps : List Player) (n : Nat)
     (bad : f.types.any [CardType.instant, .sorcery].contains = true) :
@@ -121,8 +123,8 @@ theorem cast_card_copy : (do
     let declined ← play? book s (.castCardCopy .one none)
     guard (declined.life.one == 21 && declined.waiting.isEmpty && pending declined == [.ceaseCopy (r 3)])
     let next ← play? book s (.castCardCopy .one (some []))
-    guard (next.life.one == 21 && observations next == [.spellCast .one (r 3 1)])
-    guard (next.cards[3]?.bind Card.castRecord == some ⟨.one,.outsideSorceryTime⟩)
+    guard (next.life.one == 21 && observations next == [.spellCast .one (r 3 1) ⟨1,0⟩])
+    guard (next.cards[3]?.bind Card.castRecord == some ⟨.one,.outsideSorceryTime,some (.graveyard .two)⟩)
     guard (next.stack.map StackObject.id == [.spell (r 3 1)])
     let stacked ← play? book next (.stackTriggers .one [.plain 0 []])
     let entered ← replay book stacked (passes ++ passes)
@@ -161,7 +163,7 @@ theorem owner_and_controller_at_cast (f : Face Text) (p : Player) (ts : List Tar
 theorem copy_sba_iff (b : Board α) (o : Object α) :
     copyOutsideZone.candidate b o = some (.ceaseCopy o.ref) ↔
       (o.card.kind = .spellCopy ∧ o.zone ≠ .stack) ∨
-      (o.card.kind = .cardCopy ∧ o.zone ≠ .stack ∧ o.zone ≠ .battlefield) := by
+      (o.card.kind = .cardCopy ∧ o.zone ≠ .stack ∧ o.zone ≠ .battlefield ∧ o.preparedSource? b = none) := by
   cases hk : o.card.kind <;> cases hz : o.zone <;>
     simp [copyOutsideZone, ObjectSBARule.candidate, ObjectFilter.matches, hk, hz]
 
@@ -191,7 +193,7 @@ theorem frozen_copy_effect : (do
     let copy ← gone.copiableFace? (r 0)
     let restored ← (finishCleanup gone).copiableFace? (r 0)
     return (copy.name, restored.name, (gone.board.lookup (r 0)).map Object.ref)) =
-      some ("Elf", "Grizzly Bears", some (r 0)) := by decide
+      some ("Elf", "Grizzly Bears", some (r 0)) := by decide +kernel
 
 theorem named_tokens : (do
     let make := spell {instructions := [

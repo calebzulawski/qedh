@@ -44,31 +44,90 @@ theorem State.card_after_library_order (s : State α) (p : Player) (order : List
         {card with position := order.idxOf ⟨i,card.generation⟩} else card) := by
   simp [setLibraryOrder, List.getElem?_zipIdx, h]
 
-/-- Record departures against the shared pre-event battlefield. Return just
-the objects that arrived, using the same generation for within-library moves. -/
-def moveIntoLibraries [DecidableEq α] (book : Rulebook α) (s : State α) (objects : List Ref) :
-    State α × List Ref := Id.run do
-  let before := s.board
-  let refs := objects.eraseDups
-  let moved := refs.foldl (fun st r => st.moveToTop r .library (before := some before)) s
-  let arrivals := refs.filterMap fun r => do
-    let old ← before.lookup r
-    let now ← moved.cards[r.slot]?
-    guard (!now.ceased && now.place == .library && !(old.card.isToken && old.zone != .battlefield))
-    let dest := if old.zone == .library old.card.owner then r else r.next
-    guard (now.generation == dest.generation)
-    return (r,dest)
-  let leaving := arrivals.filterMap fun (old,dest) => if old == dest then none else some old
-  return (recordDepartures book before (moved.rememberSources before leaving) leaving, arrivals.map Prod.snd)
+private def State.renewLibraryCards (s : State α) (renewing : List Ref) : State α :=
+  if renewing.isEmpty then s else
+    let board := s.board
+    let remembered := s.rememberSources board renewing
+    let old := if s.window == .resolving then (renewing.filterMap board.lookup) ++ s.resolutionDepartures
+      else s.resolutionDepartures
+    let changed := renewing.foldl (fun st r => st.edit r fun c =>
+      c.enter c.place c.position (objectTimestamp := s.nextEffectTimestamp)) remembered
+    let scopes := changed.inspections.map fun scope => {scope with cards := scope.cards.filter (!renewing.contains ·)}
+    {changed with inspections := scopes, resolutionDepartures := old}
 
-def putOrderedInLibraries [DecidableEq α] (book : Rulebook α) (s : State α)
-    (position : LibraryPosition Nat) (objects : List Ref) : State α := Id.run do
-  let (moved,arrived) := moveIntoLibraries book s objects
+/-- CR 701.20d–e. A reordered inspected card loses its incarnation.
+This is a change of identity within the library rather than a zone event. -/
+def State.renewInspectedLibraryCards (s : State α) (p : Player) (participants : List Ref) : State α :=
+  if !participants.any s.hasInspection then s else
+    s.renewLibraryCards ((s.library p).filter fun r => participants.contains r && s.hasInspection r)
+
+/-- A deterministic placement only reorders a selected card if it crosses
+another existing card. Include the cards inspected by this placement. -/
+def State.renewReorderedLibraryCards (s : State α) (p : Player) (prior participants : List Ref)
+    (lookedAt : List Ref := []) : State α :=
+  let inspected := fun r => s.hasInspection r || lookedAt.contains r
+  if !participants.any inspected then s else
+    let current := s.library p
+    let reordered := current.filter fun r =>
+      participants.contains r && inspected r && prior.contains r && prior.any fun other =>
+        current.contains other && (decide (prior.idxOf r < prior.idxOf other) !=
+          decide (current.idxOf r < current.idxOf other))
+    s.renewLibraryCards reordered
+
+private def PlannedZoneMove.libraryArrival? (move : PlannedZoneMove) (s : State α) : Option Ref := do
+  guard (move.destination == .library)
+  let c ← s.cards[move.object.slot]?
+  guard (!c.ceased && c.place == .library &&
+    (c.generation == move.object.generation || c.generation == move.object.next.generation))
+  return ⟨move.object.slot, c.generation⟩
+
+/-- Commit one common plan. Within every ordered destination the selected
+cards arrive in the stated order. Other objects keep their relative order. -/
+private def relocateBatch (s : State α) (before : Board α) (moves : List PlannedZoneMove)
+    (topFirst : List Ref) (position : LibraryPosition Nat) : State α := Id.run do
+  let ordered := topFirst.filterMap fun r => moves.find? (·.object == r)
+  let others := moves.filter (!topFirst.contains ·.object)
+  let moved := (others ++ ordered.reverse).foldl (fun st move =>
+    st.moveToTop move.object move.destination (before := some before)) s
+  let arrivals := (ordered ++ others).filterMap (·.libraryArrival? moved)
+  if arrivals.isEmpty then return moved
   return [Player.one,.two].foldl (init := moved) fun st owner =>
     let library := st.library owner
-    let members := arrived.filter library.contains
+    let members := arrivals.filter library.contains
     if members.isEmpty then st else
-      st.setLibraryOrder owner (position.insert members (library.filter (!members.contains ·)))
+      let placed := st.setLibraryOrder owner (position.insert members (library.filter (!members.contains ·)))
+      placed.renewReorderedLibraryCards owner (s.library owner) members
+
+/-- CR 400.7j, 401.4, 404.3. Publish the whole event after the moves and
+ordering are complete. The continuation's public references identify the
+first arrivals, including when a second effect has already moved them. -/
+def commitZoneMoves [DecidableEq α] (book : Rulebook α) (s : State α) (moves : List PlannedZoneMove)
+    (topFirst : List Ref) (position : LibraryPosition Nat) : State α × List Ref :=
+  if moves.isEmpty then (s, []) else
+    let before := s.board
+    let positioned := relocateBatch s before moves topFirst position
+    let refs := moves.map (·.object)
+    let board := positioned.board
+    let publicArrivals := refs.filterMap fun r =>
+      (board.lookup r.next).filter (·.zone.isPublic) |>.map (·.ref)
+    (recordDepartures book before positioned refs, publicArrivals)
+
+/-- Move a group for a later shuffle without asking for its temporary order.
+Return the first library arrivals, including same-library relocations. -/
+def moveIntoLibraries [DecidableEq α] (book : Rulebook α) (s : State α) (objects : List Ref) :
+    State α × List Ref :=
+  let before := s.board
+  let moves := s.planZoneMoves before (objects.map (·, .library))
+  let moving := moves.filter fun move =>
+    !(move.destination == .library && (before.lookup move.object).any (·.zone == .library move.owner))
+  let positioned := relocateBatch s before moving [] (.belowTop 0)
+  let arrivals := moves.filterMap (·.libraryArrival? positioned)
+  (recordDepartures book before positioned (moves.map (·.object)), arrivals)
+
+def putOrderedInLibraries [DecidableEq α] (book : Rulebook α) (s : State α)
+    (position : LibraryPosition Nat) (objects : List Ref) : State α :=
+  let moves := s.planZoneMoves s.board (objects.map (·, .library))
+  (commitZoneMoves book s moves objects.eraseDups position).1
 
 /-- CR 101.4, 401.4. Gather each owner's private ordering before committing
 the simultaneous movement. A singleton requires no input. -/

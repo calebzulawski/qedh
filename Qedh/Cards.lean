@@ -250,8 +250,8 @@ def firemindsForesight : Face Text where
   cost := some {generic := 5,exact := [.colored .blue,.colored .red]}
   abilities := [.text (.spell {instructions := [3,2,1].map (fun value =>
     Instruction.bindSearch {quality := .matching (.both (.hasType .instant) (.manaValue value))} fun found =>
-      .sequence (.revealCards .controller found)
-        (.withResult (.move (.onlyMember .boundObjects) .ownersHand) .nothing)) ++
+      .withRevealed .controller found fun _ =>
+        .withResult (.move (.onlyMember .boundObjects) .ownersHand) .nothing) ++
     [.shuffleLibrary .controller .controller]})]
 
 /-- The Specter's controller chooses the mode. The player it damaged chooses
@@ -286,6 +286,13 @@ def preordain : Face Text where
   colors := [.blue]
   cost := some {exact := [.colored .blue]}
   abilities := [.text (.spell {instructions := [.scry .controller (.constant 2),.drawCards .controller 1]})]
+
+def curate : Face Text where
+  name := "Curate"
+  types := [.instant]
+  colors := [.blue]
+  cost := some {generic := 1, exact := [.colored .blue]}
+  abilities := [.text (.spell {instructions := [.surveil .controller (.constant 2), .drawCards .controller 1]})]
 
 def book : Rulebook Text where
   entries := [

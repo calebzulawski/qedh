@@ -83,13 +83,17 @@ theorem proposal_before_payment : (do
       {taps := [(r 0,.colored .green)], spent := [.colored .green]})
     return (t.stack.map StackObject.id,t.cards[0]?.map Card.tapped)) = some ([.spell (r 1 1)], some true) := by decide
 
-/-- CR 601.3d, 601.6a. Flash present in the original hand suffices for
-ordinary timing even when the proposed object has already lost the ability. -/
+/-- CR 601.3d, 601.6a. Flash present in the original hand of a single-faced
+cast suffices for ordinary timing even when the spell loses the ability. -/
 theorem flash_at_start [DecidableEq α] (v : Situation α) (book : Rulebook α) (card : Object α)
-    (proposed : ProposedSpell α) (inHand : card.zone = .hand v.actor)
+    (proposed : ProposedSpell α) (unsplit : card.card.splitRight = none) (plain : card.card.inset = none)
+    (inHand : card.zone = .hand v.actor)
     (priority : HasPriority v) (flash : Keyword.flash ∈ card.values.face.keywords) :
-    CastMethod.ordinary.Permitted v book card proposed :=
-  Or.inl ⟨inHand,priority,Or.inr (Or.inl flash)⟩
+    CastMethod.ordinary.Permitted v book card proposed := by
+  have timing : card.forCastTiming proposed.spell = card := by simp [Object.forCastTiming, unsplit, plain]
+  unfold CastMethod.Permitted
+  rw [timing]
+  exact Or.inl ⟨inHand,priority,Or.inr (Or.inl flash)⟩
 
 /-- A cost modifier enters while a spell and an activated ability are waiting.
 Subsequent proposals see the new cost while both existing declarations stay locked. -/

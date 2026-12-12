@@ -9,5 +9,6 @@ def DurationCondition.holds (b : Board α) (source : Ref) (p : Player) : Duratio
     players.all (fun ps => o.values.controller.any (ps.includes p)) && test.matches b o
   | .existsObject test players => b.any fun o =>
     players.all (fun ps => o.values.controller.any (ps.includes p)) && test.matches b o
+  | .controls object controller => (b.lookup object).any fun o => o.values.controller == some controller
 
 end Qedh

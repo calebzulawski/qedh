@@ -25,15 +25,6 @@ def Board.lifeGainFactor [DecidableEq α] (board : Board α) (book : Rulebook α
         if who.includes obj.controllerOrOwner p then some factor else none
     | _ => []).foldl Nat.mul 1
 
-/-- CR 119.3–4. Keep the amount and cause available to triggered abilities. -/
-private def recordLoss [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
-    (p : Player) (amount : Nat) (cause : LifeLossCause) : State α :=
-  recordEventOn book board {s with life := s.life.set p (s.life p - amount)} (.lostLife p amount cause)
-
-def loseLifeOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
-    (p : Player) (amount : Nat) (cause : LifeLossCause) : State α :=
-  if amount == 0 || board.blocksLife book p .lose then s else recordLoss book board s p amount cause
-
 /-- The actual gain or loss after applying prohibitions and replacements. -/
 structure LifeChange where
   player : Player
@@ -50,7 +41,21 @@ def LifeChange.event? (source : Ref) (c : LifeChange) : Option GameEvent :=
   else if c.delta < 0 then some (.lostLife c.player c.delta.natAbs (.effect source)) else none
 
 def State.withLifeChanges (s : State α) (changes : List LifeChange) : State α :=
-  {s with life := changes.foldl (fun life c => life.set c.player (life.get c.player + c.delta)) s.life}
+  changes.foldl (init := s) fun st change =>
+    let p := change.player
+    let lost := st.turnActivity.lifeLost
+    {st with
+      life := st.life.set p (st.life p + change.delta),
+      turnActivity := {st.turnActivity with lifeLost := lost.set p (lost p + (-change.delta).toNat)}}
+
+/-- CR 119.3–4. Keep the amount and cause available to triggered abilities. -/
+private def recordLoss [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
+    (p : Player) (amount : Nat) (cause : LifeLossCause) : State α :=
+  recordEventOn book board (s.withLifeChanges [⟨p,-(amount : Int)⟩]) (.lostLife p amount cause)
+
+def loseLifeOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
+    (p : Player) (amount : Nat) (cause : LifeLossCause) : State α :=
+  if amount == 0 || board.blocksLife book p .lose then s else recordLoss book board s p amount cause
 
 /-- CR 119.3, 119.5, 119.7, 119.9–10. Only an actual gain or loss triggers. -/
 def changeLifeOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)

@@ -14,3 +14,14 @@ import Qedh.Rules.CR500TurnProofs
 import Qedh.Rules.CR703TurnActionProofs
 import Qedh.Rules.CR734IllegalActions
 import Qedh.Rules.CR603OccurrenceProofs
+import Qedh.Rules.CR701Support
+import Qedh.Rules.CR701Adapt
+import Qedh.Rules.CR701Investigate
+import Qedh.Rules.CR701Populate
+import Qedh.Rules.CR702CombatDamageTriggers
+import Qedh.Rules.CR702CombatBonuses
+import Qedh.Rules.CR702CounterActivations
+import Qedh.Rules.CR702Soulshift
+import Qedh.Rules.CR702Ravenous
+import Qedh.Rules.CR702Modular
+import Qedh.Rules.CR702Bloodthirst

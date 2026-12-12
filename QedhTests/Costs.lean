@@ -289,7 +289,7 @@ theorem actual_mana_survives_source_exit :
       let gone ← replay book stacked ([.act .one (.activate (r 1) 1 [.object (r 0 2)])] ++ passes .one)
       guard ((gone.cards[0]?).any (fun c => c.place == .exile && c.manaSpentToCast.isEmpty))
       let resolved ← replay book gone (passes .one)
-      return resolved.mana.one) = some [.colorless] := by decide
+      return resolved.mana.one) = some [.colorless] := by decide +kernel
 
 set_option maxHeartbeats 600000 in
 /-- CR 118.12, first printed example. The responding activation exiles

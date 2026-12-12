@@ -55,6 +55,7 @@ def State.endAt (s : State α) (event : TurnOccurrence) : State α :=
   {s with
     effects := s.effects.filter (!·.expires event s.active s.turn)
     damageRules := s.damageRules.filter fun r => !r.duration.expires event s.active s.turn (some r.controller)
+    playerProtections := s.playerProtections.filter fun r => !r.duration.expires event s.active s.turn (some r.controller)
     delayedAbilities := s.delayedAbilities.filter fun d => !d.lifetime.expires event s.active s.turn d.controller}
 
 theorem State.effect_survives_boundary (s : State α) (event : TurnOccurrence) (e : Effect α) :

@@ -32,6 +32,9 @@ inductive ActionTiming | asInstant | asSorcery | afterBlockers | duringStep (ste
   | provided (timing : ActionTiming) (condition : ControllerCondition)
   deriving DecidableEq, Repr
 
+inductive StackCastKind | webSlinging | sneak | spectacle | prowl | surge
+  deriving DecidableEq, Repr
+
 /-- Origin and timing refer to the start of casting. Spell qualities refer to
 the announced stack object under CR 601.3a–b. -/
 inductive CastCondition
@@ -46,6 +49,7 @@ inductive CastCondition
   | afterUpkeep (whoseTurn : RelativePlayers)
   | afterBlockDeclaration
   | combatTime (when : CombatTiming)
+  | usingAlternative (kind : StackCastKind)
   | both (left right : CastCondition)
   | neg (condition : CastCondition)
   deriving DecidableEq, Repr
@@ -53,21 +57,71 @@ inductive CastCondition
 inductive CastTiming | normal | withPriority | duringOwnSearch
   deriving DecidableEq, Repr
 
-inductive CastFace | front | transformed
+inductive SplitChoice | left | right | fused
   deriving DecidableEq, Repr
+
+/-- CR 709.5j. A door identifies a single half of a Room. -/
+inductive Door | left | right
+  deriving DecidableEq, Repr
+
+inductive DoorChange | lock | unlock
+  deriving DecidableEq, Repr
+
+/-- CR 709.5c. The two unlocked designations belong to the permanent. -/
+structure UnlockedDoors where
+  left : Bool := false
+  right : Bool := false
+  deriving DecidableEq, Repr
+
+def UnlockedDoors.has (doors : UnlockedDoors) : Door → Bool
+  | .left => doors.left
+  | .right => doors.right
+
+def UnlockedDoors.set (doors : UnlockedDoors) (door : Door) (open_ : Bool) : UnlockedDoors :=
+  match door with
+  | .left => {doors with left := open_}
+  | .right => {doors with right := open_}
+
+def UnlockedDoors.full (doors : UnlockedDoors) : Bool := doors.left && doors.right
+
+def SplitChoice.door? : SplitChoice → Option Door
+  | .left => some .left
+  | .right => some .right
+  | .fused => none
+
+inductive CastFace | front | transformed | split (halves : SplitChoice) | inset (kind : InsetKind)
+  deriving DecidableEq, Repr
+
+def CastFace.splitChoice? : CastFace → Option SplitChoice
+  | .split halves => some halves
+  | _ => none
+
+def CastFace.insetKind? : CastFace → Option InsetKind
+  | .inset kind => some kind
+  | _ => none
 
 /-- CR 601.1a and 701.18b. Printed "play" permits a land play or a cast.
 A cast-only instruction can specify a particular face. -/
 inductive CardPlayMode | play | cast (face : CastFace)
   deriving DecidableEq, Repr
 
-inductive CastPrice | printed | withoutManaCost | alternative (cost : ResourceCost)
+inductive CastPrice
+  | printed | withoutManaCost
+  | alternative (cost : ResourcePrice)
+  | manaCostAsAlternative
+  deriving DecidableEq, Repr
+
+/-- A successful cast made during resolution can create an effect on the
+resulting spell. The filter is checked as the effect begins. -/
+inductive CardCastEffect
+  | none
+  | grantKeywordWhileControlled (recipient : ObjectFilter) (keyword : Keyword)
   deriving DecidableEq, Repr
 
 def CastPrice.resources? (printed : Option Cost) : CastPrice → Option ResourceCost
-  | .printed => printed.map fun mana => {mana}
+  | .printed | .manaCostAsAlternative => printed.map fun mana => {mana}
   | .withoutManaCost => some {}
-  | .alternative price => some price
+  | .alternative price => if price.mana.symbols.isEmpty then some ⟨price.mana.toCost, price.life⟩ else none
 
 def CastPrice.cost? (printed : Option Cost) (price : CastPrice) : Option Cost :=
   (price.resources? printed).map ResourceCost.mana
@@ -91,7 +145,12 @@ structure EntryRestriction where
 inductive GameResultAction | win | lose
   deriving DecidableEq, Repr
 
+inductive BeamRestriction | self | bearer | matching (objects : ObjectFilter)
+  deriving DecidableEq, Repr
+
 inductive Prohibition | crew (onlySelf : Bool := false) (creatures : ObjectFilter := .any) (controllers : RelativePlayers := .everyone) | counterSelf | copySelf | cast (condition : CastCondition) | playLand (condition : CastCondition) | enter (rule : EntryRestriction)
+  | beamUp (which : BeamRestriction)
+  | cycleCards (players : RelativePlayers)
   | gameResult (action : GameResultAction) (who : RelativePlayers)
   deriving DecidableEq, Repr
 
@@ -122,6 +181,7 @@ inductive SinglePlayer (slots : List TargetSlot) | controller | target (slot : T
   | defendingPlayerOf (attacker : ObjectOperand slots)
   | protectorOf (object : ObjectOperand slots)
   | ownerOf (object : ObjectOperand slots)
+  | controllerOfObject (object : ObjectOperand slots)
   | enchantedPlayer | controllerOf (object : TargetRef slots .object)
   | specified (p : Player) | attackedPlayer | triggeringPlayer | stackController (slot : TargetRef slots .stack)
   deriving DecidableEq, Repr
@@ -165,6 +225,11 @@ inductive StickerSubject (slots : List TargetSlot) | chosen | triggering | onObj
 /-- A numeric property computed for an object at the time it is observed. -/
 inductive ObjectQuantity
   | fixed (n : Nat) | manaValue | announcedX | characteristic (which : CounterCharacteristic) | counters (kind : CounterKind)
+  | spellAdditionCount (which : SpellAdditionCount)
+  | returnedManaValue (component : Nat)
+  | colorsSpentToCast
+  | ifUsedAlternative (kind : StackCastKind) (value : ObjectQuantity)
+  | ifEscaped (count : Nat)
   deriving DecidableEq, Repr
 
 instance (n : Nat) : OfNat ObjectQuantity n := ⟨.fixed n⟩
@@ -174,7 +239,10 @@ inductive NumberExpr (slots : List TargetSlot)
   | bound (slot : TargetRef slots .number)
   | constant (n : Int) | announcedX
   | creatureDeathsThisTurn
+  | permanentsToGraveyardThisTurn
+  | priorSpellCasts (who : RelativePlayers := .everyone)
   | lifeTotal (who : SinglePlayer slots)
+  | handSize (who : SinglePlayer slots)
   | countObjects (which : ObjectFilter)
   | countControlled (who : SinglePlayer slots) (permanents : ObjectFilter)
   | stickerValue (subject : StickerSubject slots) (metric : StickerMetric)
@@ -190,11 +258,17 @@ inductive NumberExpr (slots : List TargetSlot)
   | divide (value : NumberExpr slots) (denominator : Nat) (rounding : Rounding)
   deriving DecidableEq, Repr
 
+def NumberExpr.spellAdditionCount (which : SpellAdditionCount) : NumberExpr slots :=
+  .objectQuantity .source (.spellAdditionCount which)
+
 /-- Inspectable conditions evaluated in an ability's environment. An intervening
 condition has no target slots because it is first tested before targets exist. -/
 inductive RuleCondition (slots : List TargetSlot)
   | atLeast (value minimum : NumberExpr slots)
+  | greaterStat (left right : ObjectOperand slots) (axis : StatAxis)
   | matches (object : ObjectOperand slots) (description : ObjectFilter)
+  | isSuspended (object : ObjectOperand slots)
+  | cameUnderControlSincePreviousUpkeep (object : ObjectOperand slots) (who : SinglePlayer slots := .controller)
   | both (left right : RuleCondition slots)
   | neg (inner : RuleCondition slots)
   deriving DecidableEq, Repr
@@ -223,7 +297,10 @@ inductive ObjectSelection (slots : List TargetSlot) | one (which : ObjectOperand
   | eventArrivals
   | tappedForCost
   | hands (whose : PlayerSelection slots)
+  | wholeZone (zone : ZoneExpr)
   | cardsIn (zone : PrivateZone) (whose : SinglePlayer slots) (condition : ObjectFilter := .any)
+  | topOfLibrary (whose : SinglePlayer slots) (count : NumberExpr slots)
+  | pile (groups : TargetRef slots .piles) (index : NumberExpr slots) (otherPiles : Bool := false)
   | attacking
   | blockedBy (blocker : ObjectOperand slots) (onlyBlockerThisCombat : Bool := false)
   | dividedObjects (group : TargetRef slots .division)
@@ -232,6 +309,7 @@ inductive ObjectSelection (slots : List TargetSlot) | one (which : ObjectOperand
   | relativePermanents (controllers : RelativePlayers) (condition : ObjectFilter)
   | namedBySource (scope : ObjectFilter)
   | controlledBy (who : SinglePlayer slots) (condition : ObjectFilter) (excluding : Option (TargetRef slots .object) := none)
+  | creaturesWithLeastToughness (who : SinglePlayer slots)
   deriving DecidableEq, Repr
 
 inductive CounterRecipients (slots : List TargetSlot)
@@ -239,7 +317,27 @@ inductive CounterRecipients (slots : List TargetSlot)
   | permanents (which : ObjectSelection slots)
   deriving DecidableEq, Repr
 
-inductive SelectionMode (slots : List TargetSlot) | all | chooseOne (chooser : SinglePlayer slots)
+inductive DamageShieldRecipients (slots : List TargetSlot)
+  | one (which : DamageDestination slots)
+  | several (which : CounterRecipients slots)
+  deriving DecidableEq, Repr
+
+/-- CR 700.3a. An effect can override how many distinct piles each object belongs to. -/
+structure PileMembership where
+  minimum : Nat := 1
+  maximum : Option Nat := some 1
+  deriving DecidableEq, Repr
+
+/-- CR 701.20a,e. The printed effect specifies who reveals or who looks. -/
+inductive InspectionAccess (slots : List TargetSlot)
+  | reveal (actor : SinglePlayer slots)
+  | look (viewer : SinglePlayer slots)
+  deriving DecidableEq, Repr
+
+inductive SelectionMode (slots : List TargetSlot)
+  | all
+  | chooseOne (chooser : SinglePlayer slots)
+  | optionalOne (chooser : SinglePlayer slots)
   deriving DecidableEq, Repr
 
 inductive TemporaryChange | gainControl | switchStats | setStat (axis : StatAxis) (value : Int) | typeLine (changes : List TypeLineChange) | setColors (colors : List Color) | removeAbilities | setStats (pt : Stats)
@@ -291,24 +389,76 @@ structure ContinuousRule where
   condition : Option DurationCondition := none
   deriving DecidableEq, Repr
 
-inductive PredefinedToken | walker | heartwood
+inductive PredefinedToken | walker | heartwood | royalRole | map | food | shard | clue | blood | mutagen
   deriving DecidableEq, Repr
 
 inductive TokenDefinition | predefined (token : PredefinedToken) | oracleCard (name : String)
   deriving DecidableEq, Repr
 
+/-- CR 702.34, 702.81, 702.133, 702.138, 702.180. A permission and the price
+it supplies are declared on the card in the graveyard. -/
+inductive GraveyardCast
+  | flashback (cost : ResourcePrice) (moves : List ZoneCost := [])
+  | flashbackManaCost
+  | retrace
+  | jumpStart
+  | escape (cost : ResourcePrice) (moves : List ZoneCost := [])
+  | harmonize (cost : ResourcePrice)
+  | beamMeUp (price : Option ResourcePrice := none)
+  | mayhem (price : Option ResourcePrice := none)
+  | aftermath
+  deriving DecidableEq, Repr
+
+def GraveyardCast.price : GraveyardCast → CastPrice
+  | .flashback cost _ | .escape cost _ | .harmonize cost => .alternative cost
+  | .flashbackManaCost => .manaCostAsAlternative
+  | .beamMeUp price => price.elim .manaCostAsAlternative .alternative
+  | .mayhem price => price.elim .printed .alternative
+  | .retrace | .jumpStart | .aftermath => .printed
+
+inductive StackCastAlternative
+  | webSlinging (cost : ResourcePrice)
+  | sneak (cost : ResourcePrice)
+  | spectacle (cost : ResourcePrice)
+  | prowl (cost : ResourcePrice)
+  | surge (cost : ResourcePrice)
+  deriving DecidableEq, Repr
+
+def StackCastAlternative.kind : StackCastAlternative → StackCastKind
+  | .webSlinging _ => .webSlinging
+  | .sneak _ => .sneak
+  | .spectacle _ => .spectacle
+  | .prowl _ => .prowl
+  | .surge _ => .surge
+
+def StackCastAlternative.price : StackCastAlternative → CastPrice
+  | .webSlinging cost | .sneak cost | .spectacle cost | .prowl cost | .surge cost => .alternative cost
+
+inductive CastAbilityLocation | stack (index : Nat) | origin (index : Nat)
+  deriving DecidableEq, Repr
+
+inductive StackCastGrant
+  | graveyard (permission : GraveyardCast) (timestamp : Nat)
+  | alternative (permission : StackCastAlternative) (timestamp : Nat)
+  deriving DecidableEq, Repr
+
 /-- Which permission the player invokes when proposing a spell. -/
 inductive CastMethod | ordinary | plotted
   | granted (source : Ref) (ability permission : Nat) (price : CastPrice) (spending : ManaSpending)
+  | fromGraveyard (ability : Nat) (permission : GraveyardCast)
+  | usingAlternative (ability : CastAbilityLocation) (permission : StackCastAlternative)
+      (spending : ManaSpending := .asProduced)
   deriving DecidableEq, Repr
 
 def CastMethod.price : CastMethod → CastPrice
   | .ordinary => .printed
   | .plotted => .withoutManaCost
   | .granted _ _ _ price _ => price
+  | .fromGraveyard _ permission => permission.price
+  | .usingAlternative _ permission _ => permission.price
 
 def CastMethod.spending : CastMethod → ManaSpending
-  | .granted _ _ _ _ spending => spending
+  | .granted _ _ _ _ spending | .usingAlternative _ _ spending => spending
   | _ => .asProduced
 
 /-- A copy of a spell inherits its casting decisions (CR 707.10). The copy
@@ -339,20 +489,27 @@ inductive ResolutionCost (slots : List TargetSlot)
   | gainLife (recipient : SinglePlayer slots) (amount : Nat)
   | mill (recipient : SinglePlayer slots) (amount : Nat)
   | draw (recipient : SinglePlayer slots) (amount : Nat)
+  | removeCounters (object : ObjectOperand slots) (kind : CounterKind) (amount : Nat)
+  | zonePayments (costs : List ZoneCost)
+  | repeated (cost : ResolutionCost slots) (count : NumberExpr slots)
   | sacrificeSource | sacrificeTarget (slot : TargetRef slots .object)
   deriving DecidableEq, Repr
 
 inductive BoundCost | resources (price : ResourcePrice) (x : Nat := 0) | sacrifice (object : Ref)
   | mill (recipient : Player) (amount : Nat)
   | draw (recipient : Player) (amount : Nat)
-  | gainLife (source : Ref) (recipient : Player) (amount : Nat)
+  | gainLife (source : Ref) (recipient : Player) (amount : Nat) (repetitions : Nat := 1)
+  | removeCounters (holder : CounterHolder) (kind : CounterKind) (amount : Nat)
+  | zonePayments (source : Ref) (costs : List ZoneCost)
   deriving DecidableEq, Repr
 
 inductive DamageObjectMatch | any | thisObject
   | matching (condition : ObjectFilter) (controllers : RelativePlayers := .everyone)
   deriving DecidableEq, Repr
 
-inductive DamageRecipientMatch | any | player (who : RelativePlayers) | permanent (which : DamageObjectMatch)
+inductive DamageRecipientMatch
+  | any | player (who : RelativePlayers) | permanent (which : DamageObjectMatch)
+  | either (left right : DamageRecipientMatch)
   deriving DecidableEq, Repr
 
 /-- CR 508.1h and 509.1d. A cost may be owed once per participating
@@ -397,7 +554,28 @@ structure DamagePattern where
   combat : Option Bool := none
   deriving DecidableEq, Repr
 
-inductive DamageRuleKind | prevent | cannotPrevent
+inductive DamageRedirection
+  | source | controller | attachedPermanent | fixed (target : Target)
+  deriving DecidableEq, Repr
+
+inductive PreventionAmount
+  | prevented | fixed (amount : Nat) | fixedIfPrevented (amount : Nat)
+  deriving DecidableEq, Repr
+
+/-- CR 615.5. Actions taken just after the modified damage event. -/
+inductive PreventionFollowUp
+  | gainLife (amount : PreventionAmount := .prevented)
+  | putCounters (kind : CounterKind) (amount : PreventionAmount := .prevented)
+  deriving DecidableEq, Repr
+
+inductive DamageRuleKind
+  | prevent | cannotPrevent
+  | preventWith (afterwards : PreventionFollowUp)
+  | preventFixed (amount : Nat)
+  | preventUpTo (remaining : Nat)
+  | increase (amount : Nat)
+  | redirect (destination : DamageRedirection) (remaining : Option Nat := none)
+  | cannotRedirect
   deriving DecidableEq, Repr
 
 structure DamageRule where
@@ -450,6 +628,7 @@ inductive SearchCriterion
 
 inductive SearchQuality (slots : List TargetSlot)
   | fixed (criterion : SearchCriterion) | sameNameAs (object : ObjectOperand slots)
+  | sameManaValueAs (object : ObjectOperand slots)
   deriving DecidableEq, Repr
 
 def SearchQuality.anyCard : SearchQuality slots := .fixed .anyCard
@@ -527,15 +706,99 @@ structure GraveyardDepartureTrigger where
   grouping : OccurrenceGrouping := .each
   deriving DecidableEq, Repr
 
+/-- CR 603.6c. The destination and object matter even when the origin
+is unrestricted. These declarations are separate from departure triggers. -/
+structure ZoneArrivalTrigger where
+  destination : ZoneKind
+  object : DamageObjectMatch := .any
+  owner : RelativePlayers := .everyone
+  grouping : OccurrenceGrouping := .each
+  deriving DecidableEq, Repr
+
+/-- The recipient of a newly established targeting relationship. -/
+inductive TargetOccurrence
+  | any | thisObject | matching (description : TargetDescription) | player (who : RelativePlayers)
+  deriving DecidableEq, Repr
+
+/-- CR 701.44. The reference identifies the revealed library incarnation. -/
+inductive ExploreReveal
+  | empty
+  | land (card : Ref)
+  | nonland (card : Ref)
+  deriving DecidableEq, Repr
+
+def ExploreReveal.card? : ExploreReveal → Option Ref
+  | .empty => none
+  | .land card | .nonland card => some card
+
+inductive ExploreMatch | any | land | nonland
+  deriving DecidableEq, Repr
+
+def ExploreMatch.accepts : ExploreMatch → ExploreReveal → Bool
+  | .any, _ | .land, .land _ | .nonland, .nonland _ => true
+  | _, _ => false
+
+/-- The original explorer and the player who performed the action. -/
+structure ExploreEvent where
+  object : Ref
+  player : Player
+  revealed : ExploreReveal
+  deriving DecidableEq, Repr
+
+/-- CR 701.50. The original permanent completes one connive action of the stated size. -/
+structure ConniveEvent where
+  object : Ref
+  player : Player
+  amount : Nat
+  nonlands : Nat
+  deriving DecidableEq, Repr
+
+/-- The affected player is fixed before the draw and retained through its choices. -/
+structure PendingConnive where
+  object : Ref
+  player : Player
+  amount : Nat
+  remaining : List Ref
+  deriving DecidableEq, Repr
+
+/-- CR 701.47. Fix the player, creature subtype and number before token creation. -/
+structure AmassAction where
+  player : Player
+  subtype : Subtype
+  amount : Nat
+  deriving DecidableEq, Repr
+
+structure AmassEvent where
+  action : AmassAction
+  army : Option Ref
+  deriving DecidableEq, Repr
+
+/-- CR 701.34a. Record a completed proliferation and the chosen recipients,
+including any for whom a placement was replaced or prohibited. -/
+structure ProliferateEvent where
+  player : Player
+  holders : List CounterHolder
+  deriving DecidableEq, Repr
+
 inductive Trigger
+  /-- CR 603.8. A state condition is watched independently of events. -/
+  | state (condition : RuleCondition [])
   | attachedPlayerEvent (condition : Trigger)
   | numberedUpkeep (number : Nat)
+  | selfCasts
+  | castsNth (who : RelativePlayers) (ordinal : Nat) (spell : ObjectFilter := .any)
+  | castsOrCopies (who : RelativePlayers) (spell : ObjectFilter)
+  | expends (who : RelativePlayers) (amount : Nat)
   | either (first second : Trigger)
   | mills (who : RelativePlayers) (grouping : OccurrenceGrouping := .each)
   | discards (who : RelativePlayers) (grouping : OccurrenceGrouping := .each)
+  | cycles (who : RelativePlayers)
+  | selfCycles
   | leavesGraveyard (pattern : GraveyardDepartureTrigger)
+  | arrivesFromAnywhere (pattern : ZoneArrivalTrigger)
   | otherObject (event : Trigger)
   | resolves (which : StackFilter) (item : Option StackId := none)
+  | becomesTarget (which : TargetOccurrence) (ofObject : StackFilter := .any)
   | spellCountered (which : StackFilter) (byEffect : Option StackFilter := none)
   | duringStep (step : TurnStep) (condition : Trigger)
   | blocking (pattern : BlockTrigger)
@@ -543,19 +806,32 @@ inductive Trigger
   | crews (creature : DamageObjectMatch) (vehicle : DamageObjectMatch)
   | becomesCrewed (vehicle : DamageObjectMatch := .thisObject)
   | attachmentChanged (event : AttachmentEvent) (source : DamageObjectMatch := .thisObject)
+  | phases (direction : PhaseDirection) (object : DamageObjectMatch := .thisObject)
   | chaosEnsues
   | putsSticker (who : RelativePlayers) (object : ObjectFilter) (kind : Option StickerKind := none)
   | counters (domain : CounterDomain) (kind : Option CounterKind) (change : CounterChange)
+  | chapter (number : Nat)
   | sacrifices (who : RelativePlayers) (permanent : DamageObjectMatch := .any)
   | leavesBattlefield (object : ObjectFilter) (destination : Option ZoneKind := none)
   | begins (whoseTurn : RelativePlayers) (boundary : TurnBoundary)
   | tappedForMana (who : RelativePlayers) (object : ObjectFilter)
+  | tappedForManaOf (who : RelativePlayers) (object : ObjectFilter) (types : List Mana)
+  | taps (object : DamageObjectMatch := .thisObject)
+  | tapsForTeamwork (object : DamageObjectMatch := .thisObject)
   | damage (pattern : DamagePattern) (grouping : DamageGrouping)
+  | damagePrevented (pattern : DamagePattern := {}) (bySelf : Bool := false)
   | excessDamage (recipient : DamageObjectMatch)
   | untaps (object : ObjectFilter)
   | reveals (who : RelativePlayers) (card : ObjectFilter)
   | searches (who : RelativePlayers) (zone : ZoneKind) (ownZone : Bool := false)
   | scries (who : RelativePlayers)
+  | surveils (who : RelativePlayers)
+  | explores (who : RelativePlayers) (object : DamageObjectMatch := .any)
+      (revealed : ExploreMatch := .any)
+  | connives (who : RelativePlayers) (object : DamageObjectMatch := .any)
+  | amasses (who : RelativePlayers)
+  | proliferates (who : RelativePlayers)
+  | evolves (object : DamageObjectMatch := .thisObject)
   | shuffles (who : RelativePlayers) (whoseLibrary : RelativePlayers := .everyone)
       (ownLibrary : Bool := false) (ownSpellOrAbility : Bool := false)
   | draws (who : RelativePlayers) (ordinal : Option Nat := none)
@@ -568,6 +844,12 @@ inductive Trigger
   | selfDies | dies (condition : ObjectFilter)
   | selfEnters
   | enters (condition : ObjectFilter)
+  | entersControlled (who : RelativePlayers) (condition : ObjectFilter)
+  | doorUnlocked (door : Door)
+  | roomFullyUnlocked (who : RelativePlayers := .controller)
+  /-- CR 603.12. This condition is checked at the end of the watched action. -/
+  | reflexiveOmission (action : Trigger)
+  | reflexivePayment (paid : Bool)
   deriving DecidableEq, Repr
 
 /-- CR 502.3. A permission to leave permanents tapped, or a ceiling on how
@@ -600,12 +882,31 @@ inductive Instruction : List TargetSlot → Type
   | delay (event : Trigger) (lifetime : DelayedLifetime) (newTargets : List TargetSlot)
       (body : Instruction (newTargets ++ slots)) (interveningIf : Option (RuleCondition []) := none)
       (divisionTotals : List (NumberExpr []) := []) : Instruction slots
+  /-- CR 603.12. Observe the events of this action, including its choices.
+  The ability chooses its own targets when it goes on the stack. -/
+  | reflexive (action : Instruction slots) (event : Trigger) (whenOccurs : Bool)
+      (newTargets : List TargetSlot) (body : Instruction (newTargets ++ slots))
+      (divisionTotals : List (NumberExpr []) := []) : Instruction slots
+  /-- Internal continuation at the end of a reflexive action. -/
+  | finishReflexive (newTargets : List TargetSlot) (body : Instruction (newTargets ++ slots))
+      (divisionTotals : List (NumberExpr []) := []) : Instruction slots
   | withCaptured (outer : List TargetSlot) (bindings : TargetBindings outer)
       (body : Instruction (slots ++ outer)) : Instruction slots
   | search (spec : SearchSpec slots) (body : Instruction (.objectsResult :: slots)) : Instruction slots
   | revealCards (who : SinglePlayer slots) (objects : ObjectSelection slots) : Instruction slots
+  | withInspection (access : InspectionAccess slots) (objects : ObjectSelection slots)
+      (body : Instruction (.objectsResult :: slots)) : Instruction slots
+  /-- Close the inspection after its bound instructions, including any choices. -/
+  | finishInspection (id : Nat) : Instruction slots
   | withSelection (objects : ObjectSelection slots) (mode : SelectionMode slots)
       (body : Instruction (.objectsResult :: slots)) : Instruction slots
+  | divideIntoPiles (objects : ObjectSelection slots) (chooser : SinglePlayer slots)
+      (count : NumberExpr slots) (body : Instruction (.pilesResult :: slots))
+      (membership : PileMembership := {}) : Instruction slots
+  | choosePile (groups : TargetRef slots .piles) (chooser : SinglePlayer slots)
+      (body : Instruction (.numberResult :: slots)) : Instruction slots
+  | chooseNumber (chooser : SinglePlayer slots) (minimum : NumberExpr slots)
+      (maximum : Option (NumberExpr slots)) (body : Instruction (.numberResult :: slots)) : Instruction slots
   | noteValue (value : LinkedValue) (channel : Nat := 0) : Instruction slots
   | noteNumber (value : NumberExpr slots) (channel : Nat := 0) : Instruction slots
   | withNotedNumber (channel : Nat) (body : Instruction (.numberResult :: slots)) : Instruction slots
@@ -618,9 +919,15 @@ inductive Instruction : List TargetSlot → Type
   | chooseSubtype (chooser : SinglePlayer slots) (family : SubtypeFamily) (rememberOn : ObjectOperand slots) : Instruction slots
   /-- CR 608.2d. The chooser selects a branch when this instruction resolves. -/
   | chooseBetween (who : SinglePlayer slots) (ifYes ifNo : Instruction slots) : Instruction slots
+  | chooseColor (who : SinglePlayer slots) (white blue black red green artifacts : Instruction slots)
+      (offerArtifacts : Bool) : Instruction slots
   | byPlayer (who : SinglePlayer slots) (one two : Instruction slots) : Instruction slots
   | chooseCardName (chooser : SinglePlayer slots) (test : FaceCriterion) (rememberOn : ObjectOperand slots) : Instruction slots
-  | ifPaysCost (who : SinglePlayer slots) (requirement : CostRequirement) (cost : ResolutionCost slots) (ifPaid ifDeclined : Instruction slots) : Instruction slots
+  | grantPlayerProtection (player : SinglePlayer slots) (quality : ProtectionQuality) (duration : Duration) : Instruction slots
+  | ifPaysCost (who : SinglePlayer slots) (requirement : CostRequirement) (cost : ResolutionCost slots)
+      (ifPaid ifDeclined : Instruction slots) (observePayment : Bool := false) : Instruction slots
+  /-- Internal receipt from the selected branch of a resolving cost. -/
+  | recordReflexivePayment (payer : Option Player) (paid : Bool) : Instruction slots
   /-- CR 120.2b/4a. All assignments occur together. The primary assignment
   can direct its excess to a different recipient before damage replacement. -/
   | crewVehicle : Instruction slots
@@ -646,8 +953,14 @@ inductive Instruction : List TargetSlot → Type
   | dealDamage (primary : DamageAssignment slots) (simultaneous : List (DamageAssignment slots) := [])
       (excessTo : Option (DamageDestination slots) := none) : Instruction slots
   | createDamageRule (rule : DamageRule) (duration : Duration) : Instruction slots
+  | ifCondition (condition : RuleCondition slots) (body : Instruction slots) : Instruction slots
+  | createDamageShield (recipients : DamageShieldRecipients slots) (amount : Nat) (duration : Duration) : Instruction slots
   | chooseDamageSource (chooser : SinglePlayer slots) (rule : DamageRule) (duration : Duration) : Instruction slots
+  | redirectDamage (pattern : DamagePattern) (destination : DamageDestination slots)
+      (amount : Option Nat) (duration : Duration) (sourceChooser : Option (SinglePlayer slots) := none) : Instruction slots
   | damagePlayer (who : SinglePlayer slots) (amount : Nat) : Instruction slots
+  | damageEach (objects : ObjectSelection slots) (amount : NumberExpr slots)
+      (players : Option (PlayerSelection slots) := none) : Instruction slots
   | sacrifice (objects : ObjectSelection slots) (byPlayer : SinglePlayer slots := .controller) : Instruction slots
   | returnSourceToBattlefield (fromZone : ZoneKind) (tapped : Bool) : Instruction slots
   | becomePlotted (objects : ObjectSelection slots) : Instruction slots
@@ -658,11 +971,17 @@ inductive Instruction : List TargetSlot → Type
   | createTokensBy (who : PlayerSelection slots) (spec : TokenSpec) (amount : NumberExpr slots) (linkChannel : Option Nat := none) : Instruction slots
   | becomeCopy (objects : ObjectSelection slots) (original : TargetRef slots .object) (duration : Duration) : Instruction slots
   | createTokenCopy (who : PlayerSelection slots) (original : TargetRef slots .object) (count : Nat) : Instruction slots
+  | createTokenCopyOf (who : PlayerSelection slots) (original : ObjectOperand slots) (count : Nat) : Instruction slots
+  | changeRoomDoor (who : SinglePlayer slots) (room : ObjectOperand slots) (change : DoorChange) : Instruction slots
+  | phaseOut (objects : ObjectSelection slots) : Instruction slots
+  | setPrepared (objects : ObjectSelection slots) (prepared : Bool := true) : Instruction slots
   | offerCardPlays (who : SinglePlayer slots) (cards : ObjectSelection slots) (mode : CardPlayMode)
-      (price : CastPrice := .printed) (fromZone : Option ZoneKind := none) : Instruction slots
+      (price : CastPrice := .printed) (fromZone : Option ZoneKind := none)
+      (castEffect : CardCastEffect := .none) : Instruction slots
   | offerCastCardCopy (who : SinglePlayer slots) (original : TargetRef slots .object) (price : CastPrice) : Instruction slots
   | copyStackObject (original : TargetRef slots .stack) (mayChooseNewTargets : Bool := false) : Instruction slots
   | copySpell (original : TargetRef slots .object) (mayChooseNewTargets : Bool := false) : Instruction slots
+  | copyTriggeringSpell (count : NumberExpr slots) (mayChooseNewTargets : Bool := false) : Instruction slots
   | winGame (winner : SinglePlayer slots) (alsoLosing : Option (PlayerSelection slots) := none) : Instruction slots
   | loseGame (who : PlayerSelection slots) : Instruction slots
   | drawGame : Instruction slots
@@ -680,6 +999,33 @@ inductive Instruction : List TargetSlot → Type
   | transferMana (fromPlayer toPlayer : SinglePlayer slots) : Instruction slots
   | putInLibrary (objects : ObjectSelection slots) (position : LibraryPosition (NumberExpr slots)) : Instruction slots
   | scry (who : PlayerSelection slots) (amount : NumberExpr (.player :: slots)) : Instruction slots
+  /-- CR 701.25. Bind the new graveyard incarnations of the cards put there. -/
+  | withSurveilled (who : PlayerSelection slots) (amount : NumberExpr (.player :: slots))
+      (body : Instruction (.objectsResult :: slots)) : Instruction slots
+  /-- Continue choosing the sizes of the portions after an extra-look choice. -/
+  | continueSurveil (chosen remaining : List (Player × Nat))
+      (body : Instruction (.objectsResult :: slots)) : Instruction slots
+  /-- CR 701.44. A group of permanents is instructed to explore at once. -/
+  | explore (objects : ObjectSelection slots) : Instruction slots
+  /-- Resume the batch after its next explorer was selected. -/
+  | exploreNext (object : Ref) (remaining : List Ref) : Instruction slots
+  /-- Resume after the optional placement of a revealed nonland card. -/
+  | finishExplore (event : ExploreEvent) (inspection : Nat) (bury : Bool)
+      (remaining : List Ref) : Instruction slots
+  /-- CR 701.47. Bind the chosen Army, including when it received no counters. -/
+  | withAmassed (who : SinglePlayer slots) (subtype : Subtype) (amount : NumberExpr slots)
+      (body : Instruction (.objectResult :: slots)) : Instruction slots
+  | chooseAmassArmy (action : AmassAction) (body : Instruction (.objectResult :: slots)) : Instruction slots
+  | finishAmass (action : AmassAction) (army : Ref) (body : Instruction (.objectResult :: slots)) : Instruction slots
+  /-- CR 701.34a. Choose any subset of countered players and permanents. -/
+  | proliferate (who : SinglePlayer slots := .controller) : Instruction slots
+  | finishProliferate (player : Player) (holders : TargetRef slots .holders) : Instruction slots
+  /-- CR 701.50. Instruct the selected permanents to connive, ordinarily for one card. -/
+  | connive (objects : ObjectSelection slots) (amount : NumberExpr slots := .constant 1) : Instruction slots
+  | conniveNext (object : Ref) (amount : Nat) (remaining : List Ref) : Instruction slots
+  | conniveDiscard (pending : PendingConnive) : Instruction slots
+  | conniveSelected (pending : PendingConnive) (cards : TargetRef slots .objects) : Instruction slots
+  | finishConnive (pending : PendingConnive) (nonlands : TargetRef slots .number) : Instruction slots
   | shuffleLibrary (shuffler library : SinglePlayer slots) (method : ShuffleMethod slots := .whole) : Instruction slots
   | putTopIntoHand (who : SinglePlayer slots) : Instruction slots
   | drawWithFollowUp (who : SinglePlayer slots) (afterDraw : DrawFollowUp) : Instruction slots
@@ -697,14 +1043,19 @@ inductive Instruction : List TargetSlot → Type
   | millCards (who : PlayerSelection slots) (amount : Nat) : Instruction slots
   | damageTarget (slot : TargetRef slots .damage) (amount : Nat) : Instruction slots
   | exileTarget (slot : TargetRef slots .object) : Instruction slots
+  | withZoneMoves (groups : List (ObjectSelection slots × MoveDestination))
+      (body : Instruction (.objectsResult :: slots))
+      (libraryPosition : LibraryPosition (NumberExpr slots) := .belowTop (.constant 0)) : Instruction slots
   | returnToHand (objects : ObjectSelection slots) : Instruction slots
   | exileObjects (objects : ObjectSelection slots) : Instruction slots
   | discardCards (objects : ObjectSelection slots) : Instruction slots
   | discardCard (object : ObjectOperand slots) : Instruction slots
   | regeneration (objects : ObjectSelection slots) (rule : RegenerationRule := .protect) : Instruction slots
   | destroyTarget (slot : TargetRef slots .object) (allowRegeneration : Bool := true) : Instruction slots
+  | destroyObject (object : ObjectOperand slots) (allowRegeneration : Bool := true) : Instruction slots
   | changeTargets (subject : TargetRef slots .stack) (change : TargetChange) (optional : Bool := false) : Instruction slots
   | counterStackObject (subject : TargetRef slots .stack) (destination : MoveDestination := .ownersGraveyard) : Instruction slots
+  | counterTargetingObject (destination : MoveDestination := .ownersGraveyard) : Instruction slots
   | counterTargetSpell (slot : TargetRef slots .object) (destination : MoveDestination := .ownersGraveyard) : Instruction slots
   | counterSpellObject (object : ObjectOperand slots) (destination : MoveDestination := .ownersGraveyard) : Instruction slots
   | requireCombatThisTurn (objects : ObjectSelection slots) (rule : CombatRequirement) : Instruction slots
@@ -722,6 +1073,8 @@ inductive Instruction : List TargetSlot → Type
   | sticker (who : SinglePlayer slots) (fromObject : Option (ObjectOperand slots)) (dest : ObjectOperand slots)
       (kind : Option StickerKind) (optional : Bool) (onPlaced : Instruction slots) : Instruction slots
   | moveCounters (fromObject toObject : ObjectOperand slots) (selection : CounterSelection) : Instruction slots
+  /-- CR 608.2d, 122.5. Offer the controller a transfer only when both parts are possible. -/
+  | mayMoveCounters (fromObject toObject : ObjectOperand slots) (selection : CounterSelection) : Instruction slots
   | copyCounters (fromObject : CounterSource slots) (toObject : ObjectOperand slots) (selection : CounterSelection) : Instruction slots
   | removeCounters (fromObject : ObjectOperand slots) (selection : CounterSelection) : Instruction slots
   | nextUntap (who : SinglePlayer slots) (rule : UntapRule)
@@ -731,11 +1084,15 @@ inductive Instruction : List TargetSlot → Type
   | withCountersPlaced (objects : ObjectSelection slots) (kind : CounterKind) (amount : NumberExpr slots)
       (body : Instruction (.objectsResult :: slots)) : Instruction slots
   | putCountersBy (objects : ObjectSelection slots) (kind : CounterKind) (amount : NumberExpr slots) : Instruction slots
+  | mayPutCountersBy (objects : ObjectSelection slots) (kind : CounterKind) (amount : NumberExpr slots) : Instruction slots
+  /-- CR 702.100b. The bound group consists of the recipients of the evolve placement. -/
+  | finishEvolve (receipts : TargetRef slots .objects) : Instruction slots
   deriving DecidableEq, Repr
 
 abbrev Instruction.offerCardPlay (who : SinglePlayer slots) (card : ObjectOperand slots)
-    (mode : CardPlayMode) (price : CastPrice := .printed) (fromZone : Option ZoneKind := none) : Instruction slots :=
-  .offerCardPlays who (.one card) mode price fromZone
+    (mode : CardPlayMode) (price : CastPrice := .printed) (fromZone : Option ZoneKind := none)
+    (castEffect : CardCastEffect := .none) : Instruction slots :=
+  .offerCardPlays who (.one card) mode price fromZone castEffect
 
 abbrev Instruction.offerCastFromExile (who : SinglePlayer slots) (card : ObjectOperand slots)
     (face : CastFace) (price : CastPrice) : Instruction slots :=
@@ -744,6 +1101,13 @@ abbrev Instruction.offerCastFromExile (who : SinglePlayer slots) (card : ObjectO
 def Instruction.createTokens (who : PlayerSelection slots) (spec : TokenSpec) (amount : Nat)
     (linkChannel : Option Nat := none) : Instruction slots :=
   .createTokensBy who spec (.constant amount) linkChannel
+
+def Instruction.surveil (who : PlayerSelection slots) (amount : NumberExpr (.player :: slots)) :
+    Instruction slots :=
+  .withSurveilled who amount .nothing
+
+def Instruction.amass (who : SinglePlayer slots) (subtype : Subtype) (amount : NumberExpr slots) :
+    Instruction slots := .withAmassed who subtype amount .nothing
 
 /-- CR 500.10. Each added step after this phase gets a separate enclosing
 phase containing only that step. -/
@@ -765,6 +1129,34 @@ def Instruction.bindSelection (objects : ObjectSelection slots) (mode : Selectio
     (body : ObjectSelection (.objectsResult :: slots) → Instruction (.objectsResult :: slots)) : Instruction slots :=
   .withSelection objects mode (body (.bound .boundObjects))
 
+/-- CR 701.20a. Keep the selected cards revealed through their relevant text. -/
+def Instruction.withRevealed (who : SinglePlayer slots) (objects : ObjectSelection slots)
+    (body : ObjectSelection (.objectsResult :: slots) → Instruction (.objectsResult :: slots)) : Instruction slots :=
+  .withInspection (.reveal who) objects (body (.bound .boundObjects))
+
+/-- CR 701.20e. Give one player a private look through the relevant text. -/
+def Instruction.withLookedAt (who : SinglePlayer slots) (objects : ObjectSelection slots)
+    (body : ObjectSelection (.objectsResult :: slots) → Instruction (.objectsResult :: slots)) : Instruction slots :=
+  .withInspection (.look who) objects (body (.bound .boundObjects))
+
+/-- Move all groups in one event. Use `withZoneMoves` when later text needs
+the exact public successors made by this event (CR 400.7j). -/
+def Instruction.moveGroups (groups : List (ObjectSelection slots × MoveDestination))
+    (libraryPosition : LibraryPosition (NumberExpr slots) := .belowTop (.constant 0)) : Instruction slots :=
+  .withZoneMoves groups .nothing libraryPosition
+
+/-- CR 700.3. Capture the pile assignment as groups of individual references. -/
+def Instruction.bindPiles (objects : ObjectSelection slots) (chooser : SinglePlayer slots)
+    (count : NumberExpr slots)
+    (body : TargetRef (.pilesResult :: slots) .piles → Instruction (.pilesResult :: slots))
+    (membership : PileMembership := {}) : Instruction slots :=
+  .divideIntoPiles objects chooser count (body .boundPiles) membership
+
+/-- CR 107.1c. An open numerical choice adds no cast or activation target. -/
+def Instruction.chooseAnyNumber (chooser : SinglePlayer slots)
+    (body : NumberExpr (.numberResult :: slots) → Instruction (.numberResult :: slots)) : Instruction slots :=
+  .chooseNumber chooser (.constant 0) none (body (.bound .boundNumber))
+
 /-- Bind the found incarnations to a group for the rest of this search.
 An optional search runs its body only when the player elects to search. -/
 def Instruction.bindSearch (spec : SearchSpec slots)
@@ -777,6 +1169,14 @@ def Instruction.mayDraw (chooser recipient : SinglePlayer slots) (count : Nat) :
 
 def Instruction.ifPaysMana (who : SinglePlayer slots) (mana : Cost) (paid declined : Instruction slots) : Instruction slots :=
   .ifPaysCost who .optional (.resources {mana}) paid declined
+
+/-- CR 603.12a. An accepted payment contributes one receipt even if the
+price represents multiple repetitions. -/
+def Instruction.whenPaysCost (who : SinglePlayer slots) (requirement : CostRequirement)
+    (cost : ResolutionCost slots) (whenPaid : Bool) (newTargets : List TargetSlot)
+    (body : Instruction (newTargets ++ slots)) : Instruction slots :=
+  .reflexive (.ifPaysCost who requirement cost .nothing .nothing true)
+    (.reflexivePayment whenPaid) true newTargets body
 
 /-- CR 118.12a. Do something unless the player pays the offered cost. -/
 def Instruction.unlessPays (who : SinglePlayer slots) (cost : ResolutionCost slots) (effect : Instruction slots) : Instruction slots :=
@@ -797,6 +1197,12 @@ def Instruction.putCounters (objects : ObjectSelection slots) (kind : CounterKin
 before it leaves play. A function on the duel's two seats compiles to two data branches. -/
 def Instruction.withPlayer (who : SinglePlayer slots) (body : Player → Instruction slots) : Instruction slots :=
   .byPlayer who (body .one) (body .two)
+
+/-- Elaborate a color-dependent instruction into a menu of inspectable branches. -/
+def Instruction.chooseAmongColors (who : SinglePlayer slots) (branch : Color → Instruction slots)
+    (artifacts : Option (Instruction slots) := none) : Instruction slots :=
+  .chooseColor who (branch .white) (branch .blue) (branch .black) (branch .red) (branch .green)
+    (artifacts.getD .nothing) artifacts.isSome
 
 def Instruction.continuousEffect (objects : ObjectSelection slots) (change : TemporaryChange)
     (additional : List TemporaryChange := []) (duration : Duration := .indefinite) : Instruction slots :=
@@ -942,16 +1348,19 @@ structure EntryCounters where
   placer : EntryPlacer := .controller
   deriving DecidableEq, Repr
 
-inductive HandSizeChange | add (delta : Int) | set (limit : Nat) | unlimited
+inductive EntryDamageQuantity
+  | fixedIfDamaged (count : Nat)
+  | damageReceived
   deriving DecidableEq, Repr
 
-/-- A simultaneous tap cost. Each permanent must be controlled, untapped and
-match the filter. Total power is signed until the threshold comparison. -/
-structure TapGroupCost where
-  objects : ObjectFilter
-  minimumPower : Option Nat := none
-  otherThanSource : Bool := false
-  count : TargetRange := {}
+/-- An entry placement based on damage dealt to the specified players this turn. -/
+structure DamageEntryCounters where
+  kind : CounterKind
+  damaged : RelativePlayers
+  quantity : EntryDamageQuantity
+  deriving DecidableEq, Repr
+
+inductive HandSizeChange | add (delta : Int) | set (limit : Nat) | unlimited
   deriving DecidableEq, Repr
 
 structure ActivationCost where
@@ -962,8 +1371,10 @@ structure ActivationCost where
   untapSource : Bool := false
   life : Nat := 0
   spendCounters : List CounterKind := []
+  removeCountersFromSource : List (CounterKind × Nat) := []
   /-- A signed loyalty symbol makes this a loyalty ability, including a zero cost. -/
   loyalty : Option LoyaltySymbol := none
+  revealCosts : List RevealCost := []
   deriving DecidableEq, Repr
 
 /-- CR 603.2d. An active effect can add occurrences of abilities of the
@@ -976,18 +1387,24 @@ structure TriggerIncrease where
   deriving DecidableEq, Repr
 
 structure StaticRules where
+  entersPrepared : Bool := false
   untapRules : List StaticUntapRule := []
   additionalTriggers : List TriggerIncrease := []
   handSizeChanges : List (RelativePlayers × HandSizeChange) := []
   chooseNameAsEnters : Option FaceCriterion := none
+  chooseColorAsEnters : Bool := false
   counterRules : List CounterRule := []
   entersWith : List EntryCounters := []
+  entersWithDamage : List DamageEntryCounters := []
+  sunburst : Bool := false
   costRules : List CostRule := []
   manaSpending : List (RelativePlayers × ManaSpending) := []
   millMultipliers : List (RelativePlayers × Nat) := []
   lifeGainMultipliers : List (RelativePlayers × Nat) := []
   drawLimits : List (RelativePlayers × Nat) := []
   librarySearchLimits : List (RelativePlayers × Nat) := []
+  /-- CR 701.25b. This occurrence permits its controller to inspect extra cards. -/
+  additionalSurveilCards : Nat := 0
   drawReplacements : List DrawReplacement := []
   tokenReplacements : List TokenReplacement := []
   lifeRestrictions : List (RelativePlayers × LifeRestriction) := []
@@ -1007,9 +1424,13 @@ structure StaticRules where
 inductive AbilityText
   | scoped (scope : AbilityScope) (text : AbilityText)
   | staticRules (rules : StaticRules)
+  | castAddition (addition : SpellAddition)
+  | splice (onto : FaceCriterion) (price : SpellAdditionPrice)
   | specialAction (action : CardSpecialAction)
   | spell (body : AbilityBody)
+  | spellIfPaid (test : SpellAdditionTest) (body : AbilityBody)
   | modalSpell (modes : ModalAbility)
+  | modalSpellIfPaid (modes : ModalAbility) (test : SpellAdditionTest) (limit : ModeLimit)
   | activated (cost : ActivationCost) (body : AbilityBody) (timing : ActionTiming := .asInstant)
   | triggered (condition : Trigger) (body : AbilityBody) (interveningIf : Option (RuleCondition []) := none)
   | modalActivated (cost : ActivationCost) (modes : ModalAbility) (timing : ActionTiming := .asInstant)
@@ -1086,6 +1507,7 @@ inductive Ability (α : Type)
   | attachmentActivation (kind : AttachmentAbility) (cost : ActivationCost)
   | bearerBonus (host : ObjectFilter) (delta : Stats)
   | bearerGrants (host : ObjectFilter) (granted : Ability α)
+  | protectsPlayer (who : RelativePlayers) (quality : ProtectionQuality) (link : Option AbilityLink := none)
   | opening (action : OpeningAbility)
   | exileInsteadOfGraveyard (pattern : ZoneMovePattern)
   | counterLimit (kind : CounterKind) (maximum : Nat)
@@ -1100,6 +1522,9 @@ inductive Ability (α : Type)
   | combatRequirement (rule : CombatRequirement)
   | combatCost (rule : CombatCostRule)
   | keyword (k : Keyword)
+  | graveyardCast (permission : GraveyardCast) (grantedAt : Option Nat := none)
+  | cycling (cost : ResourcePrice) (searchFor : Option ObjectFilter := none)
+  | stackAlternative (permission : StackCastAlternative) (grantedAt : Option Nat := none)
   | tapForMana (m : Mana) (otherOutputs : List Mana := [])
   | named (key : α) (grantedAt : Option Nat := none)
   | text (definition : AbilityText) (grantedAt : Option Nat := none)
@@ -1119,6 +1544,14 @@ def Ability.definition? : Ability α → Option (CharacteristicDefinition × Opt
 def Ability.keyword? : Ability α → Option Keyword
   | .keyword k => some k
   | .defines (.keyword k) _ => some k.keyword
+  | _ => none
+
+def Ability.graveyardCast? : Ability α → Option GraveyardCast
+  | .graveyardCast permission _ => some permission
+  | _ => none
+
+def Ability.stackAlternative? : Ability α → Option StackCastAlternative
+  | .stackAlternative permission _ => some permission
   | _ => none
 
 def Ability.link? : Ability α → Option AbilityLink

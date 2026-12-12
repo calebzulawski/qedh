@@ -20,15 +20,21 @@ inductive Move
 /-- Named spellings of resolution answers for play, replay and pattern matching. -/
 @[match_pattern] abbrev Move.answerManaPayment (actor : Player) (payment : Option Payment) : Move :=
   .answer (some actor) (.answerManaPayment payment)
-@[match_pattern] abbrev Move.answerCost (actor : Player) (payment : Option Payment) (symbols : List SymbolPayment := []) : Move :=
-  .answer (some actor) (.answerCost payment symbols)
+@[match_pattern] abbrev Move.answerCost (actor : Player) (payment : Option Payment) (symbols : List SymbolPayment := [])
+    (zonePayments : List (Nat × Ref) := []) : Move :=
+  .answer (some actor) (.answerCost payment symbols zonePayments)
 @[match_pattern] abbrev Move.castOfferedCard (actor : Player) (targets : Option (List Target)) (payment : Payment := {})
-    (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Move :=
-  .answer (some actor) (.castOfferedCard targets payment choices modes)
-@[match_pattern] abbrev Move.castFromExile (actor : Player) (targets : Option (List Target)) (payment : Payment := {}) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Move :=
-  .answer (some actor) (.castFromExile targets payment choices modes)
-@[match_pattern] abbrev Move.castCardCopy (actor : Player) (targets : Option (List Target)) (payment : Payment := {}) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Move :=
-  .answer (some actor) (.castCardCopy targets payment choices modes)
+    (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) (face : Option CastFace := none)
+    (alternative : Option (CastAbilityLocation × StackCastAlternative) := none) : Move :=
+  .answer (some actor) (.castOfferedCard targets payment choices modes face alternative)
+@[match_pattern] abbrev Move.castFromExile (actor : Player) (targets : Option (List Target)) (payment : Payment := {})
+    (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) (face : Option CastFace := none)
+    (alternative : Option (CastAbilityLocation × StackCastAlternative) := none) : Move :=
+  .answer (some actor) (.castFromExile targets payment choices modes face alternative)
+@[match_pattern] abbrev Move.castCardCopy (actor : Player) (targets : Option (List Target)) (payment : Payment := {})
+    (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) (face : Option CastFace := none)
+    (alternative : Option (CastAbilityLocation × StackCastAlternative) := none) : Move :=
+  .answer (some actor) (.castCardCopy targets payment choices modes face alternative)
 @[match_pattern] abbrev Move.chooseLandPlay (actor : Player) (accept : Bool) : Move :=
   .answer (some actor) (.chooseLandPlay accept)
 @[match_pattern] abbrev Move.changeTargets (actor : Player) (targets : Option (List Target)) : Move :=
@@ -47,6 +53,9 @@ inductive Move
   .answer (some actor) (.chooseDestructionReplacement effect)
 @[match_pattern] abbrev Move.chooseDamageSource (actor : Player) (source : DamageSourceChoice) : Move :=
   .answer (some actor) (.chooseDamageSource source)
+@[match_pattern] abbrev Move.chooseDamageReplacement (actor : Player) (choice : DamageSelection)
+    (shares : List (Nat × Nat) := []) : Move :=
+  .answer (some actor) (.chooseDamageReplacement choice shares)
 @[match_pattern] abbrev Move.chooseSticker (actor : Player) (id : Option StickerId) : Move :=
   .answer (some actor) (.chooseSticker id)
 @[match_pattern] abbrev Move.chooseSubtype (actor : Player) (spelling : String) : Move :=
@@ -59,8 +68,16 @@ inductive Move
   .answer (some actor) (.reselectDefenders answers)
 @[match_pattern] abbrev Move.chooseDivision (actor : Player) (shares : List (Target × Nat)) : Move :=
   .answer (some actor) (.chooseDivision shares)
+@[match_pattern] abbrev Move.chooseNumber (actor : Player) (number : Nat) : Move :=
+  .answer (some actor) (.chooseNumber number)
+@[match_pattern] abbrev Move.dividePiles (actor : Player) (groups : List (List Ref)) : Move :=
+  .answer (some actor) (.dividePiles groups)
 @[match_pattern] abbrev Move.selectObject (actor : Player) (object : Ref) : Move :=
   .answer (some actor) (.selectObject object)
+@[match_pattern] abbrev Move.selectObjects (actor : Player) (objects : List Ref) : Move :=
+  .answer (some actor) (.selectObjects objects)
+@[match_pattern] abbrev Move.selectHolders (actor : Player) (holders : List CounterHolder) : Move :=
+  .answer (some actor) (.selectHolders holders)
 @[match_pattern] abbrev Move.chooseEntryAttacker (actor : Player) (attacker : Ref) : Move :=
   .answer (some actor) (.chooseEntryAttacker attacker)
 @[match_pattern] abbrev Move.chooseEntryDefender (actor : Player) (defender : Target) : Move :=
@@ -69,6 +86,8 @@ inductive Move
   .answer (some actor) (.chooseEntryForm index)
 @[match_pattern] abbrev Move.chooseCardName (actor : Player) (spelling : String) : Move :=
   .answer (some actor) (.chooseCardName spelling)
+@[match_pattern] abbrev Move.chooseColor (actor : Player) (answer : ColorChoice) : Move :=
+  .answer (some actor) (.chooseColor answer)
 @[match_pattern] abbrev Move.chooseNamePosition (actor : Player) (afterWords : Nat) : Move :=
   .answer (some actor) (.chooseNamePosition afterWords)
 @[match_pattern] abbrev Move.chooseMana (actor : Player) (units : List Mana) : Move :=
@@ -79,6 +98,8 @@ inductive Move
   .answer (some actor) (.findCards found)
 @[match_pattern] abbrev Move.chooseScry (actor : Player) (choice : LibrarySplit) : Move :=
   .answer (some actor) (.chooseScry choice)
+@[match_pattern] abbrev Move.splitLibrary (actor : Player) (choice : LibrarySplit) : Move :=
+  .answer (some actor) (.splitLibrary choice)
 @[match_pattern] abbrev Move.findCardGroups (actor : Player) (groups : List (List Ref)) : Move :=
   .answer (some actor) (.findCardGroups groups)
 @[match_pattern] abbrev Move.shuffleOutcome (order : List Ref) : Move :=
@@ -107,6 +128,7 @@ if activating a mana ability changes a condition on the source of a cost. -/
 def PreparedCombat.pay? (prepared : PreparedCombat α) (book : Rulebook α) (p : Player)
     (payment : Payment) (choices : List CombatCostChoice := []) (order : List CombatPaymentPart := []) :
     Option (State α) := do
+  guard payment.ordinary
   if choices.isEmpty && order.isEmpty && prepared.charges.isEmpty then
     guard (payment == {})
     return prepared.position
@@ -122,7 +144,12 @@ def PreparedCombat.pay? (prepared : PreparedCombat α) (book : Rulebook α) (p :
 
 def commitCombat? (book : Rulebook α) (s : State α) (p : Player) (d : CombatDeclaration)
     (payment : Payment) (choices : List CombatCostChoice := []) (order : List CombatPaymentPart := []) : Option (State α) := do
-  let paid ← (d.prepare s).pay? book p payment choices order
+  let prepared := d.prepare s
+  let prepared := match d with
+    | .attackers attacks =>
+      {prepared with position := recordTaps book s prepared.position (attacks.map Attack.attacker)}
+    | .blockers _ => prepared
+  let paid ← prepared.pay? book p payment choices order
   match d with
   | .attackers attacks => return finishAttack book paid attacks
   | .blockers pairs =>
@@ -136,11 +163,11 @@ def applyChoice (book : Rulebook α) (s : State α) (p : Player) (a : Action)
   let s := if s.window.checksState then s.finishStateBasedCheck else s
   let next := { s with passed := false }
   match a with
-  | .cast r ts method choices modes => commitCast book s p r ts payment (.byAction method) choices (modes := modes)
+  | .cast r ts method choices modes face => commitCast book s p r ts payment (.byAction method) choices face modes
   | .activate r index ts choices mode modes => do
     let (cost, paying) ← activation? ⟨s, s.board, p⟩ book r index ts choices mode modes
     let funded ← payMana book paying p cost.mana payment
-    cost.finish? book funded p r s.nextAbilityId
+    cost.finish? book funded p r
   | .pass => some (passPriority book s p)
   | .special a => (performSpecial? book s p a payment).map fun t => {t with window := .priority p, passed := false}
   | .tapForMana r m => some (produceMana next p r m book)
@@ -156,18 +183,18 @@ def paymentFits (a : Action) (payment : Payment) : Bool :=
 /-- Small-step semantics. A player step needs a derivation of the proposal's
 legality as well as a valid realization of its choices. SBAs are a game action. -/
 inductive MoveStep (book : Rulebook α) (s : State α) : Move → State α → Prop where
-  | finishEnding : finishEarlyEnd? book s = some t → MoveStep book s .finishEnding (s.observeTransition t)
-  | finishUntap : finishUntap? book s = some t → MoveStep book s .finishUntap (s.observeTransition t)
-  | chooseUntap (p rs) : chooseUntap? book s p rs = some t → MoveStep book s (.chooseUntap p rs) (s.observeTransition t)
+  | finishEnding : finishEarlyEnd? book s = some t → MoveStep book s .finishEnding (s.observeGameTransition t book)
+  | finishUntap : finishUntap? book s = some t → MoveStep book s .finishUntap (s.observeGameTransition t book)
+  | chooseUntap (p rs) : chooseUntap? book s p rs = some t → MoveStep book s (.chooseUntap p rs) (s.observeGameTransition t book)
   | answer (actor input) : answerResolution? book s actor input = some t →
-      MoveStep book s (.answer actor input) (s.observeTransition t)
+      MoveStep book s (.answer actor input) (s.observeGameTransition t book)
   | concede (p) : s.outcome = none →
       MoveStep book s (.concede p) { s with outcome := some (.winner p.opponent) }
-  | stateBased (order keep regeneration) : stateBasedRound s order keep book regeneration = some t → MoveStep book s (.stateBased order keep regeneration) (s.observeTransition t)
+  | stateBased (order keep regeneration) : stateBasedRound s order keep book regeneration = some t → MoveStep book s (.stateBased order keep regeneration) (s.observeGameTransition t book)
   | stackTriggers (p choices) : stackTriggers? s p choices book = some t →
-      MoveStep book s (.stackTriggers p choices) (s.observeTransition t)
+      MoveStep book s (.stackTriggers p choices) (s.observeGameTransition t book)
   | act : Legal book s p a → paymentFits a payment = true →
-      applyChoice book s p a payment = some t → MoveStep book s (.act p a payment) (s.observeTransition t)
+      applyChoice book s p a payment = some t → MoveStep book s (.act p a payment) (s.observeGameTransition t book)
 
 variable {book : Rulebook α} {s t u : State α} {p : Player} {a : Action}
 
@@ -202,11 +229,11 @@ private def performMove? (book : Rulebook α) (s : State α) : Move → Option (
 
 /-- Observe continuous world tenure at every decision boundary as well as
 within resolving instructions. Concession changes only the outcome. -/
-private def Move.finish (m : Move) (s t : State α) : State α :=
-  match m with | .concede _ => t | _ => s.observeTransition t
+private def Move.finish (m : Move) (book : Rulebook α) (s t : State α) : State α :=
+  match m with | .concede _ => t | _ => s.observeGameTransition t book
 
 def playCore? (book : Rulebook α) (s : State α) (m : Move) : Option (State α) :=
-  (performMove? book s m).map (m.finish s)
+  (performMove? book s m).map (m.finish book s)
 
 @[simp] private theorem playCore_concede (book : Rulebook α) (s : State α) (p : Player) :
     playCore? book s (.concede p) = if s.outcome = none then some {s with outcome := some (.winner p.opponent)} else none := by

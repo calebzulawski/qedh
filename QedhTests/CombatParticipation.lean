@@ -65,7 +65,7 @@ theorem blocker_without_attacker : (do
     guard (first.step == .firstDamage && first.firstStrikers == [ref 1] && first.blockingCreatures == [ref 1] &&
       first.currentBlocks.isEmpty && forcedDamage? first == some [])
     let normal ← replay book first ([.act .one (.damage [])] ++ passes)
-    return (normal.step, forcedDamage? normal, normal.life.two)) = some (.damage, some [], 20) := by decide
+    return (normal.step, forcedDamage? normal, normal.life.two)) = some (.damage, some [], 20) := by decide +kernel
 
 /-- Legality of a declaration is checked when it is made. Untapping the attacker,
 tapping the blocker, and granting defender and flying afterward preserve both

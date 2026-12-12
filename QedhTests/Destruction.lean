@@ -13,16 +13,19 @@ private def bear : Card Text := {printed := grizzlyBears, owner := .one, place :
 /-- Either lethal SBA can be replaced, and a simultaneous pair consumes a
 single shield. The two activations of the same source remain distinct. -/
 theorem simultaneous_destruction : (do
+    let watchesTap := {grizzlyBears with abilities := [.text (.triggered .taps {})]}
     let s : State Text := {
-      cards := [{bear with damage := 3, regeneration := [(.protect,first),(.protect,second)]}]
+      cards := [{bear with printed := watchesTap, damage := 3, regeneration := [(.protect,first),(.protect,second)]}]
       deathtouchDamage := [creature], attackers := [creature]}
     let offers := pending s book
     guard (offers == [.regenerate creature .one [first,second]])
     guard ((stateBasedRound s [] (book := book)).isNone)
     let t ← play? book s (.stateBased [] [] [(creature,second)])
     let c ← t.cards[0]?
+    let [entry] := t.waiting | none
     return c.generation == 0 && c.tapped && c.damage == 0 && c.regeneration == [(.protect,first)] &&
-      t.deathtouchDamage.isEmpty && !t.attackingCreatures.contains creature && (pending t book).isEmpty) =
+      t.deathtouchDamage.isEmpty && !t.attackingCreatures.contains creature && (pending t book).isEmpty &&
+      entry.origin.subject? == some creature && entry.origin == .trigger .taps (.tapped creature)) =
       some true := by decide +kernel
 
 /-- CR 614.8. A nonlethal hit from a deathtouch source has already dealt
@@ -63,8 +66,9 @@ theorem only_destruction :
 kinds of protection, the controller chooses at resolution. -/
 theorem destruction_choice : (do
     let spell : Card Text := {printed := {name := "Destroy", types := [.instant]}, owner := .two, place := .stack .two []}
+    let watchesTap := {grizzlyBears with abilities := [.text (.triggered .taps {})]}
     let s : State Text := {
-      cards := [{bear with regeneration := [(.protect,first)], counters := [.shield], damage := 1},spell]
+      cards := [{bear with printed := watchesTap, regeneration := [(.protect,first)], counters := [.shield], damage := 1},spell]
       window := .resolving}
     let origin := StackObject.spell (← s.board.lookup aura)
     let offered := destroyDuringResolution book s origin creature
@@ -77,6 +81,7 @@ theorem destruction_choice : (do
     let a ← counter.cards[0]?
     let b ← regen.cards[0]?
     return (counter.cards[1]?).any (·.place == .graveyard) && regen.resolutionPrompt.isNone &&
+      counter.waiting.isEmpty && regen.waiting.map AbilityInstance.origin == [.trigger .taps (.tapped creature)] &&
       a.counters.isEmpty && !a.tapped && a.damage == 1 && a.regeneration == [(.protect,first)] &&
       b.counters == [.shield] && b.tapped && b.damage == 0 && b.regeneration.isEmpty) = some true := by decide +kernel
 

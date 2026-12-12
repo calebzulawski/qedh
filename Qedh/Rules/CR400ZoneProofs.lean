@@ -81,7 +81,7 @@ theorem State.moveToTop_arrival (s : State α) (r : Ref) (c : Card α) (requeste
   unfold State.moveToTop
   simp only [allowed, relocate, Bool.false_eq_true, ↓reduceIte, Id.run, pure, bind]
   have unchanged (x : Card α) :
-      (let y := if x.attachedTo == some r then {x with attachment := none} else x
+      (let y := if x.phasedOut.isNone && x.attachedTo == some r then {x with attachment := none} else x
        (y.owner,y.generation,y.place,y.position)) = (x.owner,x.generation,x.place,x.position) := by split <;> rfl
   split
   · simp only [List.getElem?_map, Option.map_map, Function.comp_def, unchanged]
@@ -115,20 +115,20 @@ theorem State.exile_incarnation (s : State α) (r : Ref) (c : Card α) (b : Opti
 about move acceptance. CR 400.4b restricts certain command-zone card types. -/
 theorem State.exile_card (s : State α) (r : Ref) (c : Card α)
     (atSlot : s.cards[r.slot]? = some c) (live : c.ceased = false) (generation : c.generation = r.generation)
-    (kind : c.kind = .card) (fromZone : c.place.zone c.owner ≠ .command) :
+    (present : c.phasedOut = none) (kind : c.kind = .card) (fromZone : c.place.zone c.owner ≠ .command) :
     ((s.moveToTop r .exile).cards[r.slot]?).map (fun x => (x.owner,x.generation,x.place)) =
       some (c.owner,r.next.generation,Place.exile) := by
   apply s.exile_incarnation r c none
-  simp [State.moveDestination?, atSlot, live, generation, Card.isToken, kind, State.destinationAfterReplacements, fromZone,
+  simp [State.moveDestination?, atSlot, live, generation, present, Card.isToken, kind, State.destinationAfterReplacements, fromZone,
     show Place.zone c.owner .exile = .exile from rfl]
 
 /-- An ordinary card already in exile can be exiled again. The destination
 rule admits this move and the object in that slot acquires its next generation. -/
 theorem State.reexile_card (s : State α) (r : Ref) (c : Card α)
     (atSlot : s.cards[r.slot]? = some c) (live : c.ceased = false) (generation : c.generation = r.generation)
-    (kind : c.kind = .card) (exiled : c.place = .exile) :
+    (present : c.phasedOut = none) (kind : c.kind = .card) (exiled : c.place = .exile) :
     ((s.moveToTop r .exile).cards[r.slot]?).map (fun x => (x.owner,x.generation,x.place)) =
       some (c.owner,r.next.generation,Place.exile) := by
-  exact s.exile_card r c atSlot live generation kind (by simp [exiled, Place.zone])
+  exact s.exile_card r c atSlot live generation present kind (by simp [exiled, Place.zone])
 
 end Qedh

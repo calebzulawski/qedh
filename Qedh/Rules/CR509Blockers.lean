@@ -29,7 +29,7 @@ def canBlock (s : State α) (b : Board α) (pair : Block) : Bool :=
       | .combatRestriction .cannotBeBlocked => false
       | .combatRestriction (.cannotBeBlockedBy f) => !f.matches b d
       | _ => true) &&
-    b.permitsBlockPair a d && !a.hasLandwalkAgainst b s.active.opponent &&
+    b.permitsBlockPair a d && !a.hasLandwalkAgainst b s.active.opponent && !a.protectedFrom d &&
     (a.values.face.keywords.contains .shadow == d.values.face.keywords.contains .shadow) &&
     (d.values.face.abilities.all fun
       | .combatRestriction (.cannotBlock f) => !f.matches b a

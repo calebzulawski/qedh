@@ -34,7 +34,7 @@ theorem collectScry_awaits [DecidableEq α] (book : Rulebook α) (s : State α) 
     (prior : List (LibraryLook × LibrarySplit)) (look : LibraryLook) (later : List LibraryLook)
     (nonempty : look.cards ≠ []) :
     collectScry book s origin prior (look :: later) =
-      {s with resolutionPrompt := some ⟨look.player,.scry ⟨prior,look,later⟩,origin,[]⟩} := by
-  simp [collectScry,nonempty]
+      {s with resolutionPrompt := some ⟨look.player,.scry ⟨prior,look,later,none⟩,origin,[]⟩} := by
+  simp [collectScry,collectLibrarySplits,nonempty]
 
 end Qedh

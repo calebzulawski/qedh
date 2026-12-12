@@ -5,16 +5,25 @@ import Qedh.Rules.CR115Targets
 namespace Qedh
 
 def GameEvent.player? : GameEvent → Option Player
-  | .resolved event => some event.controller
+  | .explored event => some event.player
+  | .connived event => some event.player
+  | .amassed event => some event.action.player
+  | .proliferated event => some event.player
+  | .resolvingCost payer _ => payer
+  | .roomDoorsChanged event => some event.player
+  | .phased _ _ controller => some controller
+  | .tappedForSpellCost _ cause => some cause.payer
+  | .resolved event | .becameTarget event _ => some event.controller
   | .spellCountered fact => some fact.controller
   | .cardsLeftGraveyards (first :: rest) => if rest.all (·.owner == first.owner) then some first.owner else none
-  | .sacrificed p .. | .cardsMilled p _ | .cardsDiscarded p _ => some p
+  | .changedZones (first :: rest) => if rest.all (·.owner == first.owner) then some first.owner else none
+  | .sacrificed p .. | .cardsMilled p _ | .cardsDiscarded p .. => some p
   | .stickerPlaced id .. => some id.owner
   | .countersChanged e => e.actor
-  | .scried p .. | .searched p _ => some p
+  | .scried p .. | .surveilled p .. | .searched p _ => some p
   | .libraryShuffled e => some e.shuffler
-  | .attackersDeclared p _ | .revealed p _ | .cardDrawn p .. | .stepBegan p .. | .tappedForMana p .. | .spellCast p _ | .tokenCreated p _ | .gainedLife p .. | .lostLife p .. => some p
-  | .damageDealt (hit :: rest) => match hit.target with
+  | .attackersDeclared p _ | .revealed p _ | .cardDrawn p .. | .stepBegan p .. | .tappedForMana p .. | .spellCast p .. | .spellCopied p _ | .castingManaSpent p .. | .tokenCreated p _ | .gainedLife p .. | .lostLife p .. => some p
+  | .damageDealt (hit :: rest) | .damagePrevented ⟨_,hit :: rest⟩ => match hit.target with
     | .player p => if rest.all (·.target == .player p) then some p else none
     | _ => none
   | _ => none
@@ -61,7 +70,7 @@ def ObjectOperand.reference? (s : State α) (origin : StackObject α) (targets :
   | .source => some (origin.sourceReference s)
   | .specific r => some ⟨r,none⟩
   | .object slot => (slot.read targets).map (⟨·,none⟩)
-  | .result localRef => (localRef.read targets).map (⟨·,none⟩)
+  | .result localRef => (localRef.read targets).map fun r => ⟨r,s.resolutionDepartures.lookup r⟩
   | .attachedObject => do return ⟨← (← origin.currentOrLastSource? s).card.attachedTo,none⟩
   | .bearer type => do return ⟨(← (← origin.currentOrLastSource? s).bearer? s.board type).ref,none⟩
   | .mentioned which => do
@@ -97,6 +106,7 @@ def SinglePlayer.resolve (s : State α) (origin : StackObject α) (targets : Tar
     return ← s.defendingPlayerFor? r.ref
   | .protectorOf object => (object.information? s origin targets).bind (·.card.protector)
   | .ownerOf object => (object.information? s origin targets).map (·.card.owner)
+  | .controllerOfObject object => (object.information? s origin targets).bind (·.values.controller)
   | .enchantedPlayer => do
     let .player p := (← (← origin.currentOrLastSource? s).card.attachment).target | none
     return p
@@ -158,7 +168,7 @@ announcement to the delayed ability it creates. -/
 def AbilityInstance.costX (a : AbilityInstance α) : Nat :=
   match a.origin with
   | .activation .. => (a.declaredCost.map (·.choices.x)).getD 0
-  | .trigger .. => 0
+  | _ => 0
 
 def StackObject.costX : StackObject α → Nat
   | .spell o => o.card.announcedX
@@ -167,7 +177,7 @@ def StackObject.costX : StackObject α → Nat
 def AbilityInstance.announcedX (a : AbilityInstance α) : Nat :=
   match a.origin with
   | .activation .. => a.costX
-  | .trigger .. => a.inheritedX
+  | _ => a.inheritedX
 
 /-- CR 107.3k/m/n. The stack instance carries the value its text can use,
 including after the source changes zones or another instance is announced. -/
@@ -206,6 +216,7 @@ def NumberExpr.eval (s : State α) (origin : StackObject α) (targets : TargetBi
   | .powerOf who => ((who.information? s origin targets).bind (·.stat? .power)).getD 0
   | .statOf who axis view => ((who.information? s origin targets).bind (·.stat? axis view)).getD 0
   | .lifeTotal who => ((who.resolve s origin targets).map s.life.get).getD 0
+  | .handSize who => ((who.resolve s origin targets).map (fun p => (s.board.handCards p).length)).getD 0
   | .countObjects filter =>
     let board := s.board
     (board.filter (filter.matches board)).length
@@ -218,12 +229,22 @@ def NumberExpr.eval (s : State α) (origin : StackObject α) (targets : TargetBi
     let units := ((origin.currentOrLastSource? s).map (·.card.manaSpentToCast)).getD []
     match kind with | none => units.length | some mana => units.count mana
   | .creatureDeathsThisTurn => s.creatureDeathsThisTurn
+  | .permanentsToGraveyardThisTurn => s.permanentsToGraveyardThisTurn
+  | .priorSpellCasts who => match origin with
+    | .ability entry => match entry.ability.origin with
+      | .trigger _ (.spellCast _ _ prior) _ =>
+        (([Player.one, .two].filter (who.includes origin.controller)).map prior.get).sum
+      | _ => 0
+    | _ => 0
   | .eventAmount => match origin with
     | .ability e => match e.ability.origin with
       | .trigger _ (.damageDealt hits) _ => (hits.map (·.amount)).sum
-      | .trigger _ (.cardsMilled _ cards) _ | .trigger _ (.cardsLeftGraveyards cards) _ | .trigger _ (.cardsDiscarded _ cards) _ => cards.length
+      | .trigger _ (.damagePrevented event) _ => (event.prevented.map (·.amount)).sum
+      | .trigger _ (.cardsMilled _ cards) _ | .trigger _ (.cardsLeftGraveyards cards) _ | .trigger _ (.cardsDiscarded _ cards _) _ => cards.length
+      | .trigger _ (.surveilled _ _ cards) _ => cards.length
       | .trigger _ (.excessDamageDealt _ n _) _ => n
       | .trigger _ (.countersChanged e) _ => max e.after e.before - min e.after e.before
+      | .trigger _ (.loreAdvanced e) _ => e.after - e.before
       | .trigger _ (.gainedLife _ n _) _ | .trigger _ (.lostLife _ n _) _ => n
       | _ => 0
     | _ => 0

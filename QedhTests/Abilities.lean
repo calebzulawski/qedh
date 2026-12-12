@@ -58,17 +58,19 @@ private def captured : AbilityInstance Key where
   key := some .pump
   controller := .one
   origin := .activation pumpCost
-  declaredCost := some ⟨some {mana := pumpCost.mana.toCost},[],{},{mana := pumpCost.mana.toCost},.asProduced,[]⟩
+  declaredCost := some {
+    base := some {mana := pumpCost.mana.toCost}, adjustments := [], choices := {}
+    total := {mana := pumpCost.mana.toCost}}
   program := .fixed (changeStats ⟨1, 1⟩)
 
 private def announced : State Key :=
   { start with
     cards := [{ source with tapped := true }, recipient, { land with tapped := true }, response]
-    stackAbilities := [⟨captured, [.object dst], 0⟩]
+    stackAbilities := [⟨captured, [.object dst], 0, []⟩]
     nextAbilityId := 1 }
 
 example : Transitions book start (.act .one activate pay) announced := by decide
-example : announced.stack = [.ability ⟨captured, [.object dst], 0⟩] := by decide
+example : announced.stack = [.ability ⟨captured, [.object dst], 0, []⟩] := by decide
 example : ¬ MainTiming ⟨announced, announced.board, .one⟩ := by decide
 
 private def responseMoves : List Move :=
@@ -80,15 +82,20 @@ example : (replay book announced responseMoves).map (fun s => s.stack.map StackO
 -- stack, resolves, and boosts its original target under its original controller.
 private def killSource := responseMoves ++ [.act .two .pass, .act .one .pass, .stateBased [0]]
 private def passes : List Move := [.act .one .pass, .act .two .pass]
+private def capturedAfterDeparture : AbilityInstance Key :=
+  let departed := (announced.board.lookup src).toList.map fun o =>
+    {o with values.face.stats := some ⟨0,0⟩, basePT := some ⟨2,2⟩}
+  {captured with lastKnown := departed}
+
 theorem activation_survives_source_removal : (replay book announced killSource).map (fun s => (s.stack, s.cards[0]?.map Card.place)) =
-    some ([.ability ⟨captured, [.object dst], 1⟩], some .graveyard) := by decide
+    some ([.ability ⟨capturedAfterDeparture, [.object dst], 1, []⟩], some .graveyard) := by decide +kernel
 example : (replay book announced (killSource ++ passes)).map (fun s =>
-    (s.stack, (s.board.lookup dst).bind Object.creatureStats)) = some ([], some ⟨3, 3⟩) := by decide
+    (s.stack, (s.board.lookup dst).bind Object.creatureStats)) = some ([], some ⟨3, 3⟩) := by decide +kernel
 
 example : (replay book announced (killSource ++ passes)).map (fun s =>
     s.effects.filterMap fun e => e.resolvedFrom.bind fun
       | .ability a => some (a.ability, a.targets)
-      | .spell .. => none) = some [(captured, [.object dst])] := by decide
+      | .spell .. => none) = some [(capturedAfterDeparture, [.object dst])] := by decide +kernel
 
 -- A layer can grant a new inline ability. Even identical activations of the
 -- same occurrence are distinct stack objects.

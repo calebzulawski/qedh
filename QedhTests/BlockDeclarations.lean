@@ -38,7 +38,7 @@ theorem bushido_instances : (do
     guard (mine.length == 2 && theirs.length == 1 && (play? book declared (stack .two theirs)).isNone)
     let done ← replay book declared ([stack .one mine, stack .two theirs] ++ passes ++ passes ++ passes)
     return ((done.board.lookup (r 0)).bind (·.creatureStats), (done.board.lookup (r 1)).bind (·.creatureStats))) =
-    some (some ⟨5,5⟩, some ⟨3,3⟩) := by decide
+    some (some ⟨5,5⟩, some ⟨3,3⟩) := by decide +kernel
 
 /-- A returned attacker need never have attacked. Declaring no blockers still
 triggers its ability, including a reference to the player actually attacked. -/
@@ -88,7 +88,7 @@ theorem repeated_block_effect : (do
       a.origin.subject? == some (r 0))
     let done ← replay book marked ([.stackTriggers .one [.plain a.id []]] ++ passes ++ passes)
     return (done.stack.isEmpty && done.waiting.isEmpty, done.blockedByEffects,
-      (done.board.lookup (r 0)).bind (·.creatureStats))) = some (true,[r 0],some ⟨3,3⟩) := by decide
+      (done.board.lookup (r 0)).bind (·.creatureStats))) = some (true,[r 0],some ⟨3,3⟩) := by decide +kernel
 
 /-- An attacker can enter unblocked at end of combat even if blockers were
 skipped. The defender cannot activate Trap Runner after that skipped step. -/

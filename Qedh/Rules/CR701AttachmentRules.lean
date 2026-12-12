@@ -3,10 +3,11 @@ import Qedh.Rules.CR301Artifacts
 namespace Qedh
 
 /-- CR 701.3. A permanent with several attachment subtypes must satisfy every applicable restriction. -/
-def Object.canAttach (source : Object α) (board : Board α) (target : AttachmentTarget) (asCreature := false) : Bool :=
+def Object.canAttach (source : Object α) (board : Board α) (target : AttachmentTarget) (asCreature := false)
+    (active : List PlayerProtection := []) : Bool :=
   let f := source.values.face
   let gear := f.isEquipment || f.isFortification
-  source.zone == .battlefield && (f.isAura || gear) && (!f.isAura || source.canEnchant board target) &&
+  source.zone == .battlefield && (f.isAura || gear) && (!f.isAura || source.canEnchant board target active) &&
     (!gear || source.canAttachArtifact board target asCreature)
 
 def Object.attachmentFor (source : Object α) (target : AttachmentTarget) : Attachment :=
@@ -16,9 +17,10 @@ inductive EntryAttachmentPlan | ready (link : Option Attachment) | select (optio
   deriving DecidableEq, Repr
 
 /-- The prospective entrant can attach to pre-existing objects only. A designated missing host is a failed instruction, distinct from a choice. -/
-def Object.entryAttachment (source : Object α) (before : Board α) (intent : EntryAttachment) : EntryAttachmentPlan := Id.run do
+def Object.entryAttachment (source : Object α) (before : Board α) (intent : EntryAttachment)
+    (active : List PlayerProtection := []) : EntryAttachmentPlan := Id.run do
   let aura := source.values.face.isAura
-  let valid := fun target => !(target.ref?.any (fun r => r.slot == source.ref.slot)) && source.canAttach before target
+  let valid := fun target => !(target.ref?.any (fun r => r.slot == source.ref.slot)) && source.canAttach before target false active
   match intent with
   | .specified target =>
     if let some host := target.filter valid then return .ready (some (source.attachmentFor host))

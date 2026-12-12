@@ -16,6 +16,11 @@ private def offer (owner : Option Player) (request : ResolutionRequest)
 private def GameProcedure.inputHandler? [DecidableEq α] (book : Rulebook α) (s : State α) :
     GameProcedure α → Option (InputHandler α)
   | .finished _ | .openWindow _ => none
+  | .damage choice _ => do
+    let (p,options) ← choice.offer? s.active
+    offer (some p) (.chooseDamageReplacement options) fun
+      | .chooseDamageReplacement id shares => chooseDamageReplacement? book s p id shares
+      | _ => none
   | .tokens choice _ =>
     let p := choice.current.creator
     offer (some p) (.chooseTokenReplacement (choice.current.options.map TokenOccurrence.id)) fun
@@ -49,18 +54,19 @@ private def GameProcedure.inputHandler? [DecidableEq α] (book : Rulebook α) (s
     match prompt.question with
     | .instructionChoice _ | .selectObject .. | .manaOutput _ => do
       instruction (← prompt.instructionChoice?)
-    | .drawChoice | .tokenCreation | .findCardGroups _ => none
+    | .drawChoice | .tokenCreation | .damageReplacement | .findCardGroups _ => none
     | .payMana cost .. => offer (some p) (.payMana cost) fun
       | .answerManaPayment pay => answerManaPayment? book s p pay
-      | .answerCost pay symbols => answerCost? book s p pay symbols
+      | .answerCost pay symbols zones => answerCost? book s p pay symbols zones
       | _ => none
-    | .scry _ => do
-      let (_,batch) ← s.scryBatch?
-      offer (some p) (.scry batch.current.cards) fun
+    | .librarySplit .. => do
+      let (_,action,batch) ← s.librarySplitBatch?
+      offer (some p) (.librarySplit action batch.current.cards) fun
+        | .splitLibrary split => chooseLibrarySplit? book s p split
         | .chooseScry split => chooseScry? book s p split
         | _ => none
     | .payCost requirement cost .. => offer (some p) (.payCost requirement cost) fun
-      | .answerCost pay symbols => answerCost? book s p pay symbols
+      | .answerCost pay symbols zones => answerCost? book s p pay symbols zones
       | _ => none
     | .playLand r => offer (some p) (.playLand r) fun
       | .chooseLandPlay accept => chooseLandPlay? book s p accept
@@ -74,17 +80,28 @@ private def GameProcedure.inputHandler? [DecidableEq α] (book : Rulebook α) (s
     | .shuffleOutcome library _ => offer none (.shuffleOutcome library) fun
       | .shuffleOutcome order => shuffleOutcome? book s order
       | _ => none
+    | .zoneMoveOrder batch => do
+      let request ← match batch.options p .library, batch.options p .graveyard with
+        | [], [] => none
+        | library, [] => some (.orderLibrary library)
+        | [], graveyard => some (.orderGraveyard graveyard)
+        | library, graveyard => some (.orderZoneMoves library graveyard)
+      offer (some p) request (orderZoneMove? book s p)
     | .libraryOrder cards .. => offer (some p) (.orderLibrary cards) fun
       | .orderLibrary order => orderLibrary? book s p order
       | _ => none
     | .graveyardOrder cards _ => offer (some p) (.orderGraveyard cards) fun
       | .orderGraveyard order => orderGraveyard? book s p order
       | _ => none
-    | .castOfferedCard r zone face price => offer (some p) (.castOfferedCard r zone face price) fun
-      | .castOfferedCard ts pay choices modes => castOfferedCard? book s p ts pay choices modes
+    | .castOfferedCard r zone face price castEffect others land =>
+      offer (some p) (.castOfferedCard r zone face price castEffect others land) fun
+      | .castOfferedCard ts pay choices modes chosen alternative =>
+        castOfferedCard? book s p ts pay choices modes chosen alternative
+      | .chooseLandPlay accept => chooseLandPlay? book s p accept
       | _ => none
-    | .castCardCopy r price => offer (some p) (.castCardCopy r price) fun
-      | .castCardCopy ts pay choices modes => castCardCopy? book s p ts pay choices modes
+    | .castCardCopy r price faces => offer (some p) (.castCardCopy r price faces) fun
+      | .castCardCopy ts pay choices modes chosen alternative =>
+        castCardCopy? book s p ts pay choices modes chosen alternative
       | _ => none
     | .changeTargets id mode opt ts => offer (some p) (.changeTargets id mode opt ts) fun
       | .changeTargets targets => chooseTargetChange? book s p targets
@@ -92,7 +109,7 @@ private def GameProcedure.inputHandler? [DecidableEq α] (book : Rulebook α) (s
     | .copyAbilityTargets id ts => offer (some p) (.chooseAbilityCopyTargets id ts) fun
       | .chooseCopyTargets targets => chooseCopyTargets? book s p targets
       | _ => none
-    | .copyTargets r ts => offer (some p) (.chooseCopyTargets r ts) fun
+    | .copyTargets r ts _ => offer (some p) (.chooseCopyTargets r ts) fun
       | .chooseCopyTargets targets => chooseCopyTargets? book s p targets
       | _ => none
     | .redistributeLife players => offer (some p) (.chooseLifeTotals players) fun
@@ -131,8 +148,14 @@ private def GameProcedure.inputHandler? [DecidableEq α] (book : Rulebook α) (s
     | .entryForm options _ => offer (some p) (.chooseEntryForm options) fun
       | .chooseEntryForm i => chooseEntryForm? book s p i
       | _ => none
+    | .entryNumber bounds _ => offer (some p) (.chooseNumber bounds) fun
+      | .chooseNumber n => chooseEntryNumber? book s p n
+      | _ => none
     | .cardName _ options _ => offer (some p) (.chooseCardName options) fun
       | .chooseCardName spelling => chooseCardName? book s p spelling
+      | _ => none
+    | .color options _ => offer (some p) (.chooseColor options) fun
+      | .chooseColor answer => chooseColor? book s p answer
       | _ => none
     | .namePosition task _ count _ => offer (some p) (.chooseNamePosition task.destination count) fun
       | .chooseNamePosition n => chooseNamePosition? book s p n

@@ -50,7 +50,7 @@ theorem zero_current_output : (do
     let activation : AbilityInstance Text := {
       id := 1, source := source.ref, index := 0, key := none, controller := .one,
       origin := .activation {tapSource := true}, program := .fixed body}
-    let origin := StackObject.ability ⟨activation, [], 0⟩
+    let origin := StackObject.ability ⟨activation, [], 0, []⟩
     let output := fun s => (op.apply book s origin ⟨[],rfl⟩ none).mana.one
     let possible := !(output occupied).isEmpty
     return output st == [] && output occupied == [green] &&

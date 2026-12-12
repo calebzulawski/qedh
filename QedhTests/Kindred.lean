@@ -27,7 +27,7 @@ theorem play_follows_companion : (do
     let land ← play? book s (.act .one (.playLand ⟨2,0⟩))
     guard (land.stack.isEmpty && land.landsPlayed.one == 1)
     let result ← replay book land [.act .one (cast 1),.act .one (cast 0),.act .one .pass,.act .two .pass,.act .one .pass,.act .two .pass]
-    return (result.life.one, result.cards.map Card.place)) = some (22,[.graveyard,.battlefield .one,.battlefield .one]) := by decide
+    return (result.life.one, result.cards.map Card.place)) = some (22,[.graveyard,.battlefield .one,.battlefield .one]) := by decide +kernel
 
 theorem creature_vocabulary (word : String) :
     ((kindred [.enchantment]).typeLine.families.contains .creature = true) ∧

@@ -1,5 +1,6 @@
 import Qedh.Proposal
 import Qedh.Rules.CR603Events
+import Qedh.Rules.CR702GraveyardCasting
 
 namespace Qedh
 
@@ -13,7 +14,8 @@ def Situation.allowedLandPlays [DecidableEq α] (v : Situation α) (book : Ruleb
         | _ => n) total) (v.game.landLimit v.actor)
 
 def Situation.canPlayLandFrom [DecidableEq α] (v : Situation α) (book : Rulebook α) (land : Object α) : Bool :=
-  land.zone == .hand v.actor || v.hasPlayRule book fun src rules scope _ =>
+  land.zone == .hand v.actor || land.mayPlayByMayhem v.actor v.game.turn || land.canPlayAfterAdventure v.actor ||
+    v.hasPlayRule book fun src rules scope _ =>
     rules.playLandsFrom.any fun grant =>
       scope.admits grant.onlySelf && (!grant.onlySelf || src.ref == land.ref) && grant.players.includes src.controllerOrOwner v.actor && grant.zone.eval v.actor == land.zone &&
       grant.filter.matches v.board land && (!grant.topOnly || (v.board.inZone land.zone).head?.any (·.ref == land.ref))
@@ -31,7 +33,10 @@ abbrev LandPlayable [DecidableEq α] (book : Rulebook α) (v : Situation α) (o 
   MainTiming v ∧ v.canPlayLandFrom book o = true ∧ landPlayAvailable book v o = true ∧
     (prospectiveEntry? book v.game o.ref v.actor).isSome = true
 
-inductive LandEntry (α : Type) | declared (names : List String) (forms : List Nat := []) | resolving (origin : StackObject α)
+inductive LandEntry (α : Type)
+  | declared (names : List String) (forms : List Nat := []) (startingLore : Option Nat := none)
+      (colors : List Color := [])
+  | resolving (origin : StackObject α)
   deriving DecidableEq, Repr
 
 /-- Putting a land onto the battlefield uses the ordinary entry function and
@@ -40,7 +45,8 @@ def playLandFrom? [DecidableEq α] (book : Rulebook α) (v : Situation α) (o : 
     (entry : LandEntry α := .declared []) : Option (State α) := do
   guard (landPlayAvailable book v o)
   let entered ← match entry with
-    | .declared names forms => enterBattlefield? book v.game o.ref v.actor (names := names) (forms := forms)
+    | .declared names forms startingLore colors =>
+      enterBattlefield? book v.game o.ref v.actor (names := names) (forms := forms) (startingLore := startingLore) (colors := colors)
     | .resolving origin => enterDuringResolution? book v.game origin o.ref v.actor false .resumeInstructions
   return {entered with landsPlayed := v.game.landsPlayed.set v.actor (v.game.landsPlayed v.actor + 1)}
 

@@ -1,5 +1,8 @@
 import Qedh.Decks
 import Qedh.Rules.CR702Scavenge
+import Qedh.Rules.CR702Graft
+import Qedh.Rules.CR702Modular
+import Qedh.Rules.CR715Sagas
 
 namespace Qedh.Tests.XMage
 open Cards
@@ -20,6 +23,55 @@ def laboratoryManiac : Face Text :=
 
 private def costRule (rule : CostRule) : Ability Text := .text (.staticRules {costRules := [rule]})
 
+private def creatureExplores (revealed : ExploreMatch := .any) : Trigger :=
+  .explores .controller (.matching (.hasType .creature)) revealed
+
+private def wildgrowthWalker : Face Text :=
+  {Decks.creature "Wildgrowth Walker" .green 1 1 1 3 ["Elemental"] with
+    abilities := [.text (.triggered (creatureExplores) {
+      instructions := [.putCounters .source .plusOne 1,.changeLife .controller 3]})]}
+
+private def merfolkBranchwalker : Face Text :=
+  {Decks.creature "Merfolk Branchwalker" .green 1 1 2 1 ["Merfolk","Scout"] with
+    abilities := [.text (.triggered .selfEnters {instructions := [.explore .source]})]}
+
+private def grifterConnive : AbilityText :=
+  .activated {mana.generic := 3} {instructions := [.connive .source]}
+
+private def hypnoticGrifter : Face Text :=
+  {Decks.creature "Hypnotic Grifter" .blue 0 1 1 2 ["Human","Rogue"] with
+    abilities := [.text grifterConnive]}
+
+private def ledgerShredder : Face Text :=
+  {Decks.creature "Ledger Shredder" .blue 1 1 1 3 ["Bird","Advisor"] with
+    abilities := [.keyword .flying,.text (.triggered (.castsNth .everyone 2) {instructions := [.connive .source]})]}
+
+def azog : Face Text :=
+  let creature := ObjectDescription.permanent.select (.hasType .creature)
+  let enter := AbilityBody.withTarget (.objectGroup (.upTo 1) (.otherObject creature)) fun target =>
+    let victim := ObjectOperand.onlyMember target
+    let amass := Instruction.withPlayer (.controllerOfObject victim) fun player =>
+      .sequence (.amass (.specified player) (.classified .creature "Goblin") (.powerOf victim))
+        (Instruction.withPlayer .controller fun controller =>
+          if player == controller then .drawCards .controller 1 else .nothing)
+    [.sequence (.destroyObject victim) amass]
+  {Decks.creature "Azog, Moria's Ruin" .black 2 1 1 3 ["Goblin","Soldier"] with
+    supertypes := [.legendary], abilities := [.text (.triggered .selfEnters enter)]}
+
+private def darksteelSentinel : Face Text :=
+  {name := "Darksteel Sentinel", types := [.artifact,.creature], subtypes := [.classified .creature "Golem"],
+    cost := some {generic := 6}, stats := some ⟨3,3⟩,
+    abilities := [.keyword .flash,.keyword .vigilance,.keyword .indestructible]}
+
+private def nicanzil : Face Text :=
+  {Decks.creature "Nicanzil, Current Conductor" .green 0 1 2 3 ["Merfolk","Scout"] with
+    supertypes := [.legendary], colors := [.green,.blue], cost := some {exact := [.colored .green,.colored .blue]},
+    abilities := [
+      .text (.triggered (creatureExplores .land) {instructions := [
+        .withSelection (.cardsIn .hand .controller (.hasType .land)) (.optionalOne .controller)
+          (.putOnBattlefield (.onlyMember .boundObjects) .controller (tapped := true))]}),
+      .text (.triggered (creatureExplores .nonland) {instructions := [.putCounters .source .plusOne 1]})]}
+
 private def entersTapped (when_ : EntryCondition) : Ability Text :=
   .text (.staticRules { entersTappedIf := [when_] })
 
@@ -37,6 +89,211 @@ private def instant (name : String) (color : Color) (generic symbols : Nat) (bod
   colors := [color]
   cost := some { generic, exact := List.replicate symbols (.colored color) }
   abilities := [.text (.spell body)]
+
+def lavaSpike : Face Text :=
+  {instant "Lava Spike" .red 0 1 (AbilityBody.withTarget (.damagePlayerOr .planeswalker) fun target =>
+    [.damageTarget target 3]) with types := [.sorcery], subtypes := [.classified .spell "Arcane"]}
+
+def torrentOfStone : Face Text :=
+  let spell := instant "Torrent of Stone" .red 3 1
+    (AbilityBody.withTarget creatureSlot fun target => [.damageTarget (target.asDamage) 4])
+  {spell with subtypes := [.classified .spell "Arcane"], abilities := spell.abilities ++ [
+    .text (.splice (.hasSubtype (.classified .spell "Arcane")) {
+      moves := List.replicate 2 (.choose .sacrifice (.subtype .mountain))})]}
+
+private def harmsWay : Face Text := instant "Harm's Way" .white 0 1
+  (AbilityBody.withTarget .anyDamageTarget fun destination =>
+    let recipients := DamageRecipientMatch.either (.player .controller) (.permanent (.matching .any .controller))
+    [.redirectDamage {recipient := recipients} (.target destination) (some 2) .untilEndOfTurn (some .controller)])
+
+private def magmaPhoenix : Face Text :=
+  {Decks.creature "Magma Phoenix" .red 3 2 3 3 ["Phoenix"] with abilities := [
+    .keyword .flying,
+    .text (.triggered .selfDies {instructions := [
+      .damageEach (.permanents (.hasType .creature)) (.constant 3) (some .eachPlayer)]}),
+    .text (.scoped (.only [.graveyard]) (.activated {mana := {generic := 3,exact := [.colored .red,.colored .red]}}
+      {instructions := [.returnToHand .source]}))]}
+
+private def wildSlash : Face Text := instant "Wild Slash" .red 0 1
+  (AbilityBody.withTarget .anyDamageTarget fun target =>
+    let large := ObjectFilter.both (.hasType .creature) (.neg (.statAtMost .power .current 3))
+    let ferocious := RuleCondition.atLeast (.countControlled .controller large) (.constant 1)
+    [.ifCondition ferocious (.createDamageRule ⟨.cannotPrevent,{}⟩ .untilEndOfTurn),.damageTarget target 2])
+
+private def lavaBurst : Face Text :=
+  let body := AbilityBody.withTarget .anyDamageTarget fun target =>
+    let damageToCreature : DamagePattern := {dealer := .thisObject, recipient := .permanent (.matching (.hasType .creature))}
+    [.createDamageRule ⟨.cannotPrevent,damageToCreature⟩ .untilEndOfTurn,
+      .createDamageRule ⟨.cannotRedirect,damageToCreature⟩ .untilEndOfTurn,
+      .dealDamage ⟨.source,.target target,.announcedX⟩]
+  {instant "Lava Burst" .red 0 1 body with
+    types := [.sorcery]
+    cost := some {exact := [.colored .red], symbols := [.variable]}}
+
+private def serraAngel : Face Text :=
+  {Decks.creature "Serra Angel" .white 3 2 4 4 ["Angel"] with abilities := [.keyword .flying,.keyword .vigilance]}
+
+private def birdsOfParadise : Face Text :=
+  {Decks.creature "Birds of Paradise" .green 0 1 0 1 ["Bird"] with abilities := [.keyword .flying,
+    .tapForMana (.colored .green) [.colored .white,.colored .blue,.colored .black,.colored .red]]}
+
+private def runedHalo : Face Text :=
+  let link : AbilityLink := ⟨"Runed Halo", none⟩
+  {name := "Runed Halo", types := [.enchantment], colors := [.white],
+    cost := some {exact := [.colored .white,.colored .white]},
+    abilities := [.linked link (.staticRules {chooseNameAsEnters := some .any}),
+      .protectsPlayer .controller .chosenName (some link)]}
+
+private def orderOfTheStars : Face Text :=
+  let link : AbilityLink := ⟨"Order of the Stars",none⟩
+  {Decks.creature "Order of the Stars" .white 0 1 0 1 ["Human","Cleric"] with
+    abilities := [.keyword .defender, .linked link (.staticRules {chooseColorAsEnters := true}),
+      .keyword (.protection (.chosenColor link))]}
+
+private def flickeringWard : Face Text :=
+  let link : AbilityLink := ⟨"Flickering Ward",none⟩
+  {name := "Flickering Ward", types := [.enchantment], subtypes := [.classified .enchantment "Aura"],
+    colors := [.white], cost := some {exact := [.colored .white]},
+    abilities := [.enchant (.permanent (.hasType .creature)),
+      .linked link (.staticRules {chooseColorAsEnters := true}),
+      .bearerGrants (.hasType .creature) (.keyword (.protection (.chosenColor link) .grantingAura)),
+      .text (.activated {mana.exact := [.colored .white]} {instructions := [.returnToHand .source]})]}
+
+private def apostlesBlessing : Face Text :=
+  let body := AbilityBody.withTarget
+    (.controlledObject .controller (.both (.inZone .battlefield) (.either (.hasType .artifact) (.hasType .creature))))
+    fun target =>
+      let grant := fun quality => Instruction.untilEndOfTurn (.target target) (.keyword (.protection quality))
+      [.chooseAmongColors .controller (fun color => grant (.characteristic (.hasColor color)))
+        (some (grant (.characteristic (.hasType .artifact))))]
+  {name := "Apostle's Blessing", types := [.instant], colors := [.white],
+    cost := some {generic := 1, symbols := [.phyrexian .white]}, abilities := [.text (.spell body)]}
+
+private def reanimate : Face Text :=
+  let body := AbilityBody.withTarget (.inPrivateZone .graveyard .everyone (.hasType .creature)) fun card =>
+    [.withNumber (.objectQuantity (.object card) .manaValue)
+      (.sequence (.putOnBattlefield (.object (card.weaken (binder := .numberResult))) .controller)
+        (.adjustLife .controller .lose (.bound .boundNumber)))]
+  {instant "Reanimate" .black 0 1 body with types := [.sorcery]}
+
+
+private def belzenlokCleric : TokenSpec :=
+  {subtypes := [.classified .creature "Cleric"], colors := [.black], stats := some ⟨0,1⟩}
+
+private def belzenlokDemon : Face Text where
+  name := "Demon Token"
+  types := [.creature]
+  subtypes := [.classified .creature "Demon"]
+  colors := [.black]
+  stats := some ⟨6,6⟩
+  abilities := [.keyword .flying,.keyword .trample,
+    .text (.triggered (.begins .controller (.step .upkeep)) {instructions := [
+      .ifPaysCost .controller .mandatory (.zonePayments [.chooseOther .sacrifice (.hasType .creature)])
+        .nothing (.damagePlayer .controller 6)]})]
+
+private def riteOfBelzenlok : Face Text where
+  name := "Rite of Belzenlok"
+  types := [.enchantment]
+  subtypes := [.classified .enchantment "Saga"]
+  colors := [.black]
+  cost := some {generic := 2, exact := [.colored .black,.colored .black]}
+  abilities := Ability.chapters [1,2] {instructions := [.createTokens .controller belzenlokCleric 2]} ++ [
+    Ability.chapter 3 {instructions := [.createNamedTokens .controller (.oracleCard "Demon Token") 1]}]
+
+private def barbaraWright : Face Text :=
+  {Decks.creature "Barbara Wright" .white 1 1 1 3 ["Human","Advisor"] with
+    supertypes := [.legendary], abilities := [.continuous {
+      selector := .subtype (.classified .enchantment "Saga"), controllers := .controller, change := .keyword .readAhead}]}
+
+private def flicker : Face Text :=
+  {instant "Flicker" .white 1 1 (AbilityBody.withTarget
+    (.object (.both (.inZone .battlefield) (.neg .isToken))) fun permanent =>
+      [.bindObject (.exile (.object permanent)) fun exiled => .putOnBattlefield exiled (.ownerOf exiled)])
+    with types := [.sorcery]}
+
+private def boomerang : Face Text := instant "Boomerang" .blue 0 2
+  (AbilityBody.withTarget (.object (.inZone .battlefield)) fun permanent => [.returnToHand (.target permanent)])
+
+def voltCharge : Face Text := instant "Volt Charge" .red 2 1
+  (AbilityBody.withTarget .anyDamageTarget fun target => [.damageTarget target 3,.proliferate])
+
+private def battlegrowth : Face Text := instant "Battlegrowth" .green 0 1
+  (AbilityBody.withTarget creatureSlot fun target => [.putCounters (.target target) .plusOne 1])
+
+private def grimAffliction : Face Text := instant "Grim Affliction" .black 2 1
+  (AbilityBody.withTarget creatureSlot fun target => [.putCounters (.target target) .minusOne 1,.proliferate])
+
+private def steadyProgress : Face Text := instant "Steady Progress" .blue 2 1
+  {instructions := [.proliferate,.drawCards .controller 1]}
+
+private def sporebackTroll : Face Text :=
+  let markedCreature := ObjectDescription.permanent.select (.both (.hasType .creature) (.hasCounter .plusOne))
+  let regenerate := AbilityBody.withTarget (.object markedCreature) fun target => [.regeneration (.target target)]
+  {Decks.creature "Sporeback Troll" .green 3 1 0 0 ["Troll","Mutant"] with
+    abilities := Ability.graft 2 ++ [.text (.activated {mana := {generic := 1,exact := [.colored .green]}} regenerate)]}
+
+def contagionEngine : Face Text :=
+  {name := "Contagion Engine", types := [.artifact], cost := some {generic := 6}, abilities := [
+    .text (.triggered .selfEnters (AbilityBody.withTarget .player fun target =>
+      [.putCounters (.controlledBy (.target target) (.hasType .creature)) .minusOne 1])),
+    .text (.activated {mana.generic := 4,tapSource := true} {instructions := [.proliferate,.proliferate]})]}
+
+private def arcboundBruiser : Face Text := {
+  name := "Arcbound Bruiser", types := [.artifact,.creature], subtypes := [.classified .creature "Golem"],
+  cost := some {generic := 5}, stats := some ⟨0,0⟩, abilities := Ability.modular 3}
+
+private def arcboundHybrid : Face Text := {
+  name := "Arcbound Hybrid", types := [.artifact,.creature], subtypes := [.classified .creature "Beast"],
+  cost := some {generic := 4}, stats := some ⟨0,0⟩, abilities := .keyword .haste :: Ability.modular 2}
+
+private def punctureBlast : Face Text :=
+  let damage := AbilityBody.withTarget .anyDamageTarget fun target => [.damageTarget target 3]
+  {(instant "Puncture Blast" .red 2 1 damage) with abilities := [.text (.spell damage), .keyword .wither]}
+
+private def cloudfinRaptor : Face Text :=
+  {Decks.creature "Cloudfin Raptor" .blue 0 1 0 1 ["Bird","Mutant"] with
+    abilities := [.keyword .flying,Ability.evolve]}
+
+private def mindeyeDrake : Face Text :=
+  let mill := AbilityBody.withTarget .player fun player => [.withMilled (.target player) (.constant 5) .nothing]
+  {Decks.creature "Mindeye Drake" .blue 4 1 2 5 ["Drake"] with
+    abilities := [.keyword .flying,.text (.triggered .selfDies mill)]}
+
+private def spikewheelAcrobat : Face Text :=
+  {Decks.creature "Spikewheel Acrobat" .red 3 1 5 2 ["Human","Rogue"] with
+    abilities := [Ability.spectacle {mana.generic := 2,mana.exact := [.colored .red]}]}
+
+private def auntiesSnitch : Face Text :=
+  let matching := ObjectFilter.either (.subtype (.classified .creature "Goblin")) (.subtype (.classified .creature "Rogue"))
+  let damage := Trigger.damage
+    {dealer := .matching (.both (.hasType .creature) matching) .controller,
+      recipient := .player .everyone, combat := some true} .byPair
+  let graveyard := ObjectFilter.either (.inZone (.graveyard .one)) (.inZone (.graveyard .two))
+  {Decks.creature "Auntie's Snitch" .black 2 1 3 1 ["Goblin","Rogue"] with abilities := [
+    .combatRestriction (.cannotBlock .any),
+    Ability.prowl {mana.generic := 1,mana.exact := [.colored .black]},
+    .text (.scoped (.only [.graveyard]) (.triggered damage
+      {instructions := [.chooseBetween .controller (.returnToHand .source) .nothing]}
+      (some (.matches .source graveyard))))]}
+
+private def bloodmarkMentor : Face Text :=
+  {Decks.creature "Bloodmark Mentor" .red 1 1 1 1 ["Goblin","Warrior"] with abilities := [
+    .continuous {
+      selector := .both (.hasType .creature) (.hasColor .red),
+      controllers := .controller,change := .keyword .firstStrike}]}
+
+private def goblinWarchief : Face Text :=
+  let goblin := ObjectFilter.subtype (.classified .creature "Goblin")
+  {Decks.creature "Goblin Warchief" .red 1 2 2 2 ["Goblin","Warrior"] with abilities := [
+    costRule {objects := goblin,change := .reduce (.single (.generic 1))},
+    .continuous {selector := goblin,controllers := .controller,change := .keyword .haste}]}
+
+private def tyrantOfValakut : Face Text :=
+  let burn := AbilityBody.withTarget .anyDamageTarget fun target => [.damageTarget target 3]
+  let surged := RuleCondition.atLeast (.objectQuantity .source (.ifUsedAlternative .surge (.fixed 1))) (.constant 1)
+  {Decks.creature "Tyrant of Valakut" .red 5 2 5 4 ["Dragon"] with abilities := [
+    .keyword .flying,Ability.surge {mana.generic := 3,mana.exact := [.colored .red,.colored .red]},
+    .text (.triggered .selfEnters burn (some surged))]}
 
 private def party (n : Nat) : List (Ability Text) :=
   [.combatRestriction (.minimumAttackers n), .combatRestriction (.minimumBlockers n)]
@@ -185,8 +442,20 @@ def defendersOfHumanity : Face Text :=
 private def soulmenderAbility : AbilityText :=
   .activated {tapSource := true} {instructions := [.changeLife .controller 1]}
 
+private def reveredElderShield : AbilityText :=
+  .activated {mana.generic := 1} {instructions := [.createDamageShield (.one .source) 1 .untilEndOfTurn]}
+
+private def reveredElder : Face Text :=
+  {Decks.creature "Revered Elder" .white 2 1 1 2 ["Human","Cleric"] with abilities := [.text reveredElderShield]}
+
+private def desertSandstorm : Face Text :=
+  {instant "Desert Sandstorm" .red 2 1 {instructions := [.damageEach (.permanents (.hasType .creature)) (.constant 1)]}
+    with types := [.sorcery]}
+
 def fixtureActivations : List (String × AbilityText) :=
   [("{1}, {T}, Sacrifice {this}: Copy target spell you control.", copyControlledSpell),
+   ("{3}", grifterConnive),
+   ("{1}: Prevent the next 1 damage that would be dealt to ", reveredElderShield),
    ("{T}: You gain 1 life", soulmenderAbility), ("{1}, {T}: End the turn", sundialAbility), ("{B}: Regenerate", regenerateSelf), ("{T}: Target unblocked attacking creature becomes blocked", trapRunnerAbility), ("+1: Distribute", vivienDistribute),
    ("+1: Until your next turn", jaceArchitectPlus), ("{2}, {T}: Double", skullsporeDouble), ("{T}: Exchange", treeExchange),
    ("Scavenge", match goliathScavenge with | .scoped _ text => text | text => text),
@@ -304,9 +573,9 @@ private def bat : TokenSpec where
 private def takeFromOpponentsHand
     (take : ∀ {slots : List TargetSlot}, ObjectOperand slots → Instruction slots) :=
   AbilityBody.withTarget (.relativePlayer .opponents) fun player =>
-    [.revealCards (.target player) (.hands (.target player)),
-     .withSelection (.cardsIn .hand (.target player) (.neg (.hasType .land))) (.chooseOne .controller)
-       (take (.onlyMember .boundObjects))]
+    [.withRevealed (.target player) (.hands (.target player)) fun _ =>
+      .withSelection (.cardsIn .hand (.target (player.weaken .objectsResult)) (.neg (.hasType .land))) (.chooseOne .controller)
+        (take (.onlyMember .boundObjects))]
 
 /-- CR 607.2a. The two printed abilities of Mesmeric Fiend share a link. -/
 private def exileFromOpponentsHand (link : AbilityLink) : List (Ability Text) :=
@@ -451,7 +720,12 @@ private def catalogFirst : List (Face Text) :=
    {name := "Jayemdae Tome", types := [.artifact], cost := some {generic := 4},
     abilities := [.text (.activated {mana.generic := 4, tapSource := true}
       {instructions := [.drawCards .controller 1]})]},
-   blizzardSpecter, subtleStrike, preordain, Decks.creature "Alaborn Trooper" .white 2 1 2 3 ["Human","Soldier"],
+   blizzardSpecter, subtleStrike, preordain, curate, wildgrowthWalker, merfolkBranchwalker, nicanzil,
+   hypnoticGrifter, ledgerShredder, azog, darksteelSentinel,
+   voltCharge, battlegrowth, grimAffliction, steadyProgress, sporebackTroll, contagionEngine,
+   arcboundBruiser, arcboundHybrid, punctureBlast, cloudfinRaptor, mindeyeDrake,
+   spikewheelAcrobat, auntiesSnitch, bloodmarkMentor, goblinWarchief, tyrantOfValakut,
+   Decks.creature "Alaborn Trooper" .white 2 1 2 3 ["Human","Soldier"],
    Decks.creature "Barbtooth Wurm" .green 5 1 6 4 ["Wurm"],
    Decks.creature "Canopy Gorger" .green 4 2 6 5 ["Wurm"],
    Decks.creature "Devilthorn Fox" .white 1 1 3 1 ["Fox"], firemindsForesight, windshaperPlanetar, widespreadPanic, untamedWilds, avenMindcensor,
@@ -509,7 +783,8 @@ private def catalogFirst : List (Face Text) :=
     abilities := [.text (.triggered (.discards .opponents) {instructions := [
       .adjustLife (.one .triggeringPlayer) .lose (.constant 2)]})]},
    {instant "Coercion" .black 2 1 (AbilityBody.withTarget (.relativePlayer .opponents) fun p =>
-     [.revealCards (.target p) (.cardsIn .hand (.target p)), .discardOne (.target p) (some .controller)]) with
+     [.withRevealed (.target p) (.cardsIn .hand (.target p)) fun _ =>
+       .discardOne (.target (p.weaken .objectsResult)) (some .controller)]) with
     types := [.sorcery]},
    instant "Terror" .black 1 1 (AbilityBody.withTarget
      (.permanent (.both (.hasType .creature) (.neg (.either (.hasType .artifact) (.hasColor .black)))))
@@ -751,7 +1026,15 @@ private def catalogRest : List (Face Text) :=
      stats := some ⟨4, 3⟩, cost := some {generic := 4}, abilities := [entersTapped .always] }] ++
   Decks.greenSpells ++ Decks.whiteSpells
 
-def catalog := catalogFirst ++ catalogRest
+def catalog := catalogFirst ++ catalogRest ++
+  [lavaSpike,torrentOfStone,riteOfBelzenlok,belzenlokDemon,flicker,boomerang,barbaraWright,reveredElder,desertSandstorm,
+    harmsWay,magmaPhoenix,wildSlash,lavaBurst,serraAngel,birdsOfParadise,runedHalo,
+    orderOfTheStars,flickeringWard,apostlesBlessing,reanimate,
+    instant "Seismic Shudder" .red 1 1 {instructions := [
+      .damageEach (.permanents (.both (.hasType .creature) (.neg (.hasKeyword .flying)))) (.constant 1)]},
+    instant "Titanic Growth" .green 1 1
+      (AbilityBody.withTarget creatureSlot fun target => [.untilEndOfTurn (.target target) (.stats ⟨4,4⟩)]),
+    Decks.creature "Aegis Turtle" .blue 0 1 0 5 ["Turtle"]]
 
 /-- Oracle characteristics consulted by the pinned ChooseCardNameCharacteristicsTest.
 The registered nonmodal pair also supplies both faces for a transformed cast. -/

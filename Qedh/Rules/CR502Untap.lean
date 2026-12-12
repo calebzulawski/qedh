@@ -1,5 +1,4 @@
-import Qedh.Rules.CR113Abilities
-import Qedh.Rules.CR613Layers
+import Qedh.Rules.CR702Phasing
 
 namespace Qedh
 
@@ -51,7 +50,7 @@ def Board.untapRules [DecidableEq α] (board : Board α) (book : Rulebook α) (p
     | _ => []
 
 def State.untapOffer [DecidableEq α] (s : State α) (book : Rulebook α) : UntapOffer := Id.run do
-  let board := s.board
+  let board := (s.untapPhasing book).board
   let tapped := board.filter fun o => o.zone == .battlefield && o.values.controller == some s.active && o.card.tapped
   if tapped.isEmpty then return ⟨[], [], []⟩
   let rules := s.nextUntapRules s.active ++ board.untapRules book s.active

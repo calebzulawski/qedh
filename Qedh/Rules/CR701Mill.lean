@@ -44,7 +44,7 @@ def finishMill [DecidableEq α] (book : Rulebook α) (s : State α) (selected or
   let before := s.board
   let leaving := selected.eraseDups.filter fun r => (before.lookup r).any fun o =>
     o.card.kind == .card && o.zone == .library o.card.owner
-  return moveAndRecordByOwner book s before leaving ordered .cardsMilled
+  return moveAndRecordByOwner book s before leaving ordered .mill
 
 def continueMill [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
     (selected ordered : List Ref) (orders : List (Player × List Ref)) (body : Option SelectionBody) : State α :=

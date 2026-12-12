@@ -1,5 +1,6 @@
 import Qedh.Rules.CR603Events
 import Qedh.Rules.CR616Replacements
+import Qedh.Rules.CR702Ward
 
 namespace Qedh
 
@@ -10,13 +11,52 @@ def TokenSpec.face (spec : TokenSpec) : Face α :=
     types := spec.types, subtypes := spec.subtypes, supertypes := spec.supertypes,
     colors := spec.colors, stats := spec.stats, abilities := spec.keywords.map Ability.keyword }
 
-/-- CR 111.10d/x. Heartwood has one mana ability with two possible outputs. -/
+/-- CR 111.10. Predefined tokens carry their own copiable face. -/
 def PredefinedToken.face : PredefinedToken → Face α
+  | .food => {
+    name := "Food Token", types := [.artifact], subtypes := [.classified .artifact "Food"]
+    abilities := [.text (.activated
+      {mana.generic := 2, tapSource := true, zoneCosts := [.source .sacrifice]}
+      {instructions := [.changeLife .controller 3]})] }
+  | .shard => {
+    name := "Shard Token", types := [.enchantment], subtypes := [.classified .enchantment "Shard"]
+    abilities := [.text (.activated {mana.generic := 2, zoneCosts := [.source .sacrifice]}
+      {instructions := [.scry .controller (.constant 1), .drawCards .controller 1]})] }
+  | .clue => {
+    name := "Clue Token", types := [.artifact], subtypes := [.classified .artifact "Clue"]
+    abilities := [.text (.activated {mana.generic := 2, zoneCosts := [.source .sacrifice]}
+      {instructions := [.drawCards .controller 1]})] }
+  | .blood => {
+    name := "Blood Token", types := [.artifact], subtypes := [.classified .artifact "Blood"]
+    abilities := [.text (.activated
+      {mana.generic := 1, tapSource := true, zoneCosts := [.choose .discard .any, .source .sacrifice]}
+      {instructions := [.drawCards .controller 1]})] }
+  | .mutagen => {
+    name := "Mutagen Token", types := [.artifact], subtypes := [.classified .artifact "Mutagen"]
+    abilities := [.text (.activated
+      {mana.generic := 1, tapSource := true, zoneCosts := [.source .sacrifice]}
+      (AbilityBody.withTarget (.object (ObjectDescription.permanent.select (.hasType .creature)))
+        fun creature => [.putCounters (.target creature) .plusOne 1]) .asSorcery)] }
   | .walker => ({name := some "Walker", subtypes := [.classified .creature "Zombie"], colors := [.black],
                  stats := some ⟨2,2⟩} : TokenSpec).face
   | .heartwood =>
     let face : Face α := ({types := [.artifact], subtypes := [.classified .artifact "Heartwood"], colors := [.red,.green]} : TokenSpec).face
     {face with abilities := [.tapForMana (.colored .red) [.colored .green]]}
+  | .royalRole => {
+    name := "Royal"
+    types := [.enchantment]
+    subtypes := [.classified .enchantment "Aura", .classified .enchantment "Role"]
+    abilities := [.enchant (.object (.hasType .creature)),
+      .bearerBonus (.hasType .creature) ⟨1, 1⟩,
+      .bearerGrants (.hasType .creature) (.ward (.resources {mana.generic := 1}))] }
+  | .map => {
+    name := "Map"
+    types := [.artifact]
+    subtypes := [.classified .artifact "Map"]
+    abilities := [.text (.activated
+      {mana.generic := 1, tapSource := true, zoneCosts := [.source .sacrifice]}
+      (AbilityBody.withTarget (.controlledObject .controller (.both (.inZone .battlefield) (.hasType .creature)))
+        fun creature => [.explore (.target creature)]) .asSorcery)] }
 
 /-- CR 111.11. The vocabulary supplies the Oracle faces for named-card
 instructions. Their mana cost, abilities, and other characteristics are retained. -/
@@ -30,7 +70,9 @@ private def allowedTokens [DecidableEq α] (book : Rulebook α) (s : State α)
   | _, [] => []
   | slot, token :: candidates =>
     let prospective := s.deriveBoard (base ++ [token.baseObject slot])
-    if (prospective.lookup ⟨slot, 0⟩).any (fun o => attachment != .choose || o.values.face.isAura || !o.entryFormOptions.isEmpty || !entryForbidden book before prospective none o) then
+    if (prospective.lookup ⟨slot, 0⟩).any (fun o => attachment != .choose || o.values.face.isAura ||
+        !o.entryFormOptions.isEmpty || !(o.entryColorLinks book).isEmpty ||
+        !entryForbidden book before prospective none o) then
       token :: allowedTokens book s base before attachment (slot+1) candidates
     else allowedTokens book s base before attachment slot candidates
 
@@ -119,7 +161,7 @@ def chooseTokenAttachments [DecidableEq α] (book : Rulebook α) (s : State α) 
     let slot := s.cards.length + accepted.length
     let prospective := s.deriveBoard (s.baseBoard ++ [c.baseObject slot])
     let some o := prospective.lookup ⟨slot,0⟩ | return chooseTokenAttachments book s origin plan accepted rest
-    match o.entryAttachment s.board plan.attachment with
+    match o.entryAttachment s.board plan.attachment s.playerProtections with
     | .ready link => return chooseTokenAttachments book s origin plan (acceptToken book s accepted {c with attachment := link}) rest
     | .impossible => return chooseTokenAttachments book s origin plan accepted rest
     | .select options =>
@@ -144,6 +186,18 @@ def stageTokenEntry [DecidableEq α] (book : Rulebook α) (s : State α) (tokens
       let some top := origin | return s
       let question := ResolutionQuestion.entryForm options (.tokens tokens i plan)
       return {s with resolutionPrompt := some ⟨o.controllerOrOwner,question,top,[]⟩}
+  for p in duelSeating.apnap s.active do
+    for (i,o) in entrants do
+      if o.controllerOrOwner == p && o.card.startingLore.isNone then
+        if let some offer := o.readAheadOffer book then
+          let some top := origin | return s
+          return {s with resolutionPrompt := some ⟨p,.entryNumber offer (.tokens tokens i plan),top,[]⟩}
+  for p in duelSeating.apnap s.active do
+    for (i,o) in entrants do
+      if o.controllerOrOwner == p then
+        if let some link := (o.entryColorLinks book)[o.card.chosenColors.length]? then
+          let some top := origin | return s
+          return {s with resolutionPrompt := some ⟨p,.color ColorChoice.colors (.tokens tokens i link plan),top,[]⟩}
   let choices := entrants.flatMap fun (i,o) =>
     (o.entryNameRules book).map fun (link,c) => TokenNameRequest.mk i o.controllerOrOwner c link
   let first :: rest := choices | return chooseTokenAttachments book s origin plan [] tokens
@@ -160,7 +214,14 @@ def TokenCreationGroup.options (g : TokenCreationGroup α) : List TokenOccurrenc
   replacementOptions g.remaining (fun e => g.faces.any e.rule.matching.accepts) (fun _ => .ordinary)
 
 def TokenCreationGroup.applyRule (g : TokenCreationGroup α) (selected : TokenOccurrence) : TokenCreationGroup α :=
-  {g with faces := selected.rule.rewrite g.faces, remaining := g.remaining.erase selected}
+  let substituted := match selected.rule.change with
+    | .substitute _ => g.faces.any selected.rule.matching.accepts
+    | .copies _ => false
+  {g with
+    faces := selected.rule.rewrite g.faces
+    remaining := g.remaining.erase selected
+    copiedRoom := if substituted then none else g.copiedRoom
+    copiedInset := if substituted then none else g.copiedInset}
 
 theorem TokenCreationGroup.used_unavailable (g : TokenCreationGroup α) (selected : TokenOccurrence)
     (distinct : g.remaining.Nodup) : selected ∉ (g.applyRule selected).options := by
@@ -209,16 +270,18 @@ def prepareTokenCreation [DecidableEq α] (book : Rulebook α) (s : State α)
         tokenChoice := some ⟨group,later,ready,plan,s.window⟩}
     let cs := group.faces.filterMap fun face =>
       if face.types.any [CardType.instant,.sorcery].contains then none else
-        some ({
+        let token : Card α := {
           printed := face, owner := group.creator, place := .battlefield group.creator,
-          kind := .token, tapped := plan.tapped, arrivalLinks := plan.arrivalLink.toList, objectTimestamp := s.nextEffectTimestamp} : Card α)
+          kind := .token, tapped := plan.tapped, arrivalLinks := plan.arrivalLink.toList, objectTimestamp := s.nextEffectTimestamp,
+          inset := group.copiedInset }
+        some (group.copiedRoom.elim token (·.install token))
     return prepareTokenCreation book s origin plan (ready ++ cs) later
 
 private def createEligibleTokens [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
     (faces : List (Face α)) (origin : Option (StackObject α) := none)
-    (plan : TokenEntryPlan := {}) : State α :=
+    (plan : TokenEntryPlan := {}) (room : Option (RoomFaces α) := none) (inset : Option (InsetFace α) := none) : State α :=
   let creators := [s.active,s.active.opponent].filter players.contains
-  let groups := creators.map fun p => TokenCreationGroup.mk p faces (s.tokenReplacements book p)
+  let groups := creators.map fun p => TokenCreationGroup.mk p faces (s.tokenReplacements book p) room inset
   prepareTokenCreation book s origin plan [] groups
 
 def createTokenGroup [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
@@ -227,9 +290,11 @@ def createTokenGroup [DecidableEq α] (book : Rulebook α) (s : State α) (playe
   createEligibleTokens book s players eligible origin
 
 def createTokenFaces [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
-    (face : Face α) (count : Nat) (origin : Option (StackObject α) := none) (attachment : Option EntryAttachment := none) (arrivalLink : Option LinkKey := none) (combat : TokenCombatEntry := .ordinary) (tapped := false) : State α :=
+    (face : Face α) (count : Nat) (origin : Option (StackObject α) := none) (attachment : Option EntryAttachment := none) (arrivalLink : Option LinkKey := none) (combat : TokenCombatEntry := .ordinary) (tapped := false)
+    (room : Option (RoomFaces α) := none) (inset : Option (InsetFace α) := none) : State α :=
   if face.types.any [CardType.instant, .sorcery].contains then s
-  else createEligibleTokens book s players (List.replicate count face) origin {attachment := attachment.getD .choose, arrivalLink, combat, tapped}
+  else createEligibleTokens book s players (List.replicate count face) origin
+    {attachment := attachment.getD .choose, arrivalLink, combat, tapped} room inset
 
 def createBlockingTokens [DecidableEq α] (book : Rulebook α) (s : State α) (players : List Player)
     (spec : TokenSpec) (count : Nat) (origin : StackObject α) (request : EntryBlock) : State α :=

@@ -100,9 +100,8 @@ private def dealAssignedCombat [DecidableEq α] (book : Rulebook α) (s : State 
     (assignments : List Hit) : State α :=
   let b := s.board
   let pairs := (assignments.map fun h => (h.source, h.target)).eraseDups
-  let next := dealDamage book s (pairs.map fun (src, dst) =>
+  dealDamage book {s with window := .priority s.active} (pairs.map fun (src, dst) =>
     ⟨src, b.lookup src, dst, assignedTo (assignments.filter (·.source == src)) dst, true⟩)
-  {next with window := .priority s.active}
 
 /-- CR 510.1. A forced defending assignment can finish in the same move.
 Otherwise the active player's announcement remains inspectable until the reply. -/

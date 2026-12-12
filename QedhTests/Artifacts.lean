@@ -53,7 +53,7 @@ theorem reconfigure_modes : (do
     guard (pending {attached with effects := [animate]} book == [.unattach gear])
     let stack ← play? book attached (.act .one (.activate gear 0 [] {} 1))
     let free ← resolve stack
-    return (host free,pt free gear)) = some (none,some ⟨2,2⟩) := by decide
+    return (host free,pt free gear)) = some (none,some ⟨2,2⟩) := by decide +kernel
 
 private def vehicle : Face Text where
   name := "Vehicle"
@@ -136,8 +136,9 @@ theorem equip_planeswalker : (do
     return (host fixed,(fixed.board.lookup (r 0)).map Object.zone)) = some (none,some .battlefield) := by decide
 
 theorem crew_events : (do
+    let tapsToCrew := Trigger.either (.taps .any) (.crews .any .thisObject)
     let watched := {vehicle with abilities := vehicle.abilities ++
-      [.text (.triggered (.crews .any .thisObject) {}), .text (.triggered (.becomesCrewed .thisObject) {})]}
+      [.text (.triggered tapsToCrew {}), .text (.triggered (.becomesCrewed .thisObject) {})]}
     let s : State Text := {cards := [card watched,card grizzlyBears,card alphaMyr]}
     let crew := [r 1,r 2]
     let stack ← play? book s (.act .one (.activate (r 0) 0 [] {tappedForCost := crew}))

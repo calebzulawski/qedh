@@ -114,7 +114,7 @@ theorem afflict_instances : (do
     let stacked ← play? book blocked (.stackTriggers .one (blocked.waiting.map fun a => .plain a.id []))
     let gone := stacked.observeTransition (stacked.moveToTop (r 0) .exile)
     let done ← replay book gone (passes .one ++ passes .one)
-    return done.life) = some ⟨20,17⟩ := by decide
+    return done.life) = some ⟨20,17⟩ := by decide +kernel
 
 theorem afflict_definition [DecidableEq α] (rules : Rulebook α) (n : Nat) :
     let ability : Ability α := .keyword (.afflict n)

@@ -37,16 +37,8 @@ theorem Face.haveDifferentNames_iff (fs : List (Face α)) : Face.haveDifferentNa
     simp [Face.haveDifferentNames, Face.differsFromEach_iff, ih, List.pairwise_cons]
     grind
 
-def FaceCriterion.matchesFace (f : Face α) : FaceCriterion → Bool
-  | .any => true
-  | .hasType t => f.types.contains t
-  | .hasSupertype t => f.supertypes.contains t
-  | .hasSubtype t => f.subtypes.contains t
-  | .hasColor c => f.colors.contains c
-  | .manaValue v => f.manaValue == v
-  | .neg a => !a.matchesFace f
-  | .both a b => a.matchesFace f && b.matchesFace f
-  | .either a b => a.matchesFace f || b.matchesFace f
+def FaceCriterion.matchesFace (f : Face α) (criterion : FaceCriterion) : Bool :=
+  criterion.matchesCharacteristics f f.manaValue
 
 /-- CR 201.4 and 604.3. A name restriction tests the characteristics of
 the Oracle card, including its own characteristic-defining abilities. -/
@@ -54,7 +46,10 @@ def FaceCriterion.accepts (f : Face α) (test : FaceCriterion) : Bool :=
   test.matchesFace f.definedQualities
 
 def Rulebook.oracleNameFaces (book : Rulebook α) : List (Face α) :=
-  book.oracleCards ++ book.oracleCardFaces.flatMap fun c => [c.front,c.alternative]
+  book.oracleCards ++ book.oracleCardFaces.flatMap fun c =>
+    if c.layout == .split then
+      (c.front.roomFaces? c.alternative).elim [c.front,c.alternative] (fun pair => [pair.left,pair.right])
+    else [c.front,c.alternative]
 
 def Face.nameChoices (f : Face α) : List CardNameChoice :=
   if f.name.isEmpty || f.rulesName.isEmpty then [] else

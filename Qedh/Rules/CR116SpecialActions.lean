@@ -1,24 +1,15 @@
 import Qedh.Rules.CR305Lands
 import Qedh.Rules.CR601Proposal
 import Qedh.Rules.CR701Actions
+import Qedh.Rules.CR709DoorActions
 
 namespace Qedh
-
-def AbilityText.hasSuspend : AbilityText → Bool
-  | .specialAction (.suspend ..) => true
-  | .scoped _ text => text.hasSuspend
-  | _ => false
-
-/-- CR 702.62b. This property is independent of how the card was exiled or
-where its special action functions. -/
-def Object.isSuspended [DecidableEq α] (o : Object α) (book : Rulebook α) : Bool :=
-  o.card.kind == .card && o.zone == .exile && o.card.counters.contains .time &&
-    o.values.face.abilities.any fun a => (a.text? book).any AbilityText.hasSuspend
 
 /-- Work that must happen after paying. Plot exiles before payment (CR
 702.170a), while suspend exiles with counters after payment (CR 702.62a). -/
 inductive SpecialFinish
   | done | exileWithCounters (source : Ref) (kind : CounterKind) (amount : Nat)
+  | unlockDoor (room : Ref) (door : Door) (player : Player)
   deriving DecidableEq, Repr
 
 structure PreparedSpecial (α : Type) where
@@ -30,10 +21,12 @@ structure PreparedSpecial (α : Type) where
 def SpecialFinish.apply [DecidableEq α] (s : State α) (finish : SpecialFinish) (book : Rulebook α := .empty) : State α :=
   match finish with
   | .done => s
+  | .unlockDoor room door player => (s.changeRoomDoor? book player room .unlock door).getD s
   | .exileWithCounters r k n =>
     let next := s.moveToTop r .exile
     let dest := {r with generation := r.generation + 1}
-    changeCounterBatch book next.board next [⟨.object dest,k,n,(s.board.lookup r).map Object.controllerOrOwner,true⟩]
+    let marked := changeCounterBatch book next.board next [⟨.object dest,k,n,(s.board.lookup r).map Object.controllerOrOwner,true⟩]
+    recordCardDepartures book s marked [r]
 
 def Object.specialAction? [DecidableEq α] (o : Object α) (book : Rulebook α) (index : Nat) : Option CardSpecialAction := do
   let entry ← o.values.face.abilities[index]?
@@ -65,11 +58,18 @@ theorem CardSpecialAction.price_iff (action : CardSpecialAction) (cost : Printed
 intervening grant of priority or stack object for the action. -/
 def prepareSpecial? [DecidableEq α] (book : Rulebook α) (v : Situation α) :
     SpecialAction → Option (PreparedSpecial α)
-  | .playLand r names forms => do
+  | .playLand r names forms startingLore colors => do
     guard (decide (MainTiming v))
     let o ← v.board.lookup r
     guard (v.canPlayLandFrom book o)
-    return {position := ← playLandFrom? book v o (.declared names forms)}
+    return {position := ← playLandFrom? book v o (.declared names forms startingLore colors)}
+  | .unlockDoor r door choice => do
+    guard (decide (MainTiming v) && choice.x == 0)
+    let room ← v.board.lookup r
+    guard (room.values.controller == some v.actor)
+    let cost ← room.unlockPrice? door
+    let price ← cost.payment? 0 choice.symbols
+    return {position := v.game, cost := some price, finish := .unlockDoor r door v.actor}
   | .fromAbility r i prospectiveX choice => do
     guard (decide (HasPriority v))
     let o ← v.board.lookup r
@@ -85,14 +85,16 @@ def prepareSpecial? [DecidableEq α] (book : Rulebook α) (v : Situation α) :
       let moved := v.game.moveToTop r .exile
       let next := {r with generation := r.generation + 1}
       guard ((moved.cards[r.slot]?).any (fun c => c.generation == next.generation && c.place == .exile))
-      return {position := moved.markPlotted next, cost}
+      return {position := recordCardDepartures book v.game (moved.markPlotted next) [r], cost}
     | .suspend n _ =>
       -- The value witnesses permission to begin casting. Suspending pays its own cost.
-      let proposed ← (v.announce r [] (x := prospectiveX)).proposedSpell? r
-      guard (prospectiveX == 0 || proposed.spell.values.face.cost.any (·.symbols.contains .variable))
-      guard (o.zone == .hand v.actor && spellType o.values.face &&
-        (decide (NormalCastTiming v o) || extraCastPermission v book o proposed) &&
-        !v.forbidsCast book o proposed)
+      guard ((o.castFaceCandidates v.actor).any fun face =>
+        ((v.announceCast? book o [] (choices := {x := prospectiveX}) (face := face)).bind (·.proposedSpell? r)).any
+          fun proposed =>
+            (prospectiveX == 0 || proposed.spell.values.face.cost.any (·.symbols.contains .variable)) &&
+            spellType proposed.spell.values.face && o.zone == .hand v.actor &&
+            (decide (NormalCastTiming v (o.forCastTiming proposed.spell)) || extraCastPermission v book o proposed) &&
+            !v.forbidsCast book o proposed)
       return {position := v.game, cost, finish := .exileWithCounters r .time n}
 
 def SpecialPayable [DecidableEq α] (book : Rulebook α) (p : Player) (a : PreparedSpecial α) : Prop :=

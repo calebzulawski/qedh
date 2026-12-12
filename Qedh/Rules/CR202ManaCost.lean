@@ -31,6 +31,13 @@ def PrintedManaCost.value (c : PrintedManaCost) (x := 0) : Nat :=
 def PrintedManaCost.combine (a b : PrintedManaCost) : PrintedManaCost :=
   {toCost := a.toCost.plus b.toCost, symbols := a.symbols ++ b.symbols}
 
+/-- Fixed components are stored compactly. An empty printed cost represents
+{0}. A zero glyph alongside other symbols is written explicitly. -/
+def PrintedManaCost.glyphs (cost : PrintedManaCost) : List ManaSymbol :=
+  (if cost.generic > 0 || (cost.exact.isEmpty && cost.symbols.isEmpty)
+    then [.single (.generic cost.generic)] else []) ++
+    cost.exact.map (fun mana => .single (.unit mana)) ++ cost.symbols
+
 theorem PrintedManaCost.value_combine (a b : PrintedManaCost) (x : Nat) :
     (a.combine b).value x = a.value x + b.value x := by
   simp [PrintedManaCost.value, combine, Cost.plus, List.sum_append_nat]

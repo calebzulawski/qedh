@@ -80,6 +80,7 @@ def finishAttack [DecidableEq α] (book : Rulebook α) (s : State α) (attacks :
 
 /-- Apply the tap and declaration parts without intervening costs. -/
 def declareAttack [DecidableEq α] (book : Rulebook α) (s : State α) (attacks : List Attack) : State α :=
-  finishAttack book ((CombatDeclaration.attackers attacks).reserve s) attacks
+  let tapped := recordTaps book s ((CombatDeclaration.attackers attacks).reserve s) (attacks.map Attack.attacker)
+  finishAttack book tapped attacks
 
 end Qedh

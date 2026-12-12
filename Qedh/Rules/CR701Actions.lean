@@ -40,25 +40,42 @@ def discardable (board : Board α) (refs : List Ref) : List Ref :=
 a simultaneous discard, all observers see the completed move. The supplied
 top-first graveyard order never changes which cards a player discarded. -/
 def State.discardTogether [DecidableEq α] (s : State α) (book : Rulebook α) (refs : List Ref)
-    (topFirst : List Ref := []) : State α := Id.run do
+    (topFirst : List Ref := []) (cause : DiscardCause := .ordinary) : State α := Id.run do
   if refs.isEmpty then return s
   let before := s.board
-  return moveAndRecordByOwner book s before (discardable before refs) topFirst .cardsDiscarded
+  return moveAndRecordByOwner book s before (discardable before refs) topFirst (.discard cause)
 
 def State.discardCard [DecidableEq α] (s : State α) (r : Ref) (book : Rulebook α := .empty) : State α :=
   s.discardTogether book [r]
 
+/-- CR 701.9c. Check the last hand characteristics of actual discards.
+An unrevealed card moved to a hidden destination contributes no characteristics. -/
+def countDiscardedNonlands (s : State α) (before : Board α) (receipts : List CardDeparture) : Nat :=
+  (receipts.filter fun receipt =>
+    (receipt.destination.isPublic || s.hasRevealGrant receipt.card) &&
+      (before.lookup receipt.card).any (fun object => !object.values.face.types.contains .land)).length
+
 def continueDiscard [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
-    (refs ordered : List Ref) : List (Player × List Ref) → State α
-  | [] => s.discardTogether book refs ordered
+    (refs ordered : List Ref) (after : Option NumberBody) : List (Player × List Ref) → State α × Nat
+  | [] =>
+    let before := s.board
+    let (next, receipts) := moveAndRecordByOwnerReporting book s before (discardable before refs) ordered (.discard .ordinary)
+    (next, if after.isSome then countDiscardedNonlands s before receipts else 0)
   | (owner,cards) :: later =>
-    {s with resolutionPrompt := some ⟨owner, .graveyardOrder cards (.discard refs ordered later), origin, []⟩}
+    let use := match after with
+      | none => GraveyardOrderUse.discard refs ordered later
+      | some body => .discardCountingNonlands refs ordered later body
+    ({s with resolutionPrompt := some ⟨owner, .graveyardOrder cards use, origin, []⟩}, 0)
+
+def prepareDiscard [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
+    (refs : List Ref) (after : Option NumberBody) : State α × Nat :=
+  let board := s.board
+  let leaving := discardable board refs
+  continueDiscard book s origin leaving [] after (graveyardOrders s.active board leaving)
 
 def discardDuringResolution [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
     (refs : List Ref) : State α :=
-  let board := s.board
-  let leaving := discardable board refs
-  continueDiscard book s origin leaving [] (graveyardOrders s.active board leaving)
+  (prepareDiscard book s origin refs none).1
 
 /-- CR 701.9b. The affected player normally chooses the hand card on
 resolution. A stated chooser may make the same decision for that hand. -/
@@ -85,7 +102,8 @@ def counterSpell? [DecidableEq α] (s : State α) (r : Ref) (book : Rulebook α)
   let fact : CounteredSpell := ⟨r, spell.controllerOrOwner, (StackObject.spell spell).targets,
     arrived.place.zone arrived.owner, origin⟩
   let next := if cause.any (·.id == .spell r) then moved else moved.endDurations (.spell r)
-  return recordEventOn book before next (.spellCountered fact) sources
+  let countered := recordEventOn book before next (.spellCountered fact) sources
+  return recordZoneChanges book before countered [r]
 
 def counterSpell [DecidableEq α] (s : State α) (r : Ref) (book : Rulebook α := .empty)
     (destination : MoveDestination := .ownersGraveyard) (cause : Option (StackObject α) := none) : State α :=
@@ -108,7 +126,7 @@ def counterStackObject [DecidableEq α] (book : Rulebook α) (s : State α) (ite
   | .ability id =>
     if s.stackAbilities.any (·.ability.id == id) then
       let next := if cause.any (·.id == .ability id) then s else s.endDurations (.ability id)
-      {next with stackAbilities := s.stackAbilities.filter (·.ability.id != id)}
+      ({next with stackAbilities := s.stackAbilities.filter (·.ability.id != id)} : State α).observeStateTriggers book
     else s
 
 /-- CR 701.26a/b. Only a live permanent with the opposite status can change.
@@ -121,8 +139,11 @@ theorem Board.mem_changingTapStatus_iff (board : Board α) (refs : List Ref) (ta
       o ∈ board ∧ o.ref ∈ refs ∧ o.zone = .battlefield ∧ o.card.tapped ≠ tapped := by
   simp [changingTapStatus, Bool.and_eq_true, and_assoc]
 
-def State.tapObjects (s : State α) (refs : List Ref) : State α :=
-  (s.board.changingTapStatus refs true).foldl (fun st o => st.edit o.ref fun c => {c with tapped := true}) s
+def State.tapObjects [DecidableEq α] (s : State α) (refs : List Ref) (book : Rulebook α := .empty)
+    (forSpell : Option SpellTapCause := none) : State α :=
+  let selected := s.board.changingTapStatus refs true
+  let tapped := selected.foldl (fun st o => st.edit o.ref fun c => {c with tapped := true}) s
+  recordTaps book s tapped (selected.map Object.ref) forSpell
 
 /-- CR 701.26b. Select each actual tapped permanent on the same board,
 even when the instruction mentions it more than once. -/
@@ -141,7 +162,8 @@ def untapObjects [DecidableEq α] (book : Rulebook α) (s : State α) (refs : Li
   let (stunned,ready) := tapped.partition (·.card.counters.contains .stun)
   let after := ready.foldl (fun st o => st.edit o.ref fun c => {c with tapped := false}) s
   let removed := changeCounterBatch book before after (stunned.map fun o => ⟨.object o.ref,.stun,-1,none,false⟩)
-  let board := removed.board
-  return recordEventBatchOn book board removed (ready.map fun o => .untapped o.ref)
+  if ready.isEmpty then return removed
+  let current := s.observeControlAfterStatusChange removed.expireDurations
+  return recordEventBatchOn book current.board current (ready.map fun o => .untapped o.ref)
 
 end Qedh

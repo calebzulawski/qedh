@@ -83,7 +83,11 @@ def AbilityInstance.rememberSubject (a : AbilityInstance α) (before : Board α)
       a.enchantingAuras.any (·.current == r) || a.delayed.any (fun d => d.alternatives.any fun e =>
         e.subject? == some r || e.publicArrival? == some r) then
     match before.lookup r with
-    | some o => if o.zone.isPublic then a.rememberObject o else a
+    | some o =>
+      let revealed := match a.origin with
+        | .trigger _ (.revealed _ card) _ => card == r
+        | _ => false
+      if o.zone.isPublic || revealed then a.rememberObject o else a
     | none => a
   else a
 
@@ -102,16 +106,32 @@ def State.setPaymentObjects (s : State α) (spell : Ref) (objects : Board α) : 
   let others := s.spellPaymentObjects.filter (·.1 != spell)
   {s with spellPaymentObjects := if objects.isEmpty then others else (spell, objects) :: others}
 
+/-- CR 608.2h, 707.10. The current derived spell and its copiable face
+are separate observations. Either can change while the spell is on the stack. -/
+def State.spellCopySource? (s : State α) (r : Ref) (before : Option (Board α) := none) :
+    Option (SpellCopySource α) := do
+  let board := match before with | some b => b | none => s.board
+  let spell ← board.lookup r
+  guard (spell.zone == .stack)
+  let values ← s.copiableValues? r
+  return ⟨spell, values.face, s.paymentObjects r, values.room, values.inset⟩
+
 /-- Keep last known information only for objects referenced by a waiting or
 stacked ability. A later object in the same slot has a different generation. -/
 def State.rememberSources (s : State α) (before : Board α) (leaving : List Ref) : State α :=
+  let retain := fun (objects : Board α) => objects.map fun o =>
+    if leaving.contains o.ref then (before.lookup o.ref).getD o else o
+  let departed := Thunk.mk fun _ => leaving.filterMap fun r => (s.spellCopySource? r (some before)).map (r, ·)
   let remember := fun (a : AbilityInstance α) =>
     let a := if leaving.contains a.source then ((before.lookup a.source).map a.rememberSource).getD a else a
+    let a := if let some r := a.origin.triggeringSpell? then
+      let copy := (if leaving.contains r then departed.get.lookup r else none) <|> a.departedSpell
+      {a with departedSpell := copy.map (fun info => {info with payments := retain info.payments})}
+    else a
     leaving.foldl (fun saved r => saved.rememberSubject before r) a
   let delayed := s.delayedAbilities.map fun d =>
     if leaving.contains d.source.ref then {d with source := (before.lookup d.source.ref).getD d.source} else d
-  let payments := s.spellPaymentObjects.map fun (spell,objects) => (spell, objects.map fun o =>
-    if leaving.contains o.ref then (before.lookup o.ref).getD o else o)
+  let payments := s.spellPaymentObjects.map fun (spell,objects) => (spell, retain objects)
   { s with spellPaymentObjects := payments, delayedAbilities := delayed, waiting := s.waiting.map remember
            stackAbilities := s.stackAbilities.map (fun e => { e with ability := remember e.ability }) }
 
@@ -119,11 +139,17 @@ def State.rememberSources (s : State α) (before : Board α) (leaving : List Ref
 Carry that selection to the permanent as the spell enters. Keep its duration,
 timestamp and originating stack object. Static effects continue to use their selectors. -/
 def Effect.followPermanentSpell (old next : Ref) (e : Effect α) : Effect α :=
-  if e.resolvedFrom.isNone then e else
-  match e.selector with
-  | .ref r => if r == old then {e with selector := .ref next} else e
-  | .refs rs => {e with selector := .refs (rs.map fun r => if r == old then next else r)}
-  | _ => e
+  if e.resolvedFrom.isNone then e else Id.run do
+    let replace := fun r => if r == old then next else r
+    let selector := match e.selector with
+      | .ref r => .ref (replace r)
+      | .refs rs => .refs (rs.map replace)
+      | other => other
+    let duration := match e.duration with
+      | .asLongAs (.controls r p) =>
+        if selector != e.selector then .asLongAs (.controls (replace r) p) else e.duration
+      | other => other
+    return {e with selector, duration}
 
 /-- CR 400.4, 111.8. Check the proposed move before changing the state.
 Simultaneous moves can all use the characteristics before their shared event. -/
@@ -131,7 +157,7 @@ def State.moveDestination? (s : State α) (r : Ref) (to : Place) (before : Optio
     Option (Card α × Place) := Id.run do
   let some card := s.cards[r.slot]? | return none
   let fromZone := card.place.zone card.owner
-  if card.ceased || card.generation != r.generation || (card.isToken && fromZone != .battlefield) then return none
+  if card.phasedOut.isSome || card.ceased || card.generation != r.generation || (card.isToken && fromZone != .battlefield) then return none
   let to := s.destinationAfterReplacements r to before
   let toZone := to.zone card.owner
   if toZone == .battlefield || fromZone == .command then
@@ -156,7 +182,7 @@ def State.moveToTop (s : State α) (r : Ref) (to : Place) (castingChoice : Optio
     | _ => return s
   let st := if s.waiting.isEmpty && s.stackAbilities.isEmpty && s.delayedAbilities.isEmpty && s.spellPaymentObjects.isEmpty then s else
     s.rememberSources (match before with | some b => b | none => s.board) [r]
-  let st := if fromZone.isPublic && s.window == .resolving then
+  let st := if (fromZone.isPublic || s.hasInspection r) && s.window == .resolving then
     match (match before with | some b => b | none => s.board).lookup r with
     | some old => {st with resolutionDepartures := old :: st.resolutionDepartures}
     | none => st
@@ -164,9 +190,25 @@ def State.moveToTop (s : State α) (r : Ref) (to : Place) (castingChoice : Optio
   let st := {st with spellPaymentObjects := if fromZone == Zone.stack && s.window != Window.resolving then
     st.spellPaymentObjects.filter (·.1 != r) else st.spellPaymentObjects}
   let moved := (st.makeRoomAtTop (to.zone card.owner)).edit r (fun c => c.enter to (castingChoice := castingChoice) (firstStickerTime := s.nextEffectTimestamp+1) (objectTimestamp := s.nextEffectTimestamp))
-  if s.cards.any (fun c => c.attachedTo == some r) then
-    return {moved with cards := moved.cards.map fun c => if c.attachedTo == some r then {c with attachment := none} else c}
+  let detaches := fun (c : Card α) => c.phasedOut.isNone && c.attachedTo == some r
+  if s.cards.any detaches then
+    return {moved with cards := moved.cards.map fun c => if detaches c then {c with attachment := none} else c}
   return moved
+
+/-- CR 400.12. An instruction addressing a zone addresses its current cards. -/
+def Board.zoneCards (board : Board α) (zone : Zone) : List Ref :=
+  ((board.inZone zone).filter (·.card.kind == .card)).map Object.ref
+
+/-- Check all destinations against one position before any choice or move.
+Repeated requests for the same move collapse. Conflicting requests for
+one object cannot both be performed. -/
+def State.planZoneMoves (s : State α) (board : Board α) (requests : List (Ref × Place)) : List PlannedZoneMove :=
+  let distinct := requests.eraseDups
+  distinct.filterMap fun (r, destination) => do
+    guard (!distinct.any (fun (other, to) => other == r && to != destination))
+    guard ((board.lookup r).isSome)
+    let (c, actual) ← s.moveDestination? r destination (some board)
+    return ⟨r, c.owner, actual, c.kind == .card⟩
 
 /-- Every derived reference names the actual generation in its physical slot. -/
 theorem State.card_of_board_ref (s : State α) {r : Ref} (member : r ∈ s.board.map Object.ref) :

@@ -1,4 +1,6 @@
 import Qedh.Rules.CR400Zones
+import Qedh.Rules.CR702Sunburst
+import Qedh.Rules.CR715Sagas
 
 namespace Qedh
 
@@ -53,6 +55,13 @@ def State.countersAt? (s : State α) : CounterHolder → Option (List CounterKin
     let card ← s.cards[r.slot]?
     guard (!card.ceased && card.generation == r.generation)
     return card.counters
+
+/-- A permanent-or-player choice consults the live board. It can require an
+existing counter without treating the recipient as a target. -/
+def State.holderEligible (s : State α) (board : Board α) (requiresCounters : Bool) : CounterHolder → Bool
+  | .player p => !requiresCounters || !(s.playerCounters p).isEmpty
+  | .object r => (board.lookup r).any fun object =>
+      object.zone == .battlefield && (!requiresCounters || !object.card.counters.isEmpty)
 
 def Object.counterLimit? (o : Object α) (kind : CounterKind) : Option Nat :=
   (o.values.face.abilities.filterMap fun
@@ -131,13 +140,28 @@ def counterRequestsFrom (actor : Player) (dst : Ref) (counters : List CounterKin
   let selected := selection.select counters
   selected.eraseDups.map fun k => ⟨.object dst,k,selected.count k,some actor,true⟩
 
-def Object.entryCounters [DecidableEq α] (o : Object α) (book : Rulebook α) : List CounterRequest := Id.run do
+/-- CR 702.54a–b. Fixed quantities need a positive total. A variable
+quantity uses all the actual damage dealt to the specified players this turn. -/
+def DamageEntryCounters.entryCounters (rule : DamageEntryCounters) (damage : PerPlayer Nat)
+    (controller : Player) : EntryCounters :=
+  let total := ([Player.one,.two].filter (rule.damaged.includes controller) |>.map damage.get).sum
+  let amount := match rule.quantity with
+    | .fixedIfDamaged n => if total > 0 then n else 0
+    | .damageReceived => total
+  ⟨rule.kind,.fixed amount,.controller⟩
+
+def Object.entryCounters [DecidableEq α] (o : Object α) (book : Rulebook α)
+    (sunburstKind : Unit → Option CounterKind := fun () => none)
+    (damage : PerPlayer Nat := .both 0) : List CounterRequest := Id.run do
   let some p := o.values.controller | return []
   let f := o.values.face
   let printed := f.abilities.flatMap fun a => match o.activeText? book a .battlefield with
-    | some (.staticRules rules) => rules.entersWith
+    | some (.staticRules rules) => rules.entersWith ++ (rules.entersWithDamage.map (·.entryCounters damage p)) ++
+        (if rules.sunburst then (sunburstKind ()).toList.map (⟨·,.colorsSpentToCast,.controller⟩) else [])
     | _ => []
-  return printed.filterMap fun e => do
+  let lore := o.intrinsicLore
+  let counters := if lore == 0 then printed else printed ++ [⟨.lore,.fixed lore,.controller⟩]
+  return counters.filterMap fun e => do
     let count := e.count.eval o
     guard (count > 0)
     let who := match e.placer with

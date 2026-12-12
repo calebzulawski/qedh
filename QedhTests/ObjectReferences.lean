@@ -108,7 +108,7 @@ theorem trigger_subject_changes_type : (do
     let object ← changed.board.lookup (ref 1 1)
     guard (!object.values.face.types.contains .creature && object.card.counters.isEmpty)
     let done ← replay book changed passes
-    return (done.board.lookup object.ref).any fun o => o.card.counters == [.plusOne]) = some true := by decide
+    return (done.board.lookup object.ref).any fun o => o.card.counters == [.plusOne]) = some true := by decide +kernel
 
 private def readSpell : Ability Text := .text (.triggered (.casts .everyone .any)
   {instructions := [.adjustLife .controller .gain (.objectQuantity .eventSubject .manaValue)]})
@@ -133,7 +133,7 @@ private def readSpell : Ability Text := .text (.triggered (.casts .everyone .any
   let oldText ← (Lean.fromJson? (α := AbilityText) legacy).toOption
   let oldOrigin := Lean.Json.mkObj [("trigger", Lean.Json.mkObj [
     ("condition", Lean.toJson event), ("event", Lean.toJson (GameEvent.stepBegan .one .upkeep))])]
-  let old ← (Lean.fromJson? (α := AbilityOrigin) oldOrigin).toOption
+  let old ← (Lean.fromJson? (α := AbilityOrigin Text) oldOrigin).toOption
   let gone := loaded.moveToTop (ref 0 0) .exile
   let done ← replay book gone passes
   return loaded == stacked && entry.ability.origin.interveningIf? == some condition &&

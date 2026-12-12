@@ -3,6 +3,7 @@ import Qedh.Rules.CR614Entry
 import Qedh.Rules.CR405Placement
 import Qedh.Proposal
 import Qedh.Rules.CR603Events
+import Qedh.Rules.CR115TargetEvents
 import Qedh.Rules.CR704StateBased
 
 namespace Qedh
@@ -32,7 +33,7 @@ def AbilityProgram.triggerSelections : AbilityProgram → List (Option (List Nat
 def State.triggerHasTargets (s : State α) (a : AbilityInstance α) (program : AbilityProgram) : Bool :=
   (program.bodies?).any fun bodies =>
     let stacked := s.pushAbility {a with program} []
-    (divisionBudgets? stacked (.ability ⟨{a with program}, [], 0⟩) bodies).any (fun ds =>
+    (divisionBudgets? stacked (.ability ⟨{a with program}, [], 0, []⟩) bodies).any (fun ds =>
       ds.all fun (range,total) => range.minimum ≤ total) &&
       (TargetSchema.ofBodies bodies).hasAssignment stacked.targetContext (.ability a.id)
 
@@ -68,11 +69,12 @@ def State.putTrigger? (s : State α) (a : AbilityInstance α) (choice : TriggerC
       guard (choice.targets.isEmpty && choice.targetCounts.isEmpty && choice.divisions.isEmpty)
       return s.endDurations (.ability a.id)
     let bodies ← program.bodies?
-    let proposed := s.pushAbility {a with program} choice.targets
+    let revealed := a.origin.revealedCard?.toList
+    let proposed := s.pushAbility {a with program} choice.targets revealed
     if let some counts := (TargetSchema.ofBodies bodies).checkedCounts? proposed.targetContext (.ability a.id) choice.targets choice.targetCounts then
       let ability := {a with program, targetCounts := counts, divisions := choice.divisions}
-      let stacked := s.pushAbility ability choice.targets
-      guard (divisionsFit stacked (.ability ⟨ability, choice.targets, 0⟩) bodies counts choice.divisions)
+      let stacked := s.pushAbility ability choice.targets revealed
+      guard (divisionsFit stacked (.ability ⟨ability, choice.targets, 0, revealed⟩) bodies counts choice.divisions)
       if choice.modes.isNone || stacked.durationWatches.isEmpty then return stacked
       let retained := bodies.flatMap fun body => body.instructions.flatMap Instruction.durationConditions
       let watches := stacked.durationWatches.filter fun w => w.item != .ability a.id || retained.contains w.condition
@@ -85,10 +87,17 @@ Earlier placements can supply targets for a later mode in that same batch. -/
 def stackTriggers? [DecidableEq α] (s : State α) (p : Player) (choices : List TriggerChoice) (book : Rulebook α := .empty) : Option (State α) := do
   let .stackTriggers due ← s.priorityCheckpoint? book | none
   guard (due == p)
-  let (mine, others) := s.waiting.partition (·.controller == p)
-  guard (StackPlacement.validOrder (mine.map AbilityInstance.id) (choices.map TriggerChoice.id))
-  choices.foldlM (init := { s.finishStateBasedCheck with waiting := others }) fun st choice => do
+  let (mine, later) := s.triggersToPlace.partition (·.controller == p)
+  let ids := mine.map AbilityInstance.id
+  guard (StackPlacement.validOrder ids (choices.map TriggerChoice.id))
+  let checkpoint := if s.continuingTriggerBatch.isEmpty then s.finishStateBasedCheck else s
+  let starting := {checkpoint with placingTriggerIds := later.map AbilityInstance.id}
+  choices.foldlM (init := starting) fun st choice => do
     let a ← mine.find? (·.id == choice.id)
-    st.putTrigger? a choice
+    let next ← st.putTrigger? a choice
+    let next := {next with waiting := next.waiting.filter (·.id != a.id)}
+    if choice.targets.isEmpty then return next
+    let some entry := next.stackAbilities.head? | none
+    return recordTargetAcquisitions book next (StackObject.ability entry).spellOrAbilityInfo
 
 end Qedh

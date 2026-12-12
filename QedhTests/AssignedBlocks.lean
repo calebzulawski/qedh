@@ -35,7 +35,7 @@ theorem warlord : (do
     let hits ← forcedDamage? damage
     let dealt ← play? book damage (.act .one (.damage hits))
     return (hits, dealt.life.two, dealt.cards[1]?.map Card.damage, dealt.cards[2]?.map Card.damage)) =
-    some ([⟨r 0,.player .two,2⟩,⟨r 1,.object (r 2),2⟩],18,some 2,some 2) := by decide
+    some ([⟨r 0,.player .two,2⟩,⟨r 1,.object (r 2),2⟩],18,some 2,some 2) := by decide +kernel
 
 /-- An earlier second blocker counts after it leaves combat. The attacker is
 still blocked even after the last remaining blocker is reassigned. -/
@@ -47,7 +47,7 @@ theorem other_blocker_history : (do
     let next ← play? book choosing (.selectObject .one (r 1))
     let damage ← replay book next (passes .one)
     return (damage.currentBlocks, forcedDamage? damage)) =
-    some ([⟨r 2,r 1⟩],some [⟨r 1,.object (r 2),2⟩]) := by decide
+    some ([⟨r 2,r 1⟩],some [⟨r 1,.object (r 2),2⟩]) := by decide +kernel
 
 private def witness : Face Text :=
   {name := "Observer", types := [.enchantment], abilities := [.text (.triggered

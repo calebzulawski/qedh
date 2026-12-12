@@ -12,12 +12,14 @@ theorem Zone.diesTo_iff (old dest : Zone) : old.diesTo dest = true ↔
 
 /-- A sacrifice supplies its own departure receipt. The ordinary route emits a
 death receipt alongside the battlefield-exit event. Count each old identity once. -/
-def creatureDeathsIn (before : Board α) (events : List GameEvent) : Nat :=
-  let refs := events.filterMap fun
+def permanentGraveyardArrivals (events : List GameEvent) : List Ref :=
+  (events.filterMap fun
     | .died r => some r
     | .sacrificed _ r dest _ => if Zone.battlefield.diesTo dest then some r else none
-    | _ => none
-  (refs.eraseDups.filter fun r => (before.lookup r).any fun o =>
-    o.zone == .battlefield && o.values.face.types.contains .creature).length
+    | _ => none).eraseDups
+
+def creatureDeathsIn (before : Board α) (events : List GameEvent) : Nat :=
+  (permanentGraveyardArrivals events).countP fun r => (before.lookup r).any fun o =>
+    o.zone == .battlefield && o.values.face.types.contains .creature
 
 end Qedh

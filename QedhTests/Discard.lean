@@ -13,20 +13,26 @@ private def observer := card
   {name := "Discard observer", types := [.enchantment],
    abilities := [.text (.triggered (.discards .everyone .oneOrMore) {})]} (.battlefield .one)
 private def facts (s : State Text) := s.waiting.filterMap fun a => match a.origin with
-  | .trigger _ (.cardsDiscarded p cards) _ => some (p, cards.map CardDeparture.card)
+  | .trigger _ (.cardsDiscarded p cards _) _ => some (p, cards.map CardDeparture.card)
   | _ => none
 
-/-- CR 704.4, first part of the printed example. Evaluate the first instruction
-on its own to inspect the transient board, then resolve the full printed
-sequence via priority passes from the original position. -/
+/-- CR 603.8 and 704.4, printed examples. Maro survives the transient empty
+hand while the empty-hand trigger waits and later resolves. -/
 theorem maro_survives_resolution : (do
     let discard : Instruction [] := .discardCards (.hands .controller)
+    let empty := RuleCondition.neg (.atLeast (.handSize .controller) (.constant 1))
+    let stateWatcher := card {
+      name := "Empty-hand observer", types := [.enchantment]
+      abilities := [.text (.triggered (.state empty) {instructions := [.drawCards .controller 1]})]
+    } (.battlefield .one)
     let maro : Face Text := {
       name := "Maro", types := [.creature], subtypes := [.classified .creature "Elemental"],
       cost := some {generic := 2, exact := [.colored .green,.colored .green]}, stats := some ⟨0,0⟩,
       starred := [.power,.toughness], abilities := [.defineStats (.both (.count .hand (.ownedBy .controller) .isCard))]}
-    let s : State Text := {cards := [card maro (.battlefield .one), card forest .hand,
-      spell [discard,.drawCards .controller 7],observer] ++ List.replicate 7 (card forest .library)}
+    let s : State Text := {
+      cards := [card maro (.battlefield .one), card forest .hand,
+        spell [.sequence discard (.drawCards .controller 7)], observer, stateWatcher] ++
+        List.replicate 8 (card forest .library)}
     let top ← s.stack.head?
     let resolving := {s.beginDurations book top with window := .resolving}
     let emptyHand := discard.apply book resolving top ⟨[],rfl⟩
@@ -34,9 +40,16 @@ theorem maro_survives_resolution : (do
       pending emptyHand book == [.die (r 0) .zeroToughness] &&
       (play? book emptyHand (.stateBased [])).isNone && facts emptyHand == [(.one,[r 1])])
     let done ← replay book s [.act .one .pass,.act .two .pass]
-    return (done.board.lookup (r 0)).bind Object.creatureStats == some ⟨7,7⟩ &&
+    let [discarded, stateTrigger] := done.waiting | none
+    let .stateTrigger condition occurrence none := stateTrigger.origin | none
+    guard (stateTrigger.source == r 4 && condition == empty && occurrence.original == stateTrigger.id &&
+      done.stack.isEmpty && (done.board.lookup (r 0)).bind Object.creatureStats == some ⟨7,7⟩ &&
       done.drawsThisTurn.one == 7 && (pending done book).isEmpty && facts done == facts emptyHand &&
-      done.priorityCheckpoint? book == some (.stackTriggers .one)) = some true := by decide +kernel
+      done.priorityCheckpoint? book == some (.stackTriggers .one))
+    let final ← replay book done [.stackTriggers .one [.plain discarded.id, .plain stateTrigger.id],
+      .act .one .pass, .act .two .pass]
+    return final.waiting.isEmpty && final.drawsThisTurn.one == 8 &&
+      (final.board.lookup (r 0)).bind Object.creatureStats == some ⟨8,8⟩) = some true := by decide +kernel
 
 /-- CR 101.4, 404.3, 603.2c. Both owners order their graveyards before any
 card moves. A "one or more" observer sees one occurrence per discarding player. -/

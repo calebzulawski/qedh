@@ -1,4 +1,5 @@
 import Qedh.Rules.CR115Targets
+import Qedh.Rules.CR115TargetEvents
 
 namespace Qedh
 
@@ -72,31 +73,44 @@ def TargetSchema.allowsChange (schema : TargetSchema) (before after : TargetCont
       (t == u && !slot.accepts before self t)
 
 /-- Apply a concrete target reassignment to an existing spell or ability. -/
-def changeStackTargets? [DecidableEq α] (book : Rulebook α) (s : State α) (id : StackId)
-    (mode : TargetChange) (targets : List Target) : Option (State α) := do
+private def checkedTargetChange? [DecidableEq α] (book : Rulebook α) (s : State α) (id : StackId)
+    (mode : TargetChange) (targets : List Target) : Option (StackObject α × State α) := do
   let ctx := s.targetContext
   let subject ← ctx.lookup id
   let schema := TargetSchema.ofBodies (← subject.bodies? book)
   let next := s.setStackTargets id targets
   guard (schema.allowsChange ctx next.targetContext id mode subject.targets targets subject.targetCounts)
-  return next
+  return (subject, next)
+
+def changeStackTargets? [DecidableEq α] (book : Rulebook α) (s : State α) (id : StackId)
+    (mode : TargetChange) (targets : List Target) : Option (State α) := do
+  let (old, next) ← checkedTargetChange? book s id mode targets
+  return recordTargetAcquisitions book next {old.spellOrAbilityInfo with targets} old.targets
 
 theorem changeStackTargets_preserves_modes [DecidableEq α] (book : Rulebook α) (s after : State α)
     (id : StackId) (mode : TargetChange) (targets : List Target)
     (accepted : changeStackTargets? book s id mode targets = some after) :
     after.cards.map Card.chosenModes = s.cards.map Card.chosenModes ∧
       after.stackAbilities.map (·.ability.program) = s.stackAbilities.map (·.ability.program) := by
-  cases found : s.targetContext.lookup id with
-  | none => simp [changeStackTargets?, found] at accepted
-  | some subject =>
-    cases text : subject.bodies? book with
-    | none => simp [changeStackTargets?, found, text] at accepted
-    | some bodies =>
-      simp [changeStackTargets?, found, text, guard] at accepted
-      split at accepted
-      · have eq : s.setStackTargets id targets = after := Option.some.inj accepted
-        exact eq ▸ s.setStackTargets_modes id targets
-      · cases accepted
+  obtain ⟨⟨old, next⟩, h, placed⟩ := Option.bind_eq_some_iff.mp accepted
+  have placed : recordTargetAcquisitions book next {old.spellOrAbilityInfo with targets} old.targets = after :=
+    Option.some.inj placed
+  subst after
+  have unchanged := recordTargetAcquisitions_preserves_stack book next
+    {old.spellOrAbilityInfo with targets} old.targets
+  have nextEq : next = s.setStackTargets id targets := by
+    cases found : s.targetContext.lookup id with
+    | none => simp [checkedTargetChange?, found] at h
+    | some subject =>
+      cases text : subject.bodies? book with
+      | none => simp [checkedTargetChange?, found, text] at h
+      | some bodies =>
+        simp [checkedTargetChange?, found, text, guard] at h
+        split at h
+        · exact (congrArg Prod.snd (Option.some.inj h)).symm
+        · cases h
+  rw [unchanged.1, unchanged.2, nextEq]
+  exact s.setStackTargets_modes id targets
 
 /-- A mandatory change cannot stall resolution when no legal replacement
 exists. Include a vanished original among the candidates for an unchanged slot. -/
@@ -114,7 +128,7 @@ def hasTargetChange [DecidableEq α] (book : Rulebook α) (s : State α) (subjec
       | .stackObject _ => ctx.candidates.filter fun t => t.stackId?.any (fun id => id != subject.id && (ctx.lookup id).isSome)
       | member => ctx.candidates.filter (member.accepts ctx subject.id)
     ts.map fun t => if mode == .all then possible.filter (· != t) else (t :: possible).eraseDups
-  let valid := fun proposed => proposed != old && (changeStackTargets? book s subject.id mode proposed).isSome
+  let valid := fun proposed => proposed != old && (checkedTargetChange? book s subject.id mode proposed).isSome
   if mode == .one then
     return choices.zipIdx.any fun (options,i) => options.any fun t => valid (old.set i t)
   return anyTargetAssignment choices valid

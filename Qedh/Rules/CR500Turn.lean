@@ -4,6 +4,7 @@ import Qedh.Rules.CR703TurnActions
 import Qedh.StateBased
 import Qedh.Rules.CR510Damage
 import Qedh.Rules.CR121Draw
+import Qedh.Rules.CR505Main
 
 namespace Qedh
 
@@ -55,27 +56,21 @@ theorem State.leave_step_expiration (s : State α) (phaseEnds : Bool) :
 def enterUntap (s : State α) (p : Player) (number : Nat) : State α :=
   let start : State α := {s.emptyManaPools with
     active := p, turn := number, step := .untap, window := .turnAction
-    turnPhases := {skipCombats := s.turnPhases.skipCombats}
+    turnPhases := {skipCombats := s.turnPhases.skipCombats}, phasingDone := false
     cards := s.cards.map fun (c : Card α) => {c with combatEffects := c.combatEffects.filter (!·.expiresOnTurn p)}
-    drawsThisTurn := .both 0, creatureDeathsThisTurn := 0, landsPlayed := .both 0, passed := false, toCombatState := {}}
+    drawsThisTurn := .both 0, creatureDeathsThisTurn := 0, landsPlayed := .both 0, passed := false, toCombatState := {}
+    spellsCastThisTurn := .both 0, manaSpentCastingThisTurn := .both 0, permanentsToGraveyardThisTurn := 0,
+    turnActivity := {}}
   start.observeBoundary (.begins .untap)
 
 theorem enterUntap_clears_deaths (s : State α) (p : Player) (turn : Nat) :
     (enterUntap s p turn).creatureDeathsThisTurn = 0 := by
   simp only [enterUntap, State.observeBoundary]; split <;> rfl
 
-/-- CR 500.6, 502.3–4. Beginning-of-turn triggers see the pre-untap
-objects. All untap triggers see the same untapped battlefield. Both
-groups wait until upkeep. -/
+/-- CR 502.3–4. All untap triggers see the same untapped battlefield. -/
 private def untapPermanents [DecidableEq α] (book : Rulebook α) (s : State α) (chosen : List Ref) : State α :=
-  let p := s.active
-  let began := recordEvent book s (.stepBegan p .untap s.turnPhases.stepStart)
-  let consumed := {began with nextUntapRules := began.nextUntapRules.set p []}
-  let next := untapObjects book consumed chosen
-  let cards := if s.turnPhases.stepStart != .ordinary then next.cards else next.mapObjects fun o =>
-    if o.zone == .battlefield && o.values.controller == some p then {o.card with controlledSinceTurnBegan := some p}
-    else o.card
-  {next with cards}
+  let consumed := {s with nextUntapRules := s.nextUntapRules.set s.active []}
+  untapObjects book consumed chosen
 
 /-- CR 500.11. After the last cleanup, begin the first turn that survives
 replacement. Only an actual turn receives a number and an untap boundary. -/
@@ -131,8 +126,9 @@ theorem State.damage_and_effects_end (s : State α) :
 /-- CR 514.3. A cleanup needing state-based actions or waiting triggers
 opens priority and will be followed by another cleanup. -/
 def finishCleanup [DecidableEq α] (s : State α) (book : Rulebook α := .empty) : State α :=
-  let cleaned := s.observeTransition s.cleanupChanges
-  if (pending cleaned book).isEmpty && cleaned.waiting.isEmpty then startNextTurn cleaned.finishStateBasedCheck
+  let cleaned := s.observeGameTransition s.cleanupChanges book
+  if (pending cleaned book).isEmpty && cleaned.waiting.isEmpty then
+    (startNextTurn cleaned.finishStateBasedCheck).untapPhasing book
   else cleaned
 
 def beginCleanupActions [DecidableEq α] (s : State α) (book : Rulebook α) : State α :=
@@ -154,7 +150,8 @@ theorem finishCleanup_effects [DecidableEq α] (s : State α) (book : Rulebook �
   unfold finishCleanup
   dsimp only
   split
-  · apply (startNextTurn_effects_subset _).trans
+  · apply (State.untapPhasing_effects_subset _ _).trans
+    apply (startNextTurn_effects_subset _).trans
     exact State.expireDurations_subset s.cleanupChanges
   · exact State.expireDurations_subset s.cleanupChanges
 
@@ -190,11 +187,13 @@ theorem TurnBoundary.main_has_no_step (wanted : TurnStep) :
     (TurnBoundary.step wanted).matches .postcombatMain = false := by
   cases wanted <;> decide
 
-/-- Enter the step with its normal turn-based procedure. Untap records its
-beginning against the pre-untap board when the legal untap set is supplied. -/
+/-- Enter the step with its normal turn-based procedure. Untap phases
+permanents before exposing its simultaneous untap choice. -/
 def beginScheduledActions [DecidableEq α] (book : Rulebook α) (s : State α) (step : TurnStep) : State α := Id.run do
-  if step == .untap then return {s with window := .turnAction}
+  if step == .untap then return ({s with window := .turnAction} : State α).untapPhasing book
   let prior := if step == .upkeep then s.turnPhases.completedUpkeeps step else 0
+  let s := if step == .upkeep then
+    {s with upkeepsStarted := s.upkeepsStarted.set s.active (s.upkeepsStarted s.active + 1)} else s
   let next := recordEvent book s (.stepBegan s.active step s.turnPhases.stepStart prior)
   match step.turnProcedure? with
   | some .declareAttackers | some .declareBlockers | some .combatDamage => return {next with window := .turnAction}
@@ -202,21 +201,22 @@ def beginScheduledActions [DecidableEq α] (book : Rulebook α) (s : State α) (
     let drew := next.draw s.active book
     return if drew.drawChoice.isSome then {drew with window := .turnAction} else drew
   | some .cleanup => return beginCleanupActions next book
-  | _ => return next
+  | _ => return if step == .precombatMain then next.addMainPhaseLore book else next
 
 /-- Enter an upkeep directly from a supplied position, using the same
 beginning event and checkpoint as a scheduled upkeep. -/
 def beginUpkeep [DecidableEq α] (book : Rulebook α) (s : State α) : State α :=
-  let next := {s.leaveStep false with step := .upkeep, passed := false, window := .priority s.active}
+  let left := (s.leaveStep false).observeStateTriggers book
+  let next := {left with step := .upkeep, passed := false, window := .priority s.active}
   beginScheduledActions book (next.observeBoundary (.begins .upkeep next.turnPhases.stepStart)) .upkeep
 
 def advanceFromStep [DecidableEq α] (s : State α) (book : Rulebook α) : State α := Id.run do
   let ordinary := s.step.following (s.turn == 1) s.hadAttackers false
   let (step, phases) := s.currentTurnPhases.advance s.active s.step ordinary s.skippedBlockers
   let phases := phases.recordStepEnd s.turnPhases s.step
-  let left := s.leaveStep (s.turnPhases.phaseEnds s.step ordinary)
+  let left := (s.leaveStep (s.turnPhases.phaseEnds s.step ordinary)).observeStateTriggers book
   let next : State α := {left with
-    step, turnPhases := phases
+    step, turnPhases := phases, phasingDone := false
     skippedBlockers := s.skippedBlockers || (s.step == TurnStep.attackers && step == TurnStep.endCombat)
     passed := false, window := .priority s.active}
   let next := if s.step == .endCombat || step == .beginCombat || step == .postcombatMain then
@@ -231,7 +231,7 @@ def advanceFromStep [DecidableEq α] (s : State α) (book : Rulebook α) : State
   return beginScheduledActions book next step
 
 private def completeUntap [DecidableEq α] (book : Rulebook α) (s : State α) (chosen : List Ref) : State α :=
-  advanceFromStep (untapPermanents book s chosen) book
+  advanceFromStep (untapPermanents book (s.untapPhasing book) chosen) book
 
 def finishUntap? [DecidableEq α] (book : Rulebook α) (s : State α) : Option (State α) := do
   let .openWindow .turnAction := s.procedure | none
@@ -259,12 +259,14 @@ theorem chooseUntap_iff [DecidableEq α] (book : Rulebook α) (s : State α) (p 
 /-- A forced untap completes immediately. A real choice remains at the untap
 step, before any player receives priority. -/
 def beginTurn [DecidableEq α] (s : State α) (p : Player) (number : Nat) (book : Rulebook α := .empty) : State α :=
-  let start := enterUntap s p number
+  let start := (enterUntap s p number).untapPhasing book
   (finishUntap? book start).getD start
 
 /-- CR 500–514. An empty-stack round of priority passes advances to the
 next scheduled step. Untap requires its simultaneous action first. -/
 def advanceStep [DecidableEq α] (s : State α) (book : Rulebook α := .empty) : State α :=
-  if s.step == .untap then (finishUntap? book s).getD s else advanceFromStep s book
+  if s.step == .untap then
+    (finishUntap? book s).getD s
+  else advanceFromStep s book
 
 end Qedh

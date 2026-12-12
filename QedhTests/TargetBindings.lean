@@ -119,10 +119,15 @@ private def furyTrace : Option Bool := do
   let move := Move.act .one (.cast ⟨1,0⟩ [target]) {spent := [mana]}
   let stacked : State Text := {initial with
     mana := .both []
+    spellsCastThisTurn := ⟨1,0⟩
+    manaSpentCastingThisTurn := ⟨1,0⟩
     cards := [bear, {inHand with
       generation := 1, objectTimestamp := 1, place := .stack .one [target], castingChoice := some (.byAction .ordinary),
-      castRecord := some ⟨.one, .sorceryTime⟩,
-      manaSpentToCast := [mana], declaredCost := some ⟨some {mana.exact := [mana]}, [], {}, {mana.exact := [mana]},.asProduced,[]⟩}]}
+      castRecord := some ⟨.one, .sorceryTime, some (.hand .one)⟩,
+      manaSpentToCast := [mana],
+      declaredCost := some {
+        base := some {mana.exact := [mana]}, adjustments := [], choices := {}
+        total := {mana.exact := [mana]}}}]}
   let effect : Effect Text := {
     layer := .ptModify, selector := .ref ⟨0,0⟩, timestamp := 2, change := .addStats ⟨1,0⟩
     duration := .untilEndOfTurn, resolvedFrom := stacked.stack.head? }

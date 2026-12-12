@@ -33,7 +33,7 @@ def Card.destructionChoices (c : Card α) (allowRegeneration := true) : List Des
 
 private def applyDestruction [DecidableEq α] (book : Rulebook α) (s : State α) (r : Ref) :
     Option DestructionReplacement → State α
-  | some (.regenerate creator) => s.regenerate r creator
+  | some (.regenerate creator) => recordTaps book s (s.regenerate r creator) [r]
   | some .shieldCounter => changeCounterBatch book s.board s [⟨.object r,.shield,-1,none,false⟩]
   | none => recordDeparture book s.board (s.moveToTop r .graveyard) r
 

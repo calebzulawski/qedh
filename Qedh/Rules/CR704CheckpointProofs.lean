@@ -13,7 +13,7 @@ private theorem no_priority_in_closed_window (closed : s.window.checksState = fa
   cases h : s.procedure.priorityDue? with
   | none => rfl
   | some p =>
-    have w := ((s.priorityDue_iff p).mp h).2.2.2
+    have w := ((s.priorityDue_iff p).mp h).2.2.2.2
     simp [w, Window.checksState] at closed
 
 private theorem no_batch_in_closed_window (closed : s.window.checksState = false) :
@@ -23,6 +23,7 @@ private theorem no_batch_in_closed_window (closed : s.window.checksState = false
   split
   · rename_i part ending
     cases out : s.outcome <;> cases tokens : s.tokenChoice <;> cases draw : s.drawChoice <;>
+      cases damage : s.damageChoice <;>
       simp_all [State.procedure]
     cases win : s.window <;> cases prompt : s.resolutionPrompt <;> simp_all [Window.checksState]
   · rfl
@@ -57,10 +58,11 @@ theorem State.closed_checkpoint (closed : s.window.checksState = false)
   · cases (play_iff.mp accepted).1 with
     | stackTriggers _ _ checked => simp [stackTriggers?, no] at checked
 
-/-- CR 117.5, 704.3. Any nonempty batch precedes *all* waiting triggers and
-the priority grant, independent of the trigger controllers and order. -/
+/-- CR 117.5, 704.3. At the start of a check, any nonempty state-based batch
+precedes a new trigger placement and the priority grant. -/
 theorem State.stateBased_before_triggers (step : s.step ≠ .untap)
     (window : s.procedure.priorityDue? = some holder) (work : pending s book ≠ [])
+    (beforePlacement : s.continuingTriggerBatch = [])
     (p : Player) (choices : List TriggerChoice) :
     s.priorityCheckpoint? book = some (.stateBased (pending s book)) ∧
     s.priorityHolder? book = none ∧ stackTriggers? s p choices book = none := by

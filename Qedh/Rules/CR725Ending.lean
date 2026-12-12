@@ -8,7 +8,7 @@ def beginEarlyEnd [DecidableEq α] (book : Rulebook α) (s : State α) (part : E
   if part == .combat && s.step.phase != .combat then s else
     let spells := s.stack.filterMap fun | .spell o => some o.ref | .ability _ => none
     let cleared := {s with
-      waiting := [], stackAbilities := [], durationWatches := s.durationWatches.filter (·.resolving)
+      waiting := [], placingTriggerIds := [], stackAbilities := [], durationWatches := s.durationWatches.filter (·.resolving)
       exiledAbilities := s.exiledAbilities ++ s.stackAbilities,
       endingAfterResolution := some (if s.endingAfterResolution == some .turn then .turn else part)}
     exileTogether book cleared spells
@@ -47,7 +47,7 @@ def finishEarlyEnd? [DecidableEq α] (book : Rulebook α) (s : State α) : Optio
   guard ((pending s book).isEmpty)
   let (step, phases) := part.destination s
   let phases := phases.recordStepEnd s.turnPhases s.step
-  let left := s.finishStateBasedCheck.leaveStep (part == .combat || s.step.phase != .ending)
+  let left := (s.finishStateBasedCheck.leaveStep (part == .combat || s.step.phase != .ending)).observeStateTriggers book
   let entered : State α := {left with
     step, turnPhases := phases, passed := false, toCombatState := {}
     window := .priority s.active}

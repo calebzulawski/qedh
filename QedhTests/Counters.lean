@@ -133,10 +133,12 @@ theorem counterless_permanents :
       let f : Face Text := {name := "Permanent",types := [t],subtypes := subs}
       {bear with printed := f, protector := f.duelProtector? .one}
     let s : State Text := {cards := [permanent .planeswalker [],permanent .battle [.named "Siege"],permanent .battle []]}
-    let triggered := fun ref => (⟨0,ref,0,none,.one,.trigger .selfEnters (.enteredBattlefield ref),.fixed {},[],none,[],none,[],[],none,0⟩ : AbilityInstance Text)
+    let triggered := fun ref => ({
+      id := 0, source := ref, index := 0, key := none, controller := .one
+      origin := .trigger .selfEnters (.enteredBattlefield ref), program := .fixed {}} : AbilityInstance Text)
     pending s = [.die (r 0) .zeroLoyalty,.die (r 1) .zeroDefense,.die (r 2) .zeroDefense] ∧
       pending {s with waiting := [triggered (r 1),triggered (r 2)]} = [.die (r 0) .zeroLoyalty,.die (r 2) .zeroDefense] ∧
-      pending {s with stackAbilities := [⟨triggered (r 1),[],0⟩]} = [.die (r 0) .zeroLoyalty,.die (r 2) .zeroDefense] := by decide +kernel
+      pending {s with stackAbilities := [⟨triggered (r 1),[],0,[]⟩]} = [.die (r 0) .zeroLoyalty,.die (r 2) .zeroDefense] := by decide +kernel
 
 theorem prohibited_state_based_removal :
     let cannot := rule {counterRules := [⟨.thisObject,none,false,.forbidRemoval⟩]}

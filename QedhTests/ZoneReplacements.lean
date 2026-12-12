@@ -64,7 +64,7 @@ theorem sacrifice_payment :
       card grizzlyBears .two (.battlefield .one)]}
     let cost : BoundZoneCost := ⟨0, .choose .sacrifice .any, r 1⟩
     (cost.pay? book s .one).any (fun (next, receipt, _) =>
-      receipt == ⟨0, .sacrifice, r 1, .battlefield, .exile⟩ &&
+      receipt == ⟨0, .sacrifice, r 1, .battlefield, .exile, none⟩ &&
       next.creatureDeathsThisTurn == 0 &&
       next.waiting.map (·.origin) == [.trigger (.sacrifices .everyone) (.sacrificed .one (r 1) .exile [])]) := by decide
 
@@ -84,7 +84,7 @@ theorem mill_order :
       (play? book s (.orderGraveyard .two [r 2,r 1,r 3])).isNone &&
       (play? book s (.orderGraveyard .two [r 3,r 1])).any (fun done =>
         (done.board.inZone (.graveyard .two)).map Object.ref == [(r 3).next,(r 1).next] &&
-        (done.board.inZone .exile).map Object.ref == [(r 2).next])) = true := by decide
+        (done.board.inZone .exile).map Object.ref == [(r 2).next])) = true := by decide +kernel
 
 #guard milling.any (fun s => (XMage.roundTripState s).toOption == some s)
 

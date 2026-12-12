@@ -9,7 +9,7 @@ def loneWurmSearch (p : Player) (pool : List Mana) : State Text where
   window := .searching p p
   mana := (PerPlayer.both []).set p pool
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 8000000 in
 /-- An exact characterization for either player and every possible mana pool. -/
 theorem loneWurm_iff (p : Player) (pool : List Mana) :
     Legal book (loneWurmSearch p pool) p (.cast ⟨0, 0⟩ []) ↔

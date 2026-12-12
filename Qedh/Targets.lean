@@ -29,6 +29,7 @@ def EnchantQuality.permanent (condition : ObjectFilter := .any) (controlledBy : 
 /-- The same restriction can describe a single object or every member of a target group. -/
 inductive ObjectTargetCriterion
   | object (condition : ObjectFilter)
+  | otherObject (condition : ObjectFilter)
   | controlledObject (who : RelativePlayers) (condition : ObjectFilter)
   | inPrivateZone (zone : PrivateZone) (holders : RelativePlayers) (condition : ObjectFilter)
   | enchantObject (qualities : List EnchantQuality)
@@ -59,9 +60,9 @@ inductive TargetSlot
   | relativePlayer (who : RelativePlayers)
   | enchantPlayer (qualities : List EnchantQuality)
   | stackObject (filter : StackFilter)
-  | player | anyDamageTarget
+  | player | anyDamageTarget | damagePlayerOr (kind : CardType)
   /-- A lexical instruction result, introduced during resolution. -/
-  | objectResult | objectsResult | divisionResult | numberResult
+  | objectResult | objectsResult | divisionResult | numberResult | pilesResult | holdersResult
   deriving DecidableEq, Repr
 
 @[match_pattern] abbrev TargetSlot.object (condition : ObjectFilter) := oneObject (.object condition)
@@ -89,16 +90,18 @@ def TargetSlot.memberSlot : TargetSlot → TargetSlot
 
 /-- The sort of operand consumed by an instruction. A damage recipient can be
 supplied by either kind of single target. -/
-inductive TargetUse | stack | object | player | damage | players | result | objects | division | number
+inductive TargetUse | stack | object | player | damage | players | result | objects | division | number | piles | holders
   deriving DecidableEq, Repr
 
 def TargetSlot.kind : TargetSlot → TargetUse
   | .numberResult => .number
+  | .pilesResult => .piles
+  | .holdersResult => .holders
   | .divisionResult | .divided .. => .division
   | .stackObject _ => .stack
   | .oneObject _ => .object
   | .relativePlayer _ | .enchantPlayer _ | .player => .player
-  | .anyDamageTarget => .damage
+  | .anyDamageTarget | .damagePlayerOr _ => .damage
   | .objectsResult | .objectGroup .. => .objects
   | .objectResult => .result
   | .playerGroup _ => .players
@@ -128,15 +131,18 @@ def TargetRef.asDamage (r : TargetRef slots use)
 A target group contains its surviving members in announcement order. -/
 inductive TargetBinding
   | number (value : Int)
+  | piles (groups : List (List Ref))
   | division (members : List (Target × Nat))
   | single (value : Option Target)
   | objects (members : List Ref)
   | result (object : Option Ref)
   | players (members : List Player)
+  | holders (members : List CounterHolder)
   deriving DecidableEq, Repr
 
 def TargetBinding.fits : TargetSlot → TargetBinding → Bool
-  | .numberResult, .number _ => true
+  | .numberResult, .number _ | .pilesResult, .piles _ => true
+  | .holdersResult, .holders _ => true
   | .stackObject _, .single none | .stackObject _, .single (some (.object _))
   | .stackObject _, .single (some (.ability _)) => true
   | .oneObject _, .single (some (.object _)) | .oneObject _, .single none => true
@@ -145,6 +151,8 @@ def TargetBinding.fits : TargetSlot → TargetBinding → Bool
   | .player, .single (some (.player _)) | .player, .single none => true
   | .anyDamageTarget, .single none | .anyDamageTarget, .single (some (.player _))
   | .anyDamageTarget, .single (some (.object _)) => true
+  | .damagePlayerOr _, .single none | .damagePlayerOr _, .single (some (.player _))
+  | .damagePlayerOr _, .single (some (.object _)) => true
   | .objectsResult, .objects _ | .objectResult, .result _ => true
   -- A group can fall below its announced minimum when individual targets become illegal.
   | .divisionResult, .division members =>
@@ -190,6 +198,7 @@ def TargetBindings.append (inner : TargetBindings a) (outer : TargetBindings b) 
 
 def TargetUse.Value : TargetUse → Type
   | .number => Int
+  | .piles => List (List Ref)
   | .stack => Option StackId
   | .object | .result => Option Ref
   | .player => Option Player
@@ -197,12 +206,14 @@ def TargetUse.Value : TargetUse → Type
   | .objects => List Ref
   | .division => List (Target × Nat)
   | .players => List Player
+  | .holders => List CounterHolder
 
 /-- Read a rechecked choice in the sort required by its instruction. -/
 def TargetRef.read (r : TargetRef slots use) (bindings : TargetBindings slots) : use.Value :=
   let value := bindings.values[r.index]?
   match use with
   | .number => match value with | some (.number n) => n | _ => (0 : Int)
+  | .piles => match value with | some (.piles groups) => groups | _ => []
   | .stack => match value with
     | some (.single (some (.object ref))) => some (.spell ref)
     | some (.single (some (.ability id))) => some (.ability id)
@@ -214,6 +225,7 @@ def TargetRef.read (r : TargetRef slots use) (bindings : TargetBindings slots) :
   | .result => match value with | some (.result ref) => ref | _ => none
   | .division => match value with | some (.division shares) => shares | _ => []
   | .players => match value with | some (.players ps) => ps | _ => []
+  | .holders => match value with | some (.holders holders) => holders | _ => []
 
 /-- Entering a binder preserves every outer binding, including any invalidated target. -/
 def TargetRef.weaken (r : TargetRef slots use) (binder : TargetSlot := .objectResult) : TargetRef (binder :: slots) use :=
@@ -250,6 +262,18 @@ def TargetBindings.bindNumber (bindings : TargetBindings slots) (value : Int) :
   ⟨.number value :: bindings.values, bindings.valid⟩
 
 def TargetRef.boundNumber : TargetRef (.numberResult :: slots) .number := ⟨0,rfl⟩
+
+def TargetBindings.bindPiles (bindings : TargetBindings slots) (groups : List (List Ref)) :
+    TargetBindings (.pilesResult :: slots) :=
+  ⟨.piles groups :: bindings.values, bindings.valid⟩
+
+def TargetRef.boundPiles : TargetRef (.pilesResult :: slots) .piles := ⟨0,rfl⟩
+
+def TargetBindings.bindHolders (bindings : TargetBindings slots) (holders : List CounterHolder) :
+    TargetBindings (.holdersResult :: slots) :=
+  ⟨.holders holders :: bindings.values, bindings.valid⟩
+
+def TargetRef.boundHolders : TargetRef (.holdersResult :: slots) .holders := ⟨0,rfl⟩
 
 def TargetRef.boundObjects : TargetRef (.objectsResult :: slots) .objects := ⟨0,rfl⟩
 

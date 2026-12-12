@@ -48,7 +48,7 @@ theorem State.raise_stack_spell (s : State α) {i : Nat} {c : Card α} (atSlot :
 its source. Older abilities retain their identities, targets and order. -/
 theorem State.pushAbility_placement (s : State α) (a : AbilityInstance α) (targets : List Target) :
     (s.pushAbility a targets).stackAbilities =
-      ⟨a, targets, 0⟩ :: s.stackAbilities.map (fun e => {e with position := e.position + 1}) ∧
+      ⟨a, targets, 0, []⟩ :: s.stackAbilities.map (fun e => {e with position := e.position + 1}) ∧
     (s.pushAbility a targets).cards = (s.makeRoomAtTop .stack).cards := ⟨rfl, rfl⟩
 
 /-- CR 405.4. A spell characteristic test on a stacked ability cannot consult
@@ -64,7 +64,7 @@ theorem StackedAbility.spell_filter [DecidableEq α] (a : StackedAbility α) (ct
 
 /-- CR 405.3. The active player's pending objects go on first even when the
 other player's trigger was recorded earlier. -/
-theorem State.active_places_first (s : State α) (hasTrigger : s.active ∈ s.waiting.map AbilityInstance.controller) :
+theorem State.active_places_first (s : State α) (hasTrigger : s.active ∈ s.triggersToPlace.map AbilityInstance.controller) :
     s.nextTriggerController? = some s.active := by
   simp [nextTriggerController?, Seating.nextChooser?, duel_order, hasTrigger]
 
@@ -72,9 +72,9 @@ theorem State.active_places_first (s : State α) (hasTrigger : s.active ∈ s.wa
 resolves the current top or advances an empty stack to the next step. -/
 theorem Transitions.final_pass [DecidableEq α] {book : Rulebook α} {s t : State α}
     (pass : Transitions book s (.act p .pass payment) t) (previous : s.passed = true) :
-    t = s.observeTransition (match s.stack.head? with
+    t = s.observeGameTransition (match s.stack.head? with
       | some top => resolveTop book s.finishStateBasedCheck top
-      | none => advanceStep s.finishStateBasedCheck book) := by
+      | none => advanceStep s.finishStateBasedCheck book) book := by
   cases pass.1 with
   | act legal _ applied =>
     have w : s.window = .priority p := legal.2.2.2

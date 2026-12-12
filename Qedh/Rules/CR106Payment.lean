@@ -13,7 +13,12 @@ is spent. Unspent floating mana remains available to later actions. -/
 structure Payment where
   taps : List (Ref × Mana) := []
   spent : List Mana := []
+  substitutions : List ManaSubstitution := []
+  spellOrder : List SpellPaymentPart := []
   deriving DecidableEq, Repr
+
+def Payment.ordinary (p : Payment) : Bool :=
+  p.substitutions.isEmpty && p.spellOrder.isEmpty
 
 def produceMana (s : State α) (p : Player) (r : Ref) (m : Mana) (book : Rulebook α := .empty) : State α :=
   (resolveManaTap book s p r m).state
@@ -37,6 +42,9 @@ structure ManaPaymentReport where
   announcedMana : List Mana
   deriving DecidableEq, Repr
 
+def Cost.matchesExpenditure (cost spendable : Cost) (spent : List Mana) : Bool :=
+  spent.length == cost.exact.length + cost.generic && decide (Payable spent spendable)
+
 /-- Match specified symbols before generic ones. Each available unit is
 either already in the pool or one tap with a choice of outputs. -/
 def Payment.choose? : List (Option Mana) → List (Option Ref × List Mana) → Option Payment
@@ -53,19 +61,20 @@ def Payment.choose? : List (Option Mana) → List (Option Ref × List Mana) → 
 def payFromPool? (book : Rulebook α) (funded : State α) (p : Player) (cost : Cost) (spent : List Mana) :
     Option (ManaPaymentReport × State α) := do
   let required := funded.board.spendableMana book p cost
-  guard (spent.length == cost.exact.length + cost.generic && decide (Payable spent required))
+  guard (cost.matchesExpenditure required spent)
   let remaining ← ResourcePayment.withdraw? (funded.mana p) spent
   let next := {funded with mana := funded.mana.set p remaining, window := .priority p, passed := false}
-  return (⟨p, spent, if spent.isEmpty then [] else remaining⟩, next)
+  let observed := if spent.isEmpty then next else next.observeStateTriggers book
+  return (⟨p, spent, if spent.isEmpty then [] else remaining⟩, observed)
 
 /-- Search for actual taps when the rest of a locked cost depends on the
 resulting position. Each available mana ability taps a distinct permanent. -/
-def findFunding? (book : Rulebook α) (s : State α) (p : Player) (mana : Cost)
-    (finish : State α → Option (List Mana)) : Option Payment :=
+def findFundingWith? (book : Rulebook α) (s : State α) (p : Player) (mana : Cost)
+    (finish : State α → Option Payment) : Option Payment :=
   search s.cards.length s
 where
   search (fuel : Nat) (st : State α) : Option Payment := Id.run do
-    if let some spent := finish st then return some {spent}
+    if let some payment := finish st then return some payment
     if mana == {} then return none
     match fuel with
     | 0 => return none
@@ -74,6 +83,10 @@ where
       return b.findSome? fun o => (permittedOutputs ⟨st,b,p⟩ book o).findSome? fun m => do
         let rest ← search n (produceMana st p o.ref m book)
         return {rest with taps := (o.ref,m) :: rest.taps}
+
+def findFunding? (book : Rulebook α) (s : State α) (p : Player) (mana : Cost)
+    (finish : State α → Option (List Mana)) : Option Payment :=
+  findFundingWith? book s p mana (fun st => (finish st).map fun spent => {spent})
 
 def chooseFromPool? (book : Rulebook α) (st : State α) (p : Player) (mana : Cost) : Option (List Mana) := do
   let required := st.board.spendableMana book p mana

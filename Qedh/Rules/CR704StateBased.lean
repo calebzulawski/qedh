@@ -5,7 +5,7 @@ import Qedh.Rules.CR102Players
 
 namespace Qedh
 
-inductive DeathCause | illegalAura | olderRole | zeroToughness | deathtouch | lethalDamage | zeroLoyalty | zeroDefense | legendRule | worldRule
+inductive DeathCause | illegalAura | olderRole | zeroToughness | deathtouch | lethalDamage | zeroLoyalty | zeroDefense | legendRule | worldRule | sagaComplete
   deriving DecidableEq, Repr
 
 inductive StateBasedAction | lose (player : Player) | die (object : Ref) (cause : DeathCause)
@@ -48,7 +48,8 @@ def tokenOutsideBattlefield : ObjectSBARule :=
 
 def copyOutsideZone : ObjectSBARule :=
   ⟨"704.5e", .both (.neg (.inZone .stack))
-    (.either (.ofKind .spellCopy) (.both (.ofKind .cardCopy) (.neg (.inZone .battlefield)))), .ceaseCopy⟩
+    (.either (.ofKind .spellCopy)
+      (.both (.ofKind .cardCopy) (.both (.neg (.inZone .battlefield)) (.neg .livePreparedCopy)))), .ceaseCopy⟩
 
 theorem cr704_5f_iff (board : Board α) (o : Object α) :
     cr704_5f.candidate board o = some (.die o.ref .zeroToughness) ↔
@@ -106,11 +107,13 @@ private def permanentActions [DecidableEq α] (book : Rulebook α) (board : Boar
     if let some cap := o.counterLimit? kind then
       let extra := o.card.counters.count kind - cap
       if extra > 0 && removable kind then ds := .excessCounters o.ref kind extra :: ds
-  if o.mustUnattach board then ds := .unattach o.ref :: ds
+  if o.mustUnattach board s.attachmentProtection then ds := .unattach o.ref :: ds
   if o.values.face.isAura then
     if let some link := o.card.attachment then
       -- A creature Aura first becomes unattached (303.4d). An unattached Aura is put into its owner's graveyard at the next check.
-      if (!o.values.face.types.contains .creature || link.target == .object o.ref) && !o.canEnchant board link.target then
+      if (!o.values.face.types.contains .creature || link.target == .object o.ref) &&
+          !o.canEnchant board link.target s.playerProtections (existing := true)
+            (protectedAttachments := s.attachmentProtection) then
         ds := .die o.ref .illegalAura :: ds
     else ds := .die o.ref .illegalAura :: ds
   if o.values.face.isRole && o.card.attachedTo.any (fun host => (board.lookup host).any (·.zone == .battlefield)) &&
@@ -121,6 +124,8 @@ private def permanentActions [DecidableEq α] (book : Rulebook α) (board : Boar
     ds := .die o.ref .deathtouch :: ds
   if o.counterCharacteristic? .loyalty == some 0 then
     ds := .die o.ref .zeroLoyalty :: ds
+  if s.sagaReadyToSacrifice o book then
+    ds := .die o.ref .sagaComplete :: ds
   if let some eligible := o.values.controller.bind o.values.face.duelProtector? then
     let attacked := s.attackedPermanents.any fun a => !a.defenderRemoved && a.defender == o.ref &&
       s.attackingCreatures.contains a.attacker
@@ -128,7 +133,7 @@ private def permanentActions [DecidableEq α] (book : Rulebook α) (board : Boar
       ds := .designateProtector o.ref eligible :: ds
   if o.counterCharacteristic? .defense == some 0 then
     let fromBattle := fun (a : AbilityInstance α) => a.source == o.ref && match a.origin with
-      | .trigger .. => true | _ => false
+      | .trigger .. | .stateTrigger .. => true | _ => false
     if !o.values.face.isSiege ||
         (!s.waiting.any fromBattle && !s.stackAbilities.any (fun e => fromBattle e.ability)) then
       ds := .die o.ref .zeroDefense :: ds
@@ -199,8 +204,17 @@ def pending [DecidableEq α] (s : State α) (book : Rulebook α := .empty) := pe
 
 abbrev Stable [DecidableEq α] (s : State α) (book : Rulebook α := .empty) : Prop := pending s book = []
 
+def State.continuingTriggerBatch (s : State α) : List (AbilityInstance α) :=
+  if s.placingTriggerIds.isEmpty then [] else s.waiting.filter (fun a => s.placingTriggerIds.contains a.id)
+
+/-- CR 603.3b. Triggers created while placing a batch wait until the current
+batch has been placed by both players. -/
+def State.triggersToPlace (s : State α) : List (AbilityInstance α) :=
+  let continuing := s.continuingTriggerBatch
+  if continuing.isEmpty then s.waiting else continuing
+
 def State.nextTriggerController? (s : State α) : Option Player :=
-  duelSeating.nextChooser? s.active (s.waiting.map AbilityInstance.controller)
+  duelSeating.nextChooser? s.active (s.triggersToPlace.map AbilityInstance.controller)
 
 inductive PriorityCheckpoint
   | stateBased (batch : List StateBasedAction) | stackTriggers (actor : Player) | grant (holder : Player)
@@ -212,7 +226,7 @@ def State.priorityCheckpoint? [DecidableEq α] (s : State α) (book : Rulebook �
   let p ← s.procedure.priorityDue?
   guard (s.step != .untap)
   let batch := pending s book
-  if !batch.isEmpty then return .stateBased batch
+  if s.continuingTriggerBatch.isEmpty && !batch.isEmpty then return .stateBased batch
   if s.waiting.isEmpty then return .grant p
   return .stackTriggers (← s.nextTriggerController?)
 
@@ -302,6 +316,7 @@ def stateBasedRound [DecidableEq α] (s : State α) (graveOrder : List Nat) (kee
   let (changed,receipts) := applyCounterRequests book remembered removals (fun _ => before)
   let regenerated := shields.foldl (fun st (r,creator) => st.regenerate r creator) changed
   let next := observeAuraDeaths s (applyBatch s regenerated before actions graveOrder) actions
+  let next := recordTaps book s next (shields.map Prod.fst)
   let next := recordCounterReceipts book next receipts before
   let next := actions.foldl (fun st action => Id.run do
     let .unattach r := action | return st
@@ -309,7 +324,10 @@ def stateBasedRound [DecidableEq α] (s : State α) (graveOrder : List Nat) (kee
     let some link := gear.card.attachment | return st
     if dying.contains r || link.target.ref?.any dying.contains then return st
     return recordEventOn book before st (.attachmentChanged .unattached r link.target)) next
-  return recordDepartures book before next dying
+  let sacrifices := actions.filterMap fun action => do
+    let .die saga .sagaComplete := action | none
+    return (saga,(← before.lookup saga).controllerOrOwner)
+  return (recordDepartures book before next dying (sacrifices := sacrifices)).observeAttachmentProtection
 
 /-- Reflexive at a stable or terminal state, otherwise take a complete batch
 and recheck. Each player choice of graveyard order gives a possible derivation. -/

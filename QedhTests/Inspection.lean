@@ -27,9 +27,12 @@ private def castGrowth : Move :=
 private def onStack : State Text := { initial with
   cards := [bears, { growth with
     place := .stack .one [.object target], generation := 1, objectTimestamp := 5, castingChoice := some (.byAction .ordinary),
-    castRecord := some ⟨.one, .outsideSorceryTime⟩,
-    manaSpentToCast := [.colored .green], declaredCost := some ⟨some {mana.exact := [.colored .green]}, [], {}, {mana.exact := [.colored .green]},.asProduced,[]⟩ }]
-  mana := .both [] }
+    castRecord := some ⟨.one, .outsideSorceryTime, some (.hand .one)⟩,
+    manaSpentToCast := [.colored .green],
+    declaredCost := some {
+      base := some {mana.exact := [.colored .green]}, adjustments := [], choices := {}
+      total := {mana.exact := [.colored .green]}} }]
+  mana := .both [], spellsCastThisTurn := ⟨1,0⟩, manaSpentCastingThisTurn := ⟨1,0⟩ }
 
 private def resolvedEffect : Effect Text := {
   layer := .ptModify, timestamp := 6, duration := .untilEndOfTurn,
@@ -38,14 +41,14 @@ private def resolvedEffect : Effect Text := {
 private def resolved : State Text := { initial with
   cards := [bears, { growth with
     place := .graveyard, generation := 2, objectTimestamp := 7 }]
-  mana := .both [], effects := [persistent, resolvedEffect] }
+  mana := .both [], spellsCastThisTurn := ⟨1,0⟩, manaSpentCastingThisTurn := ⟨1,0⟩, effects := [persistent, resolvedEffect] }
 
 private def passes : List Move := [.act .one .pass, .act .two .pass]
 
 -- Expected endpoints are built independently of the transition and resolution functions.
 example : Transitions book initial castGrowth onStack := by decide
-theorem growth_resolution : Plays book initial (castGrowth :: passes) resolved := by decide
-example : ¬ Plays book initial (castGrowth :: passes) { resolved with effects := [persistent] } := by decide
+theorem growth_resolution : Plays book initial (castGrowth :: passes) resolved := by decide +kernel
+example : ¬ Plays book initial (castGrowth :: passes) { resolved with effects := [persistent] } := by decide +kernel
 example : resolved ≠ { resolved with life := ⟨20, 19⟩ } := by decide
 example : resolved ≠ { resolved with effects := [persistent, { resolvedEffect with timestamp := 7 }] } :=
   by decide
@@ -57,9 +60,9 @@ private def temporaryBoost (e : Effect α) : Option (Ref × Stats) :=
   | _, _, _ => none
 
 example : (replay book initial (castGrowth :: passes)).map (fun s => s.effects.filterMap temporaryBoost) =
-    some [(target, ⟨3, 3⟩)] := by decide
+    some [(target, ⟨3, 3⟩)] := by decide +kernel
 example : (replay book initial (castGrowth :: passes ++ passes)).map State.effects = some [persistent] :=
-  by decide
+  by decide +kernel
 
 -- This statement holds at every cleanup and for every ability vocabulary.
 example [DecidableEq α] (s : State α) (e : Effect α) (temporary : e.duration = .untilEndOfTurn) :

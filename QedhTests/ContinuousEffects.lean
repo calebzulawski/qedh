@@ -76,6 +76,8 @@ private def artifactPosition : State Text :=
     card other .two (.battlefield .two), card artifact .one .hand,
     spell [.untilEndOfTurn select (.typeLine [.addTypes [.creature]]) [.setStats ⟨2,2⟩]]]}
 
+set_option maxRecDepth 3000 in
+set_option maxHeartbeats 800000 in
 theorem noncreature_artifacts : (do
     let s ← resolve artifactPosition
     let late := enterBattlefield book s (r 3) .one
@@ -85,7 +87,7 @@ theorem noncreature_artifacts : (do
       s.effects.map (·.timestamp) == [1,1] && s.effects.all (·.resolvedFrom == artifactPosition.stack.head?) &&
       pt s (r 0) == some ⟨2,2⟩ && pt s (r 1) == some ⟨2,2⟩ && pt s (r 2) == some ⟨4,4⟩ &&
       pt late (r 3 1) == none && pt blink (r 0 2) == none && pt blink (r 1) == some ⟨2,2⟩ &&
-      pt clean (r 0) == none && clean.effects.isEmpty) = some true := by decide
+      pt clean (r 0) == none && clean.effects.isEmpty) = some true := by decide +kernel
 
 /-- The second printed CR 613.6 example uses the catalogue declaration. The
 stolen tapped creature untaps and can act for its new controller immediately.

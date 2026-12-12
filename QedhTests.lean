@@ -1,4 +1,21 @@
+import QedhTests.LibraryInspection
+import QedhTests.KeywordActions
+import QedhTests.RevealCosts
+import QedhTests.ZoneArrivals
+import QedhTests.ZoneBatches
+import QedhTests.PilesAndNumbers
+import QedhTests.Phasing
 import QedhTests.AdditionalSteps
+import QedhTests.SplitCards
+import QedhTests.Rooms
+import QedhTests.InsetSpells
+import QedhTests.TimeCounters
+import QedhTests.UpkeepCosts
+import QedhTests.Ward
+import QedhTests.Protection
+import QedhTests.ColorChoices
+import QedhTests.ExistingAttachmentProtection
+import QedhTests.Splice
 import QedhTests.CardPlay
 import QedhTests.Mill
 import QedhTests.Casting
@@ -15,6 +32,7 @@ import QedhTests.Procedures
 import QedhTests.CounterAndSacrifice
 import QedhTests.GraveyardDepartures
 import QedhTests.DelayedTriggers
+import QedhTests.ReflexiveTriggers
 import QedhTests.ConditionalDurations
 import QedhTests.TimedDurations
 import QedhTests.EarlyEnd
@@ -32,6 +50,15 @@ import QedhTests.AssignedBlocks
 import QedhTests.Library
 import QedhTests.Search
 import QedhTests.Scry
+import QedhTests.Surveil
+import QedhTests.Explore
+import QedhTests.Connive
+import QedhTests.Amass
+import QedhTests.Proliferate
+import QedhTests.Graft
+import QedhTests.CounterKeywords
+import QedhTests.TurnActivity
+import QedhTests.Sagas
 import QedhTests.Modes
 import QedhTests.ModalAbilities
 import QedhTests.CombatParticipation
@@ -58,8 +85,20 @@ import QedhTests.CardNames
 import QedhTests.Stickers
 import QedhTests.Counters
 import QedhTests.Damage
+import QedhTests.DamageReplacement
+import QedhTests.DamageRedirection
 import QedhTests.Destruction
 import QedhTests.Discard
+import QedhTests.StateTriggers
+import QedhTests.TapTriggers
+import QedhTests.ManaSubstitutions
+import QedhTests.SpellAdditions
+import QedhTests.GraveyardCasting
+import QedhTests.Storm
+import QedhTests.SpellTapPayments
+import QedhTests.Expend
+import QedhTests.ReturnCasting
+import QedhTests.HandAbilities
 import QedhTests.Draw
 import QedhTests.Life
 import QedhTests.Costs
@@ -94,6 +133,21 @@ private def blue := Mana.colored .blue
 private def land := atPlace forest (.battlefield .one)
 private def bear := atPlace grizzlyBears (.battlefield .one)
 private def magistrate := atPlace drannithMagistrate (.battlefield .two) .two
+
+#guard
+  let payment : Payment := {
+    spent := [.colored .green], substitutions := [.delve (r 1)], spellOrder := [.zone 0, .mana]}
+  let legacy := Lean.Json.mkObj [("taps", .arr #[]), ("spent", Lean.toJson payment.spent)]
+  (Lean.fromJson? (Lean.toJson payment)).toOption == some payment &&
+    (Lean.fromJson? (α := Payment) legacy).toOption == some {spent := payment.spent}
+
+#guard (do
+  let watcher : Face Text := {
+    name := "Empty-hand observer", types := [.artifact]
+    abilities := [.text (.triggered (.state (.neg (.atLeast (.handSize .controller) (.constant 1)))) {})]}
+  let s := ({cards := [atPlace watcher (.battlefield .one)]} : State Text).observeStateTriggers book
+  guard (s.waiting.length == 1)
+  return (XMage.roundTripState s).toOption == some s) == some true
 
 -- Ordinary actions use priority, the derived stack, personal zones and the turn's land count.
 private def hand : State Text where

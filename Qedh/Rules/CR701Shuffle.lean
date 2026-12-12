@@ -23,7 +23,9 @@ shuffler and the library's owner and reveal no part of the permutation. -/
 def applyShuffle? [DecidableEq α] (book : Rulebook α) (s : State α) (event : ShuffleEvent)
     (held order : List Ref) : Option (State α) := do
   guard (decide (ShuffleOutcome (s.library event.library) held order))
-  return recordEvent book (s.setLibraryOrder event.library order) (.libraryShuffled event)
+  let ordered := s.setLibraryOrder event.library order
+  let participants := order.filter (!held.contains ·)
+  return recordEvent book (ordered.renewInspectedLibraryCards event.library participants) (.libraryShuffled event)
 
 theorem applyShuffle_iff [DecidableEq α] (book : Rulebook α) (s : State α) (event : ShuffleEvent)
     (held order : List Ref) :
@@ -36,8 +38,10 @@ still cause a shuffle event. Other libraries await an external outcome. -/
 def beginShuffle [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
     (shuffler owner : Player) (held : List Ref) : State α :=
   let current := s.library owner
-  if (current.filter (!held.contains ·)).length ≤ 1 then
-    recordEvent book s (.libraryShuffled ⟨shuffler,owner,origin.id,origin.controller⟩)
+  let participants := current.filter (!held.contains ·)
+  if participants.length ≤ 1 then
+    recordEvent book (s.renewInspectedLibraryCards owner participants)
+      (.libraryShuffled ⟨shuffler,owner,origin.id,origin.controller⟩)
   else {s with resolutionPrompt := some ⟨shuffler,.shuffleOutcome owner held,origin,[]⟩}
 
 end Qedh

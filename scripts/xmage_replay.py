@@ -15,6 +15,16 @@ STEPS = {"untap": "untap", "upkeep": "upkeep", "draw": "draw", "first main": "pr
 ZONES = {"battlefield", "hand", "library", "graveyard", "exile", "command zone"}
 # Checked against the compiled Lean catalogue by the test driver.
 CARDS = set(("Tundra|Defenders of Humanity|Invasion of Vryn|Overloaded Mage-Ring|Reset|Paradox Haze|Verdant Force|Obeka, Splitter of Seconds|Fountain of Renewal|Soulmender|Eater of Days|Shrine of Boundless Growth|Divination|Memory Plunder|Necromaster Dragon|Time Stop|Disenchant|Sundial of the Infinite|Midnight Crusader Shuttle|Stampede Surfer|Yeva, Nature's Herald|Dryad Militant|Terminate|Brain Maggot|Banisher Priest|Wonder|Demolish|Ghostfire|Dragon's Claw|Game-Trail Changeling|Nameless Inversion|Goblin Chieftain|Mesmeric Fiend|Tidehollow Sculler|Bloodflow Connoisseur|Mana Vapors|Misstep|Exhaustion|Reassembling Skeleton|Time Warp|Serra Avenger|Jayemdae Tome|Void Winnower|Blaze|Blizzard Specter|Subtle Strike|Preordain|Alaborn Trooper|Barbtooth Wurm|Canopy Gorger|Devilthorn Fox|Khenra Eternal|Firemind's Foresight|Windshaper Planetar|Invasion of Belenon|Confiscate|Explosive Impact|Plateau|Ghostly Prison|Propaganda|Divine Visitation|Dragon Fodder|Anointed Procession|Angelic Destiny|Demonic Vigor|Dryad Sophisticate|Disfigure|Strangleroot Geist|Cower in Fear|Kitchen Finks|Wurmcoil Engine|Master Thief|Accorder's Shield|Holy Strength|Daybreak Coronet|Demystify|Ghostfire Blade|Alpha Myr|Primal Clay|Tarmogoyf|Clear a Path|Llanowar Elves|Turn to Frog|Public Execution|Chalice of the Void|Mental Misstep|Meddling Mage|Isamaru, Hound of Konda|Alms Collector|Counsel of the Soratami|Spirit of the Labyrinth|Brilliant Plan|Quick Study|Jace's Ingenuity|Thought Reflection|Blood Scrivener|"
+             "Curate|Wildgrowth Walker|Merfolk Branchwalker|Nicanzil, Current Conductor|Hypnotic Grifter|Ledger Shredder|"
+             "Azog, Moria's Ruin|Darksteel Sentinel|"
+             "Lava Spike|Torrent of Stone|"
+             "Volt Charge|Battlegrowth|Grim Affliction|Steady Progress|Sporeback Troll|Contagion Engine|"
+             "Arcbound Bruiser|Arcbound Hybrid|Puncture Blast|Cloudfin Raptor|Mindeye Drake|"
+             "Spikewheel Acrobat|Auntie's Snitch|Bloodmark Mentor|Goblin Warchief|Tyrant of Valakut|"
+             "Rite of Belzenlok|Demon Token|Flicker|Boomerang|Barbara Wright|"
+             "Revered Elder|Desert Sandstorm|"
+             "Harm's Way|Magma Phoenix|Wild Slash|Lava Burst|Serra Angel|Birds of Paradise|Aegis Turtle|Runed Halo|"
+             "Apostle's Blessing|Order of the Stars|Flickering Ward|Reanimate|Seismic Shudder|Titanic Growth|"
              "Deadbridge Goliath|Embalmer's Tools|Impelled Giant|Hurloon Minotaur|Feast of the Victorious Dead|Fanatical Firebrand|Dreadbore|Jace, Architect of Thought|Vivien, Arkbow Ranger|Morbid Plunder|Willow Geist|Bojuka Bog|Desecrated Tomb|Memory Lapse|Dissipate|Glimpse of Nature|Benalish Knight|Otherworldly Journey|Panharmonicon|Soul Warden|Devout Monk|Radiant Fountain|"
              "Disciplined Duelist|Hill Giant|Murder|Bone Splinters|Blood Artist|Norn's Annex|Brindle Boar|Last Gasp|Undying Evil|Necrobite|Drudge Skeletons|Terror|Coercion|Liliana's Caress|Flame Spill|Darksteel Myr|Typhoid Rats|Archangel of Thune|Pillarfield Ox|Safe Passage|Ethereal Haze|"
              "Platinum Angel|Laboratory Maniac|Helm of Awakening|Thalia, Guardian of Thraben|Trinisphere|Arcane Melee|Flow of Ideas|"
@@ -86,7 +96,8 @@ def mana_unit(symbol):
 def permanent_counters(term, amount):
     kinds = {"CounterType.P1P1": "plusOne", "CounterType.M1M1": "minusOne",
              "CounterType.LOYALTY": "loyalty", "CounterType.DEFENSE": "defense",
-             "CounterType.SHIELD": "shield", "CounterType.CHARGE": {"named": {"name": "charge"}}}
+             "CounterType.SHIELD": "shield", "CounterType.LORE": "lore",
+             "CounterType.CHARGE": {"named": {"name": "charge"}}}
     require(isinstance(term, dict) and set(term) == {"expression"} and
             isinstance(term["expression"], str) and term["expression"] in kinds, "unsupported permanent counter type")
     count = expected_integer(amount)
@@ -129,12 +140,23 @@ def named_target(value, name):
     return {"card": {"name": name(value)}}
 
 
+def cast_label(value):
+    if isinstance(value, str):
+        card, _, suffix = value.rpartition(" with ")
+        if card and suffix in {"spectacle", "prowl", "surge"}:
+            return card, suffix
+    return value, None
+
+
 def hand_play(step, name):
     keys = set(step)
     if keys == {"player", "playLand"}:
         return {"playLand": dict(actor=player(step["player"]), card=name(step["playLand"]))}
     if keys in ({"player", "cast"}, {"player", "cast", "target"}):
-        cast = dict(actor=player(step["player"]), card=name(step["cast"]), target=None)
+        card, alternative = cast_label(step["cast"])
+        cast = dict(actor=player(step["player"]), card=name(card), target=None)
+        if alternative:
+            cast["alternative"] = alternative
         if "target" in step:
             value = step["target"]
             parts = value.split("^") if isinstance(value, str) else [value]
@@ -169,7 +191,9 @@ def hand_play(step, name):
         if step["activate"] in ("+1: Until your next turn",
                                 "+1: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn."):
             return {"activateText": dict(actor=player(step["player"]), cue="+1: Until your next turn", targets=[])}
-        if step["activate"] in ("{T}: You gain 1 life", "{1},", "{T}: Exchange", "{B}: Regenerate", "+1: Distribute", "Tap an untapped red creature you control other than"):
+        if step["activate"] in ("{T}: You gain 1 life", "{1},", "{T}: Exchange", "{B}: Regenerate", "+1: Distribute",
+                                "Tap an untapped red creature you control other than",
+                                "{1}: Prevent the next 1 damage that would be dealt to "):
             return {"activateText": dict(actor=player(step["player"]), cue=step["activate"], targets=[])}
         price = re.fullmatch(r"(?:\{([0-9]+)\})?((?:\{[WUBRGC]\})+):", step["activate"])
         if price:
@@ -315,18 +339,20 @@ def zone_change_check(args, additions):
     return point(turn, step), "check", who, cmd
 
 
-def scry_bottom_names(value, constants, name):
+def library_aside_names(value, constants, name):
     if value == {"expression": "TestPlayer.TARGET_SKIP"}:
         return []
     if isinstance(value, dict) and set(value) == {"expression"}:
         parts = re.split(r'\s*\+\s*"\^"\s*\+\s*', value["expression"])
         require(all(re.fullmatch(r"\w+", part) and part in constants for part in parts),
-                "unsupported scry selection expression")
+                "unsupported library selection expression")
         return [name(constants[part]) for part in parts]
     return [name(part) for part in name(value, require_definition=False).split("^")]
 
 
-def compile_script(case, constants, fixture, zone_checks=False, battle_checks=False, scry_fixture=False, helpers=None, shuffled_window=None):
+def compile_script(case, constants, fixture, zone_checks=False, battle_checks=False,
+                   library_spell=None, helpers=None, shuffled_window=None, explore_fixture=False, connive_fixture=False,
+                   azog_fixture=False):
     if helpers:
         # Validate helper expansion before interpreting the scheduled plays.
         located = list(expand_helper_calls(case["steps"], helpers, constants, constants))
@@ -343,7 +369,8 @@ def compile_script(case, constants, fixture, zone_checks=False, battle_checks=Fa
 
     try:
         return _compile_steps(instructions(), None if fixture else case["start"], constants, fixture,
-                              zone_checks, battle_checks, scry_fixture, shuffled_window)
+                              zone_checks, battle_checks, library_spell, shuffled_window, explore_fixture, connive_fixture,
+                              azog_fixture)
     except Unsupported as why:
         if current is None:
             raise Unsupported(f"after the final step: {why}") from why
@@ -354,13 +381,15 @@ def compile_script(case, constants, fixture, zone_checks=False, battle_checks=Fa
         raise Unsupported(f"{location} {detail}: {why}") from why
 
 
-def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks, scry_fixture, shuffled_window):
+def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks, library_spell,
+                   shuffled_window, explore_fixture, connive_fixture, azog_fixture):
     additions, life, empty = [], {}, set()
     pending, result = [], []
     emblems, initial_checks = [], []
     stop = None
     ran = ordered = strict = False
     queued_cast_target = False
+    queued_color = None
     division_answer = None
     mode_queue_closed = False
 
@@ -448,6 +477,14 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                             blocker=blocks[0]["blocker"], amounts=args[1:])}))
         elif fixture and k == {"turn", "at", "waitForStack"} and s["waitForStack"] is True:
             pending.append((point(s["turn"], s["at"]), "quiet", None, None))
+        elif fixture and k == {"turn", "at", "waitForStack", "options"} and s["waitForStack"] is True and s["options"] == [1]:
+            time = point(s["turn"], s["at"])
+            require(len(pending) >= 2 and pending[-2][0] == time and pending[-1][0] == time and
+                    pending[-2][1] == pending[-1][1] == "play" and
+                    pending[-2][3].get("cast", {}).get("card") == "Desert Sandstorm" and
+                    pending[-1][3].get("activateText", {}).get("cue") == "{1}: Prevent the next 1 damage that would be dealt to ",
+                    "unsupported fixture for a one-object resolution wait")
+            pending.append((time, "scriptedChoice", None, {"resolveOnce": dict(time=time, source="Revered Elder")}))
         elif fixture and k == {"turn", "at", "check", "label", "arguments"}:
             args = s["arguments"]
             require(isinstance(args, list) and args and isinstance(args[0], dict) and set(args[0]) == {"player"},
@@ -467,12 +504,14 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                     move = {"playLand": dict(actor=who, card=name(args[1][5:]))}
                     cmd = {"expectLegal": dict(move=move, expected=args[2])}
                 elif args[1].startswith("Cast "):
-                    prefix = args[1][5:]
+                    prefix, alternative = cast_label(args[1][5:])
                     candidates = {card["printed"] for card in additions if card["printed"].startswith(prefix)}
                     if not candidates and prefix in CARDS:
                         candidates.add(prefix)
                     require(len(candidates) == 1, "castability label must identify exactly one fixture card")
                     cmd = {"checkCast": dict(actor=who, name=candidates.pop(), expected=args[2])}
+                    if alternative:
+                        cmd["checkCast"]["alternative"] = alternative
                 else:
                     raise Unsupported("unsupported activation description for playability check")
             elif (s["check"] in {"checkGraveyardCount", "checkExileCount", "checkPermanentCount", "checkHandCardCount"}
@@ -501,8 +540,22 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 raise Unsupported("unsupported scheduled check")
             time = point(s["turn"], s["at"])
             pending.append((time, "check", who, cmd))
+        elif (fixture and not pending and k == {"player", "choose"} and isinstance(s["choose"], str)
+              and s["choose"].lower() in {"white", "blue", "black", "red", "green", "artifacts"}):
+            require(queued_color is None, "more than one choice before the spell")
+            queued_color = (player(s["player"]), s["choose"])
         elif {"turn", "at"} <= k:
             request = {key: s[key] for key in k - {"turn", "at"}}
+            if (azog_fixture and set(request) == {"cast", "player", "options"} and pending
+                    and pending[-1][1] == "scriptedChoice" and "triggerTargets" in pending[-1][3]):
+                options = request.get("options")
+                if isinstance(options, list) and len(options) == 2 and options[1] == "When {this} enters":
+                    time = point(s["turn"], s["at"])
+                    trigger = pending[-1][3]["triggerTargets"]
+                    require(trigger["time"] == time, "response is scheduled outside the queued trigger's step")
+                    pending.append((time, "check", player(request["player"]),
+                                    {"triggerOnStack": {"source": trigger["source"]}}))
+                    request["target"] = request.pop("options")[0]
             # With NO_TARGET and a spell condition, XMage waits for that spell on the stack.
             if (fixture and ("activate" in request or "cast" in request) and
                     isinstance(request.get("options"), list) and len(request["options"]) == 2 and
@@ -527,9 +580,20 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 require(type(wait) is bool, "unsupported resolution wait")
             if "activate" in request and isinstance(request["activate"], dict):
                 request["activate"] = name(request["activate"], require_definition=False)
-            play = hand_play(request, name)
+            if connive_fixture and set(request) == {"player", "activate"} and request["activate"] == "{3}":
+                play = {"activateText": dict(actor=player(request["player"]), cue="{3}", targets=[])}
+            else:
+                play = hand_play(request, name)
             require(play is not None, f"unsupported scheduled instruction {sorted(k)}")
             pending.append((point(s["turn"], s["at"]), "play", player(s["player"]), play))
+            if queued_color is not None:
+                actor, choice = queued_color
+                source = play.get("cast", {}).get("card")
+                require(source is not None and actor == player(s["player"]), "queued color needs its player's spell")
+                time = point(s["turn"], s["at"])
+                pending.append((time, "scriptedChoice", actor, {"namedAnswer": dict(
+                    time=time, actor=actor, source=source, answer=choice)}))
+                queued_color = None
             if wait:
                 pending.append((point(s["turn"], s["at"]), "castWait", None, None))
         elif (fixture and k == {"player", "chooseMode"} and len(pending) == 1
@@ -556,17 +620,18 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             else:
                 require(not mode_queue_closed and answer in ("1", "2"), "unsupported printed mode index")
                 modes.append(int(answer) - 1)
-        elif scry_fixture and k == {"player", "chooseTarget"} and pending:
+        elif library_spell and k == {"player", "chooseTarget"} and pending:
             time, kind, actor, move = pending[-1]
-            require(kind == "play" and actor == player(s["player"]) and move.get("cast", {}).get("card") == "Preordain",
-                    "scry target queue needs the preceding Preordain cast")
-            answer = dict(time=time, actor=actor, source=move["cast"]["card"],
-                          toBottom=scry_bottom_names(s["chooseTarget"], constants, name), firstPlaced=None)
-            pending.append((time, "scriptedChoice", actor, {"scryAnswer": answer}))
-        elif (scry_fixture and k == {"player", "choose"} and pending and pending[-1][1] == "scriptedChoice"
-              and "scryAnswer" in pending[-1][3]):
-            answer = pending[-1][3]["scryAnswer"]
-            require(answer["actor"] == player(s["player"]) and answer["firstPlaced"] is None, "extra scry order choice")
+            source, action = library_spell
+            require(kind == "play" and actor == player(s["player"]) and move.get("cast", {}).get("card") == source,
+                    "library choice queue needs the preceding cast")
+            answer = dict(time=time, actor=actor, source=source, action=action,
+                          aside=library_aside_names(s["chooseTarget"], constants, name), firstPlaced=None)
+            pending.append((time, "scriptedChoice", actor, {"librarySplitAnswer": answer}))
+        elif (library_spell and k == {"player", "choose"} and pending and pending[-1][1] == "scriptedChoice"
+              and "librarySplitAnswer" in pending[-1][3]):
+            answer = pending[-1][3]["librarySplitAnswer"]
+            require(answer["actor"] == player(s["player"]) and answer["firstPlaced"] is None, "extra library order choice")
             answer["firstPlaced"] = name(s["choose"])
         elif (fixture and k == {"player", "chooseTarget"} and pending and pending[-1][1] == "play"
               and "playLand" in pending[-1][3] and pending[-1][3]["playLand"]["card"] == "Bojuka Bog"):
@@ -575,6 +640,14 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             require(player(s["player"]) == actor and "player" in target, "expected the land trigger's player target")
             pending.append((time, "scriptedChoice", actor, {"triggerPlayer": dict(time=time, actor=actor,
                 source="Bojuka Bog", target=target["player"]["who"])}))
+        elif (azog_fixture and k == {"player", "chooseTarget"} and pending and pending[-1][1] == "play"
+              and pending[-1][3].get("cast", {}).get("card") == "Azog, Moria's Ruin"):
+            time, _, actor, _ = pending[-1]
+            require(player(s["player"]) == actor, "Azog's trigger target belongs to its controller")
+            answer = s["chooseTarget"]
+            targets = [] if answer == {"expression": "TestPlayer.TARGET_SKIP"} else [named_target(answer, name)]
+            pending.append((time, "scriptedChoice", actor, {"triggerTargets": dict(time=time, actor=actor,
+                source="Azog, Moria's Ruin", targets=targets)}))
         elif fixture and k in ({"player", "assignTo", "amount"}, {"player", "finishDivision"}):
             require(pending and pending[-1][1] == "play" and player(s["player"]) == pending[-1][2],
                     "divided target queue needs its player's scheduled announcement")
@@ -612,7 +685,8 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                     "ambiguous tap payment")
             activation["tappedForCost"] = [name(s["choose"])]
         elif (fixture and k in ({"player", "chooseTarget"}, {"player", "chooseTarget", "times"})
-              and pending and pending[-1][1] == "play" and pending[-1][3].get("cast", {}).get("zonePayments")):
+              and pending and pending[-1][1] == "play" and pending[-1][3].get("cast", {}).get("zonePayments")
+              and "splices" not in pending[-1][3]["cast"]):
             time, _, actor, move = pending[-1]
             # The spell's one target is already set. These answers belong to
             # successive trigger announcements; each must actually be requested.
@@ -625,6 +699,38 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             for _ in range(times):
                 pending.append((time, "scriptedChoice", actor, {"triggerPlayer": dict(
                     time=time, actor=actor, source=None, target=target["player"]["who"])}))
+        elif (fixture and k == {"player", "choose"} and s["choose"] is True and pending
+              and pending[-1][1] == "play" and pending[-1][3].get("cast", {}).get("card") == "Lava Spike"
+              and any(c["printed"] == "Torrent of Stone" and c["place"] == "hand" for c in additions)):
+            _, _, actor, move = pending[-1]
+            require(actor == player(s["player"]) and "splices" not in move["cast"], "ambiguous splice confirmation")
+            move["cast"]["splices"] = []
+        elif (fixture and k == {"player", "choose", "times"} and pending and pending[-1][1] == "play"
+              and pending[-1][3].get("cast", {}).get("splices") == []):
+            _, _, actor, move = pending[-1]
+            require(actor == player(s["player"]) and s["choose"] == "Mountain" and s["times"] == 2,
+                    "unsupported splice zone payment")
+            move["cast"]["zonePayments"] = [
+                dict(component=i, zone="battlefield", name=name(s["choose"])) for i in range(s["times"])]
+        elif (fixture and k == {"player", "chooseTarget"}
+              and pending and pending[-1][1] == "play" and pending[-1][3].get("cast", {}).get("zonePayments")):
+            _, _, actor, move = pending[-1]
+            cast = move["cast"]
+            require(actor == player(s["player"]) and "splices" in cast, "ambiguous splice target")
+            if not cast["splices"]:
+                donor = name(s["chooseTarget"])
+                require(donor == "Torrent of Stone", "unsupported card to splice")
+                cast["splices"].append(donor)
+            else:
+                cast.setdefault("furtherTargets", []).append(named_target(s["chooseTarget"], name))
+                queued_cast_target = True
+        elif (fixture and k == {"player", "chooseTarget"} and pending and pending[-1][1] == "play"
+              and pending[-1][3].get("cast", {}).get("card") == "Tyrant of Valakut"):
+            time, _, actor, move = pending[-1]
+            require(actor == player(s["player"]) and move["cast"].get("alternative") == "surge",
+                    "surge trigger choice needs a preceding surged spell by its chooser")
+            pending.append((time, "scriptedChoice", actor, {"triggerTargets": dict(
+                time=time, actor=actor, source=move["cast"]["card"], targets=[named_target(s["chooseTarget"], name)])}))
         elif fixture and k == {"player", "chooseTarget"} and pending:
             _, kind, actor, move = pending[-1]
             # This queue form is unambiguous for a single scheduled cast.
@@ -646,6 +752,12 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 require(cast["card"] == "Subtle Strike", "unsupported additional target queue")
                 cast.setdefault("furtherTargets", []).append(named_target(answer, name))
             queued_cast_target = True
+        elif (explore_fixture and k == {"player", "choose"} and pending and type(s["choose"]) is bool
+              and pending[-1][1] == "play" and pending[-1][3].get("cast", {}).get("card") == "Merfolk Branchwalker"):
+            time, _, actor, _ = pending[-1]
+            require(actor == player(s["player"]), "explore answer must belong to the player exploring")
+            pending.append((time, "scriptedChoice", actor, {"confirmAnswer": dict(
+                time=time, actor=actor, source="Merfolk Branchwalker", answer=s["choose"])}))
         elif (fixture and k == {"player", "choose"} and pending and pending[-1][1] == "attackers"
               and player(s["player"]) != pending[-1][2] and type(s["choose"]) is bool):
             time, _, _, attack = pending[-1]
@@ -653,7 +765,7 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             actor = player(s["player"])
             pending.append((time, "scriptedChoice", actor, {"confirmAnswer": dict(
                 time=time, actor=actor, source=source, answer=s["choose"])}))
-        elif (fixture and k == {"player", "choose"} and pending and pending[-1][1] == "scriptedChoice"
+        elif (fixture and not explore_fixture and k == {"player", "choose"} and pending and pending[-1][1] == "scriptedChoice"
               and "confirmAnswer" in pending[-1][3] and isinstance(s["choose"], (str, dict))):
             time, _, _, cmd = pending[-1]
             actor = player(s["player"])
@@ -680,15 +792,30 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             # A wait inserted by the cast belongs after all casting choices.
             index = -2 if pending and pending[-1][1] == "castWait" else -1
             require(len(pending) >= -index, "X needs a preceding cast")
-            _, kind, actor, move = pending[index]
+            time, kind, actor, move = pending[index]
             require(kind == "play" and actor == player(s["player"]) and "cast" in move and "x" not in move["cast"],
                     "X needs one preceding cast by its chooser")
+            if move["cast"]["card"] == "Rite of Belzenlok":
+                # XMage also uses X= for the Saga's entry choice after casting.
+                pending.insert(len(pending) + index + 1, (time, "scriptedChoice", actor, {"startingLoreAnswer": dict(
+                    time=time, actor=actor, saga=move["cast"]["card"], amount=int(s["choose"][2:]))}))
+                continue
             move["cast"]["x"] = int(s["choose"][2:])
+        elif (fixture and k == {"player", "choose"} and isinstance(s["choose"], str)
+              and (chosen := re.fullmatch(r"Cast with (Prowl|Spectacle|Surge) alternative cost: (?:\{[^{}]+\})+ \(source: (.+?)\)?", s["choose"]))):
+            require(pending and pending[-1][1:3] == ("play", player(s["player"])),
+                    "alternative payment needs a preceding cast by its chooser")
+            cast = pending[-1][3].get("cast", {})
+            require(cast.get("card") == chosen[2] and "alternative" not in cast,
+                    "alternative payment does not identify the preceding cast")
+            cast["alternative"] = chosen[1].lower()
         elif fixture and k == {"player", "choose"} and isinstance(s["choose"], (str, dict)) and pending:
             time, kind, actor, move = pending[-1]
-            require(kind == "play" and actor == player(s["player"]) and "cast" in move,
+            source = move.get("cast", {}).get("card") if kind == "play" else None
+            if connive_fixture and kind == "play" and move.get("activateText", {}).get("cue") == "{3}":
+                source = "Hypnotic Grifter"
+            require(actor == player(s["player"]) and source is not None,
                     "a named choice needs a preceding cast by its chooser")
-            source = move["cast"]["card"]
             answer = name(s["choose"], require_definition=False)
             if source == "Bone Splinters":
                 require("zonePayments" not in move["cast"], "duplicate sacrifice choice")
@@ -718,6 +845,16 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             time, _, actor, move = pending[-1]
             pending.append((time, "scriptedChoice", actor, {"castOffered": dict(time=time, actor=actor,
                             card=move["cast"]["target"]["card"]["name"], zone="exile", face="transformed", accept=s["choose"])}))
+        elif (fixture and k == {"player", "choose"} and type(s["choose"]) is bool and pending
+              and pending[-1][1] == "play" and pending[-1][3].get("cast", {}).get("card") in
+              {"Lightning Bolt", "Puncture Blast"} and
+              (pending[-1][3]["cast"]["target"] or {}).get("card", {}).get("name") in
+              {"Arcbound Bruiser", "Arcbound Hybrid"}):
+            time, _, _, move = pending[-1]
+            actor = player(s["player"])
+            source = move["cast"]["target"]["card"]["name"]
+            pending.append((time, "scriptedChoice", actor, {"confirmAnswer": dict(
+                time=time, actor=actor, source=source, answer=s["choose"])}))
         elif fixture and k == {"player", "choose"} and s["choose"] is True and pending:
             time, kind, actor, move = pending[-1]
             require(kind == "play" and actor == player(s["player"]) and move.get("cast", {}).get("card") == "Twincast",
@@ -743,6 +880,14 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
         elif (ran or not fixture) and not pending and stop is None:
             if fixture and k == {"assert", "arguments"}:
                 args = s["arguments"]
+                if s["assert"] == "assertDamageReceived":
+                    require(len(args) == 3 and isinstance(args[0], dict) and set(args[0]) == {"player"},
+                            "expected one controller and permanent for the damage assertion")
+                    amount = expected_integer(args[2])
+                    require(amount >= 0, "negative marked damage")
+                    result.append({"inspectPermanent": dict(actor=player(args[0]["player"]), name=name(args[1]),
+                                                            check={"damage": {"amount": amount}})})
+                    continue
                 if s["assert"] == "assertWonTheGame":
                     require(len(args) == 1 and isinstance(args[0], dict) and set(args[0]) == {"player"},
                             "expected a single duel winner")
@@ -753,6 +898,12 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                     # JUnit permits an optional diagnostic string before the operands.
                     operands = args[1:] if len(args) == 3 and isinstance(args[0], str) else args
                     match operands:
+                        case ["[]", {"read": "toString", "args": [], "on": {
+                                "read": "getManaAvailable", "args": [{"ref": "currentGame"}],
+                                "on": {"player": who}}}]:
+                            result.append({"manaPoolCount": dict(actor=player(who),
+                                units=[mana_unit(symbol) for symbol in "WUBRGC"], count=0)})
+                            continue
                         case [int(count), {"read": "size", "args": [],
                               "on": {"read": "getLibrary", "args": [], "on": {"player": who}}}]:
                             owner = player(who)
@@ -784,7 +935,7 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 result.append({"battle": dict(controller=player(args[0]["player"]), protector=player(args[1]["player"]),
                                                name=name(args[2]))})
                 continue
-            if scry_fixture and k == {"assert", "arguments"} and s["assert"] == "assertLibrary":
+            if library_spell and k == {"assert", "arguments"} and s["assert"] == "assertLibrary":
                 args = s["arguments"]
                 require(args and isinstance(args[0], dict) and set(args[0]) == {"player"}, "missing library owner")
                 result.append({"expect": {"observation": {"libraryOrder":
@@ -792,9 +943,10 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 continue
             if fixture and k == {"assert", "arguments"} and s["assert"] == "assertTappedCount":
                 args = s["arguments"]
-                require(len(args) == 3 and type(args[1]) is bool and type(args[2]) is int and args[2] >= 0,
-                        "unsupported tapped-count arguments")
-                result.append({"tappedCount": dict(name=name(args[0]), tapped=args[1], count=args[2])})
+                require(len(args) == 3 and type(args[1]) is bool, "unsupported tapped-count arguments")
+                count = expected_integer(args[2])
+                require(count >= 0, "unsupported tapped-count arguments")
+                result.append({"tappedCount": dict(name=name(args[0]), tapped=args[1], count=count)})
                 continue
             if fixture and k == {"assert", "arguments"} and s["assert"] == "assertEmblemCount":
                 args = s["arguments"]
@@ -866,7 +1018,8 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 term = args[2]
                 if s["assert"] == "assertAbility":
                     keys = {"FirstStrikeAbility": "firstStrike", "DoubleStrikeAbility": "doubleStrike",
-                            "TrampleAbility": "trample", "FlyingAbility": "flying", "HasteAbility": "haste"}
+                            "TrampleAbility": "trample", "FlyingAbility": "flying", "HasteAbility": "haste",
+                            "ReadAheadAbility": "readAhead"}
                     if term == {"expression": "new AnyColorManaAbility()"} and type(args[3]) is bool:
                         check = {"anyColorManaAbility": dict(present=args[3])}
                     elif term == {"expression": "new ChangelingAbility()"} and type(args[3]) is bool:
@@ -900,10 +1053,12 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 obs = {"life": {"player": player(s["expectLife"]), "amount": expected_integer(s["equals"])}}
             elif k == {"expectCount", "card", "equals"} and s["expectCount"] == "exile" and type(s["equals"]) is int and s["equals"] >= 0:
                 obs = {"exileCount": dict(cardName=name(s["card"], require_definition=False), count=s["equals"])}
-            elif k in ({"expectCount", "player", "equals"}, {"expectCount", "player", "card", "equals"}) and type(s["equals"]) is int:
+            elif k in ({"expectCount", "player", "equals"}, {"expectCount", "player", "card", "equals"}):
                 who = player(s["player"])
+                count = expected_integer(s["equals"])
+                require(count >= 0, "negative zone count")
                 obs = {"zoneCount": dict(player=who, zone=zone(s["expectCount"], who),
-                                         cardName=name(s["card"], require_definition=False) if "card" in s else None, count=s["equals"])}
+                                         cardName=name(s["card"], require_definition=False) if "card" in s else None, count=count)}
             elif k == {"expectTapped", "equals"} and type(s["equals"]) is bool:
                 result.append({"tapped": {"card": name(s["expectTapped"], require_definition=False), "value": s["equals"]}})
                 continue
@@ -912,6 +1067,7 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             result.append({"expect": {"observation": obs}})
         else:
             raise Unsupported(f"unsupported instruction {sorted(k)}")
+    require(queued_color is None, "unbound queued color")
     require(not pending and stop is None and (ran or not fixture), "incomplete scheduled game")
     if fixture:
         # Only an explicitly unshuffled, or a homogeneous, library has a
@@ -1014,9 +1170,14 @@ def replay_case(doc, case, parents=()):
     zone_checks = (doc["class"] == "org.mage.test.cards.triggers.ReturnToHandEffectsTest" and
                    doc["source"]["revision"] == "f25dc2a1a59601c0f17fcf4363c1c708a909b130")
     # This pinned assertLibrary helper checks both length and the name in every slot.
-    # Its five private static String fields are never reassigned by this fixture.
-    scry_fixture = (doc["class"] == "org.mage.test.cards.abilities.oneshot.library.ScryTest" and
-                    doc["source"]["revision"] == "f25dc2a1a59601c0f17fcf4363c1c708a909b130")
+    # The private static String fields are never reassigned by these fixtures.
+    library_spell = None
+    pinned = doc.get("source", {}).get("revision") == "f25dc2a1a59601c0f17fcf4363c1c708a909b130"
+    if pinned:
+        library_spell = {
+            "org.mage.test.cards.abilities.oneshot.library.ScryTest": ("Preordain", "scry"),
+            "org.mage.test.cards.abilities.oneshot.library.SurveilTest": ("Curate", "surveil"),
+        }.get(doc["class"])
     # These private assertions only run when called. Cases that call them still
     # require the upstream event watchers and their assertions to be supported.
     dryad_fixture = (doc["class"] == "org.mage.test.cards.replacement.DryadMilitantTest" and
@@ -1028,11 +1189,11 @@ def replay_case(doc, case, parents=()):
             "private void assertReachesExile(Collection<String> needList)",
         }:
             continue
-        if scry_fixture and field.get("helper") == "private void assertLibrary(TestPlayer player, String... cards)":
+        if library_spell and field.get("helper") == "private void assertLibrary(TestPlayer player, String... cards)":
             continue
         if (field.get("type") == "String" and isinstance(field.get("value"), str)
                 and ("final" in field.get("declaration", "").split()
-                     or (scry_fixture and field["declaration"].startswith("private static String "))
+                     or (library_spell and field["declaration"].startswith("private static String "))
                      or re.fullmatch(r'String \w+ = "[^"\\]*";', field.get("declaration", "")))):
             # Each JUnit test receives fresh instance fields. Writes, shadowing
             # declarations and lifecycle hooks must be understood as steps.
@@ -1070,4 +1231,8 @@ def replay_case(doc, case, parents=()):
             case["name"] in ("test_Paid_TokenAndMill", "test_Declined_NoTokenNoMill")):
         shuffled_window = ("two", 2)
     return compile_script(case, constants, fixture=True, zone_checks=zone_checks,
-                          battle_checks=battle_base, scry_fixture=scry_fixture, helpers=helpers, shuffled_window=shuffled_window)
+                          battle_checks=battle_base, library_spell=library_spell, helpers=helpers,
+                          shuffled_window=shuffled_window,
+                          explore_fixture=pinned and doc["class"] == "org.mage.test.cards.abilities.keywords.ExploreTest",
+                          connive_fixture=pinned and doc["class"] == "org.mage.test.cards.abilities.keywords.ConniveTest",
+                          azog_fixture=pinned and doc["class"] == "org.mage.test.cards.single.hob.AzogMoriasRuinTest")

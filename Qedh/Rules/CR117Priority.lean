@@ -12,12 +12,13 @@ def State.priorityHolder? (s : State α) (book : Rulebook α := .empty) : Option
 
 theorem State.priorityHolder_iff (s : State α) (p : Player) (book : Rulebook α := .empty) :
     s.priorityHolder? book = some p ↔ s.outcome = none ∧ s.step ≠ .untap ∧ s.window = .priority p ∧
-      pending s book = [] ∧ s.waiting = [] ∧ s.tokenChoice = none ∧ s.drawChoice = none := by
+      pending s book = [] ∧ s.waiting = [] ∧ s.tokenChoice = none ∧ s.drawChoice = none ∧ s.damageChoice = none := by
   have ready : s.priorityHolder? book = some p ↔ s.procedure.priorityDue? = some p ∧
       s.step ≠ .untap ∧ pending s book = [] ∧ s.waiting = [] := by
     cases due : s.procedure.priorityDue? <;> by_cases untap : s.step = .untap <;>
       simp [State.priorityHolder?, State.priorityCheckpoint?, due, untap, guard, failure]
-    cases pending s book <;> cases s.waiting <;> cases s.nextTriggerController? <;> simp
+    cases work : pending s book <;> cases waiting : s.waiting <;>
+      cases s.nextTriggerController? <;> simp [State.continuingTriggerBatch, waiting] <;> split <;> simp
   rw [ready, s.priorityDue_iff]
   simp only [and_assoc, and_left_comm, and_comm]
 

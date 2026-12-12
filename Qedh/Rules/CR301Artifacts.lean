@@ -18,11 +18,13 @@ def Object.bearer? (o : Object α) (board : Board α) (type : CardType) : Option
 /-- CR 301.5–6. Check the attachment itself separately from an ability's
 target restrictions. The planeswalker exception applies to the attach event only. -/
 def Object.canAttachArtifact (source : Object α) (board : Board α) (target : AttachmentTarget)
-    (asCreature := false) : Bool := Id.run do
+    (asCreature := false) (check : AttachmentCheck := .newAttachment)
+    (protectedAttachments : List (AttachmentProtectionGrant × List AttachmentOccurrence) := []) : Bool := Id.run do
   let some host := target.ref?.bind board.lookup | return false
   let f := source.values.face
   let h := host.values.face
-  if board.forbidsAttachment source target || source.ref == host.ref || source.zone != .battlefield || host.zone != .battlefield ||
+  if board.forbidsAttachment source target (check := check) (protectedAttachments := protectedAttachments) ||
+      source.ref == host.ref || source.zone != .battlefield || host.zone != .battlefield ||
       f.types.contains .battle || !(f.isEquipment || f.isFortification) then return false
   if f.isEquipment && (!(h.types.contains .creature || (asCreature && h.types.contains .planeswalker)) ||
       (f.types.contains .creature && !f.hasReconfigure)) then return false
@@ -30,12 +32,15 @@ def Object.canAttachArtifact (source : Object α) (board : Board α) (target : A
 
 /-- CR 704.5n/p. A creature can become attached through reconfigure but may
 not remain attached if a later effect makes it a creature again. -/
-def Object.mustUnattach (o : Object α) (board : Board α) : Bool := Id.run do
+def Object.mustUnattach (o : Object α) (board : Board α)
+    (protectedAttachments : List (AttachmentProtectionGrant × List AttachmentOccurrence) := []) : Bool := Id.run do
   let some link := o.card.attachment | return false
   if o.zone != .battlefield then return false
   let f := o.values.face
   if f.types.contains .creature || f.types.contains .battle then return true
-  if f.isEquipment || f.isFortification then return !o.canAttachArtifact board link.target
+  if f.isEquipment || f.isFortification then
+    return !o.canAttachArtifact board link.target (check := .existingArtifact)
+      (protectedAttachments := protectedAttachments)
   return !f.isAura
 
 structure ActivationMode where
@@ -51,6 +56,10 @@ private def attachMode (cost : ActivationCost) (type : CardType) (quality : Obje
   let slot := TargetSlot.controlledObject .controller (.both (.inZone .battlefield) (.both (.hasType type) quality))
   {cost, subject, timing := .asSorcery, program := .fixed (AbilityBody.withTarget slot fun target =>
     [.attach .source (.object target) asCreature])}
+
+private def ActivationCost.subject (cost : ActivationCost) : CostSubject :=
+  if cost.zoneCosts.contains (.source .cycle) then .cyclingAbility
+  else if cost.loyalty.isSome then .loyaltyAbility else .activatedAbility
 
 /-- A printed keyword may denote multiple distinct activated abilities. Use
 the printed occurrence and its zero-based mode to identify the chosen one. -/
@@ -71,8 +80,8 @@ def Object.activationModes [DecidableEq α] (source : Object α) (book : Ruleboo
     else []
   | .attachmentActivation kind cost => if source.zone == .battlefield then kind.modes source.ref cost else []
   | other => match source.activeText? book other with
-    | some (.activated cost body timing) => [{cost, program := .fixed body, timing, subject := if cost.loyalty.isSome then .loyaltyAbility else .activatedAbility}]
-    | some (.modalActivated cost modes timing) => [{cost, program := .awaitingModes modes, timing, subject := if cost.loyalty.isSome then .loyaltyAbility else .activatedAbility}]
+    | some (.activated cost body timing) => [{cost, program := .fixed body, timing, subject := cost.subject}]
+    | some (.modalActivated cost modes timing) => [{cost, program := .awaitingModes modes, timing, subject := cost.subject}]
     | _ => []
 
 end Qedh

@@ -144,9 +144,10 @@ def CombatDeclaration.reserve (d : CombatDeclaration) (s : State α) : State α 
   match d with
   | .attackers attacks => if attacks.isEmpty then s else
     let rs := attacks.map Attack.attacker
-    {s with cards := s.mapObjects fun o =>
+    let cards := s.mapObjects fun o =>
       if rs.contains o.ref && o.values.face.tapsToAttack then {o.card with tapped := true}
-      else o.card}
+      else o.card
+    ({s with cards} : State α).expireDurations
   | _ => s
 
 def CombatDeclaration.prepare (d : CombatDeclaration) (s : State α) : PreparedCombat α :=

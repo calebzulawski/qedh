@@ -191,7 +191,7 @@ theorem delayed_cost_values : (do
     let registered ← pendingX
     let fired := recordEvent book registered (.stepBegan .one .endStep)
     let a ← fired.waiting.head?
-    let origin := StackObject.ability ⟨a,[],0⟩
+    let origin := StackObject.ability ⟨a,[],0,[]⟩
     let op : Instruction [] := .withNumber (.countObjects (.inZone (.graveyard .one)))
       (.adjustLife .controller .gain (.bound .boundNumber))
     return origin.announcedX == 3 && (op.apply book fired origin ⟨[],rfl⟩).life.one == 22) == some true

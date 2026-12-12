@@ -42,7 +42,8 @@ inductive MoveSpec where
   | activateLifeDraw (actor : Player) (life : Nat)
   | playLand (actor : Player) (card : String)
   | cast (actor : Player) (card : String) (target : Option NamedTarget) (x := 0) (modes : ModeChoices := []) (furtherTargets : List NamedTarget := []) (targetCounts : List Nat := []) (divisions : List TargetDivision := [])
-      (zonePayments : List NamedZonePayment := [])
+      (zonePayments : List NamedZonePayment := []) (alternative : Option StackCastKind := none)
+      (splices : List String := [])
   deriving FromJson, DecidableEq, Repr
 
 private def decodeMoveSpec (j : Json) : Except String MoveSpec := fromJson? j
@@ -60,6 +61,8 @@ instance : FromJson MoveSpec where
       let fields := if (fields.getObjVal? "furtherTargets").isOk then fields else fields.setObjVal! "furtherTargets" (.arr #[])
       let fields := if (fields.getObjVal? "targetCounts").isOk then fields else fields.setObjVal! "targetCounts" (.arr #[])
       let fields := if (fields.getObjVal? "divisions").isOk then fields else fields.setObjVal! "divisions" (.arr #[])
+      let fields := if (fields.getObjVal? "alternative").isOk then fields else fields.setObjVal! "alternative" .null
+      let fields := if (fields.getObjVal? "splices").isOk then fields else fields.setObjVal! "splices" (.arr #[])
       return ← decodeMoveSpec (j.setObjVal! "cast" fields)
     decodeMoveSpec j
 
@@ -81,21 +84,26 @@ inductive Command where
   | blockerAmounts (time : Play.Moment) (actor : Player) (blocker : String) (amounts : List Nat)
   | checkEquip (actor : Player) (generic : Nat) (expected : Bool)
   | checkAbilityCopy (actor : Player) (generic : Nat) (expected : Bool)
-  | checkCast (actor : Player) (name : String) (expected : Bool)
+  | checkCast (actor : Player) (name : String) (expected : Bool) (alternative : Option StackCastKind := none)
   | manaPoolCount (actor : Player) (units : List Mana) (count : Nat)
   | permanentCounterCount (actor : Player) (name : String) (kind : CounterKind) (count : Nat)
   | singleManaAvailable (actor : Player) (color : Color)
   | spellOnStack (name : String)
+  | triggerOnStack (source : String)
   | chooseCopyTarget (time : Play.Moment) (actor : Player) (source : String) (target : NamedTarget)
   | formAnswer (time : Play.Moment) (actor : Player) (source : String) (stats : Stats)
       (types : List CardType) (subtype : Option String) (keyword : Option Keyword)
   | triggerModes (time : Play.Moment) (actor : Player) (source : String) (indices : List Nat)
   | triggerPlayer (time : Play.Moment) (actor : Player) (source : Option String) (target : Player)
-  | scryAnswer (time : Play.Moment) (actor : Player) (source : String) (toBottom : List String) (firstPlaced : Option String)
+  | triggerTargets (time : Play.Moment) (actor : Player) (source : String) (targets : List NamedTarget)
+  | librarySplitAnswer (time : Play.Moment) (actor : Player) (source : String) (action : LibrarySplitAction)
+      (aside : List String) (firstPlaced : Option String)
   | answerDivision (deadline : Play.Moment) (actor : Player) (shares : List (NamedTarget × Nat))
   | namedAnswer (time : Play.Moment) (actor : Player) (source answer : String)
   | manaAnswer (time : Play.Moment) (actor : Player) (source : String) (answer : Bool)
   | confirmAnswer (time : Play.Moment) (actor : Player) (source : String) (answer : Bool)
+  | startingLoreAnswer (time : Play.Moment) (actor : Player) (saga : String) (amount : Nat)
+  | resolveOnce (time : Play.Moment) (source : String)
   | inspectPermanent (actor : Option Player) (name : String) (check : PermanentCheck)
   | zoneChangeCount (zone : Zone) (name : String) (permanentCount : Option Nat) (cardCount : Nat)
   | tapped (card : String) (value : Bool)
@@ -116,6 +124,9 @@ instance : FromJson Command where
     if let .ok fields := j.getObjVal? "play" then
       if !(fields.getObjVal? "inferUniqueTarget").isOk then
         return ← decodeCommand (j.setObjVal! "play" (fields.setObjVal! "inferUniqueTarget" (.bool false)))
+    if let .ok fields := j.getObjVal? "checkCast" then
+      if !(fields.getObjVal? "alternative").isOk then
+        return ← decodeCommand (j.setObjVal! "checkCast" (fields.setObjVal! "alternative" .null))
     decodeCommand j
 
 structure FixtureEmblem where
@@ -166,8 +177,14 @@ private def anyNamedCastAssignment (ctx : TargetContext α) (self : StackId) : L
       let bound := min domain.length (range.maximum.getD domain.length)
       (List.range (bound + 1)).any fun n => range.admits n && visit n true
 
-private def hasCast [DecidableEq α] (book : Rulebook α) (v : Situation α) (card : Object α) : Bool := Id.run do
-  let methods := v.castMethods book
+private def CastMethod.matchesKind (kind : StackCastKind) : CastMethod → Bool
+  | .usingAlternative _ option _ => option.kind == kind
+  | _ => false
+
+private def hasCast [DecidableEq α] (book : Rulebook α) (v : Situation α) (card : Object α)
+    (kind : Option StackCastKind) : Bool := Id.run do
+  let methods := (v.castMethods book (some card)).filter fun method =>
+    kind.all (fun requested => CastMethod.matchesKind requested method)
   let announced := v.announce card.ref []
   let some spell := announced.board.lookup {card.ref with generation := card.ref.generation + 1} | return false
   let ctx := announced.game.targetContext
@@ -258,6 +275,17 @@ private def alternativeMoves [DecidableEq α] (book : Rulebook α) (s : State α
       (allocations.filter (fun groups => decide (CombinedSearch.Legal options groups))).map (.findCardGroups p)
     else []
   | .selectObject p options => options.map (.selectObject p)
+  | .selectHolders p offer => Id.run do
+    let some prompt := s.resolutionPrompt | return []
+    let .instructionChoice (.holders _ body) := prompt.question | return []
+    let .finishProliferate _ _ := body.op | return []
+    -- A non-strict TestPlayer delegates this beneficial, optional subset
+    -- to ComputerPlayer, which selects every eligible item on its side.
+    let board := s.board
+    let chosen := offer.options.filter fun
+      | .player who => who == p
+      | .object r => (board.lookup r).any (·.values.controller == some p)
+    return [.selectHolders p chosen]
   -- The non-strict upstream TestPlayer delegates an unscripted replacement
   -- to ComputerPlayer.chooseReplacementEffect, which selects index zero.
   | .chooseDrawReplacement p options => options.head?.toList.map (.chooseDrawReplacement p)
@@ -274,7 +302,7 @@ private def alternativeMoves [DecidableEq α] (book : Rulebook α) (s : State α
   | .orderGraveyard p [a,b] => [.orderGraveyard p [a,b], .orderGraveyard p [b,a]]
   | .damage _ => damageChoices s
   | .triggers p =>
-    let mine := s.waiting.filter (·.controller == p)
+    let mine := s.triggersToPlace.filter (·.controller == p)
     if mine.all (fun a => match a.program with | .fixed body => body.targetSlots.isEmpty | _ => false) then
       (orders (mine.map AbilityInstance.id)).flatMap fun ids =>
         let choices := ids.map fun id => match (mine.find? (·.id == id)).bind (·.delayed) with
@@ -469,27 +497,51 @@ private def MoveSpec.successor? [DecidableEq α] (book : Rulebook α) (s : State
       let legal := named.filter fun o => isLegal book s p (.playLand o.ref)
       if !fixture && legal.length > 1 then throw s!"ambiguous land play for {name}"
       pure (legal.head?.map fun o => .act p (.playLand o.ref))
-    | .cast p name target x modes furtherTargets targetCounts divisions payments => do
+    | .cast p name target x modes furtherTargets targetCounts divisions payments alternative donors => do
       let card ← fromHand p name
-      let slots := (card.values.face.spellBodies book modes).flatMap AbilityBody.targetSlots
+      let situation : Situation α := ⟨s,s.board,p⟩
+      let splices : List SpliceChoice ← donors.foldlM (init := []) fun chosen name => do
+        let available := (s.board.inZone (.hand p)).filter fun o =>
+          o.ref != card.ref && !(chosen.any (·.card == o.ref))
+        let some donor := available.find? (·.values.face.name == name) | throw s!"no {name} to splice"
+        let splice := donor.values.face.abilities.zipIdx.filterMap fun (ability,index) => do
+          let .splice .. ← donor.activeText? book ability | none
+          return index
+        let [ability] := splice | throw s!"expected one splice ability on {name}"
+        return chosen ++ [{card := donor.ref,ability}]
+      let zonePayments ← payments.foldlM (init := []) fun (chosen : List (Nat × Ref)) payment => do
+        let candidates := s.board.filter fun o => o.zone.kind == payment.zone && o.controllerOrOwner == p &&
+          !(chosen.any (·.2 == o.ref))
+        let paid ← if !fixture then lookupCard candidates payment.name else
+          match candidates.find? (·.values.face.name == payment.name) with
+          | some candidate => pure candidate
+          | none => throw s!"no matching payment card named {payment.name}"
+        return chosen ++ [(payment.component,paid.ref)]
+      let choices : AnnouncementChoices := {x, targetCounts, divisions, zonePayments, splices}
+      let bodies ← if splices.isEmpty then pure (card.values.face.spellBodies book modes) else do
+        let some proposed := (situation.announceCast? book card [] (choices := choices) (modes := modes)).bind
+          (·.proposedSpell? card.ref) | throw s!"could not inspect the spliced cast of {name}"
+        let some selected := proposed.spell.selectedSpell? book | throw s!"invalid modes for {name}"
+        pure selected.bodies
+      let slots := bodies.flatMap AbilityBody.targetSlots
       let targets ← namedActionTargets s p (.spell card.ref) slots (target.toList ++ furtherTargets) targetCounts
       let targets := fillUniqueTarget {s.targetContext with proposedController := some p} (.spell card.ref)
         inferUniqueTarget slots targets
-      let zonePayments ← payments.mapM fun payment => do
-        let candidates := s.board.filter fun o => o.zone.kind == payment.zone && o.controllerOrOwner == p
-        return (payment.component, (← lookupCard candidates payment.name).ref)
-      let choices : AnnouncementChoices := {x, targetCounts, divisions, zonePayments}
+      let methods := alternative.elim [.ordinary] fun kind =>
+        (situation.castMethods book (some card)).filter (CastMethod.matchesKind kind ·)
       if verifyCastRejection then
-        let announced := (Situation.mk s s.board p).announce card.ref targets (.byAction .ordinary) x
-          (modes := modes) (targetCounts := targetCounts) (divisions := divisions)
-        let some proposed := announced.proposedSpell? card.ref | throw s!"could not inspect the proposed cast of {name}"
-        let alternatives := CastPrice.printed.symbolChoices proposed.spell.values.face.cost choices.toCostChoices
-        if alternatives.isEmpty then throw s!"cannot validate rejection of {name} with unsupported cost symbols"
-        for alternative in alternatives do
-          let action := Action.cast card.ref targets .ordinary {choices with toCostChoices := alternative} modes
-          if isLegal book s p action then throw s!"expected a rejected cast of {name}, found a legal announcement"
+        for method in methods do
+          let some announced := situation.announceCast? book card targets (.byAction method) choices modes
+            | continue
+          let some proposed := announced.proposedSpell? card.ref | throw s!"could not inspect the proposed cast of {name}"
+          let alternatives := (method.price.symbolChoices proposed.spell.values.face.cost choices.toCostChoices).flatMap
+            proposed.spell.spliceSymbolChoices
+          if alternatives.isEmpty then throw s!"cannot validate rejection of {name} with unsupported cost symbols"
+          for payment in alternatives do
+            let action := Action.cast card.ref targets method {choices with toCostChoices := payment} modes
+            if isLegal book s p action then throw s!"expected a rejected cast of {name}, found a legal announcement"
         return none
-      pure (Play.prepareCast? book s p card.ref targets (choices := choices) (modes := modes))
+      pure (methods.findSome? fun method => Play.prepareCast? book s p card.ref targets method choices modes)
   return move.bind (play? book s)
 
 private def controlled (s : State α) (p : Player) :=
@@ -524,19 +576,33 @@ private def namedSuccessors [DecidableEq α] (book : Rulebook α) (state : State
   let .needsChoice decision := progress.reason | throw "expected a pending choice"
   let fromSpell := s.resolutionPrompt.any fun prompt => match prompt.origin with
     | .spell spell => spell.values.face.hasName source | _ => false
+  let fromSource := s.resolutionPrompt.any fun prompt =>
+    (prompt.origin.currentOrLastSource? s).any (·.values.face.hasName source)
   let named := fun r => (s.board.lookup r).any (·.values.face.hasName answer)
   let moves ← match decision with
     | .selectObject owner options => do
-      let fromSource := s.resolutionPrompt.any fun prompt =>
-        (prompt.origin.currentOrLastSource? s).any (·.values.face.hasName source)
       unless owner == p && fromSource do throw "unexpected object chooser or resolving source"
       pure ((options.filter named).map (Move.selectObject p))
     | .chooseCardName owner _ => do
       unless owner == p && fromSpell do throw "unexpected chooser or resolving spell"
       pure [Move.chooseCardName p answer]
+    | .chooseColor owner options => do
+      unless owner == p && fromSource && Play.Moment.now s == time do throw "unexpected color chooser or resolving source"
+      let choice ← match answer.toLower with
+        | "white" => pure (.color .white) | "blue" => pure (.color .blue)
+        | "black" => pure (.color .black) | "red" => pure (.color .red)
+        | "green" => pure (.color .green) | "artifacts" => pure .artifacts
+        | _ => throw s!"unknown color choice: {answer}"
+      unless options.contains choice do throw s!"unoffered color choice: {answer}"
+      pure [Move.chooseColor p choice]
     | .chooseDrawReplacement owner options => do
       unless owner == p && fromSpell do throw "unexpected chooser or draw instruction"
       pure ((options.filter (fun id => named id.source)).map (Move.chooseDrawReplacement p))
+    | .chooseDamageSource owner options => do
+      unless owner == p && fromSpell && Play.Moment.now s == time do throw "unexpected chooser or damage-source instruction"
+      let namesSource := fun r => named r || s.stack.any (fun item =>
+        item.sourceRef == r && (item.currentOrLastSource? s).any (·.values.face.hasName answer))
+      pure ((options.filter (fun | .object r => namesSource r | .ability _ => false)).map (Move.chooseDamageSource p))
     | .chooseTokenReplacement owner options => do
       unless owner == p && fromSpell do throw "unexpected chooser or token instruction"
       pure ((options.filter (fun id => named id.source)).map (Move.chooseTokenReplacement p))
@@ -579,14 +645,17 @@ private def blockerAmountSuccessors [DecidableEq α] (book : Rulebook α) (state
   return states
 
 private def announceTrigger [DecidableEq α] (book : Rulebook α) (state : State α) (time : Play.Moment)
-    (p : Player) (source : Option String) (targets : List Target) (modes : Option (List Nat)) : Except String (State α) := do
+    (p : Player) (source : Option String) (targets : List NamedTarget) (modes : Option (List Nat)) : Except String (State α) := do
   let progress := Play.advance book state (.quiet time) .decline
   let s := progress.state
   let .needsChoice (.triggers chooser) := progress.reason | throw "expected a trigger announcement"
-  let [a] := s.waiting.filter (·.controller == p) | throw "ambiguous trigger queue"
+  let [a] := s.triggersToPlace.filter (·.controller == p) | throw "ambiguous trigger queue"
   unless chooser == p && source.all (fun name => (s.board.lookup a.source <|> a.lastKnownSource).any (·.values.face.hasName name)) do
     throw "unexpected controller or source for trigger announcement"
-  let some next := play? book s (.stackTriggers p [.mk a.id targets modes]) | throw "illegal trigger announcement"
+  let chosen ← targets.mapM fun
+    | .player who => pure (.player who)
+    | .card name => do return .object (← lookupCard s.board name).ref
+  let some next := play? book s (.stackTriggers p [.mk a.id chosen modes]) | throw "illegal trigger announcement"
   return next
 
 private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) (fixture : Bool) :
@@ -601,9 +670,9 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
   | .expect e => do
     unless e.holds book state do throw s!"false observation: {repr e}"
     return state
-  | .checkCast p name expected => do
+  | .checkCast p name expected kind => do
     let cards := state.board.filter (·.values.face.name == name)
-    let legal := cards.any (hasCast book ⟨state, state.board, p⟩)
+    let legal := cards.any fun card => hasCast book ⟨state, state.board, p⟩ card kind
     unless legal == expected do throw s!"expected {name} castability {expected}, observed {legal}"
     return state
   | .checkEquip p generic expected => do
@@ -652,6 +721,13 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
   | .spellOnStack name => do
     unless (state.board.inZone .stack).any (·.values.face.name == name) do throw s!"missing stack spell {name}"
     return state
+  | .triggerOnStack source => do
+    let present := state.stackAbilities.any fun entry => match entry.ability.origin with
+      | .trigger .. => (state.board.lookup entry.ability.source <|> entry.ability.lastKnownSource).any
+          (·.values.face.hasName source)
+      | _ => false
+    unless present do throw s!"missing stack trigger from {source}"
+    return state
   | .answerDivision deadline actor shares => do
     let progress := Play.advance book state (.quiet deadline) .decline
     -- Stop at the first actual request, including an automatically forced answer.
@@ -672,34 +748,39 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
     return next
   | .triggerModes time p source indices => announceTrigger book state time p source [] (some indices)
   | .triggerPlayer time p source target => announceTrigger book state time p source [.player target] none
-  | .scryAnswer time p source toBottom firstPlaced => do
+  | .triggerTargets time p source targets => announceTrigger book state time p source targets none
+  | .librarySplitAnswer time p source action aside firstPlaced => do
     let progress := Play.advance book state (.quiet time) .decline
     let s := progress.state
-    let .needsChoice (.scry owner refs) := progress.reason | throw "expected a scry choice"
-    let some (prompt,_) := s.scryBatch? | throw "missing private scry inspection"
-    let .spell spell := prompt.origin | throw "expected the resolving scry spell"
-    unless owner == p && spell.values.face.name == source do throw "scry choice belongs to a different spell or player"
+    let .needsChoice (.resolution (some owner) (.librarySplit actual refs)) := progress.reason |
+      throw "expected a library partition"
+    let some (prompt,_,_) := s.librarySplitBatch? | throw "missing private library inspection"
+    let .spell spell := prompt.origin | throw "expected the resolving library spell"
+    unless actual == action && owner == p && spell.values.face.name == source do
+      throw "library choice belongs to a different action, spell or player"
     let names ← refs.mapM fun r => do
       let some obj := s.board.lookup r | throw "inspected card has left the library"
       return obj.values.face.name
-    unless names.length ≤ 2 && names.Nodup && toBottom.Nodup && toBottom.all names.contains do
-      throw "ambiguous or ineligible named cards in two-card scry"
-    let bottom := names.filter toBottom.contains
-    let top := names.filter (!toBottom.contains ·)
-    let (top,bottom) ← match top,bottom,firstPlaced with
+    unless names.length ≤ 2 && names.Nodup && aside.Nodup && aside.all names.contains do
+      throw "ambiguous or ineligible named cards in two-card partition"
+    let top := names.filter (!aside.contains ·)
+    let (top,rest) ← match top,aside,firstPlaced with
       | [a,b],[],some first => do
         unless first == a || first == b do throw "unexpected card in top ordering"
         pure (if first == a then [b,a] else [a,b],[])
       | [],[a,b],some first => do
-        unless first == a || first == b do throw "unexpected card in bottom ordering"
+        unless first == a || first == b do throw "unexpected card in the second group"
         pure ([],if first == a then [a,b] else [b,a])
+      | [],_,none => do
+        unless action == .surveil || aside.length ≤ 1 do throw "missing bottom order choice"
+        pure ([],aside)
       | _,_,none => do
-        unless top.length ≤ 1 && bottom.length ≤ 1 do throw "missing scry order choice"
-        pure (top,bottom)
-      | _,_,_ => throw "unused scry order choice"
+        unless top.length ≤ 1 && aside.length ≤ 1 do throw "missing library order choice"
+        pure (top,aside)
+      | _,_,_ => throw "unused library order choice"
     let byName := names.zip refs
-    let choice := LibrarySplit.mk (top.filterMap (byName.lookup ·)) (bottom.filterMap (byName.lookup ·))
-    let some after := play? book s (.chooseScry p choice) | throw "illegal scry allocation"
+    let choice := LibrarySplit.mk (top.filterMap (byName.lookup ·)) (rest.filterMap (byName.lookup ·))
+    let some after := play? book s (.splitLibrary p choice) | throw "illegal library partition"
     return after
   | .chooseCopyTarget time p source choice => do
     let progress := Play.advance book state (.quiet time) .decline
@@ -764,6 +845,25 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
       throw "unexpected yes/no chooser, source or answer"
     let some next := play? book s (.confirm p answer) | throw "illegal yes/no answer"
     return next
+  | .startingLoreAnswer time p saga amount => do
+    let progress := Play.advance book state (.quiet time) .decline
+      (stopBefore := fun | .resolution _ (.chooseNumber _) => true | _ => false)
+    let s := progress.state
+    let some prompt := s.resolutionPrompt | throw "expected a starting lore choice"
+    let .entryNumber _ (.card card ..) := prompt.question | throw "expected a Saga entering the battlefield"
+    unless Play.Moment.now s == time && prompt.owner == p &&
+        (s.board.lookup card).any (·.values.face.hasName saga) do
+      throw "unexpected time, chooser or Saga for the starting lore choice"
+    let some next := play? book s (.chooseNumber p amount) | throw "illegal starting lore answer"
+    return next
+  | .resolveOnce time source => do
+    let first :: rest := state.stack | throw "expected a stack object before the resolution wait"
+    unless Play.Moment.now state == time && (first.currentOrLastSource? state).any (·.values.face.hasName source) do
+      throw "the resolution wait does not match the scheduled source"
+    let progress := Play.advance book state (.quiet time) .decline (maxMoves := if state.passed then 1 else 2)
+    unless Play.Moment.now progress.state == time && progress.state.stack.map (·.id) == rest.map (·.id) do
+      throw "the resolution wait must remove exactly one stack object"
+    return progress.state
   | .blockerAmounts time p blocker amounts => do
     let [next] ← blockerAmountSuccessors book state time p blocker amounts | throw "amounts identify several possible moves"
     return next
@@ -817,7 +917,7 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
     return state
   | .castOffered time p name zone face accept => do
     let progress := Play.advance book state (.afterStep time) .decline
-    let .needsChoice (.castOfferedCard chooser card actualZone actualFace .withoutManaCost) := progress.reason
+    let .needsChoice (.castOfferedCard chooser card actualZone actualFace .withoutManaCost _ _ _) := progress.reason
       | throw "expected an offer to cast without paying the mana cost"
     unless Play.Moment.now progress.state == time && chooser == p && actualZone.kind == zone && actualFace == face &&
       (progress.state.board.lookup card).any (·.values.face.hasName name) do
@@ -969,6 +1069,7 @@ private def shuffledOrders (cards : List (Object Text)) : Nat → List (List Ref
       choices.flatMap fun o =>
         (shuffledOrders (cards.filter (·.ref != o.ref)) depth).map (o.ref :: ·)
 
+set_option maxHeartbeats 500000 in
 def Script.check (t : Script) : Except String (List (State Text)) := do
   let book := replayBook
   let s ← decodeState t.start

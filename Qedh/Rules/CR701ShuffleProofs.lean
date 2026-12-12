@@ -50,7 +50,8 @@ is the unique legal outcome and the shuffle occurrence still happens. -/
 theorem beginShuffle_forced [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
     (actor owner : Player) (held : List Ref) (few : ((s.library owner).filter (!held.contains ·)).length ≤ 1) :
     beginShuffle book s origin actor owner held =
-        recordEvent book s (.libraryShuffled ⟨actor,owner,origin.id,origin.controller⟩) ∧
+        recordEvent book (s.renewInspectedLibraryCards owner ((s.library owner).filter (!held.contains ·)))
+          (.libraryShuffled ⟨actor,owner,origin.id,origin.controller⟩) ∧
     ∀ order, ShuffleOutcome (s.library owner) held order ↔ order = s.library owner := by
   refine ⟨by simp only [beginShuffle, if_pos few], fun order => ⟨?_,?_⟩⟩
   · exact ShuffleOutcome.forced_unique _ _ order (s.zone_refs_distinct (.library owner)) few

@@ -97,9 +97,11 @@ theorem payManaReporting_balance (book : Rulebook α) (before after : State α) 
   obtain ⟨funds, other⟩ := funding_balance book p before funded payment.taps activated
   obtain ⟨balance, order⟩ := ResourcePayment.balance withdrawn
   rw [funds] at balance order
-  injection result with same
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj same
-  cases p <;> exact ⟨balance, order, other, rfl, rfl, size, rfl⟩
+  by_cases noMana : payment.spent.isEmpty <;> simp only [noMana, if_true] at result
+  all_goals
+    injection result with same
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj same
+    cases p <;> exact ⟨balance, order, other, rfl, rfl, size, by simp [noMana] <;> rfl⟩
 
 /-- CR 118.10 for mana. The receipts for consecutive payments and the final
 pool account for the original pool and all units produced during either payment. -/

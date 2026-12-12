@@ -53,7 +53,7 @@ theorem entry_before_declaration : (do
       !attackerDamageOK damage damage.board (r 0) [⟨r 0,.object (r 2 1),2⟩])
     let dealt ← play? book damage (.act .one (.damage hits))
     return (hits, dealt.cards[0]?.map Card.damage, dealt.cards[2]?.map Card.damage, dealt.life.two)) =
-    some ([⟨r 0,.player .two,2⟩,⟨r 1,.player .two,2⟩],some 2,some 0,17) := by decide
+    some ([⟨r 0,.player .two,2⟩,⟨r 1,.player .two,2⟩],some 2,some 0,17) := by decide +kernel
 
 /-- CR 509.4b. This characterizes every permissible choice from the
 combatants and the attack's actual destination alone. -/
@@ -169,7 +169,7 @@ theorem replacement_then_entry : (do
     let done ← play? book pending (.chooseTokenReplacement .two id)
     return (done.enteringBlocks.isEmpty && done.waiting.isEmpty && done.resolutionPrompt.isNone &&
       [r 6,r 7].all (fun ref => (done.board.lookup ref).any (fun o => o.card.isToken && o.values.face.types == [.artifact])),
-      done.cards.length, done.life.two)) = some (true,8,21) := by decide
+      done.cards.length, done.life.two)) = some (true,8,21) := by decide +kernel
 
 /-- Bushido on an unblocked attacker triggers when the entrant blocks it.
 The same printed ability on the entrant never triggers from this entry. -/
@@ -181,7 +181,7 @@ theorem bushido_on_entry : (do
     guard (ability.source == r 0 && ability.controller == .one)
     let boosted ← replay book joined ([.stackTriggers .one [.plain ability.id []]] ++ passes .one)
     return ((boosted.board.lookup (r 0)).bind (·.creatureStats),
-      (boosted.board.lookup (r 2 1)).bind (·.creatureStats))) = some (some ⟨4,4⟩,some ⟨2,2⟩) := by decide
+      (boosted.board.lookup (r 2 1)).bind (·.creatureStats))) = some (some ⟨4,4⟩,some ⟨2,2⟩) := by decide +kernel
 
 private def foliage : State Text :=
   {cards := [field flier .one,field grizzlyBears .one,

@@ -38,7 +38,7 @@ theorem ending_checks_exiled_objects (part : EarlyEnd) : (do
       id := 9, source := ⟨2,0⟩, index := 0, key := none,
       controller := .one, origin := .activation {}, program := .fixed {}}
     let s := {s with
-      step := .beginCombat, stackAbilities := [⟨a,[],2⟩],
+      step := .beginCombat, stackAbilities := [⟨a,[],2,[]⟩],
       cards := (s.cards.modify 1 fun c => {c with kind := .spellCopy})}
     let s := s.edit ⟨2,0⟩ fun c => {c with damage := 1}
     let exiled ← replay book s passes

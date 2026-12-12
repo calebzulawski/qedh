@@ -5,7 +5,7 @@ namespace Qedh
 
 /-- CR 605.4a. Recover the tapping player and the mana type from the event that
 created this occurrence, including if the source subsequently changes zones. -/
-def AbilityOrigin.manaTap? : AbilityOrigin → Option (Player × Mana)
+def AbilityOrigin.manaTap? : AbilityOrigin α → Option (Player × Mana)
   | .trigger _ (.tappedForMana p _ unit) _ => some (p, unit)
   | _ => none
 
@@ -35,7 +35,7 @@ private def Instruction.tapManaOutputs? (ownTap : Bool) : Instruction slots → 
   | _ => none
 
 private def Trigger.tapAudience? : Trigger → Option RelativePlayers
-  | .tappedForMana audience _ => some audience
+  | .tappedForMana audience _ | .tappedForManaOf audience _ _ => some audience
   | .otherObject t | .duringStep _ t => t.tapAudience?
   | _ => none
 
@@ -46,7 +46,7 @@ def AbilityBody.immediateTapOutputs? (body : AbilityBody) (trigger : Trigger) : 
   let audience ← trigger.tapAudience?
   let outputs := (← body.instructions.mapM (Instruction.tapManaOutputs? (audience == .controller))).flatten
   guard (AbilityCategory.triggered.isManaAbility false {
-    requiresTarget := !body.targetSlots.isEmpty, couldAddMana := !outputs.isEmpty, cause := .activatesManaAbility})
+    requiresTarget := !body.targetSlots.isEmpty, couldAddMana := !outputs.isEmpty, cause := .resolvesActivatedManaAbility})
   return outputs
 
 theorem AbilityBody.targeted_not_immediate (body : AbilityBody) (trigger : Trigger)
@@ -72,18 +72,19 @@ structure TapManaResult (α : Type) where
   state : State α
   deriving DecidableEq, Repr
 
-/-- CR 605.3b, 605.4a. Capture all tap triggers by the ordinary occurrence
-rules. Ordinary triggers wait for priority. Resolve each immediate occurrence
-after the activating ability and publish its own resolution event. -/
+/-- CR 106.12a, 605.3b, 605.4a. First pay the tap cost, then observe the
+mana production. Ordinary triggers wait for priority. Resolve each immediate
+mana trigger after the activating ability. -/
 def resolveManaTap [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
     (r : Ref) (m : Mana) : TapManaResult α := Id.run do
-  let tapped := {s.edit r (fun c => {c with tapped := true}) with mana := s.mana.set p (m :: s.mana p)}
+  let tapped := recordTaps book s (s.edit r fun c => {c with tapped := true}) [r]
+  let paid := {tapped with mana := s.mana.set p (m :: s.mana p)}
   let board := tapped.board
-  let observed := recordEventOn book board tapped (.tappedForMana p r m)
-  let fresh := observed.waiting.drop s.waiting.length
+  let observed := recordEventOn book board paid (.tappedForMana p r m)
+  let fresh := observed.waiting.drop tapped.waiting.length
   let bonuses := fresh.filterMap fun a => a.immediateTap?.map (a, ·)
   let remaining := if bonuses.isEmpty then observed else
-    {observed with waiting := s.waiting ++ fresh.filter (·.immediateTap?.isNone)}
+    {observed with waiting := tapped.waiting ++ fresh.filter (·.immediateTap?.isNone)}
   let resolved := recordEventOn book board remaining (.resolved ⟨.tapForMana r m,p,[]⟩)
   let (earned, next) := bonuses.foldl (init := ([m], resolved)) fun (earned, st) (a, units) =>
     let all := units ++ earned
@@ -105,7 +106,8 @@ underlying faces and effect components so a change of characteristics cannot
 hide a candidate from the planner. Actual triggers still require active text. -/
 def State.hasTapManaTrigger [DecidableEq α] (s : State α) (book : Rulebook α) : Bool :=
   let has := Ability.canSupplyTapMana book
-  s.cards.any (fun c => c.printed.abilities.any has || (c.backFaceUp.any fun f => f.abilities.any has) ||
+  s.cards.any (fun c => c.printed.abilities.any has || c.splitRight.any (fun f => f.abilities.any has) ||
+    c.backFaceUp.any (fun f => f.abilities.any has) ||
     c.stickers.any (fun sticker => match sticker.printed.text with
       | .ability first rest => has first || rest.any has
       | _ => false)) ||

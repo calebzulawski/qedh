@@ -69,16 +69,26 @@ def preparePayment? (book : Rulebook α) (s : State α) (p : Player) (cost : Cos
 first, then battlefield sources in board order. A caller can inspect that
 move or supply its own payment to `act`. -/
 def prepareCast? (book : Rulebook α) (s : State α) (p : Player) (card : Ref)
-    (targets : List Target := []) (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {}) (modes : ModeChoices := []) : Option Move := do
+    (targets : List Target := []) (method : CastMethod := .ordinary) (choices : AnnouncementChoices := {})
+    (modes : ModeChoices := []) (face : CastFace := .front) : Option Move := do
   guard s.procedure.allowsBasicPlay
-  let v := (Situation.mk s s.board p).announce card targets (.byAction method) choices.x (modes := modes) (targetCounts := choices.targetCounts) (divisions := choices.divisions)
-  let spell ← v.board.lookup {card with generation := card.generation + 1}
+  let before : Situation α := ⟨s, s.board, p⟩
+  let original ← before.board.lookup card
+  let announce := fun costs => before.announceCast? book original targets (.byAction method)
+    {choices with toCostChoices := costs} modes face
+  let v ← announce choices.toCostChoices
+  let spell ← (v.proposedSpell? card).map ProposedSpell.spell
   let declarations := method.price.symbolChoices spell.values.face.cost choices.toCostChoices
+  let declarations := declarations.flatMap (spell.spellAdditionSymbolChoices book)
+  let declarations := declarations.flatMap spell.spliceSymbolChoices
   declarations.findSome? fun announced => do
-    let action := Action.cast card targets method {choices with toCostChoices := announced} modes
+    let action := Action.cast card targets method {choices with toCostChoices := announced} modes face
     guard (isLegal book s p action)
+    let v ← if announced.spellAdditions == choices.spellAdditions && announced.splices == choices.splices
+      then some v else announce announced
+    let spell ← (v.proposedSpell? card).map ProposedSpell.spell
     let price ← v.spellCost? book spell method.price announced method.spending
-    let payment ← if price.zoneCosts.isEmpty then preparePayment? book v.game p price.manaToSpend
+    let payment ← if !v.needsSpellPaymentSearch spell price then preparePayment? book v.game p price.manaToSpend
       else v.findZoneSpellPayment? book spell targets price (some (s,card))
     return .act p action payment
 
@@ -94,8 +104,8 @@ def prepareActivation? (book : Rulebook α) (s : State α) (p : Player) (source 
     let action := Action.activate source index targets choices mode modes
     guard (isLegal book s p action)
     let (cost,reserved) ← activation? ⟨s,s.board,p⟩ book source index targets choices mode modes
-    let payment ← if cost.zoneCosts.isEmpty then preparePayment? book reserved p cost.mana
-      else cost.findPayment? book reserved p source s.nextAbilityId
+    let payment ← if cost.needsPaymentSearch then cost.findPayment? book reserved p source
+      else preparePayment? book reserved p cost.mana
     return .act p action payment
 
 /-- Prepare and check an exact declaration, including mana sources still
@@ -114,6 +124,11 @@ def prepareCombat? (book : Rulebook α) (s : State α) (p : Player) (d : CombatD
 def prepareSpecialMove? (book : Rulebook α) (s : State α) (p : Player) (a : SpecialAction) : Option Move := do
   let candidates : List SpecialAction ← match a with
     | .playLand .. => pure [a]
+    | .unlockDoor r door choice => do
+      let room ← s.board.lookup r
+      let cost ← room.unlockPrice? door
+      pure ((completeSymbolPayments 0 cost.symbols choice.symbols).map fun ps =>
+        SpecialAction.unlockDoor r door {choice with symbols := ps})
     | .fromAbility r index prospectiveX choice => do
       let o ← s.board.lookup r
       let action ← o.specialAction? book index
@@ -148,12 +163,15 @@ inductive Decision where
   .resolution (some player) (.payCost requirement cost)
 @[match_pattern] abbrev Decision.payMana (player : Player) (cost : Cost) : Decision :=
   .resolution (some player) (.payMana cost)
-@[match_pattern] abbrev Decision.castOfferedCard (player : Player) (card : Ref) (zone : Zone) (face : CastFace) (price : CastPrice) : Decision :=
-  .resolution (some player) (.castOfferedCard card zone face price)
+@[match_pattern] abbrev Decision.castOfferedCard (player : Player) (card : Ref) (zone : Zone)
+    (face : CastFace) (price : CastPrice) (castEffect : CardCastEffect := .none)
+    (otherFaces : List CastFace := []) (landOption : Bool := false) : Decision :=
+  .resolution (some player) (.castOfferedCard card zone face price castEffect otherFaces landOption)
 @[match_pattern] abbrev Decision.castFromExile (player : Player) (card : Ref) (face : CastFace) (price : CastPrice) : Decision :=
   .resolution (some player) (.castFromExile card face price)
-@[match_pattern] abbrev Decision.castCardCopy (player : Player) (copy : Ref) (price : CastPrice) : Decision :=
-  .resolution (some player) (.castCardCopy copy price)
+@[match_pattern] abbrev Decision.castCardCopy (player : Player) (copy : Ref) (price : CastPrice)
+    (faces : List CastFace := [.front]) : Decision :=
+  .resolution (some player) (.castCardCopy copy price faces)
 @[match_pattern] abbrev Decision.playLand (player : Player) (land : Ref) : Decision :=
   .resolution (some player) (.playLand land)
 @[match_pattern] abbrev Decision.changeTargets (player : Player) (subject : StackId) (change : TargetChange) (optional : Bool) (current : List Target) : Decision :=
@@ -188,6 +206,8 @@ inductive Decision where
   .resolution (some player) (.chooseDivision offer)
 @[match_pattern] abbrev Decision.selectObject (player : Player) (options : List Ref) : Decision :=
   .resolution (some player) (.selectObject options)
+@[match_pattern] abbrev Decision.selectHolders (player : Player) (offer : HolderGroupOffer) : Decision :=
+  .resolution (some player) (.selectHolders offer)
 @[match_pattern] abbrev Decision.chooseEntryAttacker (player : Player) (blocker : Ref) (attackers : List Ref) : Decision :=
   .resolution (some player) (.chooseEntryAttacker blocker attackers)
 @[match_pattern] abbrev Decision.chooseEntryDefender (player : Player) (options : List Target) : Decision :=
@@ -196,6 +216,8 @@ inductive Decision where
   .resolution (some player) (.chooseEntryForm options)
 @[match_pattern] abbrev Decision.chooseCardName (player : Player) (options : List CardNameChoice) : Decision :=
   .resolution (some player) (.chooseCardName options)
+@[match_pattern] abbrev Decision.chooseColor (player : Player) (options : List ColorChoice) : Decision :=
+  .resolution (some player) (.chooseColor options)
 @[match_pattern] abbrev Decision.chooseNamePosition (player : Player) (object : Ref) (wordCount : Nat) : Decision :=
   .resolution (some player) (.chooseNamePosition object wordCount)
 @[match_pattern] abbrev Decision.chooseMana (player : Player) (options : List (List Mana)) : Decision :=
@@ -240,7 +262,7 @@ def decision (s : State α) (book : Rulebook α := .empty) : Decision := Id.run 
     | _ => return .otherWindow s.window
   | .openWindow (.assignBlockerDamage _) => return .damage s.active.opponent
   | .openWindow w => return .otherWindow w
-  | .tokens .. | .draw .. | .instructions .. | .searching .. =>
+  | .damage .. | .tokens .. | .draw .. | .instructions .. | .searching .. =>
     if let some offer := s.resolutionOffer? book then return .resolution offer.actor offer.request
     return .otherWindow s.window
 
@@ -327,7 +349,7 @@ private def automatic (book : Rulebook α) (s : State α) (policy : CombatPolicy
     guard (!batch.any (fun | .legend .. | .regenerate _ _ (_ :: _ :: _) => true | _ => false) && !needsGraveOrder s batch)
     return .stateBased []
   | .triggers p =>
-    let [a] := s.waiting.filter (·.controller == p) | none
+    let [a] := s.triggersToPlace.filter (·.controller == p) | none
     guard (!a.delayed.any fun d => !d.alternatives.isEmpty)
     let (choice, program) ← match a.program with
       | .fixed _ => some (none,a.program)

@@ -26,38 +26,55 @@ theorem Face.play_as_spell_iff (face : Face α) :
 on its player's turn. A spell's targets, prohibitions, and costs are checked
 against its proposal when the player submits the answer. -/
 def cardPlayQuestion? [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
-    (p : Player) (o : Object α) (mode : CardPlayMode) (price : CastPrice) : Option (ResolutionQuestion α) := do
+    (p : Player) (o : Object α) (mode : CardPlayMode) (price : CastPrice)
+    (castEffect : CardCastEffect := .none) : Option (ResolutionQuestion α) := do
   guard (o.card.kind == .card && o.zone != .stack && o.zone != .battlefield)
   let face := match mode with | .play => CastFace.front | .cast face => face
+  if o.card.splitRight.isSome then
+    let candidates := o.splitCastFaces p
+    let first :: others := if face == .front then candidates else candidates.filter (· == face) | none
+    return .castOfferedCard o.ref o.zone first price castEffect others
+  if let some inset := o.card.castableInset? then
+    if face == .inset inset.kind then
+      return .castOfferedCard o.ref o.zone face price castEffect
+    if face == .front then
+      let alternative := CastFace.inset inset.kind
+      if o.values.face.playKind? == some .spell then
+        return .castOfferedCard o.ref o.zone .front price castEffect [alternative]
+      let land := mode == .play && (playLandFrom? book ⟨s,s.board,p⟩ o (.resolving origin)).isSome
+      return .castOfferedCard o.ref o.zone alternative price castEffect (landOption := land)
   let proposed ← match face with
     | .front => some o.values.face
     | .transformed => book.transformingBack? o.card
+    | .split _ => none
+    | .inset _ => none
   match ← proposed.playKind? with
   | .land =>
     guard (mode == .play)
     let _ ← playLandFrom? book ⟨s,s.board,p⟩ o (.resolving origin)
     return .playLand o.ref
-  | .spell => return .castOfferedCard o.ref o.zone face price
+  | .spell => return .castOfferedCard o.ref o.zone face price castEffect
 
 /-- Bind the remaining incarnations. When the instruction resumes, their
 permissions are checked against the position left by the preceding play. -/
 private def remainingPlays (p : Player) (cards : List Ref) (mode : CardPlayMode)
-    (price : CastPrice) (zone : Option ZoneKind) : List BoundInstruction :=
+    (price : CastPrice) (zone : Option ZoneKind) (castEffect : CardCastEffect) : List BoundInstruction :=
   if cards.isEmpty then [] else
-    [⟨[.objectsResult], .offerCardPlays (.specified p) (.bound .boundObjects) mode price zone,
+    [⟨[.objectsResult], .offerCardPlays (.specified p) (.bound .boundObjects) mode price zone castEffect,
       ⟨[.objects cards],rfl⟩,none⟩]
 
 /-- CR 608.2g. The player chooses the order of multiple offered spells.
 The chosen play and every remaining offer finish inside this resolution. -/
 def offerCardPlays [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
-    (p : Player) (refs : List Ref) (mode : CardPlayMode) (price : CastPrice) (zone : Option ZoneKind) : State α :=
+    (p : Player) (refs : List Ref) (mode : CardPlayMode) (price : CastPrice) (zone : Option ZoneKind)
+    (castEffect : CardCastEffect := .none) : State α :=
   let cards := refs.eraseDups
   let b := s.board
   let offers := cards.filterMap fun r => do
     let o ← b.lookup r
     guard (zone.all (· == o.zone.kind))
-    return (r, ← cardPlayQuestion? book s origin p o mode price)
-  let remaining := fun rs => remainingPlays p rs mode price zone
+    return (r, ← cardPlayQuestion? book s origin p o mode price castEffect)
+  let remaining := fun rs => remainingPlays p rs mode price zone castEffect
   match offers with
   | [] => s
   | [(r,q)] => {s with resolutionPrompt := some ⟨p,q,origin,remaining (cards.erase r)⟩}

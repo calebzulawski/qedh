@@ -24,7 +24,7 @@ def ActionTiming.allows (v : Situation α) : ActionTiming → Bool
 
 /-- CR 307.5a. Sample the original situation before announcing the spell. -/
 def Situation.castRecord (v : Situation α) : CastRecord :=
-  ⟨v.actor, if MainTiming v then .sorceryTime else .outsideSorceryTime⟩
+  {caster := v.actor, window := if MainTiming v then .sorceryTime else .outsideSorceryTime}
 
 theorem Situation.castOutside_iff (v : Situation α) :
     v.castRecord.window = .outsideSorceryTime ↔ ¬ MainTiming v := by

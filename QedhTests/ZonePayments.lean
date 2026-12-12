@@ -149,7 +149,7 @@ private def spellAndCopyFollowSacrifice : Option Bool := do
     let copied ← copyStackObject? book paid (.spell spell.ref) .two none
     let first ← replay book copied passes
     let done ← replay book first (.stateBased [] :: passes)
-    return spell.manaValue == 0 && locked.zoneChanges == [⟨0,.sacrifice,r 1,.battlefield,.exile⟩] &&
+    return spell.manaValue == 0 && locked.zoneChanges == [⟨0,.sacrifice,r 1,.battlefield,.exile,none⟩] &&
       done.life == ⟨23,23⟩ && (← done.cards[1]?).place == .hand && done.spellPaymentObjects.isEmpty
 
 #guard spellAndCopyFollowSacrifice == some true

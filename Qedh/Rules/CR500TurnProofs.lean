@@ -36,7 +36,8 @@ theorem ordinary_priority_entry [DecidableEq α] (book : Rulebook α) (s : State
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at fromStep
   rcases fromStep with ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩ <;>
     simp (config := {decide := true}) [advanceStep, advanceFromStep, beginScheduledActions, h, TurnStep.following, TurnStep.turnProcedure?,
-      TurnPhases.ordinary_successor _ _ _ _ _ plan skips steps, (event_position ..).1, (event_position ..).2]
+      TurnPhases.ordinary_successor _ _ _ _ _ plan skips steps, (event_position ..).1, (event_position ..).2,
+      (State.addMainPhaseLore_preservesTurnPosition ..).1, (State.addMainPhaseLore_preservesTurnPosition ..).2]
 
 /-- CR 500.12. Every recorded event belongs to a concrete position in a
 phase of the current turn, including events during automatic turn actions. -/
