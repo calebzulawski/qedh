@@ -2364,7 +2364,7 @@ def cardQuagnothEntry : FaceEntry :=
         typeLine := "Creature — Beast"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nShroud (This creature can't be the target of spells or abilities.)\nWhen a spell or ability an opponent controls causes you to discard this card, return it to your hand."
         characteristics := { name := "Quagnoth", types := [], colors := [.green], cost := some {generic := 5, exact := [(.colored .green)]}, stats := some ⟨4, 5⟩ }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.keyword .shroud), .pending "Ability 3" "When a spell or ability an opponent controls causes you to discard this card, return it to your hand."]
+        abilities := [.translated (.keyword .splitSecond), .translated (.keyword .shroud), .pending "Ability 3" "When a spell or ability an opponent controls causes you to discard this card, return it to your hand."]
         fieldGaps := []
       }
 

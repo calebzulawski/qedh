@@ -166,7 +166,7 @@ def cardSuspiciousStowawayEntry : FaceEntry :=
         typeLine := "Creature — Human Rogue Werewolf"
         oracleText := "This creature can't be blocked.\nWhenever this creature deals combat damage to a player, draw a card, then discard a card.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Suspicious Stowaway", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.translated (.combatRestriction .cannotBeBlocked), .pending "Ability 2" "Whenever this creature deals combat damage to a player, draw a card, then discard a card.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.combatRestriction .cannotBeBlocked), .pending "Ability 2" "Whenever this creature deals combat damage to a player, draw a card, then discard a card.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -177,7 +177,7 @@ def cardSeafaringWerewolfEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "This creature can't be blocked.\nWhenever this creature deals combat damage to a player, draw a card.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Seafaring Werewolf", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨2, 1⟩ }
-        abilities := [.translated (.combatRestriction .cannotBeBlocked), .pending "Ability 2" "Whenever this creature deals combat damage to a player, draw a card.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.combatRestriction .cannotBeBlocked), .pending "Ability 2" "Whenever this creature deals combat damage to a player, draw a card.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

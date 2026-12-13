@@ -6,10 +6,12 @@ import Qedh.Rules.CR614Entry
 import Qedh.Rules.CR201Names
 import Qedh.Rules.CR122Counters
 import Qedh.Rules.CR107Numbers
+import Qedh.Rules.CR700Activations
 import Qedh.Rules.CR700Deaths
 import Qedh.Rules.CR723Preparation
 import Qedh.Rules.CR609DamageSources
 import Qedh.Rules.CR715Sagas
+import Qedh.Rules.CR732DayNight
 
 namespace Qedh
 
@@ -125,6 +127,13 @@ def BlockTrigger.accepts (pattern : BlockTrigger) (b : Board α) (observer : Obj
 private def Trigger.matchesSingle (b : Board α) (source : Object α) (controller : Player) : Trigger → GameEvent → Bool
   | .phases direction which, .phased actual ref _ =>
     direction == actual && which.accepts b source.ref controller ref (b.lookup ref)
+  | .changesFace which action, .faceChanged actual ref =>
+    action.all (· == actual) && which.accepts b source.ref controller ref (b.lookup ref)
+  | .transformsInto quality which, .faceChanged _ ref =>
+    let object := b.lookup ref
+    object.any (quality.matches b) && which.accepts b source.ref controller ref object
+  | .dayNightChanges before after, .dayNightChanged previous next =>
+    before.all (some · == previous) && after.all (· == next)
   | .doorUnlocked door, .roomDoorsChanged event => source.ref == event.room && event.unlocked door
   | .roomFullyUnlocked who, .roomDoorsChanged event =>
     who.includes controller event.player && event.fullyUnlocked
@@ -181,6 +190,8 @@ private def Trigger.matchesSingle (b : Board α) (source : Object α) (controlle
     source.ref == r && dest.all (· == to.kind) && test.matches b source
   | .leavesBattlefield condition dest, .leftBattlefield r to _ =>
     dest.all (· == to.kind) && (b.lookup r).any (condition.matches b)
+  | .entersGraveyardFromBattlefield whose condition, .leftBattlefield r (.graveyard owner) _ =>
+    whose.includes controller owner && (b.lookup r).any (condition.matches b)
   | .selfDies, .died r => source.ref == r
   | .dies condition, .died r => (b.lookup r).any (condition.matches b)
   | .selfEnters, .enteredBattlefield r => source.ref == r
@@ -353,6 +364,9 @@ def RuleCondition.holds [DecidableEq α] (s : State α) (origin : StackObject α
     return rhs.get axis < lhs.get axis
   | .matches object description => (object.live? s origin targets).any (description.matches s.board)
   | .isSuspended object => (object.live? s origin targets).any (·.isSuspended book)
+  | .wasActivatedThisTurn object => (object.live? s origin targets).any fun o =>
+    o.zone == .battlefield && s.wasActivatedThisTurn o.ref
+  | .isDayNight designation => s.dayNight == some designation
   | .cameUnderControlSincePreviousUpkeep object who =>
     (who.resolve s origin targets).any fun p =>
       (object.information? s origin targets).any (fun o => s.cameUnderControlSincePreviousUpkeep o p)
@@ -500,7 +514,8 @@ def State.finishReflexive [DecidableEq α] (s : State α) (origin : StackObject 
         program := .fixed body
         delayed := some ⟨scope.creator, []⟩
         link := origin.abilityLink?
-        inheritedX := origin.costX }
+        inheritedX := origin.costX
+        sourceFaceChanges := scope.source.card.faceChanges }
     let remembered := snapshots.foldl (fun a o =>
       a.rememberObject ((s.resolutionDepartures.lookup o.ref).getD o)) ability
     remembered.rememberObject source
@@ -619,6 +634,7 @@ private def collectDelayed [DecidableEq α] (book : Rulebook α) (s : State α) 
           id := fresh, source := observer.ref, index := 0, key := none,
           controller := d.controller, origin := .trigger d.condition e d.interveningIf, program := .fixed d.body,
           lastKnown := [observer], delayed := some ⟨d.creator, []⟩, link := d.link, inheritedX := d.inheritedX}
+        let a := {a with sourceFaceChanges := d.source.card.faceChanges}
         (a.captureTrigger? observer (sources ++ board) s book).map (e, ·)
     if d.lifetime != .once || candidates.isEmpty then retained := d :: retained
     for ((_, a), alternatives) in d.lifetime.groupOccurrences candidates do
@@ -710,10 +726,6 @@ theorem State.stateTriggers_only_wait [DecidableEq α] (book : Rulebook α) (s :
     (s.observeStateTriggers book).resolutionPrompt = s.resolutionPrompt :=
   ⟨rfl, rfl, rfl⟩
 
-/-- Observe a completed game change before the enclosing procedure continues. -/
-def State.observeGameTransition [DecidableEq α] (prior next : State α) (book : Rulebook α) : State α :=
-  (prior.observeTransition next).observeStateTriggers book
-
 def recordEventBatchOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : State α)
     (events : List GameEvent) (sources : Board α := []) : State α :=
   let (captured, retained, fresh) := match events with
@@ -743,6 +755,128 @@ def recordEventOn [DecidableEq α] (book : Rulebook α) (board : Board α) (s : 
 
 def recordEvent [DecidableEq α] (book : Rulebook α) (s : State α) (event : GameEvent) : State α :=
   recordEventOn book s.board s event
+
+/-- One change of designation and the corresponding face changes are
+observed together, without a priority check. -/
+private def State.applyDayNight [DecidableEq α] (s : State α) (book : Rulebook α)
+    (board : Board α) (designation : DayNight) : State α × Bool :=
+  let change := if s.dayNight == some designation then [] else [.dayNightChanged s.dayNight designation]
+  let active := {s with dayNight := some designation}
+  let applied := active.turnFaces book board (board.dayNightTransformations designation) (asDayNight := true)
+  let events := change ++ applied.2.map (.faceChanged .transform ·)
+  if events.isEmpty then (s, false) else
+    let next := s.observeTransition applied.1
+    (recordEventBatchOn book next.board next events, true)
+
+private theorem State.applyDayNight_effects [DecidableEq α] (s : State α) (book : Rulebook α)
+    (board : Board α) (designation : DayNight) :
+    (s.applyDayNight book board designation).1.effects ⊆ s.effects := by
+  by_cases same : s.dayNight = some designation <;> simp only [applyDayNight, beq_iff_eq, same, if_true, if_false]
+  all_goals
+    split
+    · exact List.Subset.refl _
+    · change (State.expireDurations _).effects ⊆ _
+      apply List.Subset.trans (State.expireDurations_subset _)
+      rw [State.turnFaces_effects]
+      exact List.Subset.refl _
+
+private theorem State.applyDayNight_preserves_priority [DecidableEq α] (s : State α) (book : Rulebook α)
+    (board : Board α) (designation : DayNight) :
+    (s.applyDayNight book board designation).1.window = s.window ∧
+    (s.applyDayNight book board designation).1.passed = s.passed := by
+  have turns := State.turnFaces_preserves_priority {s with dayNight := some designation}
+    book board (board.dayNightTransformations designation) none true
+  by_cases same : s.dayNight = some designation <;> simp only [applyDayNight, beq_iff_eq, same, if_true, if_false]
+  all_goals
+    split
+    · exact ⟨rfl, rfl⟩
+    · exact turns
+
+/-- CR 702.145c–g. Recheck after a batch in case a face change grants a
+keyword to another permanent. With a fixed designation only one direction
+can occur, so each object can turn at most once during this procedure. -/
+private def settleDayNight [DecidableEq α] (book : Rulebook α) : Nat → State α → State α
+  | 0, s => s
+  | n + 1, s =>
+    if s.outcome.isSome || !s.hasPossibleDayNightSource then s else
+      let board := s.board
+      match s.dayNight <|> board.initialDayNight? with
+      | none => s
+      | some designation =>
+        let applied := s.applyDayNight book board designation
+        if applied.2 then settleDayNight book n applied.1 else s
+
+private theorem settleDayNight_effects [DecidableEq α] (book : Rulebook α) (n : Nat) (s : State α) :
+    (settleDayNight book n s).effects ⊆ s.effects := by
+  induction n generalizing s with
+  | zero => exact List.Subset.refl _
+  | succ n ih =>
+    unfold settleDayNight
+    split
+    · exact List.Subset.refl _
+    · dsimp only
+      split
+      · exact List.Subset.refl _
+      · split
+        · exact (ih _).trans (State.applyDayNight_effects ..)
+        · exact List.Subset.refl _
+
+def State.refreshDayNight [DecidableEq α] (s : State α) (book : Rulebook α) : State α :=
+  settleDayNight book (s.cards.length + 1) s
+
+private theorem settleDayNight_preserves_priority [DecidableEq α] (book : Rulebook α) (n : Nat) (s : State α) :
+    (settleDayNight book n s).window = s.window ∧ (settleDayNight book n s).passed = s.passed := by
+  induction n generalizing s with
+  | zero => exact ⟨rfl, rfl⟩
+  | succ n ih =>
+    simp only [settleDayNight]
+    split
+    · exact ⟨rfl, rfl⟩
+    · split
+      · exact ⟨rfl, rfl⟩
+      · next designation _ =>
+        split
+        · have retained := State.applyDayNight_preserves_priority s book s.board designation
+          exact ⟨(ih _).1.trans retained.1, (ih _).2.trans retained.2⟩
+        · exact ⟨rfl, rfl⟩
+
+theorem State.refreshDayNight_effects_subset [DecidableEq α] (s : State α) (book : Rulebook α) :
+    (s.refreshDayNight book).effects ⊆ s.effects :=
+  settleDayNight_effects ..
+
+/-- CR 732.1–1a. Spells, abilities and the untap procedure request the same
+designation change. The process carries out any resulting transformations. -/
+def State.setDayNight [DecidableEq α] (s : State α) (book : Rulebook α) (designation : DayNight) : State α :=
+  (s.applyDayNight book s.board designation).1.refreshDayNight book
+
+theorem State.setDayNight_effects_subset [DecidableEq α] (s : State α) (book : Rulebook α)
+    (designation : DayNight) : (s.setDayNight book designation).effects ⊆ s.effects :=
+  (State.refreshDayNight_effects_subset ..).trans (State.applyDayNight_effects ..)
+
+/-- CR 701.27–28. Match both face-change triggers and characteristic
+qualifiers against the completed position of the batch. -/
+def changeFaces [DecidableEq α] (book : Rulebook α) (s : State α) (origin : StackObject α)
+    (refs : List Ref) (action : FaceChange) : State α :=
+  let source := match origin with
+    | .ability entry => some entry.ability
+    | .spell _ => none
+  let (turned, changed) := s.turnFaces book s.board refs source
+  if changed.isEmpty then s else
+    let next := s.observeTransition turned
+    recordEventBatchOn book next.board next (changed.map (.faceChanged action ·))
+
+/-- Observe a completed game change before the enclosing procedure continues. -/
+def State.observeGameTransition [DecidableEq α] (prior next : State α) (book : Rulebook α) : State α :=
+  ((prior.observeTransition next).refreshDayNight book).observeStateTriggers book
+
+theorem State.observeGameTransition_preserves_priority [DecidableEq α] (prior next : State α) (book : Rulebook α) :
+    (prior.observeGameTransition next book).window = next.window ∧
+    (prior.observeGameTransition next book).passed = next.passed :=
+  settleDayNight_preserves_priority _ _ _
+
+theorem State.observeGameTransition_effects_subset [DecidableEq α] (prior next : State α) (book : Rulebook α) :
+    (prior.observeGameTransition next book).effects ⊆ next.effects :=
+  (State.refreshDayNight_effects_subset _ book).trans (State.expireDurations_subset next)
 
 /-- Tap status belongs to this battlefield incarnation (CR 110.5). -/
 def State.tapStatus? (s : State α) (r : Ref) : Option Bool := do
@@ -990,7 +1124,7 @@ def finishEntry [DecidableEq α] (book : Rulebook α) (before after : State α) 
       return ⟨r, room.controllerOrOwner, {}, room.card.unlockedDoors⟩
     .enteredBattlefield r :: ((link.map fun l => GameEvent.attachmentChanged .attached r l.target).toList ++
       (doors.map GameEvent.roomDoorsChanged).toList)
-  recordEventBatchOn book board entered facts
+  (recordEventBatchOn book board entered facts).refreshDayNight book
 
 def Object.entryFormOptions (o : Object α) : List (List EntryForm) :=
   o.values.face.abilities.filterMap fun
@@ -1020,6 +1154,7 @@ def prospectiveEntry? [DecidableEq α] (book : Rulebook α) (s : State α) (r : 
       damageRules := next.damageRules.map fun rule =>
           if rule.chosen == some (.object r) then {rule with permanent := some ref} else rule}
     else entered
+  let entering ← entering.dayboundArrival? book ref
   let before := s.board
   let board := entering.board
   let entrant ← board.lookup ref
@@ -1132,7 +1267,7 @@ def applyZoneReturns [DecidableEq α] (book : Rulebook α) (before : State α)
       after := after.edit r.next fun actual => {actual with
         entryForms := c.entryForms, chosenCardNames := c.chosenCardNames, linkedCardNames := c.linkedCardNames,
         chosenColors := c.chosenColors,
-        startingLore := c.startingLore,
+        startingLore := c.startingLore, backFaceUp := c.backFaceUp,
         attachment := c.attachment, attachmentTimestamp := c.attachmentTimestamp}
       entries := r.next :: entries
     | dest =>

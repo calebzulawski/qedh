@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -4010,7 +4011,7 @@ def cardControvertEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Counter target spell.\nRecover {2}{U}{U} (When a creature is put into your graveyard from the battlefield, you may pay {2}{U}{U}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Controvert", types := [], colors := [.blue], cost := some {generic := 2, exact := [(.colored .blue), (.colored .blue)]}, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .blue)), .single (.unit (.colored .blue))] }
-        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.stackObject (.spell .any)) fun target => [.counterStackObject target]))), .pending "Recover" "Recover {2}{U}{U} (When a creature is put into your graveyard from the battlefield, you may pay {2}{U}{U}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.stackObject (.spell .any)) fun target => [.counterStackObject target]))), .translated (.text (AbilityText.recover (.resources {mana := {generic := 2, exact := [(.colored .blue), (.colored .blue)]}})))]
         fieldGaps := []
       }
 

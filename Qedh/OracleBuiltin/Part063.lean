@@ -56,7 +56,7 @@ def cardHowlpackPiperEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "This spell can't be countered.\n{1}{G}, {T}: You may put a creature card from your hand onto the battlefield. If it's a Wolf or Werewolf, untap this creature. Activate only as a sorcery.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Howlpack Piper", types := [], colors := [.green], cost := some {generic := 3, exact := [(.colored .green)]}, stats := some ⟨2, 2⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .green))] }
-        abilities := [.pending "Ability 1" "This spell can't be countered.", .pending "Ability 2" "{1}{G}, {T}: You may put a creature card from your hand onto the battlefield. If it's a Wolf or Werewolf, untap this creature. Activate only as a sorcery.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "This spell can't be countered.", .pending "Ability 2" "{1}{G}, {T}: You may put a creature card from your hand onto the battlefield. If it's a Wolf or Werewolf, untap this creature. Activate only as a sorcery.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -67,7 +67,7 @@ def cardWildsongHowlerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever this creature enters or transforms into Wildsong Howler, look at the top six cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Wildsong Howler", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature enters or transforms into Wildsong Howler, look at the top six cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature enters or transforms into Wildsong Howler, look at the top six cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

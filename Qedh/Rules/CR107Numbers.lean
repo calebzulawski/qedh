@@ -1,6 +1,7 @@
 import Qedh.Rules.CR301Artifacts
 import Qedh.Rules.CR405Stack
 import Qedh.Rules.CR115Targets
+import Qedh.Rules.CR700Party
 
 namespace Qedh
 
@@ -217,6 +218,7 @@ def NumberExpr.eval (s : State α) (origin : StackObject α) (targets : TargetBi
   | .statOf who axis view => ((who.information? s origin targets).bind (·.stat? axis view)).getD 0
   | .lifeTotal who => ((who.resolve s origin targets).map s.life.get).getD 0
   | .handSize who => ((who.resolve s origin targets).map (fun p => (s.board.handCards p).length)).getD 0
+  | .partySize who => ((who.resolve s origin targets).map s.board.partySize).getD 0
   | .countObjects filter =>
     let board := s.board
     (board.filter (filter.matches board)).length

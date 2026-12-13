@@ -1390,7 +1390,7 @@ def cardNezumiCutthroatEntry : FaceEntry :=
         typeLine := "Creature — Rat Warrior"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nThis creature can't block."
         characteristics := { name := "Nezumi Cutthroat", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .translated (.combatRestriction (.cannotBlock .any))]
+        abilities := [.translated (.keyword .fear), .translated (.combatRestriction (.cannotBlock .any))]
         fieldGaps := []
       }
 
@@ -3940,7 +3940,7 @@ def cardNihilithEntry : FaceEntry :=
         typeLine := "Creature — Horror"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nSuspend 7—{1}{B} (Rather than cast this card from your hand, you may pay {1}{B} and exile it with seven time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)\nWhenever a card is put into an opponent's graveyard from anywhere, if this card is suspended, you may remove a time counter from this card."
         characteristics := { name := "Nihilith", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨4, 4⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Suspend" "Suspend 7—{1}{B} (Rather than cast this card from your hand, you may pay {1}{B} and exile it with seven time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)", .pending "Ability 3" "Whenever a card is put into an opponent's graveyard from anywhere, if this card is suspended, you may remove a time counter from this card."]
+        abilities := [.translated (.keyword .fear), .pending "Suspend" "Suspend 7—{1}{B} (Rather than cast this card from your hand, you may pay {1}{B} and exile it with seven time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)", .pending "Ability 3" "Whenever a card is put into an opponent's graveyard from anywhere, if this card is suspended, you may remove a time counter from this card."]
         fieldGaps := []
       }
 

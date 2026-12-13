@@ -5050,7 +5050,7 @@ def cardKrenkosEnforcerEntry : FaceEntry :=
         typeLine := "Creature — Goblin Warrior"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"
         characteristics := { name := "Krenko's Enforcer", types := [], colors := [.red], cost := some {generic := 1, exact := [(.colored .red), (.colored .red)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"]
+        abilities := [.translated (.keyword .intimidate)]
         fieldGaps := []
       }
 
@@ -5572,7 +5572,7 @@ def cardKrosanGripEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nDestroy target artifact or enchantment."
         characteristics := { name := "Krosan Grip", types := [], colors := [.green], cost := some {generic := 2, exact := [(.colored .green)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.text (.spell (AbilityBody.withTarget (.permanent (.either (.hasType .artifact) (.hasType .enchantment))) fun target => [.destroyTarget target])))]
+        abilities := [.translated (.keyword .splitSecond), .translated (.text (.spell (AbilityBody.withTarget (.permanent (.either (.hasType .artifact) (.hasType .enchantment))) fun target => [.destroyTarget target])))]
         fieldGaps := []
       }
 

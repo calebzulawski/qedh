@@ -4320,7 +4320,7 @@ def cardTheDiluHorseEntry : FaceEntry :=
         typeLine := "Legendary Creature — Horse"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nCommanders you control have horsemanship.\nPartner (You can have two commanders if both have partner.)"
         characteristics := { name := "The Dilu Horse", types := [], colors := [.green], cost := some {generic := 2, exact := [(.colored .green)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Commanders you control have horsemanship.", .pending "Partner" "Partner (You can have two commanders if both have partner.)"]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Commanders you control have horsemanship.", .pending "Partner" "Partner (You can have two commanders if both have partner.)"]
         fieldGaps := []
       }
 

@@ -820,7 +820,7 @@ def cardDimirHouseGuardEntry : FaceEntry :=
         typeLine := "Creature — Skeleton"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nSacrifice a creature: Regenerate this creature.\nTransmute {1}{B}{B} ({1}{B}{B}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)"
         characteristics := { name := "Dimir House Guard", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨2, 3⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .black)), .single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Sacrifice a creature: Regenerate this creature.", .pending "Transmute" "Transmute {1}{B}{B} ({1}{B}{B}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)"]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Sacrifice a creature: Regenerate this creature.", .pending "Transmute" "Transmute {1}{B}{B} ({1}{B}{B}, Discard this card: Search your library for a card with the same mana value as this card, reveal it, put it into your hand, then shuffle. Transmute only as a sorcery.)"]
         fieldGaps := []
       }
 

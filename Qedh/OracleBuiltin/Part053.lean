@@ -4954,7 +4954,7 @@ def cardGluttonousZombieEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Gluttonous Zombie", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.keyword .fear)]
         fieldGaps := []
       }
 

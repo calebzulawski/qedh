@@ -3888,7 +3888,7 @@ def cardGuanYuSaintedWarriorEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier Warrior"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhen Guan Yu is put into your graveyard from the battlefield, you may shuffle Guan Yu into your library."
         characteristics := { name := "Guan Yu, Sainted Warrior", types := [], colors := [.white], cost := some {generic := 3, exact := [(.colored .white), (.colored .white)]}, stats := some ⟨3, 5⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "When Guan Yu is put into your graveyard from the battlefield, you may shuffle Guan Yu into your library."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "When Guan Yu is put into your graveyard from the battlefield, you may shuffle Guan Yu into your library."]
         fieldGaps := []
       }
 
@@ -5714,7 +5714,7 @@ def cardGuiltfeederEntry : FaceEntry :=
         typeLine := "Creature — Horror"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever this creature attacks and isn't blocked, defending player loses 1 life for each card in their graveyard."
         characteristics := { name := "Guiltfeeder", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨0, 4⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever this creature attacks and isn't blocked, defending player loses 1 life for each card in their graveyard."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever this creature attacks and isn't blocked, defending player loses 1 life for each card in their graveyard."]
         fieldGaps := []
       }
 

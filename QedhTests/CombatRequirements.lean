@@ -31,6 +31,24 @@ theorem single_attacker :
     let can := fun rs => (play? book s (.act .one (.attack rs))).isSome
     can [r 0] ∧ !can [r 1] ∧ !can [r 0,r 1] ∧ !can [] := by decide
 
+/-- A creature with no requirement can be necessary to enable another
+creature's attack. An empty declaration still records a tapped creature's
+requirement. Neither fact changes when an ability is removed afterward. -/
+theorem had_to_attack : (do
+    let needsCompany : Ability Text := .combatRestriction (.minimumAttackers 2)
+    let s := pos .attackers [creature .one [mandatory, needsCompany], creature .one]
+    let declared ← play? book s (.act .one (.attack [r 0, r 1]))
+    let spent := s.edit (r 0) fun c => {c with tapped := true}
+    let empty ← play? book spent (.act .one (.attack []))
+    let withoutAbility := declared.edit (r 0) fun c => {c with printed.abilities := []}
+    let history ← withoutAbility.attackHistory.head?
+    let emptyHistory ← empty.attackHistory.head?
+    let nextCombat ← play? book {withoutAbility with toCombatState := {}, window := .turnAction}
+      (.act .one (.attack []))
+    return history.hadToAttack (r 0) && !history.hadToAttack (r 1) &&
+      emptyHistory.attacks.isEmpty && emptyHistory.hadToAttack (r 0) &&
+      nextCombat.attackHistory.map (·.hadToAttack (r 0)) == [false, true]) = some true := by decide
+
 /-- CR 509.1c's printed menace example. A creature with no requirement can be
 necessary to satisfy another creature's requirement without violating menace. -/
 theorem mandatory_block_with_menace :

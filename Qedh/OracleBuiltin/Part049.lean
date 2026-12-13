@@ -1354,7 +1354,7 @@ def cardFrightcrawlerEntry : FaceEntry :=
         typeLine := "Creature — Horror"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nThreshold — As long as there are seven or more cards in your graveyard, this creature gets +2/+2 and can't block."
         characteristics := { name := "Frightcrawler", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Threshold" "Threshold — As long as there are seven or more cards in your graveyard, this creature gets +2/+2 and can't block."]
+        abilities := [.translated (.keyword .fear), .pending "Threshold" "Threshold — As long as there are seven or more cards in your graveyard, this creature gets +2/+2 and can't block."]
         fieldGaps := []
       }
 
@@ -5286,7 +5286,7 @@ def cardFurtiveHomunculusEntry : FaceEntry :=
         typeLine := "Creature — Homunculus"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)"
         characteristics := { name := "Furtive Homunculus", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)"]
+        abilities := [.translated (.keyword .skulk)]
         fieldGaps := []
       }
 

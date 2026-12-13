@@ -2312,7 +2312,7 @@ def cardHookhandMarinerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Hookhand Mariner", types := [], colors := [.green], cost := some {generic := 3, exact := [(.colored .green)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2323,7 +2323,7 @@ def cardRiphookRaiderEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "This creature can't be blocked by creatures with power 2 or less.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Riphook Raider", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨6, 4⟩ }
-        abilities := [.pending "Ability 1" "This creature can't be blocked by creatures with power 2 or less.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "This creature can't be blocked by creatures with power 2 or less.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -4730,7 +4730,7 @@ def cardHoundTamerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Trample\n{3}{G}: Put a +1/+1 counter on target creature.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Hound Tamer", types := [], colors := [.green], cost := some {generic := 2, exact := [(.colored .green)]}, stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.generic 3), .single (.unit (.colored .green))] }
-        abilities := [.translated (.keyword .trample), .pending "Ability 2" "{3}{G}: Put a +1/+1 counter on target creature.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .trample), .pending "Ability 2" "{3}{G}: Put a +1/+1 counter on target creature.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4741,7 +4741,7 @@ def cardUntamedPupEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Trample\nOther Wolves and Werewolves you control have trample.\n{3}{G}: Put a +1/+1 counter on target creature.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Untamed Pup", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨4, 4⟩, rulesManaSymbols := [.single (.generic 3), .single (.unit (.colored .green))] }
-        abilities := [.translated (.keyword .trample), .pending "Ability 2" "Other Wolves and Werewolves you control have trample.", .pending "Ability 3" "{3}{G}: Put a +1/+1 counter on target creature.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .trample), .pending "Ability 2" "Other Wolves and Werewolves you control have trample.", .pending "Ability 3" "{3}{G}: Put a +1/+1 counter on target creature.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

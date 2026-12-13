@@ -2146,7 +2146,7 @@ def cardStonewoodInvocationEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nTarget creature gets +5/+5 and gains shroud until end of turn. (It can't be the target of spells or abilities.)"
         characteristics := { name := "Stonewood Invocation", types := [], colors := [.green], cost := some {generic := 3, exact := [(.colored .green)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Target creature gets +5/+5 and gains shroud until end of turn. (It can't be the target of spells or abilities.)"]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Target creature gets +5/+5 and gains shroud until end of turn. (It can't be the target of spells or abilities.)"]
         fieldGaps := []
       }
 

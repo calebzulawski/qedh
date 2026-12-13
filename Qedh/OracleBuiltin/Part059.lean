@@ -2610,7 +2610,7 @@ def cardHarvesttideInfiltratorEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Trample\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Harvesttide Infiltrator", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red)]}, stats := some ⟨3, 2⟩ }
-        abilities := [.translated (.keyword .trample), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .trample), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2621,7 +2621,7 @@ def cardHarvesttideAssailantEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Trample\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Harvesttide Assailant", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨4, 4⟩ }
-        abilities := [.translated (.keyword .trample), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .trample), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

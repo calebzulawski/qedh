@@ -932,7 +932,7 @@ def cardSpiderwigBoggartEntry : FaceEntry :=
         typeLine := "Creature — Goblin Shaman"
         oracleText := "When this creature enters, target creature gains fear until end of turn. (It can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Spiderwig Boggart", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Ability 1" "When this creature enters, target creature gains fear until end of turn. (It can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.text (.triggered .selfEnters (AbilityBody.withTarget (.permanent (.hasType .creature)) fun target => [.untilEndOfTurn (.target target) (.keyword .fear)])))]
         fieldGaps := []
       }
 

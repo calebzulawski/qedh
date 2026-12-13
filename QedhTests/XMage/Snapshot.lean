@@ -17,7 +17,7 @@ private def defaultConstructorField (j : Json) (tag field : String) (value : Jso
 
 -- The adapter can load the complete model snapshot, including references,
 -- stack entries, unresolved choices, and active continuous effects.
-deriving instance FromJson, ToJson for Player, RelativePlayers, PerPlayer, Color, Mana, ManaComponent, ManaSymbol, SymbolPayment, Cost, CardType, Supertype, SubtypeFamily, Subtype
+deriving instance FromJson, ToJson for Player, RelativePlayers, PerPlayer, Color, Mana, ManaComponent, ManaSymbol, SymbolPayment, Cost, CardType, Supertype, SubtypeFamily, Subtype, DayNight, FaceChange
 
 private def decodeSubtype (j : Json) : Except String Subtype := fromJson? j
 attribute [-instance] instFromJsonSubtype_qedhTests
@@ -623,6 +623,8 @@ instance [FromJson α] : FromJson (Card α) where
     let j := if (j.getObjVal? "splices").isOk then j else j.setObjVal! "splices" (.arr #[])
     let j := if (j.getObjVal? "entryForms").isOk then j else j.setObjVal! "entryForms" (.arr #[])
     let j := if (j.getObjVal? "backFaceUp").isOk then j else j.setObjVal! "backFaceUp" Json.null
+    let j := withNullField j "transformingBack"
+    let j := if (j.getObjVal? "faceChanges").isOk then j else j.setObjVal! "faceChanges" (toJson (0 : Nat))
     let j := if (j.getObjVal? "protector").isOk then j else j.setObjVal! "protector" Json.null
     let j := if (j.getObjVal? "chosenPlayer").isOk then j else j.setObjVal! "chosenPlayer" Json.null
     let j := if (j.getObjVal? "chosenSubtypes").isOk then j else j.setObjVal! "chosenSubtypes" (.arr #[])
@@ -683,6 +685,12 @@ instance [FromJson α] : FromJson (Object α) where
 deriving instance FromJson, ToJson for Layer, Modification, Attack, DeclaredAttacks, Block, AssignedBlock, BlockEvent, Hit, DamageReceipt, DamagePreventionReceipt,
   Window, Outcome, LifeLossCause, CounterReceipt, ChapterAdvance, ShuffleEvent, SpellOrAbilityInfo, CounteredSpell, CardDeparture, ZoneChange, DiscardCause, RoomDoorEvent, GameEvent
 
+private def decodeDeclaredAttacks (j : Json) : Except String DeclaredAttacks := fromJson? j
+attribute [-instance] instFromJsonDeclaredAttacks_qedhTests
+
+instance : FromJson DeclaredAttacks where
+  fromJson? j := decodeDeclaredAttacks (if (j.getObjVal? "required").isOk then j else j.setObjVal! "required" (.arr #[]))
+
 private def decodeGameEvent (j : Json) : Except String GameEvent := fromJson? j
 attribute [-instance] instFromJsonGameEvent_qedhTests
 instance : FromJson GameEvent where
@@ -726,6 +734,7 @@ attribute [-instance] instFromJsonAbilityInstance_qedhTests
 instance [FromJson α] : FromJson (AbilityInstance α) where
   fromJson? j := do
     let j := withInheritedX (withNullField (withNullField j "link") "departedSpell")
+    let j := if (j.getObjVal? "sourceFaceChanges").isOk then j else j.setObjVal! "sourceFaceChanges" (toJson (0 : Nat))
     let j := if (j.getObjVal? "copied").isOk then j else j.setObjVal! "copied" (.bool false)
     let j := if (j.getObjVal? "divisions").isOk then j else j.setObjVal! "divisions" (.arr #[])
     let j := if (j.getObjVal? "targetCounts").isOk then j else j.setObjVal! "targetCounts" (.arr #[])
@@ -908,7 +917,16 @@ instance : FromJson ReturnEntryChoice := ⟨fun j =>
   let j := if (j.getObjVal? "colors").isOk then j else j.setObjVal! "colors" (.arr #[])
   readReturnEntryChoice (withNullField j "startingLore")⟩
 
-deriving instance FromJson, ToJson for InspectionAudience, InspectionScope, ReflexiveScope, ZoneReturn, ResolutionPrompt, TurnActivity, PlayerProtection, State,
+deriving instance FromJson, ToJson for TurnActivity
+
+private def decodeTurnActivity (j : Json) : Except String TurnActivity := fromJson? j
+attribute [-instance] instFromJsonTurnActivity_qedhTests
+
+instance : FromJson TurnActivity where
+  fromJson? j := decodeTurnActivity (if (j.getObjVal? "activationSources").isOk then j
+    else j.setObjVal! "activationSources" (.arr #[]))
+
+deriving instance FromJson, ToJson for InspectionAudience, InspectionScope, ReflexiveScope, ZoneReturn, ResolutionPrompt, PlayerProtection, State,
   Action, Payment, TriggerChoice
 
 private def decodePayment (j : Json) : Except String Payment := fromJson? j
@@ -934,6 +952,8 @@ instance [FromJson α] : FromJson (State α) where
     let j := if (j.getObjVal? "inspections").isOk then j else j.setObjVal! "inspections" (.arr #[])
     let j := if (j.getObjVal? "reflexiveScopes").isOk then j else j.setObjVal! "reflexiveScopes" (.arr #[])
     let j := if (j.getObjVal? "phasingDone").isOk then j else j.setObjVal! "phasingDone" (toJson false)
+    let j := withNullField (withNullField j "dayNight") "previousTurnSpellCount"
+    let j := if (j.getObjVal? "dayNightChecked").isOk then j else j.setObjVal! "dayNightChecked" (.bool false)
     let j := if (j.getObjVal? "turnOrder").isOk then j else j.setObjVal! "turnOrder" Json.null
     let j := if (j.getObjVal? "creatureDeathsThisTurn").isOk then j else j.setObjVal! "creatureDeathsThisTurn" (toJson 0)
     let j := if (j.getObjVal? "permanentsToGraveyardThisTurn").isOk then j else j.setObjVal! "permanentsToGraveyardThisTurn" (toJson 0)
@@ -974,7 +994,7 @@ instance [FromJson α] : FromJson (State α) where
       let attacks := s.attackers.map fun r =>
         let permanent := s.attackedPermanents.find? (·.attacker == r)
         Attack.mk r ((permanent.map fun a => Target.object a.defender).getD (.player s.active.opponent))
-      [⟨s.turn,s.active,attacks⟩]
+      [⟨s.turn,s.active,attacks,[]⟩]
       else s.attackHistory
     return {s with
       attackHistory := history

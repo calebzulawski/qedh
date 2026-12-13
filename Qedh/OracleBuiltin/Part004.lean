@@ -1690,7 +1690,7 @@ def cardAngelsGraceEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nYou can't lose the game this turn and your opponents can't win the game this turn. Until end of turn, damage that would reduce your life total to less than 1 reduces it to 1 instead."
         characteristics := { name := "Angel's Grace", types := [], colors := [.white], cost := some {generic := 0, exact := [(.colored .white)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "You can't lose the game this turn and your opponents can't win the game this turn. Until end of turn, damage that would reduce your life total to less than 1 reduces it to 1 instead."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "You can't lose the game this turn and your opponents can't win the game this turn. Until end of turn, damage that would reduce your life total to less than 1 reduces it to 1 instead."]
         fieldGaps := []
       }
 

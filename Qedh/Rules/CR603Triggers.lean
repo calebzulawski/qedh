@@ -64,6 +64,7 @@ def AbilityInstance.chooseOccurrence? (a : AbilityInstance α) (choice : Option 
 def State.putTrigger? (s : State α) (a : AbilityInstance α) (choice : TriggerChoice) : Option (State α) := do
   guard (choice.id == a.id)
   let a ← a.chooseOccurrence? choice.occurrence
+  let a := if a.delayed.isSome then a else {a with sourceFaceChanges := s.faceChangeCount a.source}
   if let some program := a.program.announce? choice.modes then
     if choice.modes == some [] then
       guard (choice.targets.isEmpty && choice.targetCounts.isEmpty && choice.divisions.isEmpty)

@@ -274,4 +274,20 @@ def State.hasAttackedPlayer (s : State α) (p defender : Player) (turn : Option 
   s.attackHistory.any fun d =>
     d.player == p && turn.all (· == d.turn) && d.attacks.any (·.defender == .player defender)
 
+/-- CR 506.6. Only declarations directed at the named player count, even
+when other attackers were declared against that player's permanents. -/
+def DeclaredAttacks.attacksPlayerAlone (declaration : DeclaredAttacks) (attacker : Ref) (defender : Player) : Bool :=
+  (declaration.attacks.filter (·.defender == .player defender)).map Attack.attacker == [attacker]
+
+/-- CR 506.7. Consult the requirements at declaration, which are independent
+of whether a different legal declaration was available. -/
+def DeclaredAttacks.hadToAttack (declaration : DeclaredAttacks) (creature : Ref) : Bool :=
+  declaration.required.contains creature
+
+/-- CR 506.6. Count current assignments, including creatures that entered
+attacking or were redirected since the original declaration. -/
+def State.isAttackingPlayerAlone (s : State α) (attacker : Ref) (defender : Player) : Bool :=
+  let board := s.board
+  s.attackingCreatures.filter (fun r => defendingTarget s board r == some (.player defender)) == [attacker]
+
 end Qedh

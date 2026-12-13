@@ -11,7 +11,7 @@ private def ObjectFilter.references : ObjectFilter → List Ref
   | .ref r => [r]
   | .refs rs => rs
   | .both a b | .either a b => a.references ++ b.references
-  | .neg f | .existsOnBoard f => f.references
+  | .neg f | .existsOnBoard f | .attachedTo f | .hasAttached f _ => f.references
   | _ => []
 
 private def DamageObjectMatch.references (origin : Ref) : DamageObjectMatch → List Ref
@@ -46,6 +46,8 @@ def GameEvent.references : GameEvent → List DamageSourceChoice
   | .changedZones changes => changes.flatMap fun change =>
     if change.destination.isPublic then [.object change.previous, .object change.arrival] else [.object change.previous]
   | .phased _ object _ => [.object object]
+  | .faceChanged _ object => [.object object]
+  | .dayNightChanged .. => []
   | .becameTarget item target => item.references ++ target.damageSource?.toList
   | .spellCountered fact => .object fact.spell :: fact.cause.toList.flatMap SpellOrAbilityInfo.references
   | .cardsMilled _ cards | .cardsLeftGraveyards cards | .cardsDiscarded _ cards _ => cards.map fun c => .object c.card

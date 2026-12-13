@@ -112,7 +112,7 @@ def cardCateranEnforcerEntry : FaceEntry :=
         typeLine := "Creature — Horror Mercenary"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\n{4}, {T}: Search your library for a Mercenary permanent card with mana value 4 or less, put it onto the battlefield, then shuffle."
         characteristics := { name := "Cateran Enforcer", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨4, 3⟩, rulesManaSymbols := [.single (.generic 4)] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "{4}, {T}: Search your library for a Mercenary permanent card with mana value 4 or less, put it onto the battlefield, then shuffle."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "{4}, {T}: Search your library for a Mercenary permanent card with mana value 4 or less, put it onto the battlefield, then shuffle."]
         fieldGaps := []
       }
 
@@ -1658,7 +1658,7 @@ def cardCavernLampadEntry : FaceEntry :=
         typeLine := "Enchantment Creature — Nymph"
         oracleText := "Bestow {5}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nIntimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nEnchanted creature gets +2/+2 and has intimidate."
         characteristics := { name := "Cavern Lampad", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨2, 2⟩, rulesManaSymbols := [.single (.generic 5), .single (.unit (.colored .black))] }
-        abilities := [.pending "Bestow" "Bestow {5}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)", .pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 3" "Enchanted creature gets +2/+2 and has intimidate."]
+        abilities := [.pending "Bestow" "Bestow {5}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)", .translated (.keyword .intimidate), .pending "Ability 3" "Enchanted creature gets +2/+2 and has intimidate."]
         fieldGaps := []
       }
 
@@ -2410,7 +2410,7 @@ def cardCelestialCrusaderEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Flash\nSplit second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nFlying\nOther white creatures get +1/+1."
         characteristics := { name := "Celestial Crusader", types := [], colors := [.white], cost := some {generic := 2, exact := [(.colored .white), (.colored .white)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.translated (.keyword .flash), .pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.keyword .flying), .pending "Ability 4" "Other white creatures get +1/+1."]
+        abilities := [.translated (.keyword .flash), .translated (.keyword .splitSecond), .translated (.keyword .flying), .pending "Ability 4" "Other white creatures get +1/+1."]
         fieldGaps := []
       }
 

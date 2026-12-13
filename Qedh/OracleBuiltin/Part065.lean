@@ -1492,7 +1492,7 @@ def cardInTooDeepEntry : FaceEntry :=
         typeLine := "Enchantment — Aura"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nEnchant creature, planeswalker, or Clue\nEnchanted permanent is a colorless Clue artifact with \"{2}, Sacrifice this artifact: Draw a card\" and loses all other abilities. (It's no longer a creature or planeswalker.)"
         characteristics := { name := "In Too Deep", types := [], colors := [.blue], cost := some {generic := 0, exact := [(.colored .blue), (.colored .blue)]}, rulesManaSymbols := [.single (.generic 2)] }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Enchant" "Enchant creature, planeswalker, or Clue", .pending "Ability 3" "Enchanted permanent is a colorless Clue artifact with \"{2}, Sacrifice this artifact: Draw a card\" and loses all other abilities. (It's no longer a creature or planeswalker.)"]
+        abilities := [.translated (.keyword .splitSecond), .pending "Enchant" "Enchant creature, planeswalker, or Clue", .pending "Ability 3" "Enchanted permanent is a colorless Clue artifact with \"{2}, Sacrifice this artifact: Draw a card\" and loses all other abilities. (It's no longer a creature or planeswalker.)"]
         fieldGaps := []
       }
 
@@ -4800,7 +4800,7 @@ def cardInfestationExpertEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Whenever this creature enters or attacks, create a 1/1 green Insect creature token.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Infestation Expert", types := [], colors := [.green], cost := some {generic := 4, exact := [(.colored .green)]}, stats := some ⟨3, 4⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature enters or attacks, create a 1/1 green Insect creature token.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature enters or attacks, create a 1/1 green Insect creature token.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4811,7 +4811,7 @@ def cardInfestedWerewolfEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever this creature enters or attacks, create two 1/1 green Insect creature tokens.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Infested Werewolf", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨4, 5⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature enters or attacks, create two 1/1 green Insect creature tokens.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature enters or attacks, create two 1/1 green Insect creature tokens.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

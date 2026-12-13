@@ -3300,7 +3300,7 @@ def cardShriekOfDreadEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Target creature gains fear until end of turn. (It can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Shriek of Dread", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]} }
-        abilities := [.pending "Ability 1" "Target creature gains fear until end of turn. (It can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.permanent (.hasType .creature)) fun target => [.untilEndOfTurn (.target target) (.keyword .fear)])))]
         fieldGaps := []
       }
 
@@ -3542,7 +3542,7 @@ def cardShriekmawEntry : FaceEntry :=
         typeLine := "Creature — Elemental"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhen this creature enters, destroy target nonartifact, nonblack creature.\nEvoke {1}{B} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)"
         characteristics := { name := "Shriekmaw", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black)]}, stats := some ⟨3, 2⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "When this creature enters, destroy target nonartifact, nonblack creature.", .pending "Evoke" "Evoke {1}{B} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)"]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "When this creature enters, destroy target nonartifact, nonblack creature.", .pending "Evoke" "Evoke {1}{B} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)"]
         fieldGaps := []
       }
 
@@ -4116,7 +4116,7 @@ def cardShuCavalryEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Shu Cavalry", types := [], colors := [.white], cost := some {generic := 2, exact := [(.colored .white)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -4160,7 +4160,7 @@ def cardShuEliteCompanionsEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Shu Elite Companions", types := [], colors := [.white], cost := some {generic := 4, exact := [(.colored .white)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 

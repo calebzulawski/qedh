@@ -2434,7 +2434,7 @@ def cardLifebaneZombieEntry : FaceEntry :=
         typeLine := "Creature — Zombie Warrior"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhen this creature enters, target opponent reveals their hand. You choose a green or white creature card from it and exile that card."
         characteristics := { name := "Lifebane Zombie", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨3, 1⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "When this creature enters, target opponent reveals their hand. You choose a green or white creature card from it and exile that card."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "When this creature enters, target opponent reveals their hand. You choose a green or white creature card from it and exile that card."]
         fieldGaps := []
       }
 

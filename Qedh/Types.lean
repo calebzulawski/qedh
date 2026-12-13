@@ -284,12 +284,23 @@ inductive Keyword | shroud | hexproof | firstStrike | doubleStrike | flash | has
   | persist | undying | changeling | devoid
   | landwalk (quality : FaceCriterion) | afflict (amount : Nat) | bushido (amount : Nat)
   | decayed | exalted | menace | shadow | hexproofFromColor (color : Color)
+  | intimidate | horsemanship | fear | skulk
+  | daybound | nightbound | splitSecond
   | deathtouch | infect | wither | lifelink | toxic (value : Nat)
   | fuse | phasing | readAhead
   | protection (quality : ProtectionQuality) (exception : ProtectionAuraException := .none)
   deriving DecidableEq, Repr
 
 inductive PhaseDirection | out | in_
+  deriving DecidableEq, Repr
+
+/-- CR 701.27–28. These actions share a physical face change and have
+distinct events. Neither action changes face-down status. -/
+inductive FaceChange | transform | convert
+  deriving DecidableEq, Repr
+
+/-- CR 732.1. The absence of a designation represents the start of the game. -/
+inductive DayNight | day | night
   deriving DecidableEq, Repr
 
 inductive StatAxis | power | toughness
@@ -607,6 +618,9 @@ inductive InsetKind | adventure | omen | preparation
 inductive ObjectFilter
   | colorless | hasColor (color : Color) | goaded | attachedTo (host : ObjectFilter)
   | hasCounter (kind : CounterKind)
+  | backFaceUp
+  | hasCounters
+  | hasAttached (attachment : ObjectFilter) (sameController : Bool := false)
   | castDuring (window : CastWindow)
   | castFrom (zone : ZoneKind) | escaped | hasCycling
   | hasInset (kind : InsetKind) | castAsInset (kind : InsetKind)

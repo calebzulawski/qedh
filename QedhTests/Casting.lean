@@ -95,6 +95,22 @@ theorem flash_at_start [DecidableEq α] (v : Situation α) (book : Rulebook α) 
   rw [timing]
   exact Or.inl ⟨inHand,priority,Or.inr (Or.inl flash)⟩
 
+/-- CR 702.8. The ordinary timing check for a flash object is the same as
+for an instant, regardless of which separate permission provides its origin. -/
+theorem flash_timing (v : Situation α) (object : Object α)
+    (flash : Keyword.flash ∈ object.values.face.keywords) :
+    NormalCastTiming v object ↔ HasPriority v := by
+  simp [NormalCastTiming, flash]
+
+theorem flash_redundant (v : Situation α) (object : Object α)
+    (flash : Keyword.flash ∈ object.values.face.keywords) :
+    let addCopy := {object with values.face.abilities := .keyword .flash :: object.values.face.abilities}
+    NormalCastTiming v addCopy ↔ NormalCastTiming v object := by
+  dsimp only
+  rw [flash_timing v object flash]
+  apply flash_timing
+  simp [Face.keywords, Ability.keyword?]
+
 /-- A cost modifier enters while a spell and an activated ability are waiting.
 Subsequent proposals see the new cost while both existing declarations stay locked. -/
 theorem existing_prices_stay_locked : (do

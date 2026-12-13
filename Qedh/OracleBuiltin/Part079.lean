@@ -1690,7 +1690,7 @@ def cardMaChaoWesternWarriorEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier Warrior"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhenever Ma Chao attacks alone, it can't be blocked this combat."
         characteristics := { name := "Ma Chao, Western Warrior", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red), (.colored .red)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Whenever Ma Chao attacks alone, it can't be blocked this combat."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Whenever Ma Chao attacks alone, it can't be blocked this combat."]
         fieldGaps := []
       }
 

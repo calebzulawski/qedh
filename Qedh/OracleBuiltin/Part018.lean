@@ -5330,7 +5330,7 @@ def cardCaoRenWeiCommanderEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier Warrior"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhen Cao Ren enters, you lose 3 life."
         characteristics := { name := "Cao Ren, Wei Commander", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "When Cao Ren enters, you lose 3 life."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "When Cao Ren enters, you lose 3 life."]
         fieldGaps := []
       }
 

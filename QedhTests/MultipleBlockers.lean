@@ -77,6 +77,29 @@ theorem strike_and_departure :
     forcedBlockerDamage? gone gone.board = some [⟨r 2,.object (r 0),2⟩] ∧
     forcedBlockerDamage? alone alone.board = some [] ∧ forcedBlockerDamage? zero zero.board = some [] := by decide
 
+/-- The first step records its participants. The second uses that record
+and checks who has double strike then, even if the ability has since changed. -/
+theorem changing_strike_abilities :
+    let early := creature .one 1 4 [.keyword .firstStrike, .keyword .firstStrike]
+    let double := creature .one 2 4 [.keyword .doubleStrike, .keyword .doubleStrike]
+    let ordinary := creature .one 3 4
+    let ready : State Text := {
+      cards := [early, double, ordinary], step := .blockers, attackers := [r 0, r 1, r 2]}
+    let first := advanceStep ready book
+    let second := advanceStep first book
+    let edit := fun (s : State Text) i ks => s.edit (r i) fun c => {c with printed.abilities := ks.map Ability.keyword}
+    let gainedFirst := edit second 2 [.firstStrike]
+    let stripped := edit (edit second 0 []) 1 []
+    let promoted := edit second 0 [.doubleStrike]
+    first.step = .firstDamage ∧ first.firstStrikers = [r 0, r 1] ∧
+      forcedDamage? first = some [⟨r 0, .player .two, 1⟩, ⟨r 1, .player .two, 2⟩] ∧
+      second.step = .damage ∧ forcedDamage? gainedFirst =
+        some [⟨r 1, .player .two, 2⟩, ⟨r 2, .player .two, 3⟩] ∧
+      forcedDamage? stripped = some [⟨r 2, .player .two, 3⟩] ∧
+      forcedDamage? promoted =
+        some [⟨r 0, .player .two, 1⟩, ⟨r 1, .player .two, 2⟩, ⟨r 2, .player .two, 3⟩] ∧
+      (advanceStep second book).step = .endCombat := by decide
+
 #guard (do
   let t ← waiting
   let loaded ← (XMage.roundTripState t).toOption

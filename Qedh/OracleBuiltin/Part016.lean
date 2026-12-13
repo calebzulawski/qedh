@@ -56,7 +56,7 @@ def cardBrainWeevilEntry : FaceEntry :=
         typeLine := "Creature — Insect"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nSacrifice this creature: Target player discards two cards. Activate only as a sorcery."
         characteristics := { name := "Brain Weevil", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Sacrifice this creature: Target player discards two cards. Activate only as a sorcery."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Sacrifice this creature: Target player discards two cards. Activate only as a sorcery."]
         fieldGaps := []
       }
 

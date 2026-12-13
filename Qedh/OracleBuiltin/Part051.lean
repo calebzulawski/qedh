@@ -459,7 +459,7 @@ def cardGatstafHowlerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nAt the beginning of each upkeep, if a player cast two or more spells last turn, transform this creature."
         characteristics := { name := "Gatstaf Howler", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "At the beginning of each upkeep, if a player cast two or more spells last turn, transform this creature."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "At the beginning of each upkeep, if a player cast two or more spells last turn, transform this creature."]
         fieldGaps := []
       }
 
@@ -4350,7 +4350,7 @@ def cardGethLordOfTheVaultEntry : FaceEntry :=
         typeLine := "Legendary Creature — Phyrexian Zombie"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\n{X}{B}: Put target artifact or creature card with mana value X from an opponent's graveyard onto the battlefield tapped under your control. Then that player mills X cards."
         characteristics := { name := "Geth, Lord of the Vault", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨5, 5⟩, rulesManaSymbols := [.variable, .single (.unit (.colored .black))] }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "{X}{B}: Put target artifact or creature card with mana value X from an opponent's graveyard onto the battlefield tapped under your control. Then that player mills X cards."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "{X}{B}: Put target artifact or creature card with mana value X from an opponent's graveyard onto the battlefield tapped under your control. Then that player mills X cards."]
         fieldGaps := []
       }
 

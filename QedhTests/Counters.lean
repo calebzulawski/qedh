@@ -60,6 +60,21 @@ theorem entry_placer_and_ordinal :
     events entered = [.countersChanged ⟨dst,.plusOne,0,3,some .one⟩,.countersChanged ⟨dst,.shield,0,2,some .two⟩] ∧
       events (change entered [⟨dst,.plusOne,1,some .two,true⟩]) = events entered := by decide +kernel
 
+/-- CR 113.6i. A permanent's own prohibition applies as it enters and to
+later placements while it has the ability. -/
+theorem self_counter_prohibition_at_entry :
+    let entrant := bear [] [rule {
+      counterRules := [⟨.thisObject, none, false, .forbidPlacement⟩],
+      entersWith := [⟨.plusOne, 2, .controller⟩]}, watch (.counters .thisObject none .placed)]
+    let before : State Text := {cards := [{entrant with place := .hand}]}
+    let entered := enterBattlefield book before (r 0) .one
+    let ref := (r 0).next
+    let request : CounterRequest := ⟨.object ref, .shield, 1, some .one, true⟩
+    let stripped := entered.edit ref fun c => {c with printed.abilities := []}
+    entered.countersAt? (.object ref) = some [] ∧ events entered = [] ∧
+      change entered [request] = entered ∧
+      (change stripped [request]).countersAt? (.object ref) = some [.shield] := by decide
+
 theorem state_based_removals :
     let observe := watch (.counters .thisObject none .removed)
     let s : State Text := {cards := [bear [.plusOne,.plusOne,.minusOne,.time,.time] [.counterLimit .time 1, observe]]}

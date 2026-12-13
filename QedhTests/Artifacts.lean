@@ -3,6 +3,8 @@ import QedhTests.XMage.Snapshot
 namespace Qedh.Tests.Artifacts
 open Cards
 
+set_option maxRecDepth 3500
+
 private def r (slot : Nat) := Ref.mk slot 0
 private def card (face : Face Text) (player := Player.one) : Card Text :=
   {printed := face, place := .battlefield player, owner := player}

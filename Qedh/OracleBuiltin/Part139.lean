@@ -4450,7 +4450,7 @@ def cardTimeBeetleEntry : FaceEntry :=
         typeLine := "Creature — Alien Insect"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nParallel Universe — Whenever this creature deals combat damage to a player, time travel. (For each suspended card you own and each permanent you control with a time counter on it, you may add or remove a time counter.)"
         characteristics := { name := "Time Beetle", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Parallel Universe" "Parallel Universe — Whenever this creature deals combat damage to a player, time travel. (For each suspended card you own and each permanent you control with a time counter on it, you may add or remove a time counter.)"]
+        abilities := [.translated (.keyword .skulk), .pending "Parallel Universe" "Parallel Universe — Whenever this creature deals combat damage to a player, time travel. (For each suspended card you own and each permanent you control with a time counter on it, you may add or remove a time counter.)"]
         fieldGaps := []
       }
 

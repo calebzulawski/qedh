@@ -30,6 +30,30 @@ private def withPendingWard : FaceEntry :=
 #guard (Library.playableFace? "Black Lotus").isNone
 #guard Library.draftFace? "Shrine of Boundless Growth" == some Builtin.cardShrineOfBoundlessGrowth
 #guard (Library.playableFace? "Shrine of Boundless Growth").isNone
+#guard (Library.draftFace? "Tavern Ruffian").any (·.keywords.contains .daybound)
+#guard (Library.draftFace? "Tavern Smasher").any (·.keywords.contains .nightbound)
+#guard (Library.draftFace? "Sudden Shock").any (·.keywords.contains .splitSecond)
+#guard (Library.playableFace? "Fleshwrither").any fun face =>
+  face.abilities.contains (.text (.transfigure {mana := {generic := 1, exact := [.colored .black, .colored .black]}}))
+#guard (Library.draftFace? "Grim Harvest").any fun face =>
+  face.abilities.contains (.text (.recover (.resources {mana := {generic := 2, exact := [.colored .black]}})))
+#guard (Library.draftFace? "Garza's Assassin").any fun face =>
+  face.abilities.contains (.text (.recover (.repeated (.resources {life := 1}) (.divide (.lifeTotal .controller) 2 .up))))
+
+private def tavernRuffian : Card Text :=
+  {printed := Builtin.cardTavernRuffian, owner := .one, place := .hand}
+
+#guard (Library.book.physicalBack? tavernRuffian).any (·.name == "Tavern Smasher")
+
+theorem catalogued_daybound_enters_transformed :
+    let tavernBook : Rulebook Text := {Rulebook.empty with oracleCardFaces := [
+      ⟨.transformingDoubleFaced, Builtin.cardTavernRuffian, Builtin.cardTavernSmasher⟩]}
+    let s : State Text := {cards := [tavernRuffian], dayNight := some .night}
+    Builtin.cardTavernRuffian.keywords.contains .daybound &&
+      ((enterBattlefield tavernBook s ⟨0, 0⟩ .one).board.lookup ⟨0, 1⟩).any
+        (fun o => o.values.face.name == "Tavern Smasher" && o.values.face.keywords.contains .nightbound &&
+          o.manaValue == 4 && o.card.faceChanges == 0) := by decide
+
 #guard reviewedAbilities [.keyword .lifelink] 0 withPendingWard.abilities == withPendingWard.abilities
 #guard reviewedAbilities [.keyword .lifelink] 1 withPendingWard.abilities ==
   [.translated (.keyword .lifelink)]

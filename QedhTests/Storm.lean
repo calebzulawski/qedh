@@ -121,7 +121,8 @@ theorem prowess_instances : (do
 theorem turn_clears_cast_and_permanent_counts (s : State α) (p : Player) (turn : Nat) :
     (enterUntap s p turn).spellsCastThisTurn = .both 0 ∧
     (enterUntap s p turn).permanentsToGraveyardThisTurn = 0 := by
-  simp only [enterUntap, State.observeBoundary]
-  split <;> exact ⟨rfl,rfl⟩
+  by_cases next : turn > s.turn <;>
+    simp only [enterUntap, next, if_true, if_false, State.observeBoundary] <;>
+    split <;> exact ⟨rfl, rfl⟩
 
 end Qedh.Tests.Storm

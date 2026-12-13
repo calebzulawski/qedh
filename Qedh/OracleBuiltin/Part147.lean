@@ -1096,7 +1096,7 @@ def cardVelaTheNightCladEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Wizard"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nOther creatures you control have intimidate.\nWhenever Vela or another creature you control leaves the battlefield, each opponent loses 1 life."
         characteristics := { name := "Vela the Night-Clad", types := [], colors := [.black, .blue], cost := some {generic := 4, exact := [(.colored .blue), (.colored .black)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Other creatures you control have intimidate.", .pending "Ability 3" "Whenever Vela or another creature you control leaves the battlefield, each opponent loses 1 life."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Other creatures you control have intimidate.", .pending "Ability 3" "Whenever Vela or another creature you control leaves the battlefield, each opponent loses 1 life."]
         fieldGaps := []
       }
 

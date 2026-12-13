@@ -45,6 +45,18 @@ theorem State.no_expired_effects (s : State α) (event : TurnOccurrence) (e : Ef
 def State.leaveStep (s : State α) (phaseEnds : Bool) : State α :=
   (s.observeBoundary (.ends s.step phaseEnds)).emptyManaPools
 
+private theorem State.boundary_preserves_turn_facts (s : State α) (event : TurnOccurrence) :
+    (s.observeBoundary event).active = s.active ∧ (s.observeBoundary event).turnOrder = s.turnOrder ∧
+    (s.observeBoundary event).turn = s.turn ∧
+    (s.observeBoundary event).creatureDeathsThisTurn = s.creatureDeathsThisTurn := by
+  simp only [observeBoundary]
+  split <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem State.boundary_preserves_phase_history (s : State α) (event : TurnOccurrence) :
+    (s.observeBoundary event).turnPhases = s.turnPhases := by
+  simp only [observeBoundary]
+  split <;> rfl
+
 /-- CR 500.5. Upon leaving a step, all its expiring effects have ended and
 both players' pools have emptied before the following step begins. -/
 theorem State.leave_step_expiration (s : State α) (phaseEnds : Bool) :
@@ -60,12 +72,14 @@ def enterUntap (s : State α) (p : Player) (number : Nat) : State α :=
     cards := s.cards.map fun (c : Card α) => {c with combatEffects := c.combatEffects.filter (!·.expiresOnTurn p)}
     drawsThisTurn := .both 0, creatureDeathsThisTurn := 0, landsPlayed := .both 0, passed := false, toCombatState := {}
     spellsCastThisTurn := .both 0, manaSpentCastingThisTurn := .both 0, permanentsToGraveyardThisTurn := 0,
-    turnActivity := {}}
+    previousTurnSpellCount := if number > s.turn then some (s.spellsCastThisTurn s.active) else none,
+    dayNightChecked := false, turnActivity := {}}
   start.observeBoundary (.begins .untap)
 
 theorem enterUntap_clears_deaths (s : State α) (p : Player) (turn : Nat) :
     (enterUntap s p turn).creatureDeathsThisTurn = 0 := by
-  simp only [enterUntap, State.observeBoundary]; split <;> rfl
+  unfold enterUntap
+  exact (State.boundary_preserves_turn_facts ..).2.2.2
 
 /-- CR 502.3–4. All untap triggers see the same untapped battlefield. -/
 private def untapPermanents [DecidableEq α] (book : Rulebook α) (s : State α) (chosen : List Ref) : State α :=
@@ -101,8 +115,9 @@ private theorem startNextTurn_effects_subset (s : State α) :
 theorem startNextTurn_scheduled (s : State α) (r : TurnRecord) (h : s.turnOrder = some r) :
     (startNextTurn s).active = r.advance.1 ∧
     (startNextTurn s).turnOrder = some r.advance.2 ∧ (startNextTurn s).turn = s.turn + 1 := by
-  simp only [startNextTurn,h,enterUntap,State.observeBoundary]
-  split <;> exact ⟨rfl,rfl,rfl⟩
+  simp only [startNextTurn, h, enterUntap]
+  exact ⟨(State.boundary_preserves_turn_facts ..).1,
+    (State.boundary_preserves_turn_facts ..).2.1, (State.boundary_preserves_turn_facts ..).2.2.1⟩
 
 /-- CR 514.2. One simultaneous change removes damage and expires the
 effects and delayed abilities lasting for this turn. -/
@@ -128,7 +143,7 @@ opens priority and will be followed by another cleanup. -/
 def finishCleanup [DecidableEq α] (s : State α) (book : Rulebook α := .empty) : State α :=
   let cleaned := s.observeGameTransition s.cleanupChanges book
   if (pending cleaned book).isEmpty && cleaned.waiting.isEmpty then
-    (startNextTurn cleaned.finishStateBasedCheck).untapPhasing book
+    (startNextTurn cleaned.finishStateBasedCheck).untapBeginnings book
   else cleaned
 
 def beginCleanupActions [DecidableEq α] (s : State α) (book : Rulebook α) : State α :=
@@ -150,10 +165,10 @@ theorem finishCleanup_effects [DecidableEq α] (s : State α) (book : Rulebook �
   unfold finishCleanup
   dsimp only
   split
-  · apply (State.untapPhasing_effects_subset _ _).trans
+  · apply (State.untapBeginnings_effects_subset _ _).trans
     apply (startNextTurn_effects_subset _).trans
-    exact State.expireDurations_subset s.cleanupChanges
-  · exact State.expireDurations_subset s.cleanupChanges
+    exact State.observeGameTransition_effects_subset s s.cleanupChanges book
+  · exact State.observeGameTransition_effects_subset s s.cleanupChanges book
 
 /-- CR 500.1. The ordinary successor, including the first-turn draw
 exception, an empty combat, and an additional combat damage step. -/
@@ -190,7 +205,7 @@ theorem TurnBoundary.main_has_no_step (wanted : TurnStep) :
 /-- Enter the step with its normal turn-based procedure. Untap phases
 permanents before exposing its simultaneous untap choice. -/
 def beginScheduledActions [DecidableEq α] (book : Rulebook α) (s : State α) (step : TurnStep) : State α := Id.run do
-  if step == .untap then return ({s with window := .turnAction} : State α).untapPhasing book
+  if step == .untap then return ({s with window := .turnAction} : State α).untapBeginnings book
   let prior := if step == .upkeep then s.turnPhases.completedUpkeeps step else 0
   let s := if step == .upkeep then
     {s with upkeepsStarted := s.upkeepsStarted.set s.active (s.upkeepsStarted s.active + 1)} else s
@@ -217,6 +232,7 @@ def advanceFromStep [DecidableEq α] (s : State α) (book : Rulebook α) : State
   let left := (s.leaveStep (s.turnPhases.phaseEnds s.step ordinary)).observeStateTriggers book
   let next : State α := {left with
     step, turnPhases := phases, phasingDone := false
+    dayNightChecked := if step == .untap then false else s.dayNightChecked
     skippedBlockers := s.skippedBlockers || (s.step == TurnStep.attackers && step == TurnStep.endCombat)
     passed := false, window := .priority s.active}
   let next := if s.step == .endCombat || step == .beginCombat || step == .postcombatMain then
@@ -231,7 +247,7 @@ def advanceFromStep [DecidableEq α] (s : State α) (book : Rulebook α) : State
   return beginScheduledActions book next step
 
 private def completeUntap [DecidableEq α] (book : Rulebook α) (s : State α) (chosen : List Ref) : State α :=
-  advanceFromStep (untapPermanents book (s.untapPhasing book) chosen) book
+  advanceFromStep (untapPermanents book (s.untapBeginnings book) chosen) book
 
 def finishUntap? [DecidableEq α] (book : Rulebook α) (s : State α) : Option (State α) := do
   let .openWindow .turnAction := s.procedure | none
@@ -259,7 +275,7 @@ theorem chooseUntap_iff [DecidableEq α] (book : Rulebook α) (s : State α) (p 
 /-- A forced untap completes immediately. A real choice remains at the untap
 step, before any player receives priority. -/
 def beginTurn [DecidableEq α] (s : State α) (p : Player) (number : Nat) (book : Rulebook α := .empty) : State α :=
-  let start := (enterUntap s p number).untapPhasing book
+  let start := (enterUntap s p number).untapBeginnings book
   (finishUntap? book start).getD start
 
 /-- CR 500–514. An empty-stack round of priority passes advances to the

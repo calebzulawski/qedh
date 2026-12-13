@@ -3264,7 +3264,7 @@ def cardBallistaWatcherEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier Werewolf"
         oracleText := "{2}{R}, {T}: This creature deals 1 damage to any target.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Ballista Watcher", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red), (.colored .red)]}, stats := some ⟨4, 3⟩, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .red))] }
-        abilities := [.pending "Ability 1" "{2}{R}, {T}: This creature deals 1 damage to any target.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "{2}{R}, {T}: This creature deals 1 damage to any target.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -3275,7 +3275,7 @@ def cardBallistaWielderEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "{2}{R}: This creature deals 1 damage to any target. A creature dealt damage this way can't block this turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Ballista Wielder", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨5, 5⟩, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .red))] }
-        abilities := [.pending "Ability 1" "{2}{R}: This creature deals 1 damage to any target. A creature dealt damage this way can't block this turn.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "{2}{R}: This creature deals 1 damage to any target. A creature dealt damage this way can't block this turn.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -4356,7 +4356,7 @@ def cardBanebladeScoundrelEntry : FaceEntry :=
         typeLine := "Creature — Human Rogue Werewolf"
         oracleText := "Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Baneblade Scoundrel", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨4, 3⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4367,7 +4367,7 @@ def cardBaneclawMarauderEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn.\nWhenever a creature blocking this creature dies, that creature's controller loses 1 life.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Baneclaw Marauder", types := [], colors := [.black], colorIndicator := [.black], stats := some ⟨5, 4⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn.", .pending "Ability 2" "Whenever a creature blocking this creature dies, that creature's controller loses 1 life.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn.", .pending "Ability 2" "Whenever a creature blocking this creature dies, that creature's controller loses 1 life.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -5492,7 +5492,7 @@ def cardBarbarianGeneralEntry : FaceEntry :=
         typeLine := "Creature — Human Barbarian Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Barbarian General", types := [], colors := [.red], cost := some {generic := 4, exact := [(.colored .red)]}, stats := some ⟨3, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 

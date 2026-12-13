@@ -4148,7 +4148,7 @@ def cardAcademyRaiderEntry : FaceEntry :=
         typeLine := "Creature — Human Warrior"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever this creature deals combat damage to a player, you may discard a card. If you do, draw a card."
         characteristics := { name := "Academy Raider", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may discard a card. If you do, draw a card."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may discard a card. If you do, draw a card."]
         fieldGaps := []
       }
 
@@ -4710,7 +4710,7 @@ def cardAccursedSpiritEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"
         characteristics := { name := "Accursed Spirit", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨3, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"]
+        abilities := [.translated (.keyword .intimidate)]
         fieldGaps := []
       }
 

@@ -132,7 +132,7 @@ def cardWearyPrisonerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Defender\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Weary Prisoner", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red)]}, stats := some ⟨2, 6⟩ }
-        abilities := [.translated (.keyword .defender), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .defender), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -143,7 +143,7 @@ def cardWrathfulJailbreakerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "This creature attacks each combat if able.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Wrathful Jailbreaker", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨6, 6⟩ }
-        abilities := [.pending "Ability 1" "This creature attacks each combat if able.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "This creature attacks each combat if able.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -496,7 +496,7 @@ def cardWeaverOfBlossomsEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "{T}: Add one mana of any color.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Weaver of Blossoms", types := [], colors := [.green], cost := some {generic := 2, exact := [(.colored .green)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.translated (.tapForMana (.colored .white) [(.colored .blue), (.colored .black), (.colored .red), (.colored .green)]), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.tapForMana (.colored .white) [(.colored .blue), (.colored .black), (.colored .red), (.colored .green)]), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -507,7 +507,7 @@ def cardBlossomCladWerewolfEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "{T}: Add two mana of any one color.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Blossom-Clad Werewolf", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨3, 4⟩ }
-        abilities := [.pending "Ability 1" "{T}: Add two mana of any one color.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "{T}: Add two mana of any one color.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -1240,7 +1240,7 @@ def cardWeiEliteCompanionsEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Wei Elite Companions", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -1284,7 +1284,7 @@ def cardWeiNightRaidersEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhenever this creature deals damage to an opponent, that player discards a card."
         characteristics := { name := "Wei Night Raiders", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Whenever this creature deals damage to an opponent, that player discards a card."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Whenever this creature deals damage to an opponent, that player discards a card."]
         fieldGaps := []
       }
 
@@ -1306,7 +1306,7 @@ def cardWeiScoutEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier Scout"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Wei Scout", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -1328,7 +1328,7 @@ def cardWeiStrikeForceEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Wei Strike Force", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -2404,7 +2404,7 @@ def cardWerewhatEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Daybound\nAs Werewhat enters the battlefield, you may exile a creature card from your graveyard or hand. If you do, that card becomes this creature's back face and that back face has nightbound. If you exiled a card from your hand this way, draw a card."
         characteristics := { name := "Werewhat", types := [], colors := [.green], cost := some {generic := 3, exact := [(.colored .green)]}, stats := some ⟨4, 3⟩ }
-        abilities := [.pending "Daybound" "Daybound", .pending "Ability 2" "As Werewhat enters the battlefield, you may exile a creature card from your graveyard or hand. If you do, that card becomes this creature's back face and that back face has nightbound. If you exiled a card from your hand this way, draw a card."]
+        abilities := [.translated (.keyword .daybound), .pending "Ability 2" "As Werewhat enters the battlefield, you may exile a creature card from your graveyard or hand. If you do, that card becomes this creature's back face and that back face has nightbound. If you exiled a card from your hand this way, draw a card."]
         fieldGaps := []
       }
 
@@ -2790,7 +2790,7 @@ def cardWharfInfiltratorEntry : FaceEntry :=
         typeLine := "Creature — Human Horror"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhenever this creature deals combat damage to a player, you may draw a card. If you do, discard a card.\nWhenever you discard a creature card, you may pay {2}. If you do, create a 3/2 colorless Eldrazi Horror creature token."
         characteristics := { name := "Wharf Infiltrator", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨1, 1⟩, rulesManaSymbols := [.single (.generic 2)] }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may draw a card. If you do, discard a card.", .pending "Ability 3" "Whenever you discard a creature card, you may pay {2}. If you do, create a 3/2 colorless Eldrazi Horror creature token."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may draw a card. If you do, discard a card.", .pending "Ability 3" "Whenever you discard a creature card, you may pay {2}. If you do, create a 3/2 colorless Eldrazi Horror creature token."]
         fieldGaps := []
       }
 

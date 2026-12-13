@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -210,7 +211,7 @@ def cardKrovikanRotEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Destroy target creature with power 2 or less.\nRecover {1}{B}{B} (When a creature is put into your graveyard from the battlefield, you may pay {1}{B}{B}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Krovikan Rot", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .black)), .single (.unit (.colored .black))] }
-        abilities := [.pending "Ability 1" "Destroy target creature with power 2 or less.", .pending "Recover" "Recover {1}{B}{B} (When a creature is put into your graveyard from the battlefield, you may pay {1}{B}{B}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.pending "Ability 1" "Destroy target creature with power 2 or less.", .translated (.text (AbilityText.recover (.resources {mana := {generic := 1, exact := [(.colored .black), (.colored .black)]}})))]
         fieldGaps := []
       }
 
@@ -3068,7 +3069,7 @@ def cardLadyZhurongWarriorQueenEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier Warrior"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Lady Zhurong, Warrior Queen", types := [], colors := [.green], cost := some {generic := 4, exact := [(.colored .green)]}, stats := some ⟨4, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -3994,7 +3995,7 @@ def cardLambholtRaconteurEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Lambholt Raconteur", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red)]}, stats := some ⟨2, 4⟩ }
-        abilities := [.pending "Ability 1" "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4005,7 +4006,7 @@ def cardLambholtRavagerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever you cast a noncreature spell, this creature deals 2 damage to each opponent.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Lambholt Ravager", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Ability 1" "Whenever you cast a noncreature spell, this creature deals 2 damage to each opponent.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever you cast a noncreature spell, this creature deals 2 damage to each opponent.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

@@ -2,6 +2,7 @@
 import Qedh.Oracle.Overrides
 import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -5244,7 +5245,7 @@ def cardGarzasAssassinEntry : FaceEntry :=
         typeLine := "Creature — Human Assassin"
         oracleText := "Sacrifice this creature: Destroy target nonblack creature.\nRecover—Pay half your life, rounded up. (When another creature is put into your graveyard from the battlefield, you may pay half your life, rounded up. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Garza's Assassin", types := [], colors := [.black], cost := some {generic := 0, exact := [(.colored .black), (.colored .black), (.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Ability 1" "Sacrifice this creature: Destroy target nonblack creature.", .pending "Recover" "Recover—Pay half your life, rounded up. (When another creature is put into your graveyard from the battlefield, you may pay half your life, rounded up. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.pending "Ability 1" "Sacrifice this creature: Destroy target nonblack creature.", .translated (.text (AbilityText.recover (.repeated (.resources {life := 1}) (.divide (.lifeTotal .controller) 2 .up))))]
         fieldGaps := []
       }
 

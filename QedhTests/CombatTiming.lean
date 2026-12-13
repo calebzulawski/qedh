@@ -117,7 +117,7 @@ theorem damage_and_end_boundaries : (do
 attack declaration. With no such evidence, its history stays explicitly incomplete. -/
 theorem abbreviated_history :
     let s : State Text := {cards := [], step := .postcombatMain}
-    let attacked := {s with attackHistory := [⟨s.turn,.one,[⟨r 0,.player .two⟩]⟩]}
+    let attacked := {s with attackHistory := [⟨s.turn,.one,[⟨r 0,.player .two⟩],[]⟩]}
     let later := advanceStep {attacked with turnPhases := attacked.turnPhases.skipNext .one} book
     s.currentTurnPhases.firstCombat = some .unrecordedBlocks ∧
       later.turnPhases.firstCombat = some (.played true) ∧

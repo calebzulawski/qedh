@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -232,7 +233,7 @@ def cardSunCeYoungConquererEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhen Sun Ce enters, you may return target creature to its owner's hand."
         characteristics := { name := "Sun Ce, Young Conquerer", types := [], colors := [.blue], cost := some {generic := 3, exact := [(.colored .blue), (.colored .blue)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "When Sun Ce enters, you may return target creature to its owner's hand."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "When Sun Ce enters, you may return target creature to its owner's hand."]
         fieldGaps := []
       }
 
@@ -386,7 +387,7 @@ def cardSunsBountyEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "You gain 4 life.\nRecover {1}{W} (When a creature is put into your graveyard from the battlefield, you may pay {1}{W}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Sun's Bounty", types := [], colors := [.white], cost := some {generic := 1, exact := [(.colored .white)]}, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .white))] }
-        abilities := [.translated (.text (.spell {instructions := [.adjustLife .controller .gain (.constant 4)]})), .pending "Recover" "Recover {1}{W} (When a creature is put into your graveyard from the battlefield, you may pay {1}{W}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.translated (.text (.spell {instructions := [.adjustLife .controller .gain (.constant 4)]})), .translated (.text (AbilityText.recover (.resources {mana := {generic := 1, exact := [(.colored .white)]}})))]
         fieldGaps := []
       }
 
@@ -4014,7 +4015,7 @@ def cardSuqAtaAssassinEntry : FaceEntry :=
         typeLine := "Creature — Human Assassin"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever this creature attacks and isn't blocked, defending player gets a poison counter. (A player with ten or more poison counters loses the game.)"
         characteristics := { name := "Suq'Ata Assassin", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever this creature attacks and isn't blocked, defending player gets a poison counter. (A player with ten or more poison counters loses the game.)"]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever this creature attacks and isn't blocked, defending player gets a poison counter. (A player with ten or more poison counters loses the game.)"]
         fieldGaps := []
       }
 

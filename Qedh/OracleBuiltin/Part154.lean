@@ -196,7 +196,7 @@ def cardWipeAwayEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nReturn target permanent to its owner's hand."
         characteristics := { name := "Wipe Away", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue), (.colored .blue)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.text (.spell (AbilityBody.withTarget (.permanent .any) fun target => [.returnToHand (.target target)])))]
+        abilities := [.translated (.keyword .splitSecond), .translated (.text (.spell (AbilityBody.withTarget (.permanent .any) fun target => [.returnToHand (.target target)])))]
         fieldGaps := []
       }
 
@@ -240,7 +240,7 @@ def cardWireSurgeonsEntry : FaceEntry :=
         typeLine := "Creature — Human Artificer"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nEach artifact creature card in your graveyard has encore. Its encore cost is equal to its mana cost. (Exile it and pay its mana cost: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)"
         characteristics := { name := "Wire Surgeons", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨6, 5⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Each artifact creature card in your graveyard has encore. Its encore cost is equal to its mana cost. (Exile it and pay its mana cost: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)"]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Each artifact creature card in your graveyard has encore. Its encore cost is equal to its mana cost. (Exile it and pay its mana cost: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)"]
         fieldGaps := []
       }
 
@@ -3012,7 +3012,7 @@ def cardWoebearerEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever this creature deals combat damage to a player, you may return target creature card from your graveyard to your hand."
         characteristics := { name := "Woebearer", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may return target creature card from your graveyard to your hand."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may return target creature card from your graveyard to your hand."]
         fieldGaps := []
       }
 
@@ -3678,7 +3678,7 @@ def cardWolfkinOutcastEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "This spell costs {2} less to cast if you control a Wolf or Werewolf.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Wolfkin Outcast", types := [], colors := [.green], cost := some {generic := 5, exact := [(.colored .green)]}, stats := some ⟨5, 4⟩, rulesManaSymbols := [.single (.generic 2)] }
-        abilities := [.pending "Ability 1" "This spell costs {2} less to cast if you control a Wolf or Werewolf.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "This spell costs {2} less to cast if you control a Wolf or Werewolf.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -3689,7 +3689,7 @@ def cardWeddingCrasherEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever this creature or another Wolf or Werewolf you control dies, draw a card.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Wedding Crasher", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨6, 5⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature or another Wolf or Werewolf you control dies, draw a card.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature or another Wolf or Werewolf you control dies, draw a card.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -5084,7 +5084,7 @@ def cardWordOfSeizingEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nUntap target permanent and gain control of it until end of turn. It gains haste until end of turn."
         characteristics := { name := "Word of Seizing", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red), (.colored .red)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Untap target permanent and gain control of it until end of turn. It gains haste until end of turn."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Untap target permanent and gain control of it until end of turn. It gains haste until end of turn."]
         fieldGaps := []
       }
 

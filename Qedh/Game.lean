@@ -151,7 +151,7 @@ def commitCombat? (book : Rulebook α) (s : State α) (p : Player) (d : CombatDe
     | .blockers _ => prepared
   let paid ← prepared.pay? book p payment choices order
   match d with
-  | .attackers attacks => return finishAttack book paid attacks
+  | .attackers attacks => return finishAttack book paid attacks (s.board.requiredAttackers p)
   | .blockers pairs =>
     let b := paid.board
     let pairs := pairs.filter fun pair => (combatant b p pair.blocker).isSome
@@ -167,7 +167,7 @@ def applyChoice (book : Rulebook α) (s : State α) (p : Player) (a : Action)
   | .activate r index ts choices mode modes => do
     let (cost, paying) ← activation? ⟨s, s.board, p⟩ book r index ts choices mode modes
     let funded ← payMana book paying p cost.mana payment
-    cost.finish? book funded p r
+    return (← cost.finish? book funded p r).recordActivation r
   | .pass => some (passPriority book s p)
   | .special a => (performSpecial? book s p a payment).map fun t => {t with window := .priority p, passed := false}
   | .tapForMana r m => some (produceMana next p r m book)
@@ -211,7 +211,7 @@ theorem MoveStep.special_priority (h : MoveStep book s (.act p (.special a') pay
     refine ⟨legal.2.2.2.1, ?_⟩
     simp only [applyChoice, Option.map_eq_some_iff] at applied
     obtain ⟨_, _, rfl⟩ := applied
-    exact ⟨rfl,rfl⟩
+    exact State.observeGameTransition_preserves_priority ..
 
 private def performMove? (book : Rulebook α) (s : State α) : Move → Option (State α)
   | .withReturnEntries .. => none

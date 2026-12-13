@@ -3560,7 +3560,7 @@ def cardLuMengWuGeneralEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Lu Meng, Wu General", types := [], colors := [.blue], cost := some {generic := 3, exact := [(.colored .blue), (.colored .blue)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -3604,7 +3604,7 @@ def cardLuXunScholarGeneralEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhenever Lu Xun deals damage to an opponent, you may draw a card."
         characteristics := { name := "Lu Xun, Scholar General", types := [], colors := [.blue], cost := some {generic := 2, exact := [(.colored .blue), (.colored .blue)]}, stats := some ⟨1, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Whenever Lu Xun deals damage to an opponent, you may draw a card."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Whenever Lu Xun deals damage to an opponent, you may draw a card."]
         fieldGaps := []
       }
 

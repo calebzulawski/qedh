@@ -3726,7 +3726,7 @@ def cardCommanderGrevenIlVecEntry : FaceEntry :=
         typeLine := "Legendary Creature — Phyrexian Human Warrior"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhen Commander Greven il-Vec enters, sacrifice a creature."
         characteristics := { name := "Commander Greven il-Vec", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black), (.colored .black)]}, stats := some ⟨7, 5⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "When Commander Greven il-Vec enters, sacrifice a creature."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "When Commander Greven il-Vec enters, sacrifice a creature."]
         fieldGaps := []
       }
 

@@ -28,6 +28,7 @@ import Qedh.Rules.CR701Search
 import Qedh.Rules.CR701Shuffle
 import Qedh.Rules.CR701Attach
 import Qedh.Rules.CR701Exchange
+import Qedh.Rules.CR701Fight
 import Qedh.Rules.CR701Double
 import Qedh.Rules.CR701Actions
 import Qedh.Rules.CR701Play
@@ -567,6 +568,9 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
         | some t => redirectExcess s.board e others t
         | none => e :: others
     Qedh.dealDamage book s events (some origin)
+  | .fight first second => fightDuringResolution book s origin targets first second
+  | .changeFace objects action => changeFaces book s origin (objects.refs s origin targets) action
+  | .setDayNight designation => s.setDayNight book designation
   | .damagePlayer who amount => match who.resolve s origin targets with
     | some p => damageRecipient book s origin (.player p) amount
     | none => s
@@ -792,6 +796,8 @@ def Instruction.apply [DecidableEq α] (book : Rulebook α) (s : State α) (orig
   | .goad objects =>
     (objects.refs s origin targets).foldl (fun st r => st.edit r fun c =>
       if c.place.zone c.owner == .battlefield then c.goad origin.controller else c) s
+  | .detain objects =>
+    (objects.refs s origin targets).foldl (fun st r => st.edit r (·.detain origin.controller)) s
   | .requireCombatThisTurn objects rule =>
     (objects.refs s origin targets).foldl (fun st r => st.edit r fun c =>
       if c.place.zone c.owner == .battlefield then

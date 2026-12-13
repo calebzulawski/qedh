@@ -670,7 +670,7 @@ def cardOakshadeStalkerEntry : FaceEntry :=
         typeLine := "Creature — Human Ranger Werewolf"
         oracleText := "You may cast this spell as though it had flash if you pay {2} more to cast it.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Oakshade Stalker", types := [], colors := [.green], cost := some {generic := 2, exact := [(.colored .green)]}, stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.generic 2)] }
-        abilities := [.pending "Ability 1" "You may cast this spell as though it had flash if you pay {2} more to cast it.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "You may cast this spell as though it had flash if you pay {2} more to cast it.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -681,7 +681,7 @@ def cardMoonlitAmbusherEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Moonlit Ambusher", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨6, 3⟩ }
-        abilities := [.pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

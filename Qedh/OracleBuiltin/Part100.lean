@@ -1404,7 +1404,7 @@ def cardPricklyBoggartEntry : FaceEntry :=
         typeLine := "Creature — Goblin Rogue"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Prickly Boggart", types := [], colors := [.black], cost := some {generic := 0, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.keyword .fear)]
         fieldGaps := []
       }
 

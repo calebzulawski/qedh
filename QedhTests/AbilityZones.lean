@@ -132,6 +132,13 @@ theorem stack_protections :
     (respond [.copySelf] false).any (fun s => s.stack.isEmpty) ∧
     (respond [.counterSelf] true).any (fun s => s.resolutionPrompt.isSome) := by decide
 
+/-- CR 113.10a. A granted activated ability retains its entire cost,
+body, and activation timing. The grant supplies its own timestamp. -/
+theorem granted_activation_preserves_instructions (v : Values α) (cost : ActivationCost)
+    (body : AbilityBody) (timing : ActionTiming) (time : Option Nat) :
+    ((Modification.grantAbilities [.text (.activated cost body timing)]).apply v time).face.abilities =
+      v.face.abilities ++ [.text (.activated cost body timing) time] := rfl
+
 theorem emblem_characteristics (d : EmblemDefinition α) (p : Player) (slot : Nat) :
     let c := d.object p
     c.kind = .emblem ∧ c.printed =
@@ -154,6 +161,9 @@ theorem give_emblem (s : State α) (p : Player) (d : EmblemDefinition α) :
     (s.giveEmblem p d).cards.getLast? = some (d.object p) ∧
       (s.giveEmblem p d).cards.length = s.cards.length + 1 := by
   simp [State.giveEmblem, State.makeRoomAtTop]
+
+theorem command_emblem_cannot_be_destroyed (d : EmblemDefinition α) (p : Player) (slot : Nat) :
+    ((d.object p).baseObject slot).canBeDestroyed = false := rfl
 
 private def emblem : EmblemDefinition Text := {
   first := .text (.triggered (.gainsLife .controller) {instructions := [.drawCards .controller 1]})

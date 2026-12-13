@@ -466,7 +466,7 @@ def cardTirelessHaulerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Vigilance\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Tireless Hauler", types := [], colors := [.green], cost := some {generic := 4, exact := [(.colored .green)]}, stats := some ⟨4, 5⟩ }
-        abilities := [.translated (.keyword .vigilance), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .vigilance), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -477,7 +477,7 @@ def cardDireStrainBrawlerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Vigilance\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Dire-Strain Brawler", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨6, 6⟩ }
-        abilities := [.translated (.keyword .vigilance), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .vigilance), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

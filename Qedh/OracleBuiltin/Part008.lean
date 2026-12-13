@@ -1620,7 +1620,7 @@ def cardAvabruckCaretakerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Hexproof\nAt the beginning of combat on your turn, put two +1/+1 counters on another target creature you control.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Avabruck Caretaker", types := [], colors := [.green], cost := some {generic := 4, exact := [(.colored .green), (.colored .green)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.translated (.keyword .hexproof), .pending "Ability 2" "At the beginning of combat on your turn, put two +1/+1 counters on another target creature you control.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .hexproof), .pending "Ability 2" "At the beginning of combat on your turn, put two +1/+1 counters on another target creature you control.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -1631,7 +1631,7 @@ def cardHollowhengeHuntmasterEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Hexproof\nOther permanents you control have hexproof.\nAt the beginning of combat on your turn, put two +1/+1 counters on each creature you control.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Hollowhenge Huntmaster", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨6, 6⟩ }
-        abilities := [.translated (.keyword .hexproof), .pending "Ability 2" "Other permanents you control have hexproof.", .pending "Ability 3" "At the beginning of combat on your turn, put two +1/+1 counters on each creature you control.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .hexproof), .pending "Ability 2" "Other permanents you control have hexproof.", .pending "Ability 3" "At the beginning of combat on your turn, put two +1/+1 counters on each creature you control.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -2540,7 +2540,7 @@ def cardAvatarOfWoeEntry : FaceEntry :=
         typeLine := "Creature — Avatar"
         oracleText := "If there are ten or more creature cards total in all graveyards, this spell costs {6} less to cast.\nFear (This creature can't be blocked except by artifact creatures and/or black creatures.)\n{T}: Destroy target creature. It can't be regenerated."
         characteristics := { name := "Avatar of Woe", types := [], colors := [.black], cost := some {generic := 6, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨6, 5⟩, rulesManaSymbols := [.single (.generic 6)] }
-        abilities := [.pending "Ability 1" "If there are ten or more creature cards total in all graveyards, this spell costs {6} less to cast.", .pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 3" "{T}: Destroy target creature. It can't be regenerated."]
+        abilities := [.pending "Ability 1" "If there are ten or more creature cards total in all graveyards, this spell costs {6} less to cast.", .translated (.keyword .fear), .pending "Ability 3" "{T}: Destroy target creature. It can't be regenerated."]
         fieldGaps := []
       }
 

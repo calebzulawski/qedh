@@ -4120,7 +4120,7 @@ def cardLegolassQuickReflexesEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nUntap target creature. Until end of turn, it gains reach, hexproof, and \"Whenever this creature becomes tapped, it deals damage equal to its power to up to one target creature.\""
         characteristics := { name := "Legolas's Quick Reflexes", types := [], colors := [.green], cost := some {generic := 0, exact := [(.colored .green)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Untap target creature. Until end of turn, it gains reach, hexproof, and \"Whenever this creature becomes tapped, it deals damage equal to its power to up to one target creature.\""]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Untap target creature. Until end of turn, it gains reach, hexproof, and \"Whenever this creature becomes tapped, it deals damage equal to its power to up to one target creature.\""]
         fieldGaps := []
       }
 

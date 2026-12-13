@@ -67,6 +67,7 @@ private def announced : State Key :=
   { start with
     cards := [{ source with tapped := true }, recipient, { land with tapped := true }, response]
     stackAbilities := [⟨captured, [.object dst], 0, []⟩]
+    turnActivity := {activationSources := [src, ⟨2, 0⟩]}
     nextAbilityId := 1 }
 
 example : Transitions book start (.act .one activate pay) announced := by decide

@@ -2234,7 +2234,7 @@ def cardArlinnThePacksHopeEntry : FaceEntry :=
         typeLine := "Legendary Planeswalker — Arlinn"
         oracleText := "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)\n+1: Until your next turn, you may cast creature spells as though they had flash, and each creature you control enters with an additional +1/+1 counter on it.\n−3: Create two 2/2 green Wolf creature tokens."
         characteristics := { name := "Arlinn, the Pack's Hope", types := [], colors := [.green, .red], cost := some {generic := 2, exact := [(.colored .red), (.colored .green)]}, startingLoyalty := 4 }
-        abilities := [.pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)", .pending "Ability 2" "+1: Until your next turn, you may cast creature spells as though they had flash, and each creature you control enters with an additional +1/+1 counter on it.", .pending "Ability 3" "−3: Create two 2/2 green Wolf creature tokens."]
+        abilities := [.translated (.keyword .daybound), .pending "Ability 2" "+1: Until your next turn, you may cast creature spells as though they had flash, and each creature you control enters with an additional +1/+1 counter on it.", .pending "Ability 3" "−3: Create two 2/2 green Wolf creature tokens."]
         fieldGaps := []
       }
 
@@ -2245,7 +2245,7 @@ def cardArlinnTheMoonsFuryEntry : FaceEntry :=
         typeLine := "Legendary Planeswalker — Arlinn"
         oracleText := "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)\n+2: Add {R}{G}.\n0: Until end of turn, Arlinn becomes a 5/5 Werewolf creature with trample, indestructible, and haste."
         characteristics := { name := "Arlinn, the Moon's Fury", types := [], colors := [.green, .red], colorIndicator := [.green, .red], startingLoyalty := 4, rulesManaSymbols := [.single (.unit (.colored .red)), .single (.unit (.colored .green))] }
-        abilities := [.pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)", .pending "Ability 2" "+2: Add {R}{G}.", .pending "Ability 3" "0: Until end of turn, Arlinn becomes a 5/5 Werewolf creature with trample, indestructible, and haste."]
+        abilities := [.translated (.keyword .nightbound), .pending "Ability 2" "+2: Add {R}{G}.", .pending "Ability 3" "0: Until end of turn, Arlinn becomes a 5/5 Werewolf creature with trample, indestructible, and haste."]
         fieldGaps := []
       }
 

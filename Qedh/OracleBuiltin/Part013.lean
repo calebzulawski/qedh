@@ -2146,7 +2146,7 @@ def cardBlindZealotEntry : FaceEntry :=
         typeLine := "Creature — Phyrexian Human Cleric"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever this creature deals combat damage to a player, you may sacrifice it. If you do, destroy target creature that player controls."
         characteristics := { name := "Blind Zealot", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may sacrifice it. If you do, destroy target creature that player controls."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may sacrifice it. If you do, destroy target creature that player controls."]
         fieldGaps := []
       }
 

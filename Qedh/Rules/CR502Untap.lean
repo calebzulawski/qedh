@@ -2,6 +2,33 @@ import Qedh.Rules.CR702Phasing
 
 namespace Qedh
 
+/-- CR 502.1–2, 703.4a–b. Phase before checking the previous active
+player's cast count. Check once per untap step even when untapping
+pauses for a choice. -/
+def State.untapBeginnings [DecidableEq α] (s : State α) (book : Rulebook α) : State α :=
+  if s.dayNightChecked then s else
+    let phased := (s.untapPhasing book).refreshDayNight book
+    let checked := {phased with dayNightChecked := true}
+    let designation := phased.previousTurnSpellCount.bind (DayNight.afterTurn phased.dayNight)
+    if designation == phased.dayNight then checked else
+      designation.elim checked (checked.setDayNight book)
+
+theorem State.untapBeginnings_effects_subset [DecidableEq α] (s : State α) (book : Rulebook α) :
+    (s.untapBeginnings book).effects ⊆ s.effects := by
+  unfold untapBeginnings
+  split
+  · exact List.Subset.refl _
+  · have phased := (State.refreshDayNight_effects_subset _ book).trans (State.untapPhasing_effects_subset s book)
+    dsimp only
+    split
+    · exact phased
+    · cases (s.untapPhasing book |>.refreshDayNight book).previousTurnSpellCount.bind
+        (DayNight.afterTurn (s.untapPhasing book |>.refreshDayNight book).dayNight)
+      · simp only [Option.elim]
+        exact phased
+      · simp only [Option.elim]
+        exact (State.setDayNight_effects_subset ..).trans phased
+
 /-- One simultaneous choice, expressed in current object incarnations.
 Limits may overlap. A compulsory object must be included whenever it
 can be added without exceeding any limit. -/
@@ -50,7 +77,7 @@ def Board.untapRules [DecidableEq α] (board : Board α) (book : Rulebook α) (p
     | _ => []
 
 def State.untapOffer [DecidableEq α] (s : State α) (book : Rulebook α) : UntapOffer := Id.run do
-  let board := (s.untapPhasing book).board
+  let board := (s.untapBeginnings book).board
   let tapped := board.filter fun o => o.zone == .battlefield && o.values.controller == some s.active && o.card.tapped
   if tapped.isEmpty then return ⟨[], [], []⟩
   let rules := s.nextUntapRules s.active ++ board.untapRules book s.active

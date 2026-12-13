@@ -2598,7 +2598,7 @@ def cardHeirsOfStromkirkEntry : FaceEntry :=
         typeLine := "Creature — Vampire"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it."
         characteristics := { name := "Heirs of Stromkirk", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red), (.colored .red)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Whenever this creature deals combat damage to a player, put a +1/+1 counter on it."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Whenever this creature deals combat damage to a player, put a +1/+1 counter on it."]
         fieldGaps := []
       }
 
@@ -4658,7 +4658,7 @@ def cardHeraldOfHoofbeatsEntry : FaceEntry :=
         typeLine := "Creature — Human Knight"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nOther Knights you control have horsemanship."
         characteristics := { name := "Herald of Hoofbeats", types := [], colors := [.blue], cost := some {generic := 3, exact := [(.colored .blue)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Other Knights you control have horsemanship."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Other Knights you control have horsemanship."]
         fieldGaps := []
       }
 

@@ -16,13 +16,14 @@ theorem Card.goad_idempotent (card : Card α) (p : Player) :
 def CombatEffect.requirements : CombatEffect → Player × List CombatRequirement
   | .thisTurn p rule => (p, [rule])
   | .goadedBy p => (p, [.attack .thisObject, .attack .thisObject (.player .opponents)])
+  | .detainedBy p => (p, [])
 
 def CombatEffect.expiresOnTurn (p : Player) : CombatEffect → Bool
-  | .goadedBy who => p == who
+  | .goadedBy who | .detainedBy who => p == who
   | .thisTurn .. => false
 
 def CombatEffect.expiresAtCleanup : CombatEffect → Bool
   | .thisTurn .. => true
-  | .goadedBy _ => false
+  | .goadedBy _ | .detainedBy _ => false
 
 end Qedh

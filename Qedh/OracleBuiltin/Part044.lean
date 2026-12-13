@@ -830,7 +830,7 @@ def cardFangbladeBrigandEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "{1}{R}: This creature gets +1/+0 and gains first strike until end of turn.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Fangblade Brigand", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red)]}, stats := some ⟨3, 4⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .red))] }
-        abilities := [.pending "Ability 1" "{1}{R}: This creature gets +1/+0 and gains first strike until end of turn.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "{1}{R}: This creature gets +1/+0 and gains first strike until end of turn.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -841,7 +841,7 @@ def cardFangbladeEvisceratorEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "{1}{R}: This creature gets +1/+0 and gains first strike until end of turn.\n{4}{R}: Creatures you control get +2/+0 until end of turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Fangblade Eviscerator", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨4, 5⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .red)), .single (.generic 4), .single (.unit (.colored .red))] }
-        abilities := [.pending "Ability 1" "{1}{R}: This creature gets +1/+0 and gains first strike until end of turn.", .pending "Ability 2" "{4}{R}: Creatures you control get +2/+0 until end of turn.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "{1}{R}: This creature gets +1/+0 and gains first strike until end of turn.", .pending "Ability 2" "{4}{R}: Creatures you control get +2/+0 until end of turn.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -1472,7 +1472,7 @@ def cardFarbogRevenantEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nLifelink (Damage dealt by this creature also causes you to gain that much life.)"
         characteristics := { name := "Farbog Revenant", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨1, 3⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .translated (.keyword .lifelink)]
+        abilities := [.translated (.keyword .skulk), .translated (.keyword .lifelink)]
         fieldGaps := []
       }
 
@@ -4386,7 +4386,7 @@ def cardFearfulVillagerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Menace (This creature can't be blocked except by two or more creatures.)\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Fearful Villager", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.translated (.keyword .menace), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .menace), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4397,7 +4397,7 @@ def cardFearsomeWerewolfEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Menace (This creature can't be blocked except by two or more creatures.)\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Fearsome Werewolf", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨4, 3⟩ }
-        abilities := [.translated (.keyword .menace), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .menace), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

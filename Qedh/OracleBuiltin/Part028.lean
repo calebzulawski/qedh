@@ -2344,7 +2344,7 @@ def cardCurseOfLeechesEntry : FaceEntry :=
         typeLine := "Enchantment — Aura Curse"
         oracleText := "Enchant player\nAs this permanent transforms into Curse of Leeches, attach it to a player.\nAt the beginning of enchanted player's upkeep, they lose 1 life and you gain 1 life.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Curse of Leeches", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]} }
-        abilities := [.translated (.enchant (.player .everyone)), .pending "Ability 2" "As this permanent transforms into Curse of Leeches, attach it to a player.", .pending "Ability 3" "At the beginning of enchanted player's upkeep, they lose 1 life and you gain 1 life.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.enchant (.player .everyone)), .pending "Ability 2" "As this permanent transforms into Curse of Leeches, attach it to a player.", .pending "Ability 3" "At the beginning of enchanted player's upkeep, they lose 1 life and you gain 1 life.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2355,7 +2355,7 @@ def cardLeechingLurkerEntry : FaceEntry :=
         typeLine := "Creature — Leech Horror"
         oracleText := "Lifelink\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Leeching Lurker", types := [], colors := [.black], colorIndicator := [.black], stats := some ⟨4, 4⟩ }
-        abilities := [.translated (.keyword .lifelink), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .lifelink), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -4168,7 +4168,7 @@ def cardCybermatEntry : FaceEntry :=
         typeLine := "Artifact Creature — Robot"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhenever this creature attacks and isn't blocked, it gets +X/+0 until end of turn, where X is the number of attacking artifact creatures."
         characteristics := { name := "Cybermat", types := [], cost := some {generic := 2, exact := []}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "Whenever this creature attacks and isn't blocked, it gets +X/+0 until end of turn, where X is the number of attacking artifact creatures."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "Whenever this creature attacks and isn't blocked, it gets +X/+0 until end of turn, where X is the number of attacking artifact creatures."]
         fieldGaps := []
       }
 
@@ -4694,7 +4694,7 @@ def cardCyclopsTyrantEntry : FaceEntry :=
         typeLine := "Creature — Cyclops"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nThis creature can't block creatures with power 2 or less."
         characteristics := { name := "Cyclops Tyrant", types := [], colors := [.red], cost := some {generic := 5, exact := [(.colored .red)]}, stats := some ⟨3, 4⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "This creature can't block creatures with power 2 or less."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "This creature can't block creatures with power 2 or less."]
         fieldGaps := []
       }
 

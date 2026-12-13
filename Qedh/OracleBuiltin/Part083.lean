@@ -4704,7 +4704,7 @@ def cardMikaeusTheUnhallowedEntry : FaceEntry :=
         typeLine := "Legendary Creature — Zombie Cleric"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever a Human deals damage to you, destroy it.\nOther non-Human creatures you control get +1/+1 and have undying. (When a creature with undying dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)"
         characteristics := { name := "Mikaeus, the Unhallowed", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black), (.colored .black)]}, stats := some ⟨5, 5⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Whenever a Human deals damage to you, destroy it.", .pending "Ability 3" "Other non-Human creatures you control get +1/+1 and have undying. (When a creature with undying dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)"]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Whenever a Human deals damage to you, destroy it.", .pending "Ability 3" "Other non-Human creatures you control get +1/+1 and have undying. (When a creature with undying dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)"]
         fieldGaps := []
       }
 

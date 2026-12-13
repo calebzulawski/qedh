@@ -3688,7 +3688,7 @@ def cardArcboundFiendEntry : FaceEntry :=
         typeLine := "Artifact Creature — Horror"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nAt the beginning of your upkeep, you may move a +1/+1 counter from target creature onto this creature.\nModular 3 (This creature enters with three +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)"
         characteristics := { name := "Arcbound Fiend", types := [], cost := some {generic := 6, exact := []}, stats := some ⟨0, 0⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "At the beginning of your upkeep, you may move a +1/+1 counter from target creature onto this creature.", .pending "Modular" "Modular 3 (This creature enters with three +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)"]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "At the beginning of your upkeep, you may move a +1/+1 counter from target creature onto this creature.", .pending "Modular" "Modular 3 (This creature enters with three +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)"]
         fieldGaps := []
       }
 

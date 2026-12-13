@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -1142,7 +1143,7 @@ def cardResizeEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Target creature gets +3/+3 until end of turn.\nRecover {1}{G} (When a creature is put into your graveyard from the battlefield, you may pay {1}{G}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Resize", types := [], colors := [.green], cost := some {generic := 1, exact := [(.colored .green)]}, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .green))] }
-        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.permanent (.hasType .creature)) fun target => [.untilEndOfTurn (.target target) (.stats ⟨3, 3⟩)]))), .pending "Recover" "Recover {1}{G} (When a creature is put into your graveyard from the battlefield, you may pay {1}{G}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.permanent (.hasType .creature)) fun target => [.untilEndOfTurn (.target target) (.stats ⟨3, 3⟩)]))), .translated (.text (AbilityText.recover (.resources {mana := {generic := 1, exact := [(.colored .green)]}})))]
         fieldGaps := []
       }
 

@@ -122,7 +122,7 @@ def cardSiegeSmashEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nChoose one —\n• Destroy target artifact.\n• Target creature gets +3/+2 and gains trample until end of turn."
         characteristics := { name := "Siege Smash", types := [], colors := [.red], cost := some {generic := 1, exact := [(.colored .red)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Choose one —\n• Destroy target artifact.\n• Target creature gets +3/+2 and gains trample until end of turn."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Choose one —\n• Destroy target artifact.\n• Target creature gets +3/+2 and gains trample until end of turn."]
         fieldGaps := []
       }
 

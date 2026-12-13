@@ -1138,7 +1138,7 @@ def cardTovolarsHuntmasterEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "When this creature enters, create two 2/2 green Wolf creature tokens.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Tovolar's Huntmaster", types := [], colors := [.green], cost := some {generic := 4, exact := [(.colored .green), (.colored .green)]}, stats := some ⟨6, 6⟩ }
-        abilities := [.translated (.text (.triggered .selfEnters {instructions := [.createTokens .controller {subtypes := [.classified .creature "Wolf"], colors := [.green], stats := some ⟨2, 2⟩, keywords := []} 2]})), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.text (.triggered .selfEnters {instructions := [.createTokens .controller {subtypes := [.classified .creature "Wolf"], colors := [.green], stats := some ⟨2, 2⟩, keywords := []} 2]})), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -1149,7 +1149,7 @@ def cardTovolarsPackleaderEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever this creature enters or attacks, create two 2/2 green Wolf creature tokens.\n{2}{G}{G}: Another target Wolf or Werewolf you control fights target creature you don't control.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Tovolar's Packleader", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨7, 7⟩, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .green)), .single (.unit (.colored .green))] }
-        abilities := [.pending "Ability 1" "Whenever this creature enters or attacks, create two 2/2 green Wolf creature tokens.", .pending "Ability 2" "{2}{G}{G}: Another target Wolf or Werewolf you control fights target creature you don't control.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature enters or attacks, create two 2/2 green Wolf creature tokens.", .pending "Ability 2" "{2}{G}{G}: Another target Wolf or Werewolf you control fights target creature you don't control.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -1202,7 +1202,7 @@ def cardTovolarDireOverlordEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Werewolf"
         oracleText := "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.\nAt the beginning of your upkeep, if you control three or more Wolves and/or Werewolves, it becomes night. Then transform any number of Human Werewolves you control.\nDaybound"
         characteristics := { name := "Tovolar, Dire Overlord", types := [], colors := [.green, .red], cost := some {generic := 1, exact := [(.colored .red), (.colored .green)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Ability 1" "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.", .pending "Ability 2" "At the beginning of your upkeep, if you control three or more Wolves and/or Werewolves, it becomes night. Then transform any number of Human Werewolves you control.", .pending "Daybound" "Daybound"]
+        abilities := [.pending "Ability 1" "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.", .pending "Ability 2" "At the beginning of your upkeep, if you control three or more Wolves and/or Werewolves, it becomes night. Then transform any number of Human Werewolves you control.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -1213,7 +1213,7 @@ def cardTovolarTheMidnightScourgeEntry : FaceEntry :=
         typeLine := "Legendary Creature — Werewolf"
         oracleText := "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.\n{X}{R}{G}: Target Wolf or Werewolf you control gets +X/+0 and gains trample until end of turn.\nNightbound"
         characteristics := { name := "Tovolar, the Midnight Scourge", types := [], colors := [.green, .red], colorIndicator := [.green, .red], stats := some ⟨4, 4⟩, rulesManaSymbols := [.variable, .single (.unit (.colored .red)), .single (.unit (.colored .green))] }
-        abilities := [.pending "Ability 1" "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.", .pending "Ability 2" "{X}{R}{G}: Target Wolf or Werewolf you control gets +X/+0 and gains trample until end of turn.", .pending "Nightbound" "Nightbound"]
+        abilities := [.pending "Ability 1" "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.", .pending "Ability 2" "{X}{R}{G}: Target Wolf or Werewolf you control gets +X/+0 and gains trample until end of turn.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

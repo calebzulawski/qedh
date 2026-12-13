@@ -662,7 +662,7 @@ def cardVATSEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nChoose any number of target creatures with equal toughness. Destroy the chosen creatures."
         characteristics := { name := "V.A.T.S.", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Choose any number of target creatures with equal toughness. Destroy the chosen creatures."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Choose any number of target creatures with equal toughness. Destroy the chosen creatures."]
         fieldGaps := []
       }
 
@@ -2766,7 +2766,7 @@ def cardVampireCutthroatEntry : FaceEntry :=
         typeLine := "Creature — Vampire Rogue"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nLifelink (Damage dealt by this creature also causes you to gain that much life.)"
         characteristics := { name := "Vampire Cutthroat", types := [], colors := [.black], cost := some {generic := 0, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .translated (.keyword .lifelink)]
+        abilities := [.translated (.keyword .skulk), .translated (.keyword .lifelink)]
         fieldGaps := []
       }
 

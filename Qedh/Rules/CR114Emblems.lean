@@ -8,7 +8,7 @@ def EmblemDefinition.object (d : EmblemDefinition α) (recipient : Player) : Car
   { printed := { name := d.name.getD "", types := [], abilities := d.first :: d.additional }
     kind := .emblem, place := .command, owner := recipient }
 
-/-- Each recipient gets a distinct object directly in the command zone. -/
+/-- CR 408.2. Each recipient gets a distinct emblem directly in the command zone. -/
 def State.giveEmblem (s : State α) (p : Player) (definition : EmblemDefinition α) : State α :=
   let raised := s.makeRoomAtTop .command
   {raised with cards := raised.cards ++ [definition.object p]}

@@ -2548,7 +2548,7 @@ def cardVolatileArsonistEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Menace, haste\nWhenever this creature attacks, it deals 1 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Volatile Arsonist", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red), (.colored .red)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.translated (.keyword .menace), .translated (.keyword .haste), .pending "Ability 2" "Whenever this creature attacks, it deals 1 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .menace), .translated (.keyword .haste), .pending "Ability 2" "Whenever this creature attacks, it deals 1 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2559,7 +2559,7 @@ def cardDireStrainAnarchistEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Menace, haste\nWhenever this creature attacks, it deals 2 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Dire-Strain Anarchist", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨5, 5⟩ }
-        abilities := [.translated (.keyword .menace), .translated (.keyword .haste), .pending "Ability 2" "Whenever this creature attacks, it deals 2 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .menace), .translated (.keyword .haste), .pending "Ability 2" "Whenever this creature attacks, it deals 2 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

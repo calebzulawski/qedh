@@ -2022,7 +2022,7 @@ def cardTakePossessionEntry : FaceEntry :=
         typeLine := "Enchantment — Aura"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nEnchant permanent\nYou control enchanted permanent."
         characteristics := { name := "Take Possession", types := [], colors := [.blue], cost := some {generic := 5, exact := [(.colored .blue), (.colored .blue)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.enchant (.permanent .any)), .pending "Ability 3" "You control enchanted permanent."]
+        abilities := [.translated (.keyword .splitSecond), .translated (.enchant (.permanent .any)), .pending "Ability 3" "You control enchanted permanent."]
         fieldGaps := []
       }
 

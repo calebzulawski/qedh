@@ -145,21 +145,22 @@ def SpellCopySource.copyOrChooseTargets [DecidableEq α] (book : Rulebook α) (s
 /-- After the optional target change, the new ability has its own identity
 and controller. Its program includes the original announcement of every mode. -/
 def State.putAbilityCopy (s : State α) (original : AbilityInstance α) (p : Player) (targets : List Target) : State α :=
-  let copy := {original with id := s.nextAbilityId, controller := p, copied := true}
+  let stamp := if original.delayed.isSome then original.sourceFaceChanges else s.faceChangeCount original.source
+  let copy := {original with id := s.nextAbilityId, controller := p, copied := true, sourceFaceChanges := stamp}
   let next := {(s.pushAbility copy targets) with nextAbilityId := s.nextAbilityId + 1}
   next.watchAbility s.board copy
 
 theorem State.putAbilityCopy_program (s : State α) (a : AbilityInstance α) (p : Player) (ts : List Target) :
     ((s.putAbilityCopy a p ts).stackAbilities.head?).map (·.ability.program) = some a.program := by
-  simp only [putAbilityCopy, State.watchAbility, State.watchDurations]
-  split <;> rfl
+  simp only [putAbilityCopy, State.watchAbility_stackAbilities]
+  rfl
 
 /-- CR 707.10. A copied activation keeps its own cost announcement, and a
 copied trigger keeps the value bound when that instance was created. -/
 theorem State.putAbilityCopy_preserves_X (s : State α) (a : AbilityInstance α) (p : Player) (ts : List Target) :
     ((s.putAbilityCopy a p ts).stackAbilities.head?).map (·.ability.announcedX) = some a.announcedX := by
-  simp only [putAbilityCopy, State.watchAbility, State.watchDurations]
-  split <;> rfl
+  simp only [putAbilityCopy, State.watchAbility_stackAbilities]
+  rfl
 
 /-- CR 707.10/10b. Copy the captured stack ability, including its source and
 last known information. No paid cost or triggering event is repeated. -/

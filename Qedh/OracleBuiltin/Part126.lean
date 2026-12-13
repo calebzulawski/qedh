@@ -2712,7 +2712,7 @@ def cardSqueakingPieSneakEntry : FaceEntry :=
         typeLine := "Creature — Goblin Rogue"
         oracleText := "As an additional cost to cast this spell, reveal a Goblin card from your hand or pay {3}.\nFear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Squeaking Pie Sneak", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨2, 2⟩, rulesManaSymbols := [.single (.generic 3)] }
-        abilities := [.pending "Ability 1" "As an additional cost to cast this spell, reveal a Goblin card from your hand or pay {3}.", .pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.pending "Ability 1" "As an additional cost to cast this spell, reveal a Goblin card from your hand or pay {3}.", .translated (.keyword .fear)]
         fieldGaps := []
       }
 
@@ -2734,7 +2734,7 @@ def cardSquealingDevilEntry : FaceEntry :=
         typeLine := "Creature — Devil"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhen this creature enters, you may pay {X}. If you do, target creature gets +X/+0 until end of turn.\nWhen this creature enters, sacrifice it unless {B} was spent to cast it."
         characteristics := { name := "Squealing Devil", types := [], colors := [.red], cost := some {generic := 1, exact := [(.colored .red)]}, stats := some ⟨2, 1⟩, rulesManaSymbols := [.variable, .single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "When this creature enters, you may pay {X}. If you do, target creature gets +X/+0 until end of turn.", .pending "Ability 3" "When this creature enters, sacrifice it unless {B} was spent to cast it."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "When this creature enters, you may pay {X}. If you do, target creature gets +X/+0 until end of turn.", .pending "Ability 3" "When this creature enters, sacrifice it unless {B} was spent to cast it."]
         fieldGaps := []
       }
 
@@ -3182,7 +3182,7 @@ def cardSquirmingMassEntry : FaceEntry :=
         typeLine := "Creature — Horror"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Squirming Mass", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.keyword .fear)]
         fieldGaps := []
       }
 

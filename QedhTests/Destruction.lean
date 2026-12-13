@@ -62,6 +62,12 @@ theorem only_destruction :
       ((sacrificePermanents book live .one [creature]).cards[0]?).map (·.place) = some .graveyard ∧
       destroyPermanent book ind creature = ind := by decide +kernel
 
+theorem indestructible_and_lethal_damage :
+    let abilities : List (Ability Text) := [.keyword .indestructible, .keyword .indestructible]
+    let durable := {bear with printed.abilities := abilities, damage := 2}
+    let s : State Text := {cards := [durable]}
+    destroyPermanent book s creature = s ∧ pending s = [] := by decide
+
 /-- CR 616.1. When an effect would destroy a permanent with two distinct
 kinds of protection, the controller chooses at resolution. -/
 theorem destruction_choice : (do

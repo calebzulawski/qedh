@@ -4950,7 +4950,7 @@ def cardDreadEntry : FaceEntry :=
         typeLine := "Creature — Elemental Incarnation"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever a creature deals damage to you, destroy it.\nWhen Dread is put into a graveyard from anywhere, shuffle it into its owner's library."
         characteristics := { name := "Dread", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black), (.colored .black)]}, stats := some ⟨6, 6⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever a creature deals damage to you, destroy it.", .pending "Ability 3" "When Dread is put into a graveyard from anywhere, shuffle it into its owner's library."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever a creature deals damage to you, destroy it.", .pending "Ability 3" "When Dread is put into a graveyard from anywhere, shuffle it into its owner's library."]
         fieldGaps := []
       }
 

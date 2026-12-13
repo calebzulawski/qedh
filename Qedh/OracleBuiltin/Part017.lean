@@ -1912,7 +1912,7 @@ def cardBrutalCatharEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier Werewolf"
         oracleText := "Whenever this creature enters or transforms into Brutal Cathar, exile target creature an opponent controls until this creature leaves the battlefield.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Brutal Cathar", types := [], colors := [.white], cost := some {generic := 2, exact := [(.colored .white)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Ability 1" "Whenever this creature enters or transforms into Brutal Cathar, exile target creature an opponent controls until this creature leaves the battlefield.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature enters or transforms into Brutal Cathar, exile target creature an opponent controls until this creature leaves the battlefield.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -1923,7 +1923,7 @@ def cardMoonrageBruteEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "First strike\nWard—Pay 3 life.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Moonrage Brute", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨3, 3⟩ }
-        abilities := [.translated (.keyword .firstStrike), .pending "Ward" "Ward—Pay 3 life.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .firstStrike), .pending "Ward" "Ward—Pay 3 life.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -3688,7 +3688,7 @@ def cardBurlyBreakerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Ward {1} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Burly Breaker", types := [], colors := [.green], cost := some {generic := 3, exact := [(.colored .green), (.colored .green)]}, stats := some ⟨6, 5⟩, rulesManaSymbols := [.single (.generic 1)] }
-        abilities := [.pending "Ward" "Ward {1} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ward" "Ward {1} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -3699,7 +3699,7 @@ def cardDireStrainDemolisherEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Ward {3} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Dire-Strain Demolisher", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨8, 7⟩, rulesManaSymbols := [.single (.generic 3)] }
-        abilities := [.pending "Ward" "Ward {3} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ward" "Ward {3} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

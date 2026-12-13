@@ -28,8 +28,8 @@ theorem Instruction.undefined_choice_does_nothing [DecidableEq α] (book : Ruleb
 theorem State.putAbilityCopy_link (s : State α) (a : AbilityInstance α) (p : Player) (ts : List Target) :
     ((s.putAbilityCopy a p ts).stackAbilities.head?).map (fun e => (e.ability.source,e.ability.link)) =
       some (a.source,a.link) := by
-  simp only [putAbilityCopy,State.watchAbility,State.watchDurations]
-  split <;> rfl
+  simp only [putAbilityCopy, State.watchAbility_stackAbilities]
+  rfl
 
 /-- CR 607.5. The two parts of a single grant receive the same namespace.
 An independent acquisition at a different time receives another one. -/

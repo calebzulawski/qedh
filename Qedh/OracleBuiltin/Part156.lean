@@ -229,7 +229,7 @@ def cardNahYeahEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second\nTarget spell resolves. (It just happens right now.)\nFuse (You may cast one or both halves of this card from your hand.)"
         characteristics := { name := "Nah Yeah", types := [], cost := some {generic := 0, exact := [(.colored .blue)]} }
-        abilities := [.pending "Split second" "Split second", .pending "Ability 2" "Target spell resolves. (It just happens right now.)", .translated (.keyword .fuse)]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Target spell resolves. (It just happens right now.)", .translated (.keyword .fuse)]
         fieldGaps := []
       }
 
@@ -318,7 +318,7 @@ def cardYellowScarvesCavalryEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nThis creature can't block."
         characteristics := { name := "Yellow Scarves Cavalry", types := [], colors := [.red], cost := some {generic := 1, exact := [(.colored .red)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .translated (.combatRestriction (.cannotBlock .any))]
+        abilities := [.translated (.keyword .horsemanship), .translated (.combatRestriction (.cannotBlock .any))]
         fieldGaps := []
       }
 
@@ -340,7 +340,7 @@ def cardYellowScarvesGeneralEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nThis creature can't block."
         characteristics := { name := "Yellow Scarves General", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .translated (.combatRestriction (.cannotBlock .any))]
+        abilities := [.translated (.keyword .horsemanship), .translated (.combatRestriction (.cannotBlock .any))]
         fieldGaps := []
       }
 
@@ -2680,7 +2680,7 @@ def cardYuanShaoTheIndecisiveEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nEach creature you control can't be blocked by more than one creature."
         characteristics := { name := "Yuan Shao, the Indecisive", types := [], colors := [.red], cost := some {generic := 4, exact := [(.colored .red)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Each creature you control can't be blocked by more than one creature."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Each creature you control can't be blocked by more than one creature."]
         fieldGaps := []
       }
 
@@ -5616,7 +5616,7 @@ def cardZhangHeWeiGeneralEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhenever Zhang He attacks, each other creature you control gets +1/+0 until end of turn."
         characteristics := { name := "Zhang He, Wei General", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨4, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Whenever Zhang He attacks, each other creature you control gets +1/+0 until end of turn."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Whenever Zhang He attacks, each other creature you control gets +1/+0 until end of turn."]
         fieldGaps := []
       }
 
@@ -5660,7 +5660,7 @@ def cardZhaoZilongTigerGeneralEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier Warrior"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhenever Zhao Zilong blocks, it gets +1/+1 until end of turn."
         characteristics := { name := "Zhao Zilong, Tiger General", types := [], colors := [.white], cost := some {generic := 3, exact := [(.colored .white), (.colored .white)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Whenever Zhao Zilong blocks, it gets +1/+1 until end of turn."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Whenever Zhao Zilong blocks, it gets +1/+1 until end of turn."]
         fieldGaps := []
       }
 

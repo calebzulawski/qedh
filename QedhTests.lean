@@ -22,6 +22,11 @@ import QedhTests.Mill
 import QedhTests.Casting
 import QedhTests.Battles
 import QedhTests.CombatDefenders
+import QedhTests.ObjectQualities
+import QedhTests.Evasion
+import QedhTests.Transform
+import QedhTests.ActivationRestrictions
+import QedhTests.RecoverAndTransfigure
 import QedhTests.CombatCosts
 import QedhTests.TokenReplacements
 import QedhTests.LinkedAbilities

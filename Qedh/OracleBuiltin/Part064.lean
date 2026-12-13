@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -768,7 +769,7 @@ def cardIcefallEntry : FaceEntry :=
         typeLine := "Sorcery"
         oracleText := "Destroy target artifact or land.\nRecover {R}{R} (When a creature is put into your graveyard from the battlefield, you may pay {R}{R}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Icefall", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red), (.colored .red)]}, rulesManaSymbols := [.single (.unit (.colored .red)), .single (.unit (.colored .red))] }
-        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.permanent (.either (.hasType .artifact) (.hasType .land))) fun target => [.destroyTarget target]))), .pending "Recover" "Recover {R}{R} (When a creature is put into your graveyard from the battlefield, you may pay {R}{R}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.translated (.text (.spell (AbilityBody.withTarget (.permanent (.either (.hasType .artifact) (.hasType .land))) fun target => [.destroyTarget target]))), .translated (.text (AbilityText.recover (.resources {mana := {generic := 0, exact := [(.colored .red), (.colored .red)]}})))]
         fieldGaps := []
       }
 
@@ -2778,7 +2779,7 @@ def cardIllTemperedLonerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Whenever this creature is dealt damage, it deals that much damage to any target.\n{1}{R}: This creature gets +2/+0 until end of turn.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Ill-Tempered Loner", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red), (.colored .red)]}, stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .red))] }
-        abilities := [.pending "Ability 1" "Whenever this creature is dealt damage, it deals that much damage to any target.", .translated (.text (.activated {mana := {generic := 1, exact := [(.colored .red)]}, tapSource := false} {instructions := [.untilEndOfTurn .source (.stats ⟨2, 0⟩)]})), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature is dealt damage, it deals that much damage to any target.", .translated (.text (.activated {mana := {generic := 1, exact := [(.colored .red)]}, tapSource := false} {instructions := [.untilEndOfTurn .source (.stats ⟨2, 0⟩)]})), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2789,7 +2790,7 @@ def cardHowlpackAvengerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever a permanent you control is dealt damage, this creature deals that much damage to any target.\n{1}{R}: This creature gets +2/+0 until end of turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Howlpack Avenger", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨4, 4⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .red))] }
-        abilities := [.pending "Ability 1" "Whenever a permanent you control is dealt damage, this creature deals that much damage to any target.", .translated (.text (.activated {mana := {generic := 1, exact := [(.colored .red)]}, tapSource := false} {instructions := [.untilEndOfTurn .source (.stats ⟨2, 0⟩)]})), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever a permanent you control is dealt damage, this creature deals that much damage to any target.", .translated (.text (.activated {mana := {generic := 1, exact := [(.colored .red)]}, tapSource := false} {instructions := [.untilEndOfTurn .source (.stats ⟨2, 0⟩)]})), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -4518,7 +4519,7 @@ def cardImmerwolfEntry : FaceEntry :=
         typeLine := "Creature — Wolf"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nEach other creature you control that's a Wolf or a Werewolf gets +1/+1.\nNon-Human Werewolves you control can't transform."
         characteristics := { name := "Immerwolf", types := [], colors := [.green, .red], cost := some {generic := 1, exact := [(.colored .red), (.colored .green)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Each other creature you control that's a Wolf or a Werewolf gets +1/+1.", .pending "Ability 3" "Non-Human Werewolves you control can't transform."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Each other creature you control that's a Wolf or a Werewolf gets +1/+1.", .pending "Ability 3" "Non-Human Werewolves you control can't transform."]
         fieldGaps := []
       }
 

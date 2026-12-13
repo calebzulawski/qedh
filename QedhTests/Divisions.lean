@@ -52,8 +52,8 @@ theorem division_exists_iff (count total : Nat) :
 theorem copying_ability_keeps_shares (s : State α) (ability : AbilityInstance α) (p : Player)
     (ts : List Target) :
     ((s.putAbilityCopy ability p ts).stackAbilities.head?).map (·.ability.divisions) = some ability.divisions := by
-  simp only [State.putAbilityCopy, State.watchAbility, State.watchDurations]
-  split <;> rfl
+  simp only [State.putAbilityCopy, State.watchAbility_stackAbilities]
+  rfl
 
 private def divided (amount : NumberExpr []) := AbilityBody.withDivision {} .anyDamageTarget amount fun group =>
   [.distribute .damage group]

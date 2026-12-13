@@ -4146,7 +4146,7 @@ def cardKessigNaturalistEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Kessig Naturalist", types := [], colors := [.green, .red], cost := some {generic := 0, exact := [(.colored .red), (.colored .green)]}, stats := some ⟨2, 2⟩, rulesManaSymbols := [.single (.unit (.colored .red)), .single (.unit (.colored .green))] }
-        abilities := [.pending "Ability 1" "Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4157,7 +4157,7 @@ def cardLordOfTheUlvenwaldEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Other Wolves and Werewolves you control get +1/+1.\nWhenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Lord of the Ulvenwald", types := [], colors := [.green, .red], colorIndicator := [.green, .red], stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.unit (.colored .red)), .single (.unit (.colored .green))] }
-        abilities := [.pending "Ability 1" "Other Wolves and Werewolves you control get +1/+1.", .pending "Ability 2" "Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Other Wolves and Werewolves you control get +1/+1.", .pending "Ability 2" "Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

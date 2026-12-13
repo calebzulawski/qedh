@@ -2726,7 +2726,7 @@ def cardRahildaWantedCutthroatEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Werewolf"
         oracleText := "First strike\nWhenever Rahilda deals combat damage to a player, exile a nonland card from their library at random. During any turn you attacked with a Wolf or Werewolf, you may cast that card and mana of any type can be spent to cast it.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Rahilda, Wanted Cutthroat", types := [], colors := [.red], cost := some {generic := 1, exact := [(.colored .red)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.translated (.keyword .firstStrike), .pending "Ability 2" "Whenever Rahilda deals combat damage to a player, exile a nonland card from their library at random. During any turn you attacked with a Wolf or Werewolf, you may cast that card and mana of any type can be spent to cast it.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .firstStrike), .pending "Ability 2" "Whenever Rahilda deals combat damage to a player, exile a nonland card from their library at random. During any turn you attacked with a Wolf or Werewolf, you may cast that card and mana of any type can be spent to cast it.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2737,7 +2737,7 @@ def cardRahildaFeralOutlawEntry : FaceEntry :=
         typeLine := "Legendary Creature — Werewolf"
         oracleText := "Double strike\nWhenever Rahilda deals combat damage to a player, exile a nonland card from their library at random. During any turn you attacked with a Wolf or Werewolf, you may cast that card and mana of any type can be spent to cast it.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Rahilda, Feral Outlaw", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨2, 2⟩ }
-        abilities := [.translated (.keyword .doubleStrike), .pending "Ability 2" "Whenever Rahilda deals combat damage to a player, exile a nonland card from their library at random. During any turn you attacked with a Wolf or Werewolf, you may cast that card and mana of any type can be spent to cast it.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .doubleStrike), .pending "Ability 2" "Whenever Rahilda deals combat damage to a player, exile a nonland card from their library at random. During any turn you attacked with a Wolf or Werewolf, you may cast that card and mana of any type can be spent to cast it.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

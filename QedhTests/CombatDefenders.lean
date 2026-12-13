@@ -48,7 +48,7 @@ private def planetarCombat : Option (PerPlayer Int × Option Nat × Option Nat) 
     guard (untouched.isAttackingPlayer .one .two && untouched.hasAttackedPlayer .one .two)
     let t ← play? book s (.reselectDefenders .two [⟨r 0,.object (r 3)⟩])
     guard ((play? book s (.reselectDefenders .two answer.reverse)) == some t)
-    guard (t.stack.isEmpty && t.waiting.isEmpty && t.attackHistory == [⟨1,.one,original⟩] &&
+    guard (t.stack.isEmpty && t.waiting.isEmpty && t.attackHistory == [⟨1,.one,original,[]⟩] &&
       t.hasAttackedPlayer .one .two && !t.isAttackingPlayer .one .two && t.attackingCreatures == [r 0,r 1])
     let blockers ← replay book t (passes .one)
     let damage ← replay book blockers (.act .two (.block []) :: passes .one)
@@ -72,6 +72,17 @@ theorem reselect_ignores_declaration : (do
     let t ← blocked.reselectDefenders? [r 0] [⟨r 0,.player .two⟩]
     return t.blocks == blocked.blocks && t.cards == blocked.cards && t.mana == blocked.mana &&
       t.isAttackingPlayer .one .two && !t.hasAttackedPlayer .one .two) = some true := by decide
+
+/-- CR 506.6. Attacking a Siege does not affect the declaration against the
+player. Redirecting the second attacker changes only the current count. -/
+theorem attack_player_alone : (do
+    let declared ← play? book start (.act .one (.attackDefenders original))
+    let history ← declared.attackHistory.head?
+    let redirected ← declared.reselectDefenders? [r 1] [⟨r 1,.player .two⟩]
+    let removed := redirected.observeTransition (redirected.moveToTop (r 0) .graveyard)
+    return history.attacksPlayerAlone (r 0) .two && !history.attacksPlayerAlone (r 1) .two &&
+      declared.isAttackingPlayerAlone (r 0) .two && !redirected.isAttackingPlayerAlone (r 0) .two &&
+      removed.isAttackingPlayerAlone (r 1) .two && removed.attackHistory == [history]) = some true := by decide
 
 theorem redirected_damage : (do
     let s := {start with step := .damage, attackers := [r 0]}
@@ -144,7 +155,7 @@ theorem self_in_range [DecidableEq ι] (seats : Seating ι) (p : ι) (radius : N
   let obj ← (Lean.toJson s).getObj?.toOption
   let fields := obj.toList.filter (fun (k,_) => k != "attackHistory" && k != "lastDefendingPlayers")
   let legacy ← (XMage.decodeState (Lean.Json.mkObj fields)).toOption
-  return legacy.attackHistory == [⟨1,.one,original⟩] && legacy.defendingPlayerFor? (r 0) == some .two) == some true
+  return legacy.attackHistory == [⟨1,.one,original,[]⟩] && legacy.defendingPlayerFor? (r 0) == some .two) == some true
 
 private def seats : Seating Nat :=
   ⟨⟨0,some 0⟩,⟨1,none⟩,[⟨2,some 0⟩,⟨3,none⟩,⟨4,none⟩],by decide⟩

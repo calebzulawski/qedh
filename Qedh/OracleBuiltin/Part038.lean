@@ -3051,7 +3051,7 @@ def cardWithengarUnboundEntry : FaceEntry :=
         typeLine := "Legendary Creature — Demon"
         oracleText := "Flying, intimidate, trample (A creature with intimidate can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever a player loses the game, put thirteen +1/+1 counters on Withengar Unbound."
         characteristics := { name := "Withengar Unbound", types := [], colors := [.black], colorIndicator := [.black], stats := some ⟨13, 13⟩ }
-        abilities := [.translated (.keyword .flying), .pending "Intimidate" "intimidate", .translated (.keyword .trample), .pending "Ability 2" "Whenever a player loses the game, put thirteen +1/+1 counters on Withengar Unbound."]
+        abilities := [.translated (.keyword .flying), .translated (.keyword .intimidate), .translated (.keyword .trample), .pending "Ability 2" "Whenever a player loses the game, put thirteen +1/+1 counters on Withengar Unbound."]
         fieldGaps := []
       }
 

@@ -1,5 +1,6 @@
 import Qedh.Rules.CR508Attackers
 import Qedh.Rules.CR603Events
+import Qedh.Rules.CR702Evasion
 
 namespace Qedh
 
@@ -24,18 +25,16 @@ def Board.permitsBlockPair (board : Board α) (attacker blocker : Object α) : B
 def canBlock (s : State α) (b : Board α) (pair : Block) : Bool :=
   (combatant b s.active pair.attacker).any fun a =>
   (combatant b s.active.opponent pair.blocker).any fun d =>
-    s.attackingCreatures.contains pair.attacker && !d.card.tapped &&
+    s.attackingCreatures.contains pair.attacker && !d.card.tapped && !d.card.isDetained &&
     (a.values.face.abilities.all fun
       | .combatRestriction .cannotBeBlocked => false
       | .combatRestriction (.cannotBeBlockedBy f) => !f.matches b d
       | _ => true) &&
     b.permitsBlockPair a d && !a.hasLandwalkAgainst b s.active.opponent && !a.protectedFrom d &&
-    (a.values.face.keywords.contains .shadow == d.values.face.keywords.contains .shadow) &&
     (d.values.face.abilities.all fun
       | .combatRestriction (.cannotBlock f) => !f.matches b a
       | _ => true) &&
-    (!a.values.face.keywords.contains .flying || d.values.face.keywords.contains .flying ||
-      d.values.face.keywords.contains .reach)
+    a.evasionAllowsBlock d
 
 /-- CR 702.111b. A menace creature may be left unblocked. Two different
 blockers must be assigned to that creature if it is blocked. -/

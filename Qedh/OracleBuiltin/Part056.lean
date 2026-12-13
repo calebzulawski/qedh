@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Recover
 
 namespace Qedh.Oracle.Builtin
 
@@ -1786,7 +1787,7 @@ def cardGraveyardTrespasserEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Ward—Discard a card.\nWhenever this creature enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Graveyard Trespasser", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Ward" "Ward—Discard a card.", .pending "Ability 2" "Whenever this creature enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ward" "Ward—Discard a card.", .pending "Ability 2" "Whenever this creature enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -1797,7 +1798,7 @@ def cardGraveyardGluttonEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Ward—Discard a card.\nWhenever this creature enters or attacks, exile up to two target cards from graveyards. For each creature card exiled this way, each opponent loses 1 life and you gain 1 life.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Graveyard Glutton", types := [], colors := [.black], colorIndicator := [.black], stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Ward" "Ward—Discard a card.", .pending "Ability 2" "Whenever this creature enters or attacks, exile up to two target cards from graveyards. For each creature card exiled this way, each opponent loses 1 life and you gain 1 life.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ward" "Ward—Discard a card.", .pending "Ability 2" "Whenever this creature enters or attacks, exile up to two target cards from graveyards. For each creature card exiled this way, each opponent loses 1 life and you gain 1 life.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -4258,7 +4259,7 @@ def cardGregorShrewdMagistrateEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Advisor"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhenever Gregor, Shrewd Magistrate deals combat damage to a player, draw cards equal to its power."
         characteristics := { name := "Gregor, Shrewd Magistrate", types := [], colors := [.blue, .white], cost := some {generic := 1, exact := [(.colored .white), (.colored .blue)]}, stats := some ⟨1, 3⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "Whenever Gregor, Shrewd Magistrate deals combat damage to a player, draw cards equal to its power."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "Whenever Gregor, Shrewd Magistrate deals combat damage to a player, draw cards equal to its power."]
         fieldGaps := []
       }
 
@@ -5562,7 +5563,7 @@ def cardGrimHarvestEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Return target creature card from your graveyard to your hand.\nRecover {2}{B} (When a creature is put into your graveyard from the battlefield, you may pay {2}{B}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"
         characteristics := { name := "Grim Harvest", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .black))] }
-        abilities := [.pending "Ability 1" "Return target creature card from your graveyard to your hand.", .pending "Recover" "Recover {2}{B} (When a creature is put into your graveyard from the battlefield, you may pay {2}{B}. If you do, return this card from your graveyard to your hand. Otherwise, exile this card.)"]
+        abilities := [.pending "Ability 1" "Return target creature card from your graveyard to your hand.", .translated (.text (AbilityText.recover (.resources {mana := {generic := 2, exact := [(.colored .black)]}})))]
         fieldGaps := []
       }
 

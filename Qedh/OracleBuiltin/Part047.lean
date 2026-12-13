@@ -4,6 +4,7 @@ import Qedh.Oracle.Syntax
 import Qedh.Rules.CR115Targets
 import Qedh.Cards.Programs
 import Qedh.Oracle.Reviewed
+import Qedh.Rules.CR702Transfigure
 
 namespace Qedh.Oracle.Builtin
 
@@ -1588,7 +1589,7 @@ def cardFleshCarverEntry : FaceEntry :=
         typeLine := "Creature — Human Wizard"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\n{1}{B}, Sacrifice another creature: Put two +1/+1 counters on this creature.\nWhen this creature dies, create an X/X black Horror creature token, where X is this creature's power."
         characteristics := { name := "Flesh Carver", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨2, 2⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .black))] }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "{1}{B}, Sacrifice another creature: Put two +1/+1 counters on this creature.", .pending "Ability 3" "When this creature dies, create an X/X black Horror creature token, where X is this creature's power."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "{1}{B}, Sacrifice another creature: Put two +1/+1 counters on this creature.", .pending "Ability 3" "When this creature dies, create an X/X black Horror creature token, where X is this creature's power."]
         fieldGaps := []
       }
 
@@ -1882,7 +1883,7 @@ def cardFleshwritherEntry : FaceEntry :=
         typeLine := "Creature — Horror"
         oracleText := "Transfigure {1}{B}{B} ({1}{B}{B}, Sacrifice this creature: Search your library for a creature card with the same mana value as this creature, put that card onto the battlefield, then shuffle. Transfigure only as a sorcery.)"
         characteristics := { name := "Fleshwrither", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.generic 1), .single (.unit (.colored .black)), .single (.unit (.colored .black))] }
-        abilities := [.pending "Transfigure" "Transfigure {1}{B}{B} ({1}{B}{B}, Sacrifice this creature: Search your library for a creature card with the same mana value as this creature, put that card onto the battlefield, then shuffle. Transfigure only as a sorcery.)"]
+        abilities := [.translated (.text (AbilityText.transfigure {mana := {generic := 1, exact := [(.colored .black), (.colored .black)]}}))]
         fieldGaps := []
       }
 
@@ -5180,7 +5181,7 @@ def cardFogwalkerEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhen this creature enters, target creature an opponent controls doesn't untap during its controller's next untap step."
         characteristics := { name := "Fogwalker", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨1, 3⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "When this creature enters, target creature an opponent controls doesn't untap during its controller's next untap step."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "When this creature enters, target creature an opponent controls doesn't untap during its controller's next untap step."]
         fieldGaps := []
       }
 

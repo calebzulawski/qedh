@@ -34,8 +34,8 @@ theorem copy_keeps_mention (s : State α) (a : AbilityInstance α) (controller :
     (targets : List Target) (which : AbilityMention) :
     ((s.putAbilityCopy a controller targets).stackAbilities.head?).bind (fun e => which.ref? e.ability) =
       which.ref? a := by
-  simp only [State.putAbilityCopy, State.watchAbility, State.watchDurations]
-  split <;> cases which <;> rfl
+  simp only [State.putAbilityCopy, State.watchAbility_stackAbilities]
+  cases which <;> rfl
 
 /-- Start with the upstream Impelled Giant position and vary response timing.
 A pump spell before resolution changes X. The same spell afterwards leaves X fixed. -/

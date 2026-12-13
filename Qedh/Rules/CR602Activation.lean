@@ -87,6 +87,7 @@ def activation? (v : Situation α) (book : Rulebook α) (r : Ref) (index : Nat)
   let o ← v.board.lookup r
   guard (o.controllerOrOwner == v.actor && choices.spellAdditions.isEmpty && choices.splices.isEmpty &&
     choices.spellTapPayments.isEmpty)
+  guard (!v.forbidsActivation book o false)
   let entry ← o.values.face.abilities[index]?
   let chosen ← (o.activationModes book entry)[mode]?
   guard (chosen.timing.allows v && chosen.sourceCondition.matches v.board o)
@@ -105,7 +106,7 @@ def activation? (v : Situation α) (book : Rulebook α) (r : Ref) (index : Nat)
   let original : AbilityInstance α :=
     {id := started.nextAbilityId, source := r, index, key := entry.key?, controller := v.actor,
       origin := .activation cost mode, program, targetCounts := choices.targetCounts,
-      divisions := choices.divisions, link := entry.link?}
+      divisions := choices.divisions, link := entry.link?, sourceFaceChanges := o.card.faceChanges}
   let provisional := started.pushAbility original ts revealed
   let atStack : Situation α := ⟨provisional,provisional.board,v.actor⟩
   let src ← atStack.board.lookup r

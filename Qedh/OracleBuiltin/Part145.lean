@@ -416,7 +416,7 @@ def cardUninvitedGeistEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhen this creature deals combat damage to a player, transform it."
         characteristics := { name := "Uninvited Geist", types := [], colors := [.blue], cost := some {generic := 2, exact := [(.colored .blue)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "When this creature deals combat damage to a player, transform it."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "When this creature deals combat damage to a player, transform it."]
         fieldGaps := []
       }
 

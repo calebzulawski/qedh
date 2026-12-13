@@ -43,6 +43,11 @@ def State.watchDurations (s : State α) (board : Unit → Board α) (id : StackI
 def State.watchAbility (s : State α) (board : Board α) (a : AbilityInstance α) : State α :=
   s.watchDurations (fun _ => board) (.ability a.id) a.source a.controller a.program.possibleBodies
 
+theorem State.watchAbility_stackAbilities (s : State α) (board : Board α) (a : AbilityInstance α) :
+    (s.watchAbility board a).stackAbilities = s.stackAbilities := by
+  simp only [watchAbility, watchDurations]
+  split <;> rfl
+
 def State.beginDurations [DecidableEq α] (s : State α) (book : Rulebook α) (origin : StackObject α) : State α :=
   let watched := s.watchDurations (fun _ => s.board) origin.id origin.sourceRef origin.controller (origin.bodies book)
   if watched.durationWatches.isEmpty then watched else

@@ -1459,7 +1459,7 @@ def cardPersistentNightmareEntry : FaceEntry :=
         typeLine := "Creature — Nightmare"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhen this creature deals combat damage to a player, return it to its owner's hand."
         characteristics := { name := "Persistent Nightmare", types := [], colors := [.blue], colorIndicator := [.blue], stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "When this creature deals combat damage to a player, return it to its owner's hand."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "When this creature deals combat damage to a player, return it to its owner's hand."]
         fieldGaps := []
       }
 

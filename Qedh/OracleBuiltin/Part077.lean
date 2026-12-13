@@ -618,7 +618,7 @@ def cardLingeringTormentorEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)"
         characteristics := { name := "Lingering Tormentor", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .translated (.keyword .persist)]
+        abilities := [.translated (.keyword .fear), .translated (.keyword .persist)]
         fieldGaps := []
       }
 
@@ -1352,7 +1352,7 @@ def cardLiuBeiLordOfShuEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nLiu Bei gets +2/+2 as long as you control a permanent named Guan Yu, Sainted Warrior or a permanent named Zhang Fei, Fierce Warrior."
         characteristics := { name := "Liu Bei, Lord of Shu", types := [], colors := [.white], cost := some {generic := 3, exact := [(.colored .white), (.colored .white)]}, stats := some ⟨2, 4⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Liu Bei gets +2/+2 as long as you control a permanent named Guan Yu, Sainted Warrior or a permanent named Zhang Fei, Fierce Warrior."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Liu Bei gets +2/+2 as long as you control a permanent named Guan Yu, Sainted Warrior or a permanent named Zhang Fei, Fierce Warrior."]
         fieldGaps := []
       }
 

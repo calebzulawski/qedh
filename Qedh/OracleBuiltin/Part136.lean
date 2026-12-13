@@ -1664,7 +1664,7 @@ def cardTheHorizonSeekerEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Gamer"
         oracleText := "Horsemanship\nThe Horizon Seeker gets +1/+1 for each different named keyword and ability word among permanents you control and instant or sorcery cards in your graveyard. (For example, flying, landfall, and scry count. Flavor words, like \"Magical Tinkering\", or game terms like \"enchant creature\" and \"mana\" do not.)"
         characteristics := { name := "The Horizon Seeker", types := [], colors := [.black, .green, .red, .blue, .white], cost := some {generic := 0, exact := [(.colored .white), (.colored .blue), (.colored .black), (.colored .red), (.colored .green)]}, stats := some ⟨0, 0⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship", .pending "Ability 2" "The Horizon Seeker gets +1/+1 for each different named keyword and ability word among permanents you control and instant or sorcery cards in your graveyard. (For example, flying, landfall, and scry count. Flavor words, like \"Magical Tinkering\", or game terms like \"enchant creature\" and \"mana\" do not.)"]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "The Horizon Seeker gets +1/+1 for each different named keyword and ability word among permanents you control and instant or sorcery cards in your graveyard. (For example, flying, landfall, and scry count. Flavor words, like \"Magical Tinkering\", or game terms like \"enchant creature\" and \"mana\" do not.)"]
         fieldGaps := []
       }
 

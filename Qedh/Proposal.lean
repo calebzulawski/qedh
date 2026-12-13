@@ -1,5 +1,7 @@
 import Qedh.Rules.CR115Targets
 import Qedh.Rules.CR601Announcement
+import Qedh.Rules.CR701Detain
+import Qedh.Rules.CR702SplitSecond
 
 namespace Qedh
 
@@ -99,6 +101,16 @@ def Situation.hasAbilityRule [DecidableEq α] (v : Situation α) (book : Ruleboo
     (test : Object α → StaticRules → Bool) : Bool :=
   v.hasScopedAbilityRule book fun src rules _ => test src rules
 
+/-- CR 602.5, 701.35a, 702.61a. Check restrictions before beginning the
+announcement. Explicit prohibitions can also apply to mana activations. -/
+def Situation.forbidsActivation [DecidableEq α] (v : Situation α) (book : Rulebook α)
+    (object : Object α) (isMana : Bool) : Bool :=
+  object.card.isDetained || (!isMana && v.board.hasSplitSecond) ||
+    v.hasAbilityRule book fun source rules => rules.prohibitions.any fun
+      | .activate objects players includingMana => (includingMana || !isMana) &&
+          players.includes source.controllerOrOwner v.actor && objects.matches v.board object
+      | _ => false
+
 def Situation.hasPlayRule [DecidableEq α] (v : Situation α) (book : Rulebook α)
     (test : Object α → StaticRules → PlayRuleScope → Option AbilityLink → Bool) : Bool :=
   v.board.any fun source => source.values.face.abilities.any fun ability =>
@@ -109,7 +121,7 @@ def Situation.forbidsCast [DecidableEq α] (v : Situation α) (book : Rulebook �
   let prohibits := fun source (rules : StaticRules) (scope : PlayRuleScope) link => rules.prohibitions.any fun
     | .cast condition => scope.admits condition.requiresThisCard && condition.eval v source original proposed link
     | _ => false
-  original.forbidsAftermath proposed.spell.values.face ||
+  v.board.hasSplitSecond || original.forbidsAftermath proposed.spell.values.face ||
     (original.card.preparedFrom.isSome && !original.canCastPreparedCopy v.board v.actor) ||
     v.hasPlayRule book prohibits || {v with board := proposed.board}.hasPlayRule book fun source rules scope link =>
     let identified := if source.ref == proposed.spell.ref then {source with ref := original.ref} else source
@@ -120,6 +132,7 @@ def vetoed [DecidableEq α] (v : Situation α) (book : Rulebook α) : Action →
     (v.board.lookup r).any fun original =>
       ((v.announceCast? book original targets (.byAction method) choices modes face).bind
         (·.proposedSpell? r)).any (v.forbidsCast book original)
+  | .tapForMana r _ => (v.board.lookup r).any fun object => v.forbidsActivation book object true
   | _ => false
 
 /-- Lift a predicate to a possibly missing object, or a possibly absent cost. -/

@@ -78,7 +78,7 @@ mana trigger after the activating ability. -/
 def resolveManaTap [DecidableEq α] (book : Rulebook α) (s : State α) (p : Player)
     (r : Ref) (m : Mana) : TapManaResult α := Id.run do
   let tapped := recordTaps book s (s.edit r fun c => {c with tapped := true}) [r]
-  let paid := {tapped with mana := s.mana.set p (m :: s.mana p)}
+  let paid := {tapped.recordActivation r with mana := s.mana.set p (m :: s.mana p)}
   let board := tapped.board
   let observed := recordEventOn book board paid (.tappedForMana p r m)
   let fresh := observed.waiting.drop tapped.waiting.length

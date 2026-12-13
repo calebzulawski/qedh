@@ -150,7 +150,7 @@ def cardIngeniousProdigyEntry : FaceEntry :=
         typeLine := "Creature — Human Wizard"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nThis creature enters with X +1/+1 counters on it.\nAt the beginning of your upkeep, if this creature has one or more +1/+1 counters on it, you may remove a +1/+1 counter from it. If you do, draw a card."
         characteristics := { name := "Ingenious Prodigy", types := [], colors := [.blue], cost := some {symbols := [.variable, .single (.unit (.colored .blue))]}, stats := some ⟨0, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "This creature enters with X +1/+1 counters on it.", .pending "Ability 3" "At the beginning of your upkeep, if this creature has one or more +1/+1 counters on it, you may remove a +1/+1 counter from it. If you do, draw a card."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "This creature enters with X +1/+1 counters on it.", .pending "Ability 3" "At the beginning of your upkeep, if this creature has one or more +1/+1 counters on it, you may remove a +1/+1 counter from it. If you do, draw a card."]
         fieldGaps := []
       }
 
@@ -662,7 +662,7 @@ def cardInkfathomWitchEntry : FaceEntry :=
         typeLine := "Creature — Merfolk Wizard"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\n{2}{U}{B}: Each unblocked creature has base power and toughness 4/1 until end of turn."
         characteristics := { name := "Inkfathom Witch", types := [], colors := [.black, .blue], cost := some {symbols := [.single (.generic 1), .hybrid (.unit (.colored .blue)) (.unit (.colored .black))]}, stats := some ⟨1, 1⟩, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .blue)), .single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "{2}{U}{B}: Each unblocked creature has base power and toughness 4/1 until end of turn."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "{2}{U}{B}: Each unblocked creature has base power and toughness 4/1 until end of turn."]
         fieldGaps := []
       }
 

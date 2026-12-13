@@ -3590,7 +3590,7 @@ def cardUndercityShadeEntry : FaceEntry :=
         typeLine := "Creature — Shade"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\n{B}: This creature gets +1/+1 until end of turn."
         characteristics := { name := "Undercity Shade", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩, rulesManaSymbols := [.single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .translated (.text (.activated {mana := {generic := 0, exact := [(.colored .black)]}, tapSource := false} {instructions := [.untilEndOfTurn .source (.stats ⟨1, 1⟩)]}))]
+        abilities := [.translated (.keyword .fear), .translated (.text (.activated {mana := {generic := 0, exact := [(.colored .black)]}, tapSource := false} {instructions := [.untilEndOfTurn .source (.stats ⟨1, 1⟩)]}))]
         fieldGaps := []
       }
 

@@ -1746,7 +1746,7 @@ def cardDesecrationElementalEntry : FaceEntry :=
         typeLine := "Creature — Elemental"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever a player casts a spell, sacrifice a creature."
         characteristics := { name := "Desecration Elemental", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨8, 8⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever a player casts a spell, sacrifice a creature."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever a player casts a spell, sacrifice a creature."]
         fieldGaps := []
       }
 
@@ -5242,7 +5242,7 @@ def cardDiabolicalSalvationEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second\nCreate four 4/4 red Devil creature tokens with haste and \"When this creature dies, create a colorless Treasure artifact token with '{T}, Sacrifice this artifact: Add one mana of any color.'\" Sacrifice the Devil tokens at the beginning of the next end step."
         characteristics := { name := "Diabolical Salvation", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red), (.colored .red), (.colored .red), (.colored .red)]} }
-        abilities := [.pending "Split second" "Split second", .pending "Ability 2" "Create four 4/4 red Devil creature tokens with haste and \"When this creature dies, create a colorless Treasure artifact token with '{T}, Sacrifice this artifact: Add one mana of any color.'\" Sacrifice the Devil tokens at the beginning of the next end step."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Create four 4/4 red Devil creature tokens with haste and \"When this creature dies, create a colorless Treasure artifact token with '{T}, Sacrifice this artifact: Add one mana of any color.'\" Sacrifice the Devil tokens at the beginning of the next end step."]
         fieldGaps := []
       }
 

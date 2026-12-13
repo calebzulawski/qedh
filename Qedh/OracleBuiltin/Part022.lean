@@ -276,7 +276,7 @@ def cardChildOfThePackEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "{2}{R}{G}: Create a 2/2 green Wolf creature token.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Child of the Pack", types := [], colors := [.green, .red], cost := some {generic := 2, exact := [(.colored .red), (.colored .green)]}, stats := some ⟨2, 5⟩, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .red)), .single (.unit (.colored .green))] }
-        abilities := [.translated (.text (.activated {mana := {generic := 2, exact := [(.colored .red), (.colored .green)]}, tapSource := false} {instructions := [.createTokens .controller {subtypes := [.classified .creature "Wolf"], colors := [.green], stats := some ⟨2, 2⟩, keywords := []} 1]})), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.text (.activated {mana := {generic := 2, exact := [(.colored .red), (.colored .green)]}, tapSource := false} {instructions := [.createTokens .controller {subtypes := [.classified .creature "Wolf"], colors := [.green], stats := some ⟨2, 2⟩, keywords := []} 1]})), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -287,7 +287,7 @@ def cardSavagePackmateEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Trample\nOther creatures you control get +1/+0.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Savage Packmate", types := [], colors := [.green, .red], colorIndicator := [.green, .red], stats := some ⟨5, 5⟩ }
-        abilities := [.translated (.keyword .trample), .pending "Ability 2" "Other creatures you control get +1/+0.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .trample), .pending "Ability 2" "Other creatures you control get +1/+0.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

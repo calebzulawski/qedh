@@ -42,6 +42,9 @@ class ScryfallImportTests(unittest.TestCase):
             ("{T}: Add {G} or {U}.", False, ".tapForMana (.colored .green) [(.colored .blue)]"),
             ("Add {C}{C}.", True, ".addMana .controller [.colorless, .colorless]"),
             ("Flashback {2}{U}", True, ".graveyardCast (.flashback"),
+            ("Recover {2}{B}", True, "AbilityText.recover"),
+            ("Recover—Pay half your life, rounded up.", False, ".lifeTotal .controller"),
+            ("Transfigure {1}{B}{B}", False, "AbilityText.transfigure"),
             ("When this creature dies, target player mills five cards.", False, ".millCards (.target target) 5"),
             ("Whenever you expend 4, put a +1/+1 counter on this creature.", False, ".expends .controller 4"),
         )

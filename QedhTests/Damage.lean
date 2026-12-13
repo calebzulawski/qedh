@@ -80,6 +80,40 @@ theorem other_object_deals_damage : (do
     let t ← play? book next (.act .two .pass)
     return (t.life,captured t)) = some (⟨22,18⟩,[.damageDealt [receipt 1 (.player .two) 2]]) := by decide
 
+private def fightPosition (second : Ref) : State Text :=
+  let body := AbilityBody.withTargets [creatureSlot, creatureSlot] fun first second =>
+    [.fight (.object first) (.object second), .changeLife .controller 1]
+  let spell : Card Text :=
+    {printed := damageSpell body, owner := .one, place := .stack .one [.object (r 1), .object second]}
+  let fighter := card {grizzlyBears with stats := some ⟨2, 6⟩, abilities :=
+    [.keyword .lifelink, .text (.triggered (.damage {} .together) {})]}
+  let rival := card {grizzlyBears with stats := some ⟨3, 6⟩} .two
+  {cards := [spell, fighter, rival]}
+
+/-- CR 701.14a,d. Both creatures supply damage in the same noncombat event,
+with the correct sources for abilities such as lifelink. -/
+theorem fight_simultaneous : (do
+    let t ← replay book (fightPosition (r 2)) [.act .one .pass, .act .two .pass]
+    return (t.cards.map Card.damage, t.life.one, captured t)) =
+      some ([0, 3, 2], 23, [.damageDealt [receipt 1 (.object (r 2)) 2,
+        ⟨⟨r 2, .object (r 1), 3⟩, false, some .two⟩]]) := by decide
+
+/-- CR 701.14b,c. Self-fighting has one doubled hit. Losing just one target
+skips both hits while the spell still follows its remaining instructions. -/
+theorem fight_self_and_illegal : (do
+    let pass : List Move := [.act .one .pass, .act .two .pass]
+    let self ← replay book (fightPosition (r 1)) pass
+    let pair := fightPosition (r 2)
+    let shrouded := pair.edit (r 2) fun c => {c with printed.abilities := [.keyword .shroud]}
+    let illegal ← replay book shrouded pass
+    let departed := pair.moveToTop (r 2) .graveyard
+    let gone ← replay book departed pass
+    let nonCreature := pair.edit (r 2) fun c => {c with printed.types := [.artifact]}
+    return captured self == [.damageDealt [receipt 1 (.object (r 1)) 4]] && self.life.one == 25 &&
+      illegal.life.one == 21 && gone.life.one == 21 &&
+      illegal.cards.map Card.damage == [0, 0, 0] && gone.cards.map Card.damage == [0, 0, 0] &&
+      (fightEvents nonCreature.board (r 1) (r 2)).isEmpty) = some true := by decide
+
 theorem overflow_before_replacement :
     let twice := bear [.text (.staticRules {damageMultipliers := [⟨.any,2,.any⟩]})]
     let s : State Text := {cards := [twice, {bear with damage := 1}, bear]}
@@ -200,6 +234,41 @@ theorem wither_and_infect :
       (i.cards[2]?).any (fun c => c.damage == 0 && c.counters.count .minusOne == 2) ∧
       w.life.two = 19 ∧ i.life.two = 20 ∧ (w.playerCounters .two).isEmpty ∧
       (i.playerCounters .two).count .poison = 1 := by decide
+
+theorem damage_keywords_follow_live_sources_in_every_zone :
+    let keys := [.keyword .lifelink, .keyword .wither, .keyword .infect]
+    let source := bear (keys ++ keys)
+    let places : List Place := [.hand, .library, .graveyard, .exile, .command, .stack .one, .battlefield .one]
+    keys.all (fun ability => ability.category book == .staticAbility) && places.all (fun place =>
+      let s : State Text := {cards := [{source with place}, bear]}
+      let controller := (s.board.lookup (r 0)).bind (·.values.controller)
+      let batch := prepareDamage book s [hit s 0 (.player .two) 1, hit s 0 (.object (r 1)) 1]
+      batch.results == [.gain (r 0) .one 2, .givePoison (r 0) controller .two 1,
+        .putMinusCounters (r 0) controller (r 1) 1]) := by decide
+
+set_option maxRecDepth 4500 in
+theorem damage_keywords_use_last_battlefield_characteristics : (do
+    let body := AbilityBody.withTarget .anyDamageTarget fun target => [
+      .dealDamage ⟨.source, .player (.specified .two), .constant 1⟩
+        [⟨.source, .target target, .constant 1⟩]]
+    let fire := Ability.text (.activated {zoneCosts := [.source .sacrifice]} body)
+    let plain := bear [fire]
+    let states := fun (keywords : List (Ability Text)) =>
+      ({
+        cards := [plain, bear]
+        effects := [{
+          layer := .ability
+          timestamp := 1
+          selector := .ref (r 0)
+          change := .grantAbilities keywords}]} : State Text)
+    let act := Move.act .one (.activate (r 0) 0 [.object (r 1)])
+    let resolve := fun st => replay book st [act, .act .one .pass, .act .two .pass]
+    let wither ← resolve (states [.keyword .wither, .keyword .wither, .keyword .lifelink])
+    let infect ← resolve (states [.keyword .infect, .keyword .infect])
+    return wither.life == ⟨22, 19⟩ && infect.life == ⟨20, 20⟩ &&
+      (infect.playerCounters .two).count .poison == 1 &&
+      [wither, infect].all (fun result => result.cards[1]?.any fun c =>
+        c.damage == 0 && c.counters.count .minusOne == 1)) = some true := by decide
 
 theorem permanent_spell_source : (do
     let rule : ActiveDamageRule := {

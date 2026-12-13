@@ -152,6 +152,8 @@ inductive Prohibition | crew (onlySelf : Bool := false) (creatures : ObjectFilte
   | beamUp (which : BeamRestriction)
   | cycleCards (players : RelativePlayers)
   | gameResult (action : GameResultAction) (who : RelativePlayers)
+  | transform (objects : ObjectFilter) (controllers : RelativePlayers := .everyone)
+  | activate (objects : ObjectFilter) (players : RelativePlayers := .everyone) (includingMana : Bool := true)
   deriving DecidableEq, Repr
 
 /-- An untargeted object identified by the original cost or triggering event. -/
@@ -243,6 +245,7 @@ inductive NumberExpr (slots : List TargetSlot)
   | priorSpellCasts (who : RelativePlayers := .everyone)
   | lifeTotal (who : SinglePlayer slots)
   | handSize (who : SinglePlayer slots)
+  | partySize (who : SinglePlayer slots)
   | countObjects (which : ObjectFilter)
   | countControlled (who : SinglePlayer slots) (permanents : ObjectFilter)
   | stickerValue (subject : StickerSubject slots) (metric : StickerMetric)
@@ -268,6 +271,8 @@ inductive RuleCondition (slots : List TargetSlot)
   | greaterStat (left right : ObjectOperand slots) (axis : StatAxis)
   | matches (object : ObjectOperand slots) (description : ObjectFilter)
   | isSuspended (object : ObjectOperand slots)
+  | wasActivatedThisTurn (object : ObjectOperand slots)
+  | isDayNight (designation : DayNight)
   | cameUnderControlSincePreviousUpkeep (object : ObjectOperand slots) (who : SinglePlayer slots := .controller)
   | both (left right : RuleCondition slots)
   | neg (inner : RuleCondition slots)
@@ -542,6 +547,7 @@ its face or removing its abilities does not carry or erase these facts. -/
 inductive CombatEffect
   | thisTurn (controller : Player) (rule : CombatRequirement)
   | goadedBy (player : Player)
+  | detainedBy (player : Player)
   deriving DecidableEq, Repr
 
 /-- CR 120.9. The grouping determines what one trigger means by “that much”. -/
@@ -629,6 +635,7 @@ inductive SearchCriterion
 inductive SearchQuality (slots : List TargetSlot)
   | fixed (criterion : SearchCriterion) | sameNameAs (object : ObjectOperand slots)
   | sameManaValueAs (object : ObjectOperand slots)
+  | sameManaValueAmong (object : ObjectOperand slots) (quality : ObjectFilter)
   deriving DecidableEq, Repr
 
 def SearchQuality.anyCard : SearchQuality slots := .fixed .anyCard
@@ -807,12 +814,16 @@ inductive Trigger
   | becomesCrewed (vehicle : DamageObjectMatch := .thisObject)
   | attachmentChanged (event : AttachmentEvent) (source : DamageObjectMatch := .thisObject)
   | phases (direction : PhaseDirection) (object : DamageObjectMatch := .thisObject)
+  | changesFace (object : DamageObjectMatch := .thisObject) (action : Option FaceChange := none)
+  | transformsInto (quality : ObjectFilter) (object : DamageObjectMatch := .thisObject)
+  | dayNightChanges (before after : Option DayNight := none)
   | chaosEnsues
   | putsSticker (who : RelativePlayers) (object : ObjectFilter) (kind : Option StickerKind := none)
   | counters (domain : CounterDomain) (kind : Option CounterKind) (change : CounterChange)
   | chapter (number : Nat)
   | sacrifices (who : RelativePlayers) (permanent : DamageObjectMatch := .any)
   | leavesBattlefield (object : ObjectFilter) (destination : Option ZoneKind := none)
+  | entersGraveyardFromBattlefield (whose : RelativePlayers) (object : ObjectFilter)
   | begins (whoseTurn : RelativePlayers) (boundary : TurnBoundary)
   | tappedForMana (who : RelativePlayers) (object : ObjectFilter)
   | tappedForManaOf (who : RelativePlayers) (object : ObjectFilter) (types : List Mana)
@@ -952,6 +963,10 @@ inductive Instruction : List TargetSlot → Type
   | distribute (what : DistributedEffect) (recipients : TargetRef slots .division) : Instruction slots
   | dealDamage (primary : DamageAssignment slots) (simultaneous : List (DamageAssignment slots) := [])
       (excessTo : Option (DamageDestination slots) := none) : Instruction slots
+  /-- CR 701.14. Both operands must resolve to live battlefield creatures. -/
+  | fight (first second : ObjectOperand slots) : Instruction slots
+  | changeFace (objects : ObjectSelection slots) (action : FaceChange) : Instruction slots
+  | setDayNight (designation : DayNight) : Instruction slots
   | createDamageRule (rule : DamageRule) (duration : Duration) : Instruction slots
   | ifCondition (condition : RuleCondition slots) (body : Instruction slots) : Instruction slots
   | createDamageShield (recipients : DamageShieldRecipients slots) (amount : Nat) (duration : Duration) : Instruction slots
@@ -1060,6 +1075,7 @@ inductive Instruction : List TargetSlot → Type
   | counterSpellObject (object : ObjectOperand slots) (destination : MoveDestination := .ownersGraveyard) : Instruction slots
   | requireCombatThisTurn (objects : ObjectSelection slots) (rule : CombatRequirement) : Instruction slots
   | goad (objects : ObjectSelection slots) : Instruction slots
+  | detain (objects : ObjectSelection slots) : Instruction slots
   | reselectDefenders (chooser : SinglePlayer slots) (creatures : ObjectSelection slots) (optional : Bool := false) : Instruction slots
   | assignAttacker (creature : ObjectOperand slots) (defender : AttackDestination slots := .choose) : Instruction slots
   | assignBlocks (blockers attackers : ObjectSelection slots) : Instruction slots

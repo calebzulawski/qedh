@@ -2956,7 +2956,7 @@ def cardDrossGolemEntry : FaceEntry :=
         typeLine := "Artifact Creature — Golem"
         oracleText := "Affinity for Swamps (This spell costs {1} less to cast for each Swamp you control.)\nFear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Dross Golem", types := [], cost := some {generic := 5, exact := []}, stats := some ⟨3, 2⟩ }
-        abilities := [.pending "Affinity" "Affinity for Swamps (This spell costs {1} less to cast for each Swamp you control.)", .pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.pending "Affinity" "Affinity for Swamps (This spell costs {1} less to cast for each Swamp you control.)", .translated (.keyword .fear)]
         fieldGaps := []
       }
 
@@ -3022,7 +3022,7 @@ def cardDrossProwlerEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Dross Prowler", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.keyword .fear)]
         fieldGaps := []
       }
 

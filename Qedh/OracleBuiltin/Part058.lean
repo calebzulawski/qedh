@@ -4360,7 +4360,7 @@ def cardHaloHunterEntry : FaceEntry :=
         typeLine := "Creature — Demon"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhen this creature enters, destroy target Angel."
         characteristics := { name := "Halo Hunter", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black), (.colored .black)]}, stats := some ⟨6, 3⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "When this creature enters, destroy target Angel."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "When this creature enters, destroy target Angel."]
         fieldGaps := []
       }
 

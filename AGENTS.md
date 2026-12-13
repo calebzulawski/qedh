@@ -9,3 +9,7 @@ Keep facts needed for a play history as typed data. A presentation layer can ren
 For choices during resolution, reuse a typed answer and store its options and continuation as data. A new use of an existing choice should need only its declaration. Give a new input form one interpretation that both offers the choice and accepts its answer.
 
 During edits, use `lake run check` with the changed Lean modules and relevant test modules. It checks their imports and defaults to two workers. Use `lake test` for full validation.
+
+For proof-heavy edits, start with `LEAN_NUM_THREADS=1 lake run check` and name the modules to check. If a multi-worker build is killed, retry with one worker. Record the failing module, exit status, peak memory, and any change to the cgroup `oom_kill` counter. Coordinate full validation across worktrees because the build lock only covers one checkout.
+
+Once the imports are built, use `/usr/bin/time -v lake env lean -j 1 --profile path/to/Module.lean` to measure peak memory and see where Lean spends time. Keep proof imports narrow and use a small rulebook for scenarios independent of catalog lookup.

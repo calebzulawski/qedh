@@ -2110,7 +2110,7 @@ def cardBirdAdmirerEntry : FaceEntry :=
         typeLine := "Creature — Human Archer Werewolf"
         oracleText := "Reach\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Bird Admirer", types := [], colors := [.green], cost := some {generic := 2, exact := [(.colored .green)]}, stats := some ⟨1, 4⟩ }
-        abilities := [.translated (.keyword .reach), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .reach), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2121,7 +2121,7 @@ def cardWingShredderEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Reach\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Wing Shredder", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨3, 5⟩ }
-        abilities := [.translated (.keyword .reach), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .reach), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
@@ -5174,7 +5174,7 @@ def cardBladetuskBoarEntry : FaceEntry :=
         typeLine := "Creature — Boar"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"
         characteristics := { name := "Bladetusk Boar", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red)]}, stats := some ⟨3, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"]
+        abilities := [.translated (.keyword .intimidate)]
         fieldGaps := []
       }
 

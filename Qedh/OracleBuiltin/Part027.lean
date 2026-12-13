@@ -2412,7 +2412,7 @@ def cardCrowdOfCindersEntry : FaceEntry :=
         typeLine := "Creature — Elemental"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nCrowd of Cinders's power and toughness are each equal to the number of black permanents you control."
         characteristics := { name := "Crowd of Cinders", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨0, 0⟩, starred := [.power, .toughness] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Crowd of Cinders's power and toughness are each equal to the number of black permanents you control."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Crowd of Cinders's power and toughness are each equal to the number of black permanents you control."]
         fieldGaps := []
       }
 

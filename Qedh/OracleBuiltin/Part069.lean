@@ -1120,7 +1120,7 @@ def cardJhessianZombiesEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nIslandcycling {2}, swampcycling {2} ({2}, Discard this card: Search your library for an Island or Swamp card, reveal it, put it into your hand, then shuffle.)"
         characteristics := { name := "Jhessian Zombies", types := [], colors := [.black, .blue], cost := some {generic := 4, exact := [(.colored .blue), (.colored .black)]}, stats := some ⟨2, 4⟩, rulesManaSymbols := [.single (.generic 2), .single (.generic 2)] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Islandcycling" "Islandcycling {2}", .pending "Swampcycling" "swampcycling {2}"]
+        abilities := [.translated (.keyword .fear), .pending "Islandcycling" "Islandcycling {2}", .pending "Swampcycling" "swampcycling {2}"]
         fieldGaps := []
       }
 

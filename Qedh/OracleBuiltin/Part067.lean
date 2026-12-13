@@ -1766,7 +1766,7 @@ def cardInventoryManagementEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nFor each Aura and Equipment you control, you may attach it to a creature you control."
         characteristics := { name := "Inventory Management", types := [], colors := [.red, .white], cost := some {generic := 0, exact := [(.colored .red), (.colored .white)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "For each Aura and Equipment you control, you may attach it to a creature you control."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "For each Aura and Equipment you control, you may attach it to a creature you control."]
         fieldGaps := []
       }
 

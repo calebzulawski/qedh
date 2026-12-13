@@ -8,7 +8,7 @@ variable {α : Type}
 and a fresh first combat. Each player's unused combat skips carry over. -/
 theorem enterUntap_resets_phase_history (s : State α) (p : Player) (turn : Nat) :
     (enterUntap s p turn).turnPhases = {skipCombats := s.turnPhases.skipCombats} := by
-  simp only [enterUntap, State.observeBoundary]; split <;> rfl
+  simp only [enterUntap, State.boundary_preserves_phase_history]
 
 /-- CR 500.2. Emptying the stack permits the step to end only when both
 players have passed. A pass on a nonempty stack can never end the step. -/

@@ -252,7 +252,7 @@ def cardShadowmageInfiltratorEntry : FaceEntry :=
         typeLine := "Creature — Human Wizard"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever this creature deals combat damage to a player, you may draw a card."
         characteristics := { name := "Shadowmage Infiltrator", types := [], colors := [.black, .blue], cost := some {generic := 1, exact := [(.colored .blue), (.colored .black)]}, stats := some ⟨1, 3⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may draw a card."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever this creature deals combat damage to a player, you may draw a card."]
         fieldGaps := []
       }
 
@@ -546,7 +546,7 @@ def cardShadyTravelerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Menace (This creature can't be blocked except by two or more creatures.)\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Shady Traveler", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.translated (.keyword .menace), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .menace), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -557,7 +557,7 @@ def cardStalkingPredatorEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Menace (This creature can't be blocked except by two or more creatures.)\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Stalking Predator", types := [], colors := [.black], colorIndicator := [.black], stats := some ⟨4, 4⟩ }
-        abilities := [.translated (.keyword .menace), .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .menace), .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

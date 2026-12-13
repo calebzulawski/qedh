@@ -1144,7 +1144,7 @@ def cardOrderOfYawgmothEntry : FaceEntry :=
         typeLine := "Creature — Phyrexian Zombie Knight"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever this creature deals damage to a player, that player discards a card."
         characteristics := { name := "Order of Yawgmoth", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "Whenever this creature deals damage to a player, that player discards a card."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "Whenever this creature deals damage to a player, that player discards a card."]
         fieldGaps := []
       }
 
@@ -4684,7 +4684,7 @@ def cardOutlandLiberatorEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "{1}, Sacrifice this creature: Destroy target artifact or enchantment.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Outland Liberator", types := [], colors := [.green], cost := some {generic := 1, exact := [(.colored .green)]}, stats := some ⟨2, 2⟩, rulesManaSymbols := [.single (.generic 1)] }
-        abilities := [.pending "Ability 1" "{1}, Sacrifice this creature: Destroy target artifact or enchantment.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "{1}, Sacrifice this creature: Destroy target artifact or enchantment.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -4695,7 +4695,7 @@ def cardFrenziedTrapbreakerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "{1}, Sacrifice this creature: Destroy target artifact or enchantment.\nWhenever this creature attacks, destroy target artifact or enchantment defending player controls.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Frenzied Trapbreaker", types := [], colors := [.green], colorIndicator := [.green], stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.generic 1)] }
-        abilities := [.pending "Ability 1" "{1}, Sacrifice this creature: Destroy target artifact or enchantment.", .pending "Ability 2" "Whenever this creature attacks, destroy target artifact or enchantment defending player controls.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "{1}, Sacrifice this creature: Destroy target artifact or enchantment.", .pending "Ability 2" "Whenever this creature attacks, destroy target artifact or enchantment defending player controls.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

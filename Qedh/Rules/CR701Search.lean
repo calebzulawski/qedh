@@ -9,13 +9,16 @@ def SearchSpec.resolve? (spec : SearchSpec slots) (s : State α) (origin : Stack
   let zone ← match spec.zone with
     | .fixed z => some z
     | .ofPlayer kind who => (who.resolve s origin targets).map kind.ofPlayer
+  let manaValue := fun (which : ObjectOperand slots) =>
+    (which.information? s origin targets).map Object.manaValue
   let quality := match spec.quality with
     | .fixed criterion => criterion
     | .sameNameAs which =>
       let names := ((which.information? s origin targets).map (·.values.face.rulesNames)).getD []
       if names.isEmpty then .undefined else .matching (.nameIn names)
-    | .sameManaValueAs which =>
-      (which.information? s origin targets).elim .undefined fun o => .matching (.manaValue o.manaValue)
+    | .sameManaValueAs which => (manaValue which).elim .undefined fun n => .matching (.manaValue n)
+    | .sameManaValueAmong which filter =>
+      (manaValue which).elim .undefined fun n => .matching (.both filter (.manaValue n))
   return (actor,⟨zone,quality,spec.quantity⟩)
 
 /-- A token or spell copy can be in a library transiently before a priority

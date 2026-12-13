@@ -972,7 +972,7 @@ def cardRazortoothRatsEntry : FaceEntry :=
         typeLine := "Creature — Rat"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Razortooth Rats", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black)]}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.keyword .fear)]
         fieldGaps := []
       }
 
@@ -3966,7 +3966,7 @@ def cardRecklessStormseekerEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "At the beginning of combat on your turn, target creature you control gets +1/+0 and gains haste until end of turn.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Reckless Stormseeker", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.pending "Ability 1" "At the beginning of combat on your turn, target creature you control gets +1/+0 and gains haste until end of turn.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "At the beginning of combat on your turn, target creature you control gets +1/+0 and gains haste until end of turn.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -3977,7 +3977,7 @@ def cardStormChargedSlasherEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "At the beginning of combat on your turn, target creature you control gets +2/+0 and gains trample and haste until end of turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Storm-Charged Slasher", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨3, 4⟩ }
-        abilities := [.pending "Ability 1" "At the beginning of combat on your turn, target creature you control gets +2/+0 and gains trample and haste until end of turn.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "At the beginning of combat on your turn, target creature you control gets +2/+0 and gains trample and haste until end of turn.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

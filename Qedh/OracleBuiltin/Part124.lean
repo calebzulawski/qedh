@@ -2624,7 +2624,7 @@ def cardSpectralRiderEntry : FaceEntry :=
         typeLine := "Creature — Spirit Knight"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"
         characteristics := { name := "Spectral Rider", types := [], colors := [.white], cost := some {generic := 0, exact := [(.colored .white), (.colored .white)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"]
+        abilities := [.translated (.keyword .intimidate)]
         fieldGaps := []
       }
 
@@ -3842,7 +3842,7 @@ def cardSpellrunePainterEntry : FaceEntry :=
         typeLine := "Creature — Human Shaman Werewolf"
         oracleText := "Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Spellrune Painter", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.pending "Ability 1" "Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn.", .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn.", .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -3853,7 +3853,7 @@ def cardSpellruneHowlerEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Whenever you cast an instant or sorcery spell, this creature gets +2/+2 until end of turn.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Spellrune Howler", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨3, 4⟩ }
-        abilities := [.pending "Ability 1" "Whenever you cast an instant or sorcery spell, this creature gets +2/+2 until end of turn.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Whenever you cast an instant or sorcery spell, this creature gets +2/+2 until end of turn.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

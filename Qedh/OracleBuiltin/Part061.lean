@@ -3204,7 +3204,7 @@ def cardHighbornGhoulEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"
         characteristics := { name := "Highborn Ghoul", types := [], colors := [.black], cost := some {generic := 0, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨2, 1⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)"]
+        abilities := [.translated (.keyword .intimidate)]
         fieldGaps := []
       }
 

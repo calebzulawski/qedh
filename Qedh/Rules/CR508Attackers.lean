@@ -2,12 +2,13 @@ import Qedh.World
 import Qedh.Rules.CR302Creatures
 import Qedh.Rules.CR506Combat
 import Qedh.Rules.CR506CombatCosts
+import Qedh.Rules.CR701Detain
 
 namespace Qedh
 
 /-- CR 508.1a/c. Check the attacking creature independently of its defender. -/
 def canAttack (b : Board α) (p : Player) (r : Ref) : Bool :=
-  (combatant b p r).any fun o => !o.card.tapped && !o.values.face.keywords.contains .defender &&
+  (combatant b p r).any fun o => !o.card.tapped && !o.card.isDetained && !o.values.face.keywords.contains .defender &&
     o.canUseCreatureSymbols p
 
 abbrev AttackRestrictions (b : Board α) (p : Player) (rs : List Ref) : Prop :=
@@ -46,6 +47,21 @@ def attackRequirements (b : Board α) (rows : List (List Attack)) (rules : List 
       return row.filter fun a => defender.accepts b source.source source.controller a.defender
     | _ => []
 
+/-- CR 506.7. Snapshot active attack requirements on the declaration board.
+Eligibility, declaration restrictions and attack payments are separate checks. -/
+def Board.requiredAttackers (board : Board α) (player : Player) : List Ref :=
+  let demands := board.combatRequirements.filterMap fun demand =>
+    match demand.rule with
+    | .attack creatures _ => some (demand, creatures)
+    | _ => none
+  if demands.isEmpty then [] else
+  board.filterMap fun object =>
+    if object.zone == .battlefield && object.values.controller == some player &&
+      object.values.face.types.contains .creature &&
+      demands.any (fun (demand, creatures) => demand.matchesCombatant board creatures object.ref) then
+      some object.ref
+    else none
+
 def attackRequirementsMet (s : State α) (b : Board α) (p : Player) (attacks : List Attack) : Bool :=
   let rules := b.combatRequirements
   if !rules.any (fun d => match d.rule with | .attack .. => true | _ => false) then true else
@@ -64,13 +80,14 @@ theorem legal_attackers_distinct {b : Board α} {p : Player} {rs : List Ref}
     (h : AttackersOK s b p rs) : rs.Nodup := by simpa [List.map_map, Function.comp_def] using h.1.1.1
 
 /-- CR 508.1k/m. After payment the remaining attackers enter combat together. -/
-def finishAttack [DecidableEq α] (book : Rulebook α) (s : State α) (attacks : List Attack) : State α :=
+def finishAttack [DecidableEq α] (book : Rulebook α) (s : State α) (attacks : List Attack)
+    (required : List Ref) : State α :=
   let b := s.board
   let attacks := attacks.filter fun a => (combatant b s.active a.attacker).isSome
   let rs := attacks.map Attack.attacker
   let defenders := attacks.filterMap fun a => match a.defender with
     | .object r => some ({attacker := a.attacker, defender := r} : PermanentAttack) | _ => none
-  let history := if attacks.isEmpty then s.attackHistory else ⟨s.turn,s.active,attacks⟩ :: s.attackHistory
+  let history := ⟨s.turn, s.active, attacks, required⟩ :: s.attackHistory
   let declared := {s with attackers := rs
                           attackHistory := history
                           attackedPermanents := s.attackedPermanents.filter (!rs.contains ·.attacker) ++ defenders
@@ -81,6 +98,6 @@ def finishAttack [DecidableEq α] (book : Rulebook α) (s : State α) (attacks :
 /-- Apply the tap and declaration parts without intervening costs. -/
 def declareAttack [DecidableEq α] (book : Rulebook α) (s : State α) (attacks : List Attack) : State α :=
   let tapped := recordTaps book s ((CombatDeclaration.attackers attacks).reserve s) (attacks.map Attack.attacker)
-  finishAttack book tapped attacks
+  finishAttack book tapped attacks (s.board.requiredAttackers s.active)
 
 end Qedh

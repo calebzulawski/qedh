@@ -18,6 +18,36 @@ private def price : ResourcePrice := {mana.exact := [red]}
 private def hit (s : State Text) (source : Nat) (target : Target) (amount : Nat) (combat := false) : DamageEvent Text :=
   ⟨r source,s.board.lookup (r source),target,amount,combat⟩
 
+/-- CR 700.10. A paid activation records both its source and a mana ability
+used to pay for it. The fact survives loss of abilities, expires next turn,
+and cannot follow a card through a zone change. -/
+theorem activation_source_history : (do
+    let activator := {grizzlyBears with abilities :=
+      [.text (.activated {mana := {toCost := {generic := 1}}} {})]}
+    let initial : State Text :=
+      {cards := [card activator (.battlefield .one), card forest (.battlefield .one)]}
+    let action := Action.activate (r 0) 0 []
+    guard ((play? book initial (.act .one action)).isNone && !initial.wasActivatedThisTurn (r 0))
+    let green := Mana.colored .green
+    let paid ← play? book initial (.act .one action {taps := [(r 1, green)], spent := [green]})
+    let stripped := paid.edit (r 0) fun c => {c with printed.abilities := []}
+    let source ← stripped.board.lookup (r 0)
+    let test := RuleCondition.wasActivatedThisTurn (slots := []) .source
+    let holds := fun (s : State Text) => test.holds s (.spell source) ⟨[],rfl⟩ book
+    let exiled := stripped.moveToTop (r 0) .exile
+    let nextTurn := enterUntap stripped .two 2
+    return holds stripped && paid.wasActivatedThisTurn (r 1) &&
+      !holds exiled && !exiled.wasActivatedThisTurn (r 0 1) && !holds nextTurn) = some true := by decide
+
+#guard (do
+  let s : State Text := ({cards := [card forest (.battlefield .one)]} : State Text).recordActivation (r 0)
+  let loaded ← (XMage.roundTripState s).toOption
+  let saved := Lean.toJson s
+  let activity ← (saved.getObjVal? "turnActivity" >>= Lean.Json.getObj?).toOption
+  let legacy ← (Lean.fromJson? (α := State Text)
+    (saved.setObjVal! "turnActivity" (.obj (activity.erase "activationSources")))).toOption
+  return loaded == s && legacy == {s with turnActivity := {}}) == some true
+
 /-- CR 702.54a–c. Both bloodthirst occurrences count actual damage dealt,
 including damage that produced poison. Prevented damage contributes nothing. -/
 theorem bloodthirst_counts_damage : (do

@@ -1356,7 +1356,7 @@ def cardSepulchralPrimordialEntry : FaceEntry :=
         typeLine := "Creature — Avatar"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhen this creature enters, for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control."
         characteristics := { name := "Sepulchral Primordial", types := [], colors := [.black], cost := some {generic := 5, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨5, 4⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "When this creature enters, for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "When this creature enters, for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control."]
         fieldGaps := []
       }
 
@@ -4324,7 +4324,7 @@ def cardSeveredLegionEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"
         characteristics := { name := "Severed Legion", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)"]
+        abilities := [.translated (.keyword .fear)]
         fieldGaps := []
       }
 

@@ -592,7 +592,7 @@ def cardCorpulentCorpseEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nSuspend 5—{B} (Rather than cast this card from your hand, you may pay {B} and exile it with five time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)"
         characteristics := { name := "Corpulent Corpse", types := [], colors := [.black], cost := some {generic := 5, exact := [(.colored .black)]}, stats := some ⟨3, 3⟩, rulesManaSymbols := [.single (.unit (.colored .black))] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Suspend" "Suspend 5—{B} (Rather than cast this card from your hand, you may pay {B} and exile it with five time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)"]
+        abilities := [.translated (.keyword .fear), .pending "Suspend" "Suspend 5—{B} (Rather than cast this card from your hand, you may pay {B} and exile it with five time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)"]
         fieldGaps := []
       }
 
@@ -5654,7 +5654,7 @@ def cardCrawlingFilthEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nSoulshift 5 (When this creature dies, you may return target Spirit card with mana value 5 or less from your graveyard to your hand.)"
         characteristics := { name := "Crawling Filth", types := [], colors := [.black], cost := some {generic := 5, exact := [(.colored .black)]}, stats := some ⟨2, 2⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Soulshift" "Soulshift 5 (When this creature dies, you may return target Spirit card with mana value 5 or less from your graveyard to your hand.)"]
+        abilities := [.translated (.keyword .fear), .pending "Soulshift" "Soulshift 5 (When this creature dies, you may return target Spirit card with mana value 5 or less from your graveyard to your hand.)"]
         fieldGaps := []
       }
 

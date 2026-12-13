@@ -1390,7 +1390,7 @@ def cardTavernRuffianEntry : FaceEntry :=
         typeLine := "Creature — Human Warrior Werewolf"
         oracleText := "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Tavern Ruffian", types := [], colors := [.red], cost := some {generic := 3, exact := [(.colored .red)]}, stats := some ⟨2, 5⟩ }
-        abilities := [.pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -1401,7 +1401,7 @@ def cardTavernSmasherEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Tavern Smasher", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨6, 5⟩ }
-        abilities := [.pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.translated (.keyword .nightbound)]
         fieldGaps := []
       }
 

@@ -229,8 +229,13 @@ structure Card (α : Type) where
   chosenPlayer : Option Player := none
   /-- CR 310.9. A designation of this battlefield object, independent of its copiable face. -/
   protector : Option Player := none
-  /-- The face actually cast transformed, retained from the stack onto the battlefield. -/
+  /-- The actual back face if it is up. Copy effects don't change which physical face is up. -/
   backFaceUp : Option (Face α) := none
+  /-- Physical back for an explicitly represented transforming card or token.
+  Catalogued cards can obtain their back face from the rulebook instead. -/
+  transformingBack : Option (Face α) := none
+  /-- CR 701.27g, 701.28f. Count both actions on this incarnation. -/
+  faceChanges : Nat := 0
   /-- CR 709.1. The physical split card retains the characteristics of each half. -/
   splitRight : Option (Face α) := none
   /-- CR 709.3, 702.102. The announcement or copied spell selects its halves. -/
@@ -296,6 +301,7 @@ def Card.enteringStickers (c : Card α) (place : Place) (firstTime : Nat) : List
 
 def Card.enter (c : Card α) (place : Place) (position : Nat := 0) (castingChoice : Option CastingChoice := none) (firstStickerTime : Nat := 0) (objectTimestamp : Nat := 0) : Card α :=
   { printed := c.printed, kind := c.kind, owner := c.owner, place, position, objectTimestamp, generation := c.generation + 1,
+    transformingBack := c.transformingBack
     splitRight := c.splitRight
     inset := c.inset
     unlockedDoors := match c.place, place with
@@ -454,6 +460,12 @@ def ObjectFilter.matches (condition : ObjectFilter) (board : Board α) (o : Obje
   | .hasColor c => o.values.face.colors.contains c
   | .goaded => o.card.combatEffects.any fun | .goadedBy _ => true | _ => false
   | .hasCounter k => o.card.counters.contains k
+  | .backFaceUp => o.zone == .battlefield && o.card.backFaceUp.isSome
+  | .hasCounters => !o.card.counters.isEmpty
+  | .hasAttached attachment sameController =>
+    board.any fun source =>
+      source.zone == .battlefield && source.card.attachedTo == some o.ref &&
+        (!sameController || source.values.controller == o.values.controller) && attachment.matches board source
   | .castDuring window => o.card.castRecord.any (·.window == window)
   | .castFrom zone => o.card.castRecord.any (fun cast => cast.origin.any (·.kind == zone))
   | .hasInset kind => o.values.inset.any (·.kind == kind)
@@ -523,12 +535,13 @@ structure Attack where
   defender : Target
   deriving DecidableEq, Repr
 
-/-- CR 508.6–7a. Facts established by one nonempty declaration, fixed before
+/-- CR 506.7, 508.6–7a. Facts established by a declaration, fixed before
 any later effects can remove an attacker or reselect its defender. -/
 structure DeclaredAttacks where
   turn : Nat
   player : Player
   attacks : List Attack
+  required : List Ref := []
   deriving DecidableEq, Repr
 
 /-- CR 506.4c. An attacker can stay in combat after its defender leaves combat. -/
@@ -735,6 +748,8 @@ inductive GameEvent | stickerPlaced (id : StickerId) (subject : Ref) (kind : Sti
   | resolved (event : ResolutionEvent)
   | roomDoorsChanged (event : RoomDoorEvent)
   | phased (direction : PhaseDirection) (object : Ref) (controller : Player)
+  | faceChanged (action : FaceChange) (object : Ref)
+  | dayNightChanged (before : Option DayNight) (after : DayNight)
   | becameTarget (item : SpellOrAbilityInfo) (target : Target)
   | spellCountered (fact : CounteredSpell)
   | cardsMilled (player : Player) (cards : List CardDeparture)
@@ -792,6 +807,7 @@ def GameEvent.subject? : GameEvent → Option Ref
     guard (rest.all (·.target == .object r))
     pure r
   | .phased _ object _ => some object
+  | .faceChanged _ object => some object
   | .resolved ⟨.spell r, _, _⟩ => some r
   | .becameTarget _ (.object r) => some r
   | .spellCountered fact => some fact.spell
@@ -928,6 +944,9 @@ structure AbilityInstance (α : Type) where
   /-- X inherited from the cost of the spell or ability that supplied it (CR 107.3m–n). -/
   inheritedX : Nat := 0
   departedSpell : Option (SpellCopySource α) := none
+  /-- Face changes on the source when this ability joined the stack,
+  or when its delayed registration was created. -/
+  sourceFaceChanges : Nat := 0
   copied : Bool := false
   deriving DecidableEq, Repr
 
@@ -1015,6 +1034,7 @@ def Instruction.readsSourceCharacteristics : Instruction slots → Bool
   | .withNumber value body | .withMilled _ value body => value.readsSource || body.readsSourceCharacteristics
   | .withSurveilled .. | .continueSurveil .. => true
   | .explore .. | .connive .. | .withAmassed .. => true
+  | .fight .. | .changeFace .. | .detain .. => true
   | .delay .. | .reflexive .. | .finishReflexive .. | .exileObjects .. | .returnToHand .. | .withZoneMoves .. | .nextUntap .. | .additionalPhases .. | .repeatPhase .. | .addBeginningSteps .. | .skipNextCombat .. => true
   | .withCaptured _ _ body => body.readsSourceCharacteristics
   | .withResult (.gainControl ..) _ | .withResult (.move (.bearer _) _) _ | .withResult (.move .attachedObject _) _ => true
@@ -1659,12 +1679,14 @@ structure ReflexiveScope (α : Type) where
   occurrences : List (GameEvent × Board α) := []
   deriving DecidableEq, Repr
 
-/-- Rules that consult earlier damage or life loss use facts from the current turn. -/
+/-- Facts about actions and events in the current turn. -/
 structure TurnActivity where
   damageReceived : PerPlayer Nat := .both 0
   lifeLost : PerPlayer Nat := .both 0
   /-- Indexed by the controller of the source at the time of combat damage to a player. -/
   combatDamageTypes : PerPlayer (List Subtype) := .both []
+  /-- CR 700.10. Sources of successful activations, by incarnation. -/
+  activationSources : List Ref := []
   deriving DecidableEq, Repr
 
 structure State (α : Type) extends CombatState where
@@ -1722,6 +1744,11 @@ structure State (α : Type) extends CombatState where
   baseMaximumHandSize : PerPlayer Int := .both 7
   drawsThisTurn : PerPlayer Nat := .both 0
   spellsCastThisTurn : PerPlayer Nat := .both 0
+  dayNight : Option DayNight := none
+  /-- Only the previous active player's casts feed the untap check. -/
+  previousTurnSpellCount : Option Nat := none
+  /-- Each untap step performs its day/night check once, before untapping. -/
+  dayNightChecked : Bool := false
   manaSpentCastingThisTurn : PerPlayer Nat := .both 0
   permanentsToGraveyardThisTurn : Nat := 0
   creatureDeathsThisTurn : Nat := 0

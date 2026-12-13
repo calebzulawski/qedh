@@ -3592,7 +3592,7 @@ def cardSuddenDeathEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nTarget creature gets -4/-4 until end of turn."
         characteristics := { name := "Sudden Death", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.text (.spell (AbilityBody.withTarget (.permanent (.hasType .creature)) fun target => [.untilEndOfTurn (.target target) (.stats ⟨-4, -4⟩)])))]
+        abilities := [.translated (.keyword .splitSecond), .translated (.text (.spell (AbilityBody.withTarget (.permanent (.hasType .creature)) fun target => [.untilEndOfTurn (.target target) (.stats ⟨-4, -4⟩)])))]
         fieldGaps := []
       }
 
@@ -3658,7 +3658,7 @@ def cardSuddenEdictEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nTarget player sacrifices a creature of their choice."
         characteristics := { name := "Sudden Edict", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Target player sacrifices a creature of their choice."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Target player sacrifices a creature of their choice."]
         fieldGaps := []
       }
 
@@ -3820,7 +3820,7 @@ def cardSuddenShockEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nSudden Shock deals 2 damage to any target."
         characteristics := { name := "Sudden Shock", types := [], colors := [.red], cost := some {generic := 1, exact := [(.colored .red)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .translated (.text (.spell (AbilityBody.withTarget .anyDamageTarget fun target => [.damageTarget target 2])))]
+        abilities := [.translated (.keyword .splitSecond), .translated (.text (.spell (AbilityBody.withTarget .anyDamageTarget fun target => [.damageTarget target 2])))]
         fieldGaps := []
       }
 
@@ -3864,7 +3864,7 @@ def cardSuddenSpoilingEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nUntil end of turn, creatures target player controls lose all abilities and have base power and toughness 0/2."
         characteristics := { name := "Sudden Spoiling", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Until end of turn, creatures target player controls lose all abilities and have base power and toughness 0/2."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Until end of turn, creatures target player controls lose all abilities and have base power and toughness 0/2."]
         fieldGaps := []
       }
 
@@ -3952,7 +3952,7 @@ def cardSuddenSubstitutionEntry : FaceEntry :=
         typeLine := "Instant"
         oracleText := "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nExchange control of target noncreature spell and target creature. Then the spell's controller may choose new targets for it."
         characteristics := { name := "Sudden Substitution", types := [], colors := [.blue], cost := some {generic := 2, exact := [(.colored .blue), (.colored .blue)]} }
-        abilities := [.pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 2" "Exchange control of target noncreature spell and target creature. Then the spell's controller may choose new targets for it."]
+        abilities := [.translated (.keyword .splitSecond), .pending "Ability 2" "Exchange control of target noncreature spell and target creature. Then the spell's controller may choose new targets for it."]
         fieldGaps := []
       }
 
@@ -4282,7 +4282,7 @@ def cardSulfurElementalEntry : FaceEntry :=
         typeLine := "Creature — Elemental"
         oracleText := "Flash\nSplit second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nWhite creatures get +1/-1."
         characteristics := { name := "Sulfur Elemental", types := [], colors := [.red], cost := some {generic := 2, exact := [(.colored .red)]}, stats := some ⟨3, 2⟩ }
-        abilities := [.translated (.keyword .flash), .pending "Split second" "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)", .pending "Ability 3" "White creatures get +1/-1."]
+        abilities := [.translated (.keyword .flash), .translated (.keyword .splitSecond), .pending "Ability 3" "White creatures get +1/-1."]
         fieldGaps := []
       }
 

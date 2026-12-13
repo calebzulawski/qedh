@@ -2838,7 +2838,7 @@ def cardPainwrackerOniEntry : FaceEntry :=
         typeLine := "Creature — Demon Spirit"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nAt the beginning of your upkeep, sacrifice a creature if you don't control an Ogre."
         characteristics := { name := "Painwracker Oni", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨5, 4⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "At the beginning of your upkeep, sacrifice a creature if you don't control an Ogre."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "At the beginning of your upkeep, sacrifice a creature if you don't control an Ogre."]
         fieldGaps := []
       }
 
@@ -3418,7 +3418,7 @@ def cardPaleRiderOfTrostadEntry : FaceEntry :=
         typeLine := "Creature — Spirit"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nWhen this creature enters, discard a card."
         characteristics := { name := "Pale Rider of Trostad", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "When this creature enters, discard a card."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "When this creature enters, discard a card."]
         fieldGaps := []
       }
 

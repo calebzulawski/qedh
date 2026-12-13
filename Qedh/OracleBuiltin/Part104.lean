@@ -1260,7 +1260,7 @@ def cardRancidRatsEntry : FaceEntry :=
         typeLine := "Creature — Zombie Rat"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)"
         characteristics := { name := "Rancid Rats", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .translated (.keyword .deathtouch)]
+        abilities := [.translated (.keyword .skulk), .translated (.keyword .deathtouch)]
         fieldGaps := []
       }
 
@@ -3546,7 +3546,7 @@ def cardRatcatcherEntry : FaceEntry :=
         typeLine := "Creature — Ogre Rogue"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nAt the beginning of your upkeep, you may search your library for a Rat card, reveal it, put it into your hand, then shuffle."
         characteristics := { name := "Ratcatcher", types := [], colors := [.black], cost := some {generic := 4, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "At the beginning of your upkeep, you may search your library for a Rat card, reveal it, put it into your hand, then shuffle."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "At the beginning of your upkeep, you may search your library for a Rat card, reveal it, put it into your hand, then shuffle."]
         fieldGaps := []
       }
 
@@ -3746,7 +3746,7 @@ def cardRathiIntimidatorEntry : FaceEntry :=
         typeLine := "Creature — Phyrexian Horror Mercenary"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\n{2}, {T}: Search your library for a Mercenary permanent card with mana value 2 or less, put it onto the battlefield, then shuffle."
         characteristics := { name := "Rathi Intimidator", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨2, 1⟩, rulesManaSymbols := [.single (.generic 2)] }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "{2}, {T}: Search your library for a Mercenary permanent card with mana value 2 or less, put it onto the battlefield, then shuffle."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "{2}, {T}: Search your library for a Mercenary permanent card with mana value 2 or less, put it onto the battlefield, then shuffle."]
         fieldGaps := []
       }
 

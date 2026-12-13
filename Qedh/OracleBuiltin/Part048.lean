@@ -2518,7 +2518,7 @@ def cardForgottenCreationEntry : FaceEntry :=
         typeLine := "Creature — Zombie Horror"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nAt the beginning of your upkeep, you may discard all the cards in your hand. If you do, draw that many cards."
         characteristics := { name := "Forgotten Creation", types := [], colors := [.blue], cost := some {generic := 3, exact := [(.colored .blue)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "At the beginning of your upkeep, you may discard all the cards in your hand. If you do, draw that many cards."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "At the beginning of your upkeep, you may discard all the cards in your hand. If you do, draw that many cards."]
         fieldGaps := []
       }
 
@@ -2826,7 +2826,7 @@ def cardForlornPseudammaEntry : FaceEntry :=
         typeLine := "Creature — Zombie"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nInspired — Whenever this creature becomes untapped, you may pay {2}{B}. If you do, create a 2/2 black Zombie enchantment creature token."
         characteristics := { name := "Forlorn Pseudamma", types := [], colors := [.black], cost := some {generic := 3, exact := [(.colored .black)]}, stats := some ⟨2, 1⟩, rulesManaSymbols := [.single (.generic 2), .single (.unit (.colored .black))] }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Inspired" "Inspired — Whenever this creature becomes untapped, you may pay {2}{B}. If you do, create a 2/2 black Zombie enchantment creature token."]
+        abilities := [.translated (.keyword .intimidate), .pending "Inspired" "Inspired — Whenever this creature becomes untapped, you may pay {2}{B}. If you do, create a 2/2 black Zombie enchantment creature token."]
         fieldGaps := []
       }
 

@@ -802,7 +802,7 @@ def cardWortBoggartAuntieEntry : FaceEntry :=
         typeLine := "Legendary Creature — Goblin Shaman"
         oracleText := "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nAt the beginning of your upkeep, you may return target Goblin card from your graveyard to your hand."
         characteristics := { name := "Wort, Boggart Auntie", types := [], colors := [.black, .red], cost := some {generic := 2, exact := [(.colored .black), (.colored .red)]}, stats := some ⟨3, 3⟩ }
-        abilities := [.pending "Fear" "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)", .pending "Ability 2" "At the beginning of your upkeep, you may return target Goblin card from your graveyard to your hand."]
+        abilities := [.translated (.keyword .fear), .pending "Ability 2" "At the beginning of your upkeep, you may return target Goblin card from your graveyard to your hand."]
         fieldGaps := []
       }
 
@@ -2522,7 +2522,7 @@ def cardWuEliteCavalryEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Wu Elite Cavalry", types := [], colors := [.blue], cost := some {generic := 3, exact := [(.colored .blue)]}, stats := some ⟨2, 3⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -2566,7 +2566,7 @@ def cardWuLightCavalryEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"
         characteristics := { name := "Wu Light Cavalry", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨1, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)"]
+        abilities := [.translated (.keyword .horsemanship)]
         fieldGaps := []
       }
 
@@ -2610,7 +2610,7 @@ def cardWuScoutEntry : FaceEntry :=
         typeLine := "Creature — Human Soldier Scout"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhen this creature enters, look at target opponent's hand."
         characteristics := { name := "Wu Scout", types := [], colors := [.blue], cost := some {generic := 1, exact := [(.colored .blue)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "When this creature enters, look at target opponent's hand."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "When this creature enters, look at target opponent's hand."]
         fieldGaps := []
       }
 
@@ -4178,7 +4178,7 @@ def cardXiahouDunTheOneEyedEntry : FaceEntry :=
         typeLine := "Legendary Creature — Human Soldier"
         oracleText := "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nSacrifice Xiahou Dun: Return target black card from your graveyard to your hand. Activate only during your turn, before attackers are declared."
         characteristics := { name := "Xiahou Dun, the One-Eyed", types := [], colors := [.black], cost := some {generic := 2, exact := [(.colored .black), (.colored .black)]}, stats := some ⟨3, 2⟩ }
-        abilities := [.pending "Horsemanship" "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)", .pending "Ability 2" "Sacrifice Xiahou Dun: Return target black card from your graveyard to your hand. Activate only during your turn, before attackers are declared."]
+        abilities := [.translated (.keyword .horsemanship), .pending "Ability 2" "Sacrifice Xiahou Dun: Return target black card from your graveyard to your hand. Activate only during your turn, before attackers are declared."]
         fieldGaps := []
       }
 

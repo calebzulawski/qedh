@@ -16,10 +16,11 @@ KEYWORDS = {
     "first strike": "firstStrike",
     "double strike": "doubleStrike",
     "read ahead": "readAhead",
+    "split second": "splitSecond",
     **{word: word for word in (
-        "changeling convoke decayed deathtouch defender delve devoid exalted flash flying "
-        "fuse gravestorm haste hexproof improvise indestructible infect lifelink menace "
-        "persist phasing prowess reach shadow shroud storm trample undying vigilance wither"
+        "changeling convoke daybound decayed deathtouch defender delve devoid exalted fear flash flying "
+        "fuse gravestorm haste hexproof horsemanship improvise indestructible infect intimidate lifelink menace "
+        "nightbound persist phasing prowess reach shadow shroud skulk storm trample undying vigilance wither"
     ).split()},
 }
 NUMBER_WORDS = dict(a=1, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, nine=9, ten=10)
@@ -319,12 +320,16 @@ def scoped_keyword(text):
     if text in {"Jump-start", "Retrace"}:
         keyword_term = {"Jump-start": "jumpStart", "Retrace": "retrace"}[text]
         return f".graveyardCast .{keyword_term}"
-    if match := re.fullmatch(r"(Cycling|Flashback|Equip) (.+)", text):
+    if text == "Recover—Pay half your life, rounded up.":
+        return ".text (AbilityText.recover (.repeated (.resources {life := 1}) (.divide (.lifeTotal .controller) 2 .up)))"
+    if match := re.fullmatch(r"(Cycling|Flashback|Equip|Recover|Transfigure) (.+)", text):
         if price := fixed_mana_cost(match[2]):
             cost = f"{{mana := {price}}}"
             return {"Cycling": f".cycling {cost}",
                     "Flashback": f".graveyardCast (.flashback {cost})",
-                    "Equip": f".attachmentActivation (.equip .any false) {cost}"}[match[1]]
+                    "Equip": f".attachmentActivation (.equip .any false) {cost}",
+                    "Recover": f".text (AbilityText.recover (.resources {cost}))",
+                    "Transfigure": f".text (AbilityText.transfigure {cost})"}[match[1]]
     if match := re.fullmatch(r"Enchant (.+)", text):
         if match[1] in ("player", "opponent"):
             who = ".everyone" if match[1] == "player" else ".opponents"
@@ -667,9 +672,13 @@ def write_catalog(output, cards, shard_size):
         batch = cards[start:start + shard_size]
         body = render_shard(batch, module, start, names)
         reviews = "\nimport Qedh.Cards.Programs\nimport Qedh.Oracle.Reviewed" if "Cards.Programs." in body else ""
+        rules = "".join(f"\nimport Qedh.Rules.{module_name}" for constructor, module_name in (
+            ("AbilityText.recover ", "CR702Recover"),
+            ("AbilityText.transfigure ", "CR702Transfigure"),
+        ) if constructor in body)
         write_module(folder / f"{module}.lean", f"""import Qedh.Oracle.Overrides
 import Qedh.Oracle.Syntax
-import Qedh.Rules.CR115Targets{reviews}
+import Qedh.Rules.CR115Targets{reviews}{rules}
 
 namespace Qedh.Oracle.Builtin
 

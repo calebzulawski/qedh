@@ -2702,7 +2702,7 @@ def cardGollumObsessedStalkerEntry : FaceEntry :=
         typeLine := "Legendary Creature — Halfling Horror"
         oracleText := "Skulk (This creature can't be blocked by creatures with greater power.)\nAt the beginning of your end step, each opponent dealt combat damage this game by a creature named Gollum, Obsessed Stalker loses life equal to the amount of life you gained this turn."
         characteristics := { name := "Gollum, Obsessed Stalker", types := [], colors := [.black], cost := some {generic := 1, exact := [(.colored .black)]}, stats := some ⟨1, 1⟩ }
-        abilities := [.pending "Skulk" "Skulk (This creature can't be blocked by creatures with greater power.)", .pending "Ability 2" "At the beginning of your end step, each opponent dealt combat damage this game by a creature named Gollum, Obsessed Stalker loses life equal to the amount of life you gained this turn."]
+        abilities := [.translated (.keyword .skulk), .pending "Ability 2" "At the beginning of your end step, each opponent dealt combat damage this game by a creature named Gollum, Obsessed Stalker loses life equal to the amount of life you gained this turn."]
         fieldGaps := []
       }
 

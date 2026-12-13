@@ -2966,7 +2966,7 @@ def cardBellowingTanglewurmEntry : FaceEntry :=
         typeLine := "Creature — Wurm"
         oracleText := "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nOther green creatures you control have intimidate."
         characteristics := { name := "Bellowing Tanglewurm", types := [], colors := [.green], cost := some {generic := 3, exact := [(.colored .green), (.colored .green)]}, stats := some ⟨4, 4⟩ }
-        abilities := [.pending "Intimidate" "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)", .pending "Ability 2" "Other green creatures you control have intimidate."]
+        abilities := [.translated (.keyword .intimidate), .pending "Ability 2" "Other green creatures you control have intimidate."]
         fieldGaps := []
       }
 

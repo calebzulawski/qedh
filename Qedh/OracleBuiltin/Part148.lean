@@ -2522,7 +2522,7 @@ def cardVillageWatchEntry : FaceEntry :=
         typeLine := "Creature — Human Werewolf"
         oracleText := "Haste\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)"
         characteristics := { name := "Village Watch", types := [], colors := [.red], cost := some {generic := 4, exact := [(.colored .red)]}, stats := some ⟨4, 3⟩ }
-        abilities := [.translated (.keyword .haste), .pending "Daybound" "Daybound (If a player casts no spells during their own turn, it becomes night next turn.)"]
+        abilities := [.translated (.keyword .haste), .translated (.keyword .daybound)]
         fieldGaps := []
       }
 
@@ -2533,7 +2533,7 @@ def cardVillageReaversEntry : FaceEntry :=
         typeLine := "Creature — Werewolf"
         oracleText := "Wolves and Werewolves you control have haste.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"
         characteristics := { name := "Village Reavers", types := [], colors := [.red], colorIndicator := [.red], stats := some ⟨5, 4⟩ }
-        abilities := [.pending "Ability 1" "Wolves and Werewolves you control have haste.", .pending "Nightbound" "Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)"]
+        abilities := [.pending "Ability 1" "Wolves and Werewolves you control have haste.", .translated (.keyword .nightbound)]
         fieldGaps := []
       }
 
