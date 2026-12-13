@@ -9,17 +9,18 @@ def loneWurmSearch (p : Player) (pool : List Mana) : State Text where
   window := .searching p p
   mana := (PerPlayer.both []).set p pool
 
-set_option maxHeartbeats 8000000 in
+-- Direct unfolding is faster for the concrete board and its projections.
+set_option smartUnfolding false in
 /-- An exact characterization for either player and every possible mana pool. -/
 theorem loneWurm_iff (p : Player) (pool : List Mana) :
     Legal book (loneWurmSearch p pool) p (.cast ⟨0, 0⟩ []) ↔
       7 ≤ pool.length ∧ 2 ≤ pool.count (.colored .green) := by
-  calc
-    _ ↔ Payable pool { generic := 5, exact := [.colored .green, .colored .green] } := by
-      cases p <;> exact
-        ⟨fun ⟨_, _, _, _, _, _, _, funded⟩ => CanFund.no_sources.mp funded.2,
-         fun paid => ⟨rfl, ⟨rfl, (by decide : TurnStep.precombatMain ≠ .untap), fun h => by contradiction⟩,
-           rfl, Or.inr rfl, rfl, rfl, rfl, rfl, CanFund.pool paid⟩⟩
-    _ ↔ _ := by simp [Payable]
+  -- The search permission and announcement checks reduce on the fixed board.
+  cases p <;>
+    change ((none : Option Outcome) = none ∧
+      (true = true ∧ TurnStep.precombatMain ≠ .untap ∧ (false = true → _)) ∧
+      false = false ∧ (_ ∨ true = true) ∧ true = true ∧ true = true ∧ true = true ∧
+      true = true ∧ CanFund {generic := 5, exact := [.colored .green, .colored .green]} pool []) ↔ _
+  all_goals simp [Payable]
 
 end Qedh.Examples

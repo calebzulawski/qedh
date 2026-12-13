@@ -54,6 +54,16 @@ theorem changing_families :
       ⟨[],[.artifact,.sorcery],[.classified .spell "Arcane"]⟩ ∧
     ((TypeLineChange.removeTypes [.creature]).apply grove).subtypes = [.forest] := by decide
 
+theorem whole_family_subtypes :
+    let grove : Face Text := {forest with
+      types := [.land,.creature], subtypes := [.forest,t "Dryad"], abilities := [.keyword .reach]}
+    let allLands := TypeLineChange.setAllSubtypes .land
+    let after := grove.changeTypeLine allLands
+    after = grove.changeTypeLine (.setSubtypes .land SubtypeFamily.land.members) ∧
+      after.subtypes = t "Dryad" :: SubtypeFamily.land.members ∧ after.abilities = [] ∧
+      grizzlyBears.changeTypeLine allLands = grizzlyBears ∧
+      grizzlyBears.typeLine.subtypeOperands [allLands] = [] := by decide
+
 theorem artifact_creature_wording :
     let old : TypeLine := ⟨[.snow],[.land,.creature],[.forest,t "Dryad"]⟩
     let apply := fun ops => List.foldl (fun l c => TypeLineChange.apply c l) old ops

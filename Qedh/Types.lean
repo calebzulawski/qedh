@@ -194,6 +194,7 @@ structure TypeLine where
 inductive TypeLineChange
   | setTypes (types : List CardType) | addTypes (types : List CardType) | removeTypes (types : List CardType)
   | setSubtypes (family : SubtypeFamily) (subtypes : List Subtype)
+  | setAllSubtypes (family : SubtypeFamily)
   | addSubtypes (subtypes : List Subtype) | removeSubtypes (subtypes : List Subtype)
   | addSupertypes (types : List Supertype) | removeSupertypes (types : List Supertype)
   deriving DecidableEq, Repr

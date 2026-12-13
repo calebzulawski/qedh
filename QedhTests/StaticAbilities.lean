@@ -38,7 +38,7 @@ theorem granted_and_copied_definitions (d : CharacteristicDefinition) (time : Na
 theorem defining_keywords :
     (Ability.keyword (α := Text) .changeling).definition? = some (.keyword .changeling,none) ∧
       (CharacteristicDefinition.keyword .changeling).earlyEffect? (α := Text) =
-        some (.typeLine,.typeLine [.setSubtypes .creature SubtypeFamily.creature.members]) ∧
+        some (.typeLine,.typeLine [.setAllSubtypes .creature]) ∧
       (Ability.keyword (α := Text) .devoid).definition? = some (.keyword .devoid,none) ∧
       (CharacteristicDefinition.keyword .devoid).earlyEffect? (α := Text) = some (.color,.setColors []) :=
   ⟨rfl,rfl,rfl,rfl⟩

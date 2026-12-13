@@ -6,13 +6,20 @@ Qedh aims to translate the Magic Comprehensive Rules into Lean. The first playab
 
 The clause ledger covers all nine chapters. Run `python3 scripts/cr_coverage.py --core` to measure the shared two-player rules, or add `--section 103` to inspect each core starting-game clause and its evidence. The duel API also supports limited pools, sideboarding, ordered mulligan decisions and opening-hand actions. [Two-player core](RULES.md#two-player-core) · [Pregame transitions](Qedh/Rules/CR103Mulligans.lean) · [Match transitions](Qedh/Rules/CR100Matches.lean)
 
-## Play through the example
+## Check a change
 
 With Elan installed, Lake uses the version in `lean-toolchain`. The Lean model uses the standard library. The test driver also uses Python 3 to read the JSON fixtures.
 
 ```sh
-lake build
+lake run check Qedh.Rules.CR608Resolution QedhTests.TargetRules
 lake test
+```
+
+Use `lake run check` with module names to check those files and their imports while editing. With no module names, it builds the library. `lake test` checks the full proof suite, then builds and runs the native replay driver and audits the evidence ledger. Both commands default to two Lean workers and share a build lock within the checkout. Set `LEAN_NUM_THREADS` to adjust the worker count.
+
+## Play through the example
+
+```sh
 lake exe qedh
 ```
 

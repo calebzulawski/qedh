@@ -3,12 +3,12 @@
 In the Cancel fixture, Bob casts Grizzly Bears and Alice counters it before it resolves. XMage checks that both spells reached their owners’ graveyards. In the Deathbloom Thallid fixture, Shock kills the creature and its death trigger creates a Saproling. Both sequences run from setup through every source assertion. [Cancel](suite/cards/single/m21/CancelTest.json) · [Deathbloom Thallid](suite/cards/single/m21/DeathbloomThallidTest.json)
 
 ```sh
-lake exe xmageCase 'CancelTest#counterTargetSpell'
+lake test -- --case 'CancelTest#counterTargetSpell'
 python3 scripts/xmage_suite.py --show 'ScavengeTest#ScavengeWithVaroz'
 lake test
 ```
 
-The focused runner accepts a unique `Class#method` or a fully qualified name. It reads the selected fixture and its dependencies, including inherited setup, and runs the same Lean replay and assertions as the full suite. It returns exit code 0 on a pass, 2 on a skip, and 1 on a failed assertion or unknown or ambiguous case name.
+The focused runner accepts a unique `Class#method` or a fully qualified name. It builds the replay driver, then reads the selected fixture and its dependencies, including inherited setup. It runs the same Lean replay and assertions as the full suite. It returns exit code 0 on a pass, 2 on a skip, and 1 on a failed assertion or unknown or ambiguous case name.
 
 A skip prints the first blocker the translator encountered and the pinned upstream link. Use `--show` to see the original steps alongside the diagnostic. For example, the Varolz case currently stops at step 4 when fixture setup requests a missing card declaration. Steps are numbered from one within the test or named helper. The importer records the same diagnostic in the fixture’s `skip` field.
 

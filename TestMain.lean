@@ -5,9 +5,10 @@ open Lean Qedh.Tests.XMage
 def main (args : List String) : IO UInt32 := do
   let label ← match args with
     | [] => pure "XMage play sequences"
+    | ["--case", _] => pure "XMage play sequences"
     | ["--replay", _] => pure "Play sequences"
     | _ =>
-      IO.eprintln "Usage: lake test [-- --replay POSITION.json]"
+      IO.eprintln "Usage: lake test [-- --case 'CLASS#METHOD' | -- --replay POSITION.json]"
       return 1
   let project ← runnerProject
   if args.isEmpty then

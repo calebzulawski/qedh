@@ -7,3 +7,5 @@ Declare ability operands with typed target binders. When later instructions foll
 Keep facts needed for a play history as typed data. A presentation layer can render accepted moves and their outcomes using the names and information visible at the time. Keep wording and the display transcript outside the game state so that changing the prose preserves state equality and proofs. When a rule consults the past, store the fact it needs in the game state, such as how many cards a player drew this turn.
 
 For choices during resolution, reuse a typed answer and store its options and continuation as data. A new use of an existing choice should need only its declaration. Give a new input form one interpretation that both offers the choice and accepts its answer.
+
+During edits, use `lake run check` with the changed Lean modules and relevant test modules. It checks their imports and defaults to two workers. Use `lake test` for full validation.

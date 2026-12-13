@@ -23,10 +23,8 @@ theorem Ability.characteristicDefinition_everywhere {a : Ability α} {d : Charac
     obtain ⟨value,time⟩ := p
     cases time <;> simp_all [characteristicDefinition?,definitionAt,guard]
 
-def SubtypeFamily.members (family : SubtypeFamily) := family.names.map (.classified family · : String → Subtype)
-
 def CharacteristicDefinition.earlyEffect? : CharacteristicDefinition → Option (Layer × Modification α)
-  | .keyword .changeling => some (.typeLine,.typeLine [.setSubtypes .creature SubtypeFamily.creature.members])
+  | .keyword .changeling => some (.typeLine,.typeLine [.setAllSubtypes .creature])
   | .keyword .devoid => some (.color,.setColors [])
   | .stats _ => none
   | .colors (.exactly cs) => some (.color, .setColors cs)
@@ -34,7 +32,7 @@ def CharacteristicDefinition.earlyEffect? : CharacteristicDefinition → Option 
   | .colors .all => some (.color, .setColors Color.all)
   | .subtypes f value =>
     let change := match value with
-      | .all => TypeLineChange.setSubtypes f f.members
+      | .all => TypeLineChange.setAllSubtypes f
       | .exactly ts => .setSubtypes f ts
       | .including ts => .addSubtypes (ts.filter (·.family? == some f))
     some (.typeLine,.typeLine [change])

@@ -83,12 +83,18 @@ def TypeLine.parsePrinted? := TypeLine.readEnglish? fun word =>
 
 def TypeLine.hasFamily (l : TypeLine) (f : SubtypeFamily) := l.types.any (·.subtypeFamily? == some f)
 
+/-- The CR 205.3 vocabulary lists each family member once in source order. -/
+def SubtypeFamily.members (family : SubtypeFamily) := family.names.map (.classified family · : String → Subtype)
+
 private def TypeLine.gainable (l : TypeLine) (t : Subtype) : Bool :=
   t.family?.any fun f => l.hasFamily f && f.names.contains t.englishName
 
 private def TypeLine.replaceTypes (l : TypeLine) (ts : List CardType) : TypeLine :=
   let next := {l with types := ts.eraseDups}
   {next with subtypes := l.subtypes.filter (fun t => t.family?.any next.hasFamily)}
+
+private def TypeLine.replaceSubtypes (l : TypeLine) (f : SubtypeFamily) (ts : List Subtype) : TypeLine :=
+  {l with subtypes := (l.subtypes.filter (·.family? != some f)) ++ ts}
 
 /-- One layer-four operation. Losing a card type drops only those subtypes
 whose family no longer has a corresponding card type. -/
@@ -99,8 +105,9 @@ def TypeLineChange.apply (change : TypeLineChange) (l : TypeLine) : TypeLine :=
   | .addTypes ts => {l with types := (l.types ++ ts).eraseDups}
   | .setSubtypes f ts =>
     if !l.hasFamily f then l else
-      {l with subtypes := (l.subtypes.filter (·.family? != some f)) ++
-        (ts.filter fun t => t.family? == some f && l.gainable t).eraseDups}
+      l.replaceSubtypes f (ts.filter fun t => t.family? == some f && l.gainable t).eraseDups
+  | .setAllSubtypes f =>
+    if l.hasFamily f then l.replaceSubtypes f f.members else l
   | .addSubtypes ts => {l with subtypes := (l.subtypes ++ ts.filter l.gainable).eraseDups}
   | .removeSubtypes ts => {l with subtypes := l.subtypes.filter (!ts.contains ·)}
   | .addSupertypes ts => {l with supertypes := (l.supertypes ++ ts).eraseDups}
@@ -116,6 +123,7 @@ def TypeLine.subtypeOperands : TypeLine → List TypeLineChange → List (List S
     | .addSubtypes ts => ts.filter line.gainable :: later
     | .setSubtypes f ts =>
       if line.hasFamily f then (ts.filter fun t => t.family? == some f && line.gainable t) :: later else later
+    | .setAllSubtypes f => if line.hasFamily f then f.members :: later else later
     | _ => later
 
 /-- CR 205.1b. "Becomes an artifact creature" retains prior types. Specified
@@ -126,10 +134,11 @@ def TypeLineChange.artifactCreature (creatureTypes : List Subtype := []) : List 
 
 def Face.changeTypeLine (f : Face α) (change : TypeLineChange) : Face α :=
   let next := f.withTypeLine (change.apply f.typeLine)
-  match change with
-  | .setSubtypes .land ts =>
-    if f.types.contains .land && ts.any (·.basicMana.isSome) then {next with abilities := []} else next
-  | _ => next
+  let setsBasicLandType := match change with
+    | .setSubtypes .land ts => ts.any (·.basicMana.isSome)
+    | .setAllSubtypes .land => true
+    | _ => false
+  if setsBasicLandType && f.types.contains .land then {next with abilities := []} else next
 
 /-- CR 205.4e. Check the spell as announced and the controller's current
 battlefield. A qualifying legendary permanent can have other types too. -/

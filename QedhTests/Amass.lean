@@ -121,7 +121,6 @@ theorem zero_amasses : (do
       (reused.board.lookup (r 2)).any (fun o => o.values.face.subtypes.contains orc && o.card.counters.isEmpty)) =
     some true := by decide +kernel
 
-set_option maxHeartbeats 1500000 in
 theorem changeling_is_an_army : (do
     let changeling := {grizzlyBears with abilities := [.keyword .changeling]}
     let action := spell (.amass .controller orc (.constant 1))
