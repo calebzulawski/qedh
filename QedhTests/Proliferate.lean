@@ -92,7 +92,7 @@ theorem contagion_engine_proliferates_twice : (do
     let before : State Text := {
       mana := ⟨List.replicate 4 .colorless,[]⟩
       playerCounters := ⟨[.energy],[]⟩
-      cards := [card XMage.contagionEngine .one (.battlefield .one),
+      cards := [card Oracle.Builtin.cardContagionEngine .one (.battlefield .one),
         card grizzlyBears .two (.battlefield .two) [.plusOne],observer [.proliferates .everyone]]}
     let activated ← play? book before (.act .one (.activate (r 0) 1 []) {spent := List.replicate 4 .colorless})
     let first ← resolve activated
@@ -108,7 +108,7 @@ theorem contagion_engine_proliferates_twice : (do
 
 theorem volt_charge_deals_damage_first : (do
     let initial : State Text := {playerCounters := ⟨[],[.poison]⟩,cards := [
-      card XMage.voltCharge .one (.stack .one [.player .two]),observer [.proliferates .controller]]}
+      card Oracle.Builtin.cardVoltCharge .one (.stack .one [.player .two]),observer [.proliferates .controller]]}
     let offer ← resolve initial
     guard (offer.life.two == 17 && completed offer == [] && offer.resolutionOffer? book == some ⟨some .one,
       .selectHolders {options := [.player .two],requiresCounters := true}⟩)

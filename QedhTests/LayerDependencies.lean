@@ -44,9 +44,10 @@ theorem cycle_boundaries :
     LayerOrder.nextIndex [[1],[2],[3],[]] = 3 := by decide
 
 private def urborg : Face Text :=
-  {name := "Urborg, Tomb of Yawgmoth", types := [.land], supertypes := [.legendary], abilities := [.continuous XMage.urborgRule]}
+  Oracle.Builtin.cardUrborgTombOfYawgmoth
+
 private def magus : Face Text :=
-  {Decks.creature "Magus of the Moon" .red 2 1 2 2 ["Human","Wizard"] with abilities := [.continuous XMage.moonRule]}
+  Oracle.Builtin.cardMagusOfTheMoon
 
 private def moonBoard (landTime moonTime : Nat) : State Text :=
   {cards := [permanent urborg landTime, permanent magus moonTime, permanent forest]}
@@ -76,9 +77,7 @@ theorem flying_by_timestamp :
 /-- The first printed example in CR 613.5. Honor of the Pure applies only
 while the originally black creature is white and its controller is eligible. -/
 theorem honor_of_the_pure :
-    let anthem : Face Text := {
-      name := "Honor of the Pure", types := [.enchantment], colors := [.white],
-      abilities := [.continuous {selector := .both (.hasType .creature) (.hasColor .white), change := .stats ⟨1,1⟩, controllers := .controller}]}
+    let anthem := Oracle.Builtin.cardHonorOfThePure
     let bear : Face Text := {name := "Black creature", colors := [.black], types := [.creature], stats := some ⟨2,2⟩}
     let base : State Text := {cards := [permanent bear,permanent anthem]}
     let color := fun t c => ({layer := .color,selector := .ref (r 0),timestamp := t,change := .setColors [c]} : Effect Text)
@@ -184,10 +183,11 @@ private def legacySnapshot : Except String Bool := do
     return Lean.Json.mkObj ((← j.getObj?).toList.filter (·.1 != field))
   let c := permanent grizzlyBears
   let e := effect 2 .creature .land
+  let [.continuous urborgRule _] := urborg.abilities | throw "expected Urborg's continuous rule"
   let old : Card Text ← Lean.fromJson? (← withoutField (Lean.toJson c) "objectTimestamp")
   let oldEffect : Effect Text ← Lean.fromJson? (← withoutField (Lean.toJson e) "staticSource")
-  let oldRule : ContinuousRule ← Lean.fromJson? (← withoutField (Lean.toJson XMage.urborgRule) "additional")
-  return old == c && oldEffect == e && oldRule == XMage.urborgRule
+  let oldRule : ContinuousRule ← Lean.fromJson? (← withoutField (Lean.toJson urborgRule) "additional")
+  return old == c && oldEffect == e && oldRule == urborgRule
 #guard legacySnapshot.toOption == some true
 
 end Qedh.Tests.LayerDependencies

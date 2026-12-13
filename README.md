@@ -85,6 +85,21 @@ python3 scripts/xmage_suite.py --show 'FirstStrikeTest#firstStrikeGainedAttacker
 
 You can also start at a saved position and write each move in play order. A JSON step such as `{"player":"Bob","playLand":"Island"}` takes effect immediately. Wrap the same step in `expectLegal` to check it while keeping the current position. [Runnable JSON format and example](testdata/xmage/README.md#replay-from-a-saved-position)
 
+## Generate the Oracle catalog
+
+`import Qedh` makes every record in the pinned Scryfall Oracle Cards export available through `Qedh.Cards.Library`. The catalog ships as generated Lean and builds offline. The bundled input retains the fields used by the importer for every record in the December 12, 2026 export. The proof and XMage replay tests use the same catalog. [Snapshot provenance](carddata/oracle-cards.json) · [Library API](Qedh/Cards/Library.lean)
+
+```sh
+python3 scripts/import_scryfall.py carddata/oracle-cards.jsonl.gz .
+lake run check Qedh.Cards.Library
+```
+
+To generate from another snapshot, pass the complete **Oracle Cards** bulk export as the input. The importer accepts plain or gzipped JSON Lines and legacy JSON arrays. [Scryfall bulk data](https://scryfall.com/docs/api/bulk-data)
+
+`Qedh.Cards.Library.entries` retains each record's identifiers, layout, faces, and Oracle text. Name lookups select a preferred face when names repeat. Use `Library.entryByOracleId?` to retrieve a specific record. The parser recognizes shared keywords and a limited set of spell effects, triggers, and mana abilities. Child of Night gets the same `.keyword .lifelink` as any other parsed lifelink ability. An explicit override matches Thragtusk's leave-the-battlefield paragraph and refers to a typed Lean ability. Other overrides are pinned to the exact Oracle text of a face or paragraph. To add support, extend the parser or register a reviewed ability program. The script generates the card records and attaches the abilities. [Importer](scripts/import_scryfall.py) · [Thragtusk override](Qedh/Oracle/Overrides.lean) · [Reviewed ability programs](Qedh/Cards/Programs.lean) · [Review file](scripts/scryfall_model_reviews.json)
+
+Unsupported abilities remain in the card's ordered `abilities` list as `.pending` slots with their Oracle text. A slot uses the printed keyword or ability word when available and a numbered label otherwise. Use `Library.draftFace?` to inspect the translated part of a card and `Library.playableFace?` to look up normal single-face cards whose abilities and fields have all been translated. For example, the Shrine of Boundless Growth retains its translated charge trigger and a pending slot for the mana ability. [Catalog types](Qedh/Oracle/Catalog.lean)
+
 ## Ask a rules question
 
 ```lean

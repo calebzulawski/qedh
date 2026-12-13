@@ -295,10 +295,7 @@ set_option maxHeartbeats 600000 in
 /-- CR 118.12, first printed example. The responding activation exiles
 Standstill after it triggers. The same stored trigger resolves both branches. -/
 theorem cr118_12_standstill :
-    let standstill : Face Text := {
-      name := "Standstill",types := [.enchantment],cost := some {generic := 1, exact := [blue]},
-      abilities := [.text (.triggered (.casts .everyone .any) {instructions := [
-        .ifPaysCost .controller .mandatory .sacrificeSource (.drawCards (.opponentsOf .triggeringPlayer) 3) .nothing]})]}
+    let standstill := Oracle.Builtin.cardStandstill
     let exile := AbilityBody.withTarget (.object (.inZone .battlefield)) fun permanent => [.exileTarget permanent]
     let s : State Text := {
       cards := [card standstill (.battlefield .one), card free .hand .two,

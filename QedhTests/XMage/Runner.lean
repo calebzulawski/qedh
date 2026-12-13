@@ -8,6 +8,11 @@ def runnerProject : IO System.FilePath := do
     | throw (IO.userError "Cannot locate the project containing the Lake test executable")
   return project
 
+def hasPlayableFixtureFace (name : String) : Bool :=
+  match Cards.Library.playableFace? name with
+  | some face => Cards.Library.draftFace? name == some face
+  | none => false
+
 def runSequences (project : System.FilePath) (args : List String) (label : String) : IO UInt32 := do
   let proc ← IO.Process.output {
     cmd := "python3"
@@ -16,8 +21,9 @@ def runSequences (project : System.FilePath) (args : List String) (label : Strin
     IO.eprint proc.stderr
     return proc.exitCode
   let suite : Suite ← IO.ofExcept (Json.parse proc.stdout >>= fromJson?)
-  unless (catalog.map (·.name)).mergeSort == suite.cards.mergeSort do
-    throw (IO.userError "Fixture reader and Lean card catalogue disagree")
+  for card in suite.cards do
+    unless hasPlayableFixtureFace card do
+      throw (IO.userError s!"New XMage case requires a fully modeled card: {card}")
   let mut failed := 0
   for t in suite.active do
     match t.check with

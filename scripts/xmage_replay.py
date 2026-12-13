@@ -352,7 +352,7 @@ def library_aside_names(value, constants, name):
 
 def compile_script(case, constants, fixture, zone_checks=False, battle_checks=False,
                    library_spell=None, helpers=None, shuffled_window=None, explore_fixture=False, connive_fixture=False,
-                   azog_fixture=False):
+                   azog_fixture=False, card_names=CARDS):
     if helpers:
         # Validate helper expansion before interpreting the scheduled plays.
         located = list(expand_helper_calls(case["steps"], helpers, constants, constants))
@@ -370,7 +370,7 @@ def compile_script(case, constants, fixture, zone_checks=False, battle_checks=Fa
     try:
         return _compile_steps(instructions(), None if fixture else case["start"], constants, fixture,
                               zone_checks, battle_checks, library_spell, shuffled_window, explore_fixture, connive_fixture,
-                              azog_fixture)
+                              azog_fixture, card_names)
     except Unsupported as why:
         if current is None:
             raise Unsupported(f"after the final step: {why}") from why
@@ -382,7 +382,7 @@ def compile_script(case, constants, fixture, zone_checks=False, battle_checks=Fa
 
 
 def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks, library_spell,
-                   shuffled_window, explore_fixture, connive_fixture, azog_fixture):
+                   shuffled_window, explore_fixture, connive_fixture, azog_fixture, card_names):
     additions, life, empty = [], {}, set()
     pending, result = [], []
     emblems, initial_checks = [], []
@@ -398,8 +398,8 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
             require(v["ref"] in constants, f"unresolved card binding {v['ref']}")
             v = constants[v["ref"]]
         require(isinstance(v, str), "unresolved card name")
-        if fixture and require_definition:
-            require(v in CARDS, f"missing card definition: {v}")
+        if fixture and require_definition and card_names is not None:
+            require(v in card_names, f"missing card definition: {v}")
         return v
 
     constants = dict(constants)
@@ -506,7 +506,7 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 elif args[1].startswith("Cast "):
                     prefix, alternative = cast_label(args[1][5:])
                     candidates = {card["printed"] for card in additions if card["printed"].startswith(prefix)}
-                    if not candidates and prefix in CARDS:
+                    if not candidates and (card_names is None or prefix in card_names):
                         candidates.add(prefix)
                     require(len(candidates) == 1, "castability label must identify exactly one fixture card")
                     cmd = {"checkCast": dict(actor=who, name=candidates.pop(), expected=args[2])}
@@ -519,7 +519,8 @@ def _compile_steps(steps, start, constants, fixture, zone_checks, battle_checks,
                 where = {"checkGraveyardCount": "graveyard", "checkExileCount": "exile",
                          "checkPermanentCount": "battlefield", "checkHandCardCount": "hand"}[s["check"]]
                 card = name(args[1], require_definition=False)
-                require(card in CARDS or card == "Bat Token", "unsupported name in scheduled zone check")
+                require(card_names is None or card in card_names or card == "Bat Token",
+                        "unsupported name in scheduled zone check")
                 cmd = {"expect": {"observation": {"zoneCount": dict(player=who, zone=zone(where, who),
                     cardName=card, count=args[2])}}}
             elif s["check"] == "checkDamage" and len(args) == 3 and type(args[2]) is int and args[2] >= 0:
@@ -1143,7 +1144,7 @@ def expand_helper_calls(steps, helpers, constants, bindings, active=(), origin="
             yield location, step
 
 
-def replay_case(doc, case, parents=()):
+def replay_case(doc, case, parents=(), *, card_names=CARDS):
     # The inherited Battle fixture supplies final String constants and a
     # three-argument assertion. It has no setup or teardown. The assertion
     # implementation was checked at this upstream revision.
@@ -1235,4 +1236,5 @@ def replay_case(doc, case, parents=()):
                           shuffled_window=shuffled_window,
                           explore_fixture=pinned and doc["class"] == "org.mage.test.cards.abilities.keywords.ExploreTest",
                           connive_fixture=pinned and doc["class"] == "org.mage.test.cards.abilities.keywords.ConniveTest",
-                          azog_fixture=pinned and doc["class"] == "org.mage.test.cards.single.hob.AzogMoriasRuinTest")
+                          azog_fixture=pinned and doc["class"] == "org.mage.test.cards.single.hob.AzogMoriasRuinTest",
+                          card_names=card_names)

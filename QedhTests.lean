@@ -1,4 +1,5 @@
 import QedhTests.LibraryInspection
+import QedhTests.OracleCatalog
 import QedhTests.KeywordActions
 import QedhTests.RevealCosts
 import QedhTests.ZoneArrivals

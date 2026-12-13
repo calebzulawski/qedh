@@ -99,7 +99,7 @@ private def oldContinuation (op : Json) (choices : List (Option Target)) : Optio
 -- Load the old inline Kindled Fury declaration inside a whole saved position.
 -- Check the full state after announcing targets and paying, passing, and resolving.
 private def furyTrace : Option Bool := do
-  let face ← XMage.catalog.find? (·.name == "Kindled Fury")
+  let face := Oracle.Builtin.cardKindledFury
   let oldBody := AbilityBody.withTarget creatureSlot fun target => [
     .untilEndOfTurn (.target target) (.stats ⟨1,0⟩), .untilEndOfTurn (.target target) (.keyword .firstStrike)]
   let fury := {face with abilities := [.text (.spell oldBody)]}

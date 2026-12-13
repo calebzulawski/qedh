@@ -13,7 +13,7 @@ private def permanent (f : Face Text) (owner := Player.one) : Card Text :=
 private def attached (f : Face Text) (to : Ref) (owner := Player.one) : Card Text :=
   {permanent f owner with attachment := some ⟨.object to,false⟩, attachmentTimestamp := 1}
 
-private def start (f := XMage.angelicDestiny) : State Text :=
+private def start (f := Oracle.Builtin.cardAngelicDestiny) : State Text :=
   {cards := [permanent grizzlyBears, attached f host .two, permanent grizzlyBears]}
 
 private def resolve (s : State Text) : Option (State Text) :=
@@ -47,7 +47,7 @@ theorem aura_or_enchanted_card_returns : (do
       let done ← resolve settled
       return ((← done.cards[0]?).place,(← done.cards[1]?).place,
         (done.board.inZone (.hand .two)).map Object.ref)
-    return (← run XMage.angelicDestiny, ← run XMage.demonicVigor)) =
+    return (← run Oracle.Builtin.cardAngelicDestiny, ← run Oracle.Builtin.cardDemonicVigor)) =
       some ((.graveyard,.hand,[aura.next.next]), (.hand,.graveyard,[])) := by decide +kernel
 
 /-- The before-board supplies both Auras. Neither an Equipment on the host

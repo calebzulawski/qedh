@@ -23,7 +23,7 @@ private def duration := Duration.asLongAs (.source (.inZone .battlefield) (some 
 private def controller (s : State Text) (ref : Ref) := (s.board.lookup ref).bind (·.values.controller)
 private def resolve (s : State Text) := replay book s [.act .one .pass,.act .two .pass]
 private def start (f : Face Text) : Option (State Text) := do
-  let shield ← XMage.catalog.find? (·.name == "Accorder's Shield")
+  let shield := Oracle.Builtin.cardAccordersShield
   let st : State Text := {cards := [card f .one .hand,card shield .two (.battlefield .two)]}
   let entered := enterBattlefield book st (r 0) .one
   let [trigger] := entered.waiting | none
@@ -35,7 +35,7 @@ private def removeTheft (s : State Text) : State Text :=
   s.observeTransition {s with effects := s.effects.filter (·.change != .setController .two)}
 
 private def thiefOnStack : Option (State Text) := do
-  start (← XMage.catalog.find? (·.name == "Master Thief"))
+  start Oracle.Builtin.cardMasterThief
 
 /-- CR 611.2b, Master Thief. Losing and regaining the source before
 resolution still breaks the original interval. Waiting and stacked triggers

@@ -24,10 +24,7 @@ private def spellCost (s : State Text) : Option CostDeclaration :=
   s.cards[0]?.bind Card.declaredCost
 
 private def merfolk : Subtype := .classified .creature "Merfolk"
-private def adept : Face Text := {
-  name := "Silvergill Adept", types := [.creature], subtypes := [merfolk], stats := some ⟨2, 1⟩,
-  cost := some {exact := [.colored .blue], generic := 1},
-  abilities := [charges [.revealOrPay (.choose (.subtype merfolk)) {mana.generic := 3}]]}
+private abbrev adept := Oracle.Builtin.cardSilvergillAdept
 
 private def adeptPosition : State Text := {
   cards := [card adept, card {grizzlyBears with subtypes := [merfolk]}, card grizzlyBears,

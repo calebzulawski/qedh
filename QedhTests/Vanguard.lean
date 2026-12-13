@@ -12,6 +12,7 @@ private def deck : List (Face Text) := List.replicate 40 forest
 private def format : MatchFormat Text := .limited (.both deck)
 private def decks : PerPlayer (RegisteredDeck Text) := .both ⟨deck,[]⟩
 private def initial : OpeningRound := ⟨List.range 40,[]⟩
+private def openingRules : Rulebook Text := {book with oracleCardFaces := []}
 
 theorem printed_modifiers :
     let p : CardPrinting Text := {oracle := faces.one,fields := [⟨.handModifier,"+2",.lowerLeft⟩,
@@ -35,7 +36,7 @@ theorem three_mulligans : (do
     let m ← m.step? (.declare .one .mulligan)
     let m ← m.step? (.redraw [(.one,{initial with bottom := [6,7,8]})])
     let m ← m.step? (.declare .one .keep)
-    let s ← m.startGame? format decks (book := book)
+    let s ← m.startGame? format decks (book := openingRules)
     let a ← s.board.lookup ⟨80,0⟩
     let b ← s.board.lookup ⟨81,0⟩
     guard (a.zone == .command && b.zone == .command && a.values.controller == some .one && b.values.controller == some .two)
@@ -50,7 +51,7 @@ set_option maxRecDepth 14000 in
 set_option maxHeartbeats 4000000 in
 -- CR 902.5b. Choose exactly two of eight cards. Seven would be the wrong limit in both checks.
 theorem cleanup_with_vanguard : (do
-    let s ← startRegisteredGame .two format decks (.both [initial]) (book := book) (vanguards := some faces)
+    let s ← startRegisteredGame .two format decks (.both [initial]) (book := openingRules) (vanguards := some faces)
     guard ((s.board.handCards .one).length == 9 && (s.board.handCards .two).length == 6)
     let s := {(s.draw .two book).draw .two book with step := .endStep}
     let cleanup := advanceStep s book

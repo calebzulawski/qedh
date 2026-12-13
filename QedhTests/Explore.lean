@@ -1,5 +1,5 @@
 import QedhTests.XMage.Snapshot
-import QedhTests.XMage.Catalog
+import Qedh.Cards.Library
 
 namespace Qedh.Tests.Explore
 open Cards
@@ -104,7 +104,7 @@ theorem phased_out_source : (do
       (returned.board.lookup (r 0)).any (·.card.counters.isEmpty)) = some true := by decide +kernel
 
 theorem nicanzil_land_choice : (do
-    let nicanzil ← XMage.catalog.find? (·.name == "Nicanzil, Current Conductor")
+    let nicanzil := Oracle.Builtin.cardNicanzilCurrentConductor
     let before : State Text := {cards := [spell (.explore (.one (.specific (r 1)))),
       card grizzlyBears .one (.battlefield .one), card nicanzil .one (.battlefield .one),
       card forest .one .library, card forest .one .hand]}

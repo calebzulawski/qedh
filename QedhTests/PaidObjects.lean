@@ -8,8 +8,8 @@ private def payer : Ref := ⟨1,0⟩
 private def passes : List Move := [.act .one .pass,.act .two .pass]
 
 private def position : Option (State Text) := do
-  let giant ← XMage.catalog.find? (·.name == "Impelled Giant")
-  let minotaur ← XMage.catalog.find? (·.name == "Hurloon Minotaur")
+  let giant := Oracle.Builtin.cardImpelledGiant
+  let minotaur := Oracle.Builtin.cardHurloonMinotaur
   return {
     cards := [{printed := giant, owner := .one, place := .battlefield .one},
       {printed := minotaur, owner := .one, place := .battlefield .one},

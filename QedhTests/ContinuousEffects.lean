@@ -93,7 +93,7 @@ theorem noncreature_artifacts : (do
 stolen tapped creature untaps and can act for its new controller immediately.
 After cleanup its original controller gets it back and the haste grant expires. -/
 theorem act_of_treason : (do
-    let face ← XMage.catalog.find? (·.name == "Act of Treason")
+    let face := Oracle.Builtin.cardActOfTreason
     let victim := {card grizzlyBears .two (.battlefield .two) with tapped := true, controlledSinceTurnBegan := some .two}
     let s : State Text := {cards := [victim,card face .one (.stack .one [.object (r 0)])]}
     let st ← resolve s

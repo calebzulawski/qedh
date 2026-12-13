@@ -18,7 +18,7 @@ private def right : Face Text := {
   cost := some {generic := 1, exact := [.colored .blue]}
   abilities := [.text (.triggered (.doorUnlocked .right) {instructions := [.changeLife .controller 2]})] }
 private def printing : OracleCardFaces Text := ⟨.split, left, right⟩
-private def roomsBook := {book with oracleCardFaces := [printing]}
+private def roomsBook := {book with oracleCards := [], oracleCardFaces := [printing]}
 private def room (place : Place := .battlefield .one) : Card Text :=
   {printed := left, splitRight := some right, owner := .one, place}
 private def passes : List Move := [.act .one .pass, .act .two .pass]

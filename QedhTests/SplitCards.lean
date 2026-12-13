@@ -16,7 +16,7 @@ private def rightFace : Face Text :=
     abilities := [.text (.spell (AbilityBody.withTarget .anyDamageTarget fun t =>
       [.changeLife .controller 3, .damageTarget t 2]))]}
 private def printing : OracleCardFaces Text := ⟨.split, leftFace, rightFace⟩
-private def splitBook := {book with oracleCardFaces := [printing]}
+private def splitBook := {book with oracleCards := [], oracleCardFaces := [printing]}
 private def split (place : Place := .hand) (owner : Player := .one) : Card Text :=
   splitBook.withSplitHalf {printed := leftFace, owner, place}
 private def fusedCard : Card Text :=

@@ -186,12 +186,10 @@ theorem priority_after_resolving (active : Player) :
       some ([(some other,false),(some other,false),(some active,false),(some active,false)],true) := by
   cases active <;> decide
 
-private def named (name : String) : Face Text :=
-  (XMage.catalog.find? (·.name == name)).getD spell
 private def leak : State Text := {
   cards := [{card (spell .sorcery) (.stack .two) .two with position := 1},
-    card (named "Mana Leak") (.stack .one [.object (r 0)]),
-    card (named "Manabarbs") (.battlefield .one)] ++ List.replicate 3 (card forest (.battlefield .two) .two)}
+    card Oracle.Builtin.cardManaLeak (.stack .one [.object (r 0)]),
+    card Oracle.Builtin.cardManabarbs (.battlefield .one)] ++ List.replicate 3 (card forest (.battlefield .two) .two)}
 private def three : Payment :=
   {taps := [3,4,5].map (fun i => (r i,.colored .green)),spent := List.replicate 3 (.colored .green)}
 

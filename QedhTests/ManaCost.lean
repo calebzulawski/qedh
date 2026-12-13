@@ -1,4 +1,4 @@
-import QedhTests.XMage.Catalog
+import Qedh.Cards.Library
 import Qedh.Play
 import Qedh.Rules.CR106PaymentProofs
 import Qedh.Rules.CR202VariableCosts
@@ -115,7 +115,7 @@ set_option maxHeartbeats 4000000 in
 /-- The same announced X contributes twice, including on a spell copy. The
 mana value changes on resolution. The permanent still remembers its entry X. -/
 theorem chalice_stack_and_entry : (do
-    let chalice ← XMage.catalog.find? (·.name == "Chalice of the Void")
+    let chalice := Oracle.Builtin.cardChaliceOfTheVoid
     let s : State Text := {cards := [card chalice .hand], mana := ⟨[.colorless,.colorless],[]⟩}
     let m ← Play.prepareCast? book s .one ⟨0,0⟩ (choices := {x := 1})
     let cast ← play? book s m
@@ -131,7 +131,7 @@ set_option maxHeartbeats 4000000 in
 /-- The positive counterpart to the two negative XMage examples. A matching
 spell creates a nontargeting trigger. It counters the exact spell on resolution. -/
 theorem chalice_counters_match : (do
-    let chalice ← XMage.catalog.find? (·.name == "Chalice of the Void")
+    let chalice := Oracle.Builtin.cardChaliceOfTheVoid
     let s : State Text := {cards := [{card chalice (.battlefield .one) with counters := [.named "charge"]},
       card (face {generic := 1}) .hand], mana := ⟨[.colorless],[]⟩}
     let move ← Play.prepareCast? book s .one ⟨1,0⟩

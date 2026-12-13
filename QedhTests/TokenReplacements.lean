@@ -24,13 +24,13 @@ only match. -/
 theorem recompute_after_substitution : (do
     let angel := Subtype.classified .creature "Angel"
     let onlyAngels := ruleSource {matching := .hasSubtype angel, change := .copies 2}
-    let s : State Text := {cards := [field onlyAngels,field XMage.divineVisitation]}
+    let s : State Text := {cards := [field onlyAngels,field Oracle.Builtin.cardDivineVisitation]}
     let done := createTokens book s [.one] bear 1
     let angels := tokens done
     guard (angels.length == 2 && angels.all (fun o => o.values.face.keywords.contains .vigilance &&
       o.values.face.keywords.contains .flying && o.powerToughness == some ⟨4,4⟩))
     let onlyBears := ruleSource {matching := .hasSubtype (.classified .creature "Bear"), change := .copies 2}
-    let waiting := createTokens book {s with cards := [field onlyBears,field XMage.divineVisitation]} [.one] bear 1
+    let waiting := createTokens book {s with cards := [field onlyBears,field Oracle.Builtin.cardDivineVisitation]} [.one] bear 1
     let doubled ← play? book waiting (.chooseTokenReplacement .one (idAt 0))
     let changed ← play? book waiting (.chooseTokenReplacement .one (idAt 1))
     return ((tokens doubled).length,(tokens changed).length)) = some (2,1) := by decide +kernel
@@ -60,7 +60,7 @@ private def nested : State Text :=
     .chooseEntryForm {stats := ⟨2,2⟩} {stats := ⟨1,1⟩,keywords := [.flying]}]}
   let spell : Face Text := {name := "Create copies",types := [.instant], abilities := [.text (.spell
     (AbilityBody.withTarget creatureSlot fun t => [.createTokenCopy .controller t 1,.changeLife .controller 1]))]}
-  {cards := [field XMage.anointedProcession,field XMage.anointedProcession,field shape,
+  {cards := [field Oracle.Builtin.cardAnointedProcession,field Oracle.Builtin.cardAnointedProcession,field shape,
     {printed := spell,owner := .one,place := .stack .one [.object (r 2)]}]}
 
 /-- Creation is the outer event. Four proposed copies each get an independent
@@ -82,7 +82,7 @@ theorem creation_precedes_continuous_changes : (do
     let enterTapped : Effect Text := {
       layer := .ability, selector := .hasType .creature, timestamp := 1,
       change := .grantAbilities [.text (.staticRules {entersTappedIf := [.always]})]}
-    let s : State Text := {cards := [field XMage.divineVisitation,field animation], effects := [enterTapped]}
+    let s : State Text := {cards := [field Oracle.Builtin.cardDivineVisitation,field animation], effects := [enterTapped]}
     let artifact : TokenSpec := {types := [.artifact]}
     let [o] := tokens (createTokens book s [.one] artifact 1) | none
     return (o.card.printed.types, o.values.face.types.contains .creature, o.powerToughness,

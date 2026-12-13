@@ -13,11 +13,10 @@ private def spell (name : String) (body : AbilityBody) : Face Text :=
   {name, types := [.instant], colors := [.blue], subtypes := [arcane],
     cost := some {}, abilities := [.text (.spell body)]}
 
-private def mountain : Face Text :=
-  {forest with name := "Mountain", subtypes := [.mountain]}
+private def mountain := Oracle.Builtin.cardMountain
 
 private def torrentCast : Option (State Text) := do
-  let s : State Text := {cards := [card XMage.lavaSpike,card XMage.torrentOfStone,
+  let s : State Text := {cards := [card Oracle.Builtin.cardLavaSpike,card Oracle.Builtin.cardTorrentOfStone,
     card grizzlyBears (.battlefield .two) .two,
     card mountain (.battlefield .one),card mountain (.battlefield .one)]}
   let choices : AnnouncementChoices := {splices := [splice 1], zonePayments := [(0,r 3),(1,r 4)]}
@@ -84,12 +83,7 @@ theorem announcement_checks_the_hand_and_reveals_each_card : (do
       [r 1,r 2].all (fun ref => (proposed.board.lookup ref).any (·.zone == .hand .one))) =
     some true := by decide +kernel
 
-private def glacialRay : Face Text :=
-  let text := AbilityBody.withTarget TargetSlot.anyDamageTarget fun target => [.damageTarget target 2]
-  let mana : PrintedManaCost := {generic := 1,exact := [.colored .red]}
-  {spell "Glacial Ray" text with
-    colors := [.red], cost := some mana
-    abilities := [.text (.spell text),.text (.splice (.hasSubtype arcane) {resources.mana := mana})]}
+private abbrev glacialRay := Oracle.Builtin.cardGlacialRay
 
 private def blueCast : Option (State Text) := do
   let main := spell "Blue Arcane witness" {instructions := [.changeLife .controller 1]}

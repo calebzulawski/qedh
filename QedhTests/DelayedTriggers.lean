@@ -127,7 +127,7 @@ response to its own entry trigger. The two X values resolve independently
 even though paying the activation cost exiles the enchantment. -/
 theorem defenders_response : (do
     let start : State Text := {
-      cards := [card XMage.defendersOfHumanity .hand],
+      cards := [card Oracle.Builtin.cardDefendersOfHumanity .hand],
       mana := ⟨List.replicate 9 (.colored .white),[]⟩}
     let cast ← Play.prepareCast? book start .one (r 0) (choices := {x := 1})
     let entered ← replay book start (cast :: passes)
@@ -206,7 +206,7 @@ theorem delayed_cost_values : (do
     return restored == Instruction.createTokens who spec 2).toOption == some true
 
 private def pendingJourney : Option (State Text) := do
-    let journey ← XMage.catalog.find? (·.name == "Otherworldly Journey")
+    let journey := Oracle.Builtin.cardOtherworldlyJourney
     let start : State Text := {cards := [card journey (.stack .one [.object (r 1)]),
       card creature (.battlefield .two) .two]}
     replay book start passes

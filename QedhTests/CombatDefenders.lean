@@ -2,13 +2,13 @@ import Qedh.Play
 import QedhTests.XMage
 
 namespace Qedh.Tests.CombatDefenders
-open Cards XMage
+open Cards Oracle.Builtin
 
 private def r (i : Nat) (generation := 0) : Ref := ⟨i,generation⟩
 private def field (f : Face Text) (p : Player) : Card Text :=
   {printed := f, owner := p, place := .battlefield p, controlledSinceTurnBegan := some p}
 private def siege : Card Text :=
-  {field invasionOfBelenon .one with protector := some .two, counters := List.replicate 5 .defense}
+  {field cardInvasionOfBelenon .one with protector := some .two, counters := List.replicate 5 .defense}
 private def walker : Card Text :=
   {field {name := "Walker", types := [.planeswalker], startingLoyalty := 4} .two with counters := List.replicate 4 .loyalty}
 private def start : State Text :=
@@ -139,11 +139,11 @@ theorem self_in_range [DecidableEq ι] (seats : Seating ι) (p : ι) (radius : N
 -- combats. A present empty history in a new snapshot is preserved exactly.
 #guard (do
   let s ← offer
-  let roundTrip ← (roundTripState s).toOption
+  let roundTrip ← (XMage.roundTripState s).toOption
   guard (roundTrip == s && (play? book roundTrip (.reselectDefenders .two [])).isSome)
   let obj ← (Lean.toJson s).getObj?.toOption
   let fields := obj.toList.filter (fun (k,_) => k != "attackHistory" && k != "lastDefendingPlayers")
-  let legacy ← (decodeState (Lean.Json.mkObj fields)).toOption
+  let legacy ← (XMage.decodeState (Lean.Json.mkObj fields)).toOption
   return legacy.attackHistory == [⟨1,.one,original⟩] && legacy.defendingPlayerFor? (r 0) == some .two) == some true
 
 private def seats : Seating Nat :=

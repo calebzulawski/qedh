@@ -33,8 +33,8 @@ theorem original_names_in_play :
       change := .setName "Aladdin", duration := .untilEndOfTurn}
     let s : State Text := {cards := [
       card {face "New title" with interchangeableName := some "Abu Ja’far"},
-      card (face "Mountain"),card {face "Second name" with additionalNames := ["Urza’s Mine"]},
-      card (face "Reveka, Wizard Savant")], effects := [change]}
+      card Oracle.Builtin.cardMountain,card {face "Second name" with additionalNames := ["Urza’s Mine"]},
+      card Oracle.Builtin.cardRevekaWizardSavant], effects := [change]}
     let named := fun set => (s.board.filter ((ObjectFilter.originallyPrintedIn set).matches s.board)).map Object.ref
     named .arabianNights = [r 0,r 1] ∧ named .antiquities = [r 2] ∧ named .homelands = [r 3] := by decide
 

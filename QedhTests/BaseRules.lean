@@ -4,7 +4,6 @@ namespace Qedh.Tests.BaseRules
 open Cards
 
 private def r (i : Nat) : Ref := ⟨i, 0⟩
-private def fromCatalog (name : String) := (XMage.catalog.find? (·.name == name)).getD forest
 private def permanent (face : Face Text) (p := Player.one) : Card Text :=
   {printed := face, owner := p, place := .battlefield p, controlledSinceTurnBegan := some p}
 
@@ -32,7 +31,7 @@ private def branching : XMage.Script := {
 
 -- CR 606, 608 and 404.3. A zero-symbol loyalty activation still uses the
 -- permanent's activation for the turn. Mill pauses with the ability on the stack.
-private def jace := {permanent (fromCatalog "Jace, Memory Adept") with counters := List.replicate 4 .loyalty}
+private def jace := {permanent Oracle.Builtin.cardJaceMemoryAdept with counters := List.replicate 4 .loyalty}
 private def library (f : Face Text) (i : Nat) : Card Text :=
   {printed := f, owner := .two, place := .library, position := i}
 private def millStart : State Text := {cards := [jace, library forest 0, library grizzlyBears 1]}
@@ -92,7 +91,7 @@ private def afterFirst := advanceStep {attackStart with step := .blockers, attac
 
 -- CR 111.7–8, 603.10 and 704.5d/q. Leaving tokens trigger before ceasing;
 -- references to later slots keep their identity. Opposing counters cancel in a batch.
-private def fungus := permanent (fromCatalog "Deathbloom Thallid")
+private def fungus := permanent Oracle.Builtin.cardDeathbloomThallid
 private def lethal : State Text := {cards := [{fungus with damage := 2, kind := .token}, permanent grizzlyBears]}
 #guard (play? book lethal (.stateBased [])).any fun s =>
     s.waiting.length == 1 && pending s == [.ceaseToken ⟨0,1⟩] &&
@@ -109,7 +108,7 @@ private def counters : State Text := {cards := [{permanent grizzlyBears with cou
 -- its original controller.
 private def pinger : Face Text := {grizzlyBears with abilities := [.text (.activated {}
   (AbilityBody.withTarget .player fun p => [.damageTarget p.asDamage 1]))]}
-private def lastKnown : State Text := {cards := [permanent pinger, permanent (fromCatalog "Fiery Emancipation") .two]}
+private def lastKnown : State Text := {cards := [permanent pinger, permanent Oracle.Builtin.cardFieryEmancipation .two]}
 #guard (play? book lastKnown (.act .one (.activate (r 0) 0 [.player .one]))).any fun activated =>
     let changed := {activated with effects := [{layer := .control, timestamp := 1, selector := .ref (r 0), change := .setController .two}]}
     let moved := changed.moveToTop (r 0) .graveyard

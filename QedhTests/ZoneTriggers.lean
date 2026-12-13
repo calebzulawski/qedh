@@ -1,5 +1,5 @@
 import Qedh.Game
-import QedhTests.XMage.Catalog
+import Qedh.Cards.Library
 
 namespace Qedh.Tests.ZoneTriggers
 open Cards
@@ -87,7 +87,7 @@ theorem counters_survive_entry_choice : (do
 /-- Wurmcoil Engine creates two different tokens in one event. The first
 entrant is seen alongside the lifelink token when the observer checks it. -/
 theorem distinct_tokens_enter_together : (do
-    let engine ← XMage.catalog.find? (·.name == "Wurmcoil Engine")
+    let engine := Oracle.Builtin.cardWurmcoilEngine
     let trigger := Trigger.enters (.both (.hasKeyword .deathtouch)
       (.existsOnBoard (.both (.inZone .battlefield) (.hasKeyword .lifelink))))
     let s : State Text := {cards := [{printed := engine,owner := .one,place := .battlefield .one},

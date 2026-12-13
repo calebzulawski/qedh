@@ -23,9 +23,9 @@ private def hunter : Ref := ⟨2, 0⟩
 
 private def twoBlockers : State Text where
   cards := [
-    { card (creature "Elvish Regrower" 4 3) Alice (.battlefield Alice) with tapped := true },
-    card (creature "Vampire Spawn" 2 3) Bob (.battlefield Bob),
-    card (creature "Helpful Hunter" 1 1) Bob (.battlefield Bob)]
+    { card Oracle.Builtin.cardElvishRegrower Alice (.battlefield Alice) with tapped := true },
+    card Oracle.Builtin.cardVampireSpawn Bob (.battlefield Bob),
+    card Oracle.Builtin.cardHelpfulHunter Bob (.battlefield Bob)]
   active := Alice
   step := .damage
   window := .turnAction

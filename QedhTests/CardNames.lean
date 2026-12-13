@@ -10,6 +10,9 @@ private def card (f : Face Text) (place := Place.battlefield .one) (p := Player.
   {printed := f, owner := p, place}
 private def ref (slot : Nat) (generation := 0) : Ref := ⟨slot,generation⟩
 
+private def namingRules : Rulebook Text :=
+  {book with oracleCards := [forest, grizzlyBears, giantGrowth], oracleCardFaces := []}
+
 theorem printed_fields :
     let fields : List PrintedField := [⟨.name,"Alt title",.upperLeft⟩,⟨.name,"Título traducido",.secondaryTitle⟩,
       ⟨.illustration,"first image",.other⟩,⟨.illustration,"second image",.other⟩]
@@ -44,7 +47,7 @@ theorem comparison_groups :
 private def alternate := {grizzlyBears with name := "Other English printing", interchangeableName := some "Grizzly Bears"}
 
 theorem interchangeable_prints :
-    let catalog := {book with oracleCards := [alternate]}
+    let catalog := {namingRules with oracleCards := [alternate]}
     let original := (card grizzlyBears).baseObject 0
     let later := (card alternate).baseObject 1
     let query := catalog.objectNamed? alternate.name
@@ -57,9 +60,9 @@ theorem interchangeable_prints :
 /-- The artifact-name choice from the Dispossess example under CR 201.4a.
 No format filter or derived in-game type participates in this choice. -/
 theorem dispossess_choices :
-    let island := face "Island" [.land]
+    let island := Oracle.Builtin.cardIsland
     let artifact := face "Example artifact" [.artifact]
-    let book := {book with oracleCards := [island,artifact]}
+    let book := {namingRules with oracleCards := [island,artifact]}
     let spell := face "Choose spell" [.sorcery]
     let ops : List (Instruction []) := [.chooseCardName .controller (.hasType .artifact) .source,
       .putCounters (.namedBySource (.inZone .battlefield)) (.named "charge") 1]
@@ -95,7 +98,7 @@ private def beforeName : State Text := {
   mana := ⟨[.colored .green,.colorless],[]⟩}
 
 theorem entry_choice_and_restriction :
-    let catalog := {book with oracleCards := [forest,alternate]}
+    let catalog := {namingRules with oracleCards := [forest,alternate]}
     (do
       let q ← replay catalog beforeName [.act .one .pass,.act .two .pass]
       guard (q.stack.length == 1 && (q.board.inZone .battlefield).isEmpty &&
@@ -108,9 +111,9 @@ theorem entry_choice_and_restriction :
 
 -- A saved choice includes its constraint, legal spellings and the uncommitted entry.
 #guard (do
-  let q ← replay book beforeName [.act .one .pass,.act .two .pass]
+  let q ← replay namingRules beforeName [.act .one .pass,.act .two .pass]
   let restored ← (XMage.roundTripState q).toOption
-  let entered ← play? book restored (.chooseCardName .one "Grizzly Bears")
+  let entered ← play? namingRules restored (.chooseCardName .one "Grizzly Bears")
   return q == restored && entered.cards[0]?.any (·.chosenCardNames == ["Grizzly Bears"])) == some true
 
 theorem simultaneous_copy_choices :
@@ -119,16 +122,16 @@ theorem simultaneous_copy_choices :
     let spell := {face "Copy twice" [.sorcery] with abilities := [.text (.spell body)]}
     let s : State Text := {cards := [origin,card spell (.stack .one [.object (ref 0)])]}
     (do
-      let first ← replay book s [.act .one .pass,.act .two .pass]
-      let second ← play? book first (.chooseCardName .one "Grizzly Bears")
+      let first ← replay namingRules s [.act .one .pass,.act .two .pass]
+      let second ← play? namingRules first (.chooseCardName .one "Grizzly Bears")
       guard (first.cards.length == 2 && second.cards.length == 2 && second.stack.length == 1)
-      let entered ← play? book second (.chooseCardName .one "Giant Growth")
+      let entered ← play? namingRules second (.chooseCardName .one "Giant Growth")
       return entered.cards[0]?.any (·.chosenCardNames == ["Forest"]) && entered.stack.isEmpty &&
         entered.cards[2]?.any (fun c => c.isToken && c.chosenCardNames == ["Grizzly Bears"]) &&
         entered.cards[3]?.any (fun c => c.isToken && c.chosenCardNames == ["Giant Growth"])) = some true := by decide
 
 theorem land_and_opening_choices :
-    let catalog := {book with oracleCards := [forest,alternate]}
+    let catalog := {namingRules with oracleCards := [forest,alternate]}
     let land := {forest with abilities := [.opening .beginOnBattlefield,.text (.staticRules {chooseNameAsEnters := some .any})]}
     let s : State Text := {cards := [card land .hand]}
     let pregame : Pregame Text := ⟨s,[.one],[],.both []⟩

@@ -149,7 +149,8 @@ theorem damage_results :
 theorem minimum_only (n : Nat) : Constructed (forests n) ↔ 60 ≤ n := by
   simp [Constructed, ConstructedRegistration, RegisteredDeck.cards, forests, copiesAllowed,
     RegisteredDeck.markingsReady, Face.markingValid, Face.colorsToCircle?, Face.mainDeckEligible, Face.typeLine,
-    TypeLine.hasKindredCompanion, Face.copyLimit, Face.isBasicLand, forest]
+    TypeLine.hasKindredCompanion, Face.copyLimit, Face.isBasicLand, forest, Oracle.Builtin.cardForest,
+    Oracle.Builtin.cardForestEntry, Oracle.FaceEntry.draft, Oracle.FaceEntry.withTypeLine, Face.withTypeLine]
 
 private def freeTable : Seating Nat := ⟨⟨1, none⟩, ⟨2, none⟩, [⟨3, none⟩], by decide⟩
 

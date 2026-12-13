@@ -200,7 +200,8 @@ theorem named_tokens : (do
       .createNamedTokens .controller (.predefined .walker) 1,
       .createNamedTokens .controller (.predefined .heartwood) 1,
       .createNamedTokens .controller (.oracleCard "Grizzly Bears") 1]}
-    let s ← castAndResolve {cards := [respond make]} 0 []
+    let rules := {book with oracleCards := [grizzlyBears]}
+    let s ← replay rules {cards := [respond make]} (.act .one (.cast (r 0) []) :: passes)
     let walker ← s.board.lookup (r 1)
     let heart ← s.board.lookup (r 2)
     let bears ← s.board.lookup (r 3)
@@ -236,7 +237,7 @@ theorem cr111_4_worked_examples :
     let boo := createTokens book initial [.one] {
       name := "Boo", supertypes := [.legendary]
       subtypes := [.named "Hamster"], colors := [.red], stats := some ⟨1,1⟩, keywords := [.trample,.haste]} 1
-    let dissenter : Face Text := {name := "Doomed Dissenter", types := [.creature], subtypes := [.named "Human"]}
+    let dissenter := Oracle.Builtin.cardDoomedDissenter
     let image := createTokenCopies book {cards := [permanent dissenter]} [.two] (r 0) 1
     dwarves.cards.map (·.printed.name) = ["Dwarf Berserker Token", "Dwarf Berserker Token"] ∧
       dwarves.cards.all (fun c => c.printed.subtypes == [.named "Dwarf", .named "Berserker"]) ∧

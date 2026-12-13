@@ -40,6 +40,20 @@ class NamedCaseTests(unittest.TestCase):
         self.assertIn(name + ": ignored upstream: @Ignore", error.getvalue())
         self.assertIn("AttackAndBlockByAITest.java#L", error.getvalue())
 
+    def test_catalog_case_keeps_the_upstream_assertions(self):
+        suffix = "FirstStrikeTest#firstStrikeAttacker"
+        index, fixture, cases = xmage_suite.load(suffix)
+        key, case = next(iter(cases.items()))
+        self.assertIn("skip", case)
+        replay = replay_case(fixture(key.split("#")[0]), case, card_names=None)
+        self.assertIn("White Knight", xmage_suite.setup_cards(replay))
+        self.assertTrue(any("expect" in step for step in replay["steps"]))
+        with patch.object(xmage_suite, "enabled_cases", return_value={key}):
+            promoted = read_suite("--case", suffix)
+        self.assertEqual(promoted["active"], [{**replay, "source": key}])
+        self.assertEqual(set(promoted["cards"]), xmage_suite.setup_cards(replay))
+        self.assertEqual(read_suite("--candidate", suffix), promoted)
+
     def test_blocker_reports_actual_helper_call_site(self):
         doc = {"class": "Test", "base": "class Test extends CardTestPlayerBase", "context": [
             {"helper": "private void setup()", "lines": [10, 13],

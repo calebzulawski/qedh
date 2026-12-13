@@ -1,4 +1,5 @@
 import Qedh.Decks
+import Qedh.Cards.Library
 import Qedh.Examples
 import Qedh.Play
 import Qedh.Play.PaymentProofs

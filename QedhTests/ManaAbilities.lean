@@ -3,7 +3,7 @@ import QedhTests.XMage.Snapshot
 namespace Qedh.Tests.ManaAbilities
 open Cards
 
-private def islandCard : Card Text := {printed := {forest with name := "Island", subtypes := [.island]}, owner := .one, place := .battlefield .one}
+private def islandCard : Card Text := {printed := Oracle.Builtin.cardIsland, owner := .one, place := .battlefield .one}
 private def field (face : Face Text) (p : Player) : Card Text :=
   {printed := face, owner := p, place := .battlefield p}
 private def r (n : Nat) : Ref := ⟨n,0⟩
@@ -11,8 +11,8 @@ private def r (n : Nat) : Ref := ⟨n,0⟩
 /-- CR 605.4a, 601.2g–h. One Island can pay UU while casting. Both the
 legality judgment and the payment witness see the additional blue unit. -/
 theorem fund_cast_from_one_land : (do
-    let flare ← XMage.catalog.find? (·.name == "Mana Flare")
-    let wizard ← XMage.catalog.find? (·.name == "Vedalken Mastermind")
+    let flare := Oracle.Builtin.cardManaFlare
+    let wizard := Oracle.Builtin.cardVedalkenMastermind
     let s : State Text := {cards := [islandCard,field flare .two,{printed := wizard, owner := .one, place := .hand}]}
     let cast ← Play.prepareCast? book s .one (r 2)
     let .act _ _ pay := cast | none
@@ -24,8 +24,8 @@ theorem fund_cast_from_one_land : (do
 /-- CR 605.5a. The nonmana trigger waits for priority. An observer of the
 immediate mana trigger sees its resolution without a targetable stack identity. -/
 theorem only_mana_resolves_immediately : (do
-    let flare ← XMage.catalog.find? (·.name == "Mana Flare")
-    let barbs ← XMage.catalog.find? (·.name == "Manabarbs")
+    let flare := Oracle.Builtin.cardManaFlare
+    let barbs := Oracle.Builtin.cardManabarbs
     let see := Trigger.resolves .triggered
     let observer := {grizzlyBears with abilities := [.text (.triggered see {})]}
     let s : State Text := {cards := [islandCard,field flare .two,field barbs .two,field observer .one]}
@@ -61,8 +61,7 @@ theorem zero_current_output : (do
 gets no mana until both players pass and it resolves. -/
 theorem mana_spell_uses_stack : (do
     let black := Mana.colored .black
-    let spell : Face Text := {
-      name := "Dark Ritual", types := [.instant], cost := some {exact := [black]}, abilities := [.text (.spell {instructions := [.addMana .controller [black,black,black]]})]}
+    let spell := Oracle.Builtin.cardDarkRitual
     let s : State Text := {cards := [{printed := spell, owner := .one, place := .hand}], mana := ⟨[black],[]⟩}
     let cast ← Play.prepareCast? book s .one (r 0)
     let waiting ← play? book s cast

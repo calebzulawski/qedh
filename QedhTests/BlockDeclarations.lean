@@ -76,8 +76,8 @@ theorem blocking_partner : (do
 /-- A legally announced ability can lose its unblocked target to an identical
 activation higher on the stack. Only the first resolution changes status. -/
 theorem repeated_block_effect : (do
-    let runner ← XMage.catalog.find? (·.name == "Trap Runner")
-    let alpha ← XMage.catalog.find? (·.name == "Somberwald Alpha")
+    let runner := Oracle.Builtin.cardTrapRunner
+    let alpha := Oracle.Builtin.cardSomberwaldAlpha
     let s : State Text := {cards := [permanent grizzlyBears .one, permanent runner .two, permanent runner .two,
       permanent alpha .one], attackers := [r 0], step := .blockers, window := .turnAction}
     let activate := fun i => Move.act .two (.activate (r i) 0 [.object (r 0)])
@@ -93,7 +93,7 @@ theorem repeated_block_effect : (do
 /-- An attacker can enter unblocked at end of combat even if blockers were
 skipped. The defender cannot activate Trap Runner after that skipped step. -/
 theorem skipped_blockers_window : (do
-    let runner ← XMage.catalog.find? (·.name == "Trap Runner")
+    let runner := Oracle.Builtin.cardTrapRunner
     let body : AbilityBody := {instructions := [.putAttacking (.specific (r 1)) .controller (.player (.specified .two))]}
     let spell : Face Text := {name := "Late entry", types := [.instant], cost := some {}, abilities := [.text (.spell body)]}
     let s : State Text := {cards := [permanent runner .two, {printed := grizzlyBears, owner := .one, place := .graveyard},

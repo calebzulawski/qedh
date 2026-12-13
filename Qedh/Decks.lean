@@ -14,26 +14,19 @@ def creature (name : String) (color : Color) (generic symbols : Nat)
   subtypes := subtypes.map (.classified .creature ·)
   abilities := keywords.map Ability.keyword
 
-def plains : Face Text := { forest with name := "Plains", subtypes := [.plains] }
+abbrev plains := Oracle.Builtin.cardPlains
 
 def greenSpells : List (Face Text) := [
   grizzlyBears, giantGrowth,
-  creature "Runeclaw Bear" .green 1 1 2 2 ["Bear"],
-  creature "Kalonian Tusker" .green 0 2 3 3 ["Beast"],
-  creature "Centaur Courser" .green 2 1 3 3 ["Centaur", "Warrior"],
-  creature "Giant Spider" .green 3 1 2 4 ["Spider"] [.reach],
-  creature "Alpine Grizzly" .green 2 1 4 2 ["Bear"],
-  creature "Craw Wurm" .green 4 2 6 4 ["Wurm"]]
+  Oracle.Builtin.cardRuneclawBear, Oracle.Builtin.cardKalonianTusker,
+  Oracle.Builtin.cardCentaurCourser, Oracle.Builtin.cardGiantSpider,
+  Oracle.Builtin.cardAlpineGrizzly, Oracle.Builtin.cardCrawWurm]
 
 def whiteSpells : List (Face Text) := [
-  creature "Savannah Lions" .white 0 1 2 1 ["Cat"],
-  creature "Suntail Hawk" .white 0 1 1 1 ["Bird"] [.flying],
-  creature "Elite Vanguard" .white 0 1 2 1 ["Human", "Soldier"],
-  creature "Glory Seeker" .white 1 1 2 2 ["Human", "Soldier"],
-  creature "Silvercoat Lion" .white 1 1 2 2 ["Cat"],
-  creature "Steadfast Guard" .white 0 2 2 2 ["Human", "Rebel"] [.vigilance],
-  creature "Armored Warhorse" .white 0 2 2 3 ["Horse"],
-  creature "Siege Mastodon" .white 4 1 3 5 ["Elephant"]]
+  Oracle.Builtin.cardSavannahLions, Oracle.Builtin.cardSuntailHawk,
+  Oracle.Builtin.cardEliteVanguard, Oracle.Builtin.cardGlorySeeker,
+  Oracle.Builtin.cardSilvercoatLion, Oracle.Builtin.cardSteadfastGuard,
+  Oracle.Builtin.cardArmoredWarhorse, Oracle.Builtin.cardSiegeMastodon]
 
 def deck (land : Face Text) (spells : List (Face Text)) :=
   List.replicate 28 land ++ spells.flatMap (List.replicate 4)

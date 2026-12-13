@@ -42,17 +42,14 @@ theorem one_occurrence_per_member :
       some [(.anyNumberOfPlayers,[.player .one]),(.player,[.player .one])] := by decide
 
 private def countFilter (n : Nat) := StackFilter.both (.spell .any) (.targetCount n)
-private def arc := AbilityBody.withDifferentTargets .anyDamageTarget .anyDamageTarget fun a b =>
-  [.damageTarget a 2,.damageTarget b 1]
-private def bear := {grizzlyBears with name := "Runeclaw Bear"}
-private def elves : Face Text := {
-  name := "Llanowar Elves", types := [.creature], subtypes := [.named "Elf",.named "Druid"],
-  colors := [.green], cost := some {exact := [.colored .green]}, stats := some ⟨1,1⟩,
-  abilities := [.tapForMana (.colored .green)] }
+private def arc := AbilityBody.withDifferentTargets .anyDamageTarget .anyDamageTarget fun first second =>
+  [.damageTarget first 2, .damageTarget second 1]
+private def bear := Oracle.Builtin.cardRuneclawBear
+private def elves := Oracle.Builtin.cardLlanowarElves
 private def arcStart : State Text := {
   cards := [
-  card {instant arc with name := "Arc Trail", types := [.sorcery], cost := some {exact := [.colored .red], generic := 1}} .hand,
-  card {redirect (.spell .any) .chooseNew true with name := "Redirect", cost := some {exact := [.colored .blue,.colored .blue]}} .hand .two,
+  card Oracle.Builtin.cardArcTrail .hand,
+  card Oracle.Builtin.cardRedirect .hand .two,
   card bear (.battlefield .one), card elves (.battlefield .two) .two],
   mana := ⟨[.colored .red,.colorless],[.colored .blue,.colored .blue]⟩}
 private def first := Target.object (r 2)

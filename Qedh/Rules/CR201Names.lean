@@ -55,8 +55,54 @@ def Face.nameChoices (f : Face α) : List CardNameChoice :=
   if f.name.isEmpty || f.rulesName.isEmpty then [] else
   ([⟨f.name,f.rulesName⟩,⟨f.rulesName,f.rulesName⟩] : List CardNameChoice).eraseDups
 
+private def CardNameChoice.key (choice : CardNameChoice) := (choice.spelling, choice.canonical)
+
+private def collectDistinctNames (seen : Std.HashSet (String × String))
+    (kept : List CardNameChoice) : List CardNameChoice → List CardNameChoice
+  | [] => kept.reverse
+  | name :: rest =>
+    if name.key ∈ seen then collectDistinctNames seen kept rest
+    else collectDistinctNames (seen.insert name.key) (name :: kept) rest
+
+private theorem nameKey_eq (a b : CardNameChoice) : a.key = b.key ↔ a = b := by
+  cases a <;> cases b <;> simp [CardNameChoice.key]
+
+private theorem collectDistinctNames_eq (names kept : List CardNameChoice)
+    (seen : Std.HashSet (String × String)) (index : ∀ n : CardNameChoice, n.key ∈ seen ↔ n ∈ kept) :
+    collectDistinctNames seen kept names = List.eraseDupsBy.loop (· == ·) names kept := by
+  induction names generalizing kept seen with
+  | nil => rfl
+  | cons name rest ih =>
+    have found : (kept.any (fun old => name == old)) = true ↔ name ∈ kept := by
+      rw [List.any_eq_true]
+      constructor
+      · rintro ⟨old, member, same⟩
+        exact (beq_iff_eq.mp same).symm ▸ member
+      · intro member
+        exact ⟨name, member, by simp⟩
+    simp only [collectDistinctNames, List.eraseDupsBy.loop]
+    by_cases member : name.key ∈ seen
+    · simp [member, found.mpr ((index name).mp member), ih kept seen index]
+    · have absent : (kept.any (fun old => name == old)) = false :=
+        Bool.eq_false_iff.mpr fun h => member ((index name).mpr (found.mp h))
+      simp only [member, absent, if_false]
+      apply ih
+      intro n
+      rw [Std.HashSet.mem_insert, beq_iff_eq, nameKey_eq, index]
+      simp [eq_comm]
+
+private def distinctCardNames (names : List CardNameChoice) := names.eraseDups
+
+private def distinctCardNamesFast (names : List CardNameChoice) :=
+  collectDistinctNames ∅ [] names
+
+/-- Use the same first-occurrence order in compiled play and in proofs. -/
+@[csimp] private theorem distinctCardNames_eq_fast : distinctCardNames = distinctCardNamesFast := by
+  funext names
+  exact (collectDistinctNames_eq names [] ∅ (by simp)).symm
+
 def Rulebook.cardNameChoices (book : Rulebook α) (test : FaceCriterion) :=
-  ((book.oracleNameFaces.filter (test.accepts ·)).flatMap Face.nameChoices).eraseDups
+  distinctCardNames ((book.oracleNameFaces.filter (test.accepts ·)).flatMap Face.nameChoices)
 
 def Rulebook.resolveName? (book : Rulebook α) (test : FaceCriterion) (spelling : String) : Option String :=
   ((book.cardNameChoices test).find? (·.spelling == spelling)).map CardNameChoice.canonical
@@ -76,7 +122,7 @@ def PrintedSelfName.operand (_ : PrintedSelfName) : DamageDealer slots := .sourc
 theorem Rulebook.cardNameChoices_iff (book : Rulebook α) (test : FaceCriterion) (n : CardNameChoice) :
     n ∈ book.cardNameChoices test ↔
       ∃ f ∈ book.oracleNameFaces, test.accepts f = true ∧ n ∈ f.nameChoices := by
-  simp [Rulebook.cardNameChoices, mem_eraseDups, List.mem_flatMap, and_assoc]
+  simp [Rulebook.cardNameChoices, distinctCardNames, mem_eraseDups, List.mem_flatMap, and_assoc]
 
 /-- The rules meaning of the name on any localized or alternate-art printing. -/
 def CardPrinting.rulesNames (p : CardPrinting α) := p.oracle.rulesNames

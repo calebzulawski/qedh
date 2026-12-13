@@ -3,6 +3,30 @@ import QedhTests.XMage.Snapshot
 namespace Qedh.Tests.XMage
 open Lean Cards
 
+/-- XMage fixtures identify an activation by a prefix of its printed text.
+Resolve the cue against the same generated ability data as the replay. -/
+private def fixtureActivations : List (String × AbilityText) :=
+  ([
+    ("{1}, {T}, Sacrifice {this}: Copy target spell you control.", "Overloaded Mage-Ring", 0),
+    ("{3}", "Hypnotic Grifter", 0),
+    ("{1}: Prevent the next 1 damage that would be dealt to ", "Revered Elder", 0),
+    ("{T}: You gain 1 life", "Soulmender", 0),
+    ("{1}, {T}: End the turn", "Sundial of the Infinite", 0),
+    ("{B}: Regenerate", "Drudge Skeletons", 0),
+    ("{T}: Target unblocked attacking creature becomes blocked", "Trap Runner", 0),
+    ("+1: Distribute", "Vivien, Arkbow Ranger", 0),
+    ("+1: Until your next turn", "Jace, Architect of Thought", 0),
+    ("{2}, {T}: Double", "The Skullspore Nexus", 0),
+    ("{T}: Exchange", "Tree of Perdition", 1),
+    ("Scavenge", "Deadbridge Goliath", 0),
+    ("{T}, Sacrifice", "Fanatical Firebrand", 1),
+    ("Tap an untapped red creature you control other than", "Impelled Giant", 1)
+  ] : List (String × String × Nat)).filterMap fun (cue, name, index) => do
+    let face ← Library.draftFace? name
+    let ability ← face.abilities[index]?
+    let text ← ability.text? Library.book
+    return (cue, match text with | .scoped _ body => body | _ => text)
+
 deriving instance FromJson for Play.Moment, Play.Destination, Play.CombatPolicy
 
 inductive NamedTarget | player (who : Player) | card (name : String)
@@ -299,6 +323,20 @@ private def alternativeMoves [DecidableEq α] (book : Rulebook α) (s : State α
     let count := board.excessHandCards book p (s.baseMaximumHandSize p)
     return [.act p (.discard ((hand.take count).map Object.ref))]
   | .chooseTokenReplacement p options => options.map (.chooseTokenReplacement p ·)
+  | .chooseCopyTargets p _ targets => Id.run do
+    let [.player victim] := targets | return []
+    let some prompt := s.resolutionPrompt | return []
+    let .copyTargets _ _ (some batch) := prompt.question | return []
+    let [body] := batch.source.face.spellBodies book batch.source.spell.card.chosenModes | return []
+    let [.damageTarget _ _] := body.instructions | return []
+    -- The pinned XMage AI selects a good target before a bad target. For
+    -- a damage spell, reuse the opposing player only when there is no
+    -- other legal opposing object to damage.
+    -- Mage.Server.Plugins/Mage.Player.AI/src/mage/player/ai/ComputerPlayer.java, makeChoice
+    if victim != p.opponent || (s.board.inZone .battlefield).any (fun o =>
+        o.values.controller == some victim && batch.source.allowsTargets book s p [.object o.ref]) then
+      return []
+    return [.chooseCopyTargets p targets]
   | .orderGraveyard p [a,b] => [.orderGraveyard p [a,b], .orderGraveyard p [b,a]]
   | .damage _ => damageChoices s
   | .triggers p =>
@@ -455,7 +493,11 @@ private def MoveSpec.successor? [DecidableEq α] (book : Rulebook α) (s : State
       match candidates with
       | [] => pure none
       | [o] => pure (some (.act p (.tapForMana o.ref unit)))
-      | _ => throw s!"ambiguous source for a tap ability producing {repr unit}"
+      | first :: rest =>
+        if fixture && s.effects.isEmpty && first.values.face.supertypes == [.basic] &&
+            first.values.face.types == [.land] && rest.all (fun o => o.values == first.values && o.card == first.card) then
+          pure (some (.act p (.tapForMana first.ref unit)))
+        else throw s!"ambiguous source for a tap ability producing {repr unit}"
     | .activateTapDamage p amount who => do
       let candidates := s.board.flatMap fun o => o.values.face.abilities.zipIdx.filterMap fun (a, i) => do
         guard (o.controllerOrOwner == p)
@@ -547,12 +589,18 @@ private def MoveSpec.successor? [DecidableEq α] (book : Rulebook α) (s : State
 private def controlled (s : State α) (p : Player) :=
   (s.board.inZone .battlefield).filter (·.values.controller == some p)
 
+private def fixturePermanentIndex? (name : String) : Option (String × Nat) :=
+  match name.splitOn ":" with
+  | [base, suffix] => suffix.toNat?.map (base, ·)
+  | _ => none
+
 /-- XMage TestPlayer.findPermanent selects the earliest matching battlefield
 entry for an unindexed name. Initial fixture ties retain insertion order. -/
 private def namedPermanent (cards : Board α) (name : String) (fixture : Bool) : Except String (Object α) := do
   if !fixture then return ← lookupCard cards name
-  let eligible := cards.filter (·.values.face.name == name)
-  let some first := (orderedBy (fun a b => a.card.position ≥ b.card.position) eligible).head?
+  let (printed, index) := (fixturePermanentIndex? name).getD (name, 0)
+  let eligible := cards.filter (·.values.face.name == printed)
+  let some first := (orderedBy (fun a b => a.card.position ≥ b.card.position) eligible)[index]?
     | throw s!"no matching permanent named {name}"
   return first
 
@@ -978,8 +1026,14 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
   | .attackers p names => do
     let mut refs := []
     for name in names do
-      let some o := (controlled state p).find? (fun o => o.values.face.name == name && !refs.contains o.ref)
-        | throw s!"missing attacker {name}"
+      let cards := controlled state p
+      let o ← if fixture && (fixturePermanentIndex? name).isSome then
+        namedPermanent cards name true
+      else do
+        let some o := cards.find? (fun o => o.values.face.name == name && !refs.contains o.ref)
+          | throw s!"missing attacker {name}"
+        pure o
+      if refs.contains o.ref then throw s!"repeated attacker {name}"
       refs := refs ++ [o.ref]
     declare book state p (.attack refs) (.attack []) (refs.length == 1)
   | .blockers p pairs => do
@@ -991,6 +1045,11 @@ private def runCommand [DecidableEq α] (book : Rulebook α) (state : State α) 
           (blocks.countP (fun (b : Block) => b.blocker == o.ref) < ·))
       let d ← namedPermanent eligible pair.blocker fixture
       blocks := blocks ++ [⟨d.ref, a.ref⟩]
+    if fixture && !(isLegal book state p (.block blocks)) then
+      -- XMage schedules block attempts separately. Drop individually illegal
+      -- attempts and check the remaining declaration as a group.
+      let board := state.board
+      blocks := blocks.filter (canBlock state board)
     declare book state p (.block blocks) (.block []) (pairs.length == 1)
   | .advance dest combat _ => do
     let [next] ← arrive book state dest combat | throw "expected a single successor"
@@ -1026,8 +1085,8 @@ def decodeState (j : Json) : Except String (State Text) := do
     let place ← c.getObjValAs? Place "place"
     let defaults : Card Text ← match ← c.getObjVal? "printed" with
     | .str name => do
-      let some face := catalog.find? (·.name == name) | throw s!"unknown card {name}"
-      if let some pair := replayBook.oracleCardFaces.find? (fun pair =>
+      let some face := Library.draftFace? name | throw s!"unknown card {name}"
+      if let some pair := Library.book.oracleCardFaces.find? (fun pair =>
           pair.layout == .transformingDoubleFaced && pair.alternative.name == name) then
         let showing := match place with | .battlefield .. | .stack .. => some face | _ => none
         pure ({printed := pair.front, backFaceUp := showing, owner, place} : Card Text)
@@ -1048,7 +1107,7 @@ def decodeState (j : Json) : Except String (State Text) := do
 /-- XMage EmblemOfCard takes the card's battlefield abilities and changes their
 functioning zone to command. Its constructor also uses the card's name. -/
 private def FixtureEmblem.add (s : State Text) (setup : FixtureEmblem) : Except String (State Text) := do
-  let some face := catalog.find? (·.name == setup.card) | throw s!"unknown emblem source {setup.card}"
+  let some face := Library.draftFace? setup.card | throw s!"unknown emblem source {setup.card}"
   let card : Card Text := {printed := face, owner := setup.player, place := .battlefield setup.player}
   let source := card.baseObject 0
   let abilities := face.abilities.filterMap fun a => match a with
@@ -1071,7 +1130,7 @@ private def shuffledOrders (cards : List (Object Text)) : Nat → List (List Ref
 
 set_option maxHeartbeats 500000 in
 def Script.check (t : Script) : Except String (List (State Text)) := do
-  let book := replayBook
+  let book := Library.book
   let s ← decodeState t.start
   let s ← t.startingEmblems.foldlM FixtureEmblem.add s
   for check in t.initialChecks do

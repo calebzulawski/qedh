@@ -25,10 +25,7 @@ theorem maro_survives_resolution : (do
       name := "Empty-hand observer", types := [.enchantment]
       abilities := [.text (.triggered (.state empty) {instructions := [.drawCards .controller 1]})]
     } (.battlefield .one)
-    let maro : Face Text := {
-      name := "Maro", types := [.creature], subtypes := [.classified .creature "Elemental"],
-      cost := some {generic := 2, exact := [.colored .green,.colored .green]}, stats := some ⟨0,0⟩,
-      starred := [.power,.toughness], abilities := [.defineStats (.both (.count .hand (.ownedBy .controller) .isCard))]}
+    let maro := Oracle.Builtin.cardMaro
     let s : State Text := {
       cards := [card maro (.battlefield .one), card forest .hand,
         spell [.sequence discard (.drawCards .controller 7)], observer, stateWatcher] ++

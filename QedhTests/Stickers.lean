@@ -61,7 +61,7 @@ theorem words_and_vowels :
 
 /-- The three placements and announcement in the rulebook's Bear Cub example, CR 123.6b. -/
 theorem bear_cub :
-    let s := game [card (bearer "Bear Cub") (.battlefield .two)]
+    let s := game [card Oracle.Builtin.cardBearCub (.battlefield .two)]
     let place := fun n => ((task 0).place? book s (id 0) (some n)).bind (nameAt · (r 0))
     [place 0,place 1,place 2,place 3] = [some "Dark Bear Cub",some "Bear Dark Cub",some "Bear Cub Dark",none] := by decide
 
@@ -70,12 +70,12 @@ private def effect (layer : Layer) (timestamp : Nat) (change : Modification Text
 
 /-- CR 123.6c's It That Betrays and Witness Protection examples. -/
 theorem copy_and_rename :
-    let s := {game [card (bearer "It That Betrays") (.battlefield .one)] with
+    let s := {game [card Oracle.Builtin.cardItThatBetrays (.battlefield .one)] with
       stickerSheets := .both [⟨1,[word "Eldrazi"]⟩]}
     (do
       let placed ← (task 0).place? book s (id 0) (some 3)
       guard (nameAt placed (r 0) == some "It That Betrays Eldrazi")
-      let copied := {placed with effects := [effect .copy 2 (.copyFace (bearer "Seeker of the Way"))]}
+      let copied := {placed with effects := [effect .copy 2 (.copyFace Oracle.Builtin.cardSeekerOfTheWay)]}
       guard (nameAt copied (r 0) == some "Seeker of the Eldrazi Way" &&
         ((copied.copiableFace? (r 0)).map Face.rulesName) == some "Seeker of the Way")
       let later := {copied with effects := copied.effects ++ [effect .text 3 (.setName "Legitimate Businessperson")]}
@@ -84,13 +84,13 @@ theorem copy_and_rename :
 /-- CR 123.6c's Fae of Wishes example uses a copied face for the shorter
 stack name. The zone change and remembered word position use the live model. -/
 theorem zone_change_and_position :
-    let s := {game [card (bearer "Fae of Wishes") .exile] with stickerSheets := .both [⟨7,[word "Mana"]⟩]}
+    let s := {game [card Oracle.Builtin.cardFaeOfWishes .exile] with stickerSheets := .both [⟨7,[word "Mana"]⟩]}
     (do
       let placed ← (task 0).place? book s (id 0) (some 2)
       let stacked := placed.moveToTop (r 0) (.stack .one)
       let spell := {stacked with effects := [{
         layer := .copy, timestamp := 4, selector := .ref (r 0 1),
-        change := .copyFace {name := "Granted", types := [.sorcery]}}]}
+        change := .copyFace Oracle.Builtin.cardGranted}]}
       guard (nameAt spell (r 0 1) == some "Granted Mana")
       let exiled := spell.moveToTop (r 0 1) .exile
       guard (nameAt exiled (r 0 2) == some "Fae of Mana Wishes" && marks exiled 0 == [id 0])
@@ -122,7 +122,7 @@ theorem printed_and_derived :
         (o.card.stickers.map (·.printed.text.stats?)) == [none,some ⟨4,1⟩]) = some true := by decide
 
 theorem copies_omit_stickers :
-    let s := {game [card (bearer "Bear Cub") (.battlefield .one)] with playerCounters := ⟨List.replicate 3 .ticket,[]⟩}
+    let s := {game [card Oracle.Builtin.cardBearCub (.battlefield .one)] with playerCounters := ⟨List.replicate 3 .ticket,[]⟩}
     (do
       let one ← (task 0).place? book s (id 0) (some 2)
       let two ← (task 0).place? book one (id 2) none
@@ -132,7 +132,7 @@ theorem copies_omit_stickers :
       let original ← copied.board.lookup (r 0)
       let token ← copied.board.lookup (r 1)
       return original.card.stickers.length == 4 && token.card.isToken && token.card.stickers.isEmpty &&
-        token.values.face == (bearer "Bear Cub") && copied.stickerHolder? (id 0) == some (r 0)) = some true := by decide
+        token.values.face == Oracle.Builtin.cardBearCub && copied.stickerHolder? (id 0) == some (r 0)) = some true := by decide
 
 theorem latest_pt :
     let cards := [card grizzlyBears (.battlefield .one)]
@@ -164,7 +164,7 @@ private def namedSpell : Face Text :=
 
 theorem checked_choices :
     let observer := card {grizzlyBears with abilities := [.text (.triggered (.putsSticker .everyone .any) {})]} (.battlefield .one)
-    let s := game [card (bearer "Bear Cub") (.battlefield .two),card namedSpell (.stack .one [.object (r 0)]),observer]
+    let s := game [card Oracle.Builtin.cardBearCub (.battlefield .two),card namedSpell (.stack .one [.object (r 0)]),observer]
     (do
       let selecting ← replay book s [.act .one .pass,.act .two .pass]
       guard ((play? book selecting (.chooseSticker .two (some (id 5)))).isNone &&

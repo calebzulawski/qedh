@@ -114,7 +114,7 @@ theorem defender_changes_controller : (do
 /-- A spell aimed at the player and the same spell aimed at their planeswalker have
 separate recipients. The zero-loyalty checkpoint moves the latter to its owner's graveyard. -/
 theorem direct_damage : (do
-    let bolt ← XMage.catalog.find? (·.name == "Lightning Bolt")
+    let bolt := Oracle.Builtin.cardLightningBolt
     let red := Mana.colored .red
     let start : State Text := {cards := [charged .two,card bolt .one .hand], mana := ⟨[red],[]⟩}
     let fire := fun t => replay book start (.act .one (.cast (ref 1) [t]) {spent := [red]} :: passes .one)

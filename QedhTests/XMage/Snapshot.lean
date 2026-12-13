@@ -1,7 +1,7 @@
 import Lean.Elab.Command
 import Lean.Data.Json
 import QedhTests.Scenario
-import QedhTests.XMage.Catalog
+import Qedh.Cards.Library
 
 namespace Qedh.Tests.XMage
 open Lean

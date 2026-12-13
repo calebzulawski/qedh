@@ -5,7 +5,7 @@ open Cards
 
 private def r (slot : Nat) (generation := 0) := Ref.mk slot generation
 private def card (f : Face Text) (place : Place) (owner := Player.one) : Card Text := {printed := f,place,owner}
-private def resolve (s : State Text) := replay book s [.act .one .pass,.act .two .pass]
+private def resolve (s : State Text) (rules := book) := replay rules s [.act .one .pass,.act .two .pass]
 private def atHost (s : State Text) (slot : Nat) := (s.cards[slot]?).bind fun c => c.attachment.map Attachment.target
 private def castAura (s : State Text) (ref : Ref) (target : Target) := do
   let move ← Play.prepareCast? book s .one ref [target]
@@ -37,9 +37,9 @@ theorem cast_and_resolve : (do
 private def effectSource (body : AbilityBody) := field {forest with abilities := [.text (.activated {} body)]}
 private def restore (host : Option (AttachmentRecipient []) := none) : AbilityBody :=
   {instructions := [.putOnBattlefield (.specific (r 0)) .controller host,.damagePlayer .controller 1]}
-private def reanimate (s : State Text) (source : Ref) := do
-  let stack ← play? book s (.act .one (.activate source 0 []))
-  resolve stack
+private def reanimate (s : State Text) (source : Ref) (rules := book) := do
+  let stack ← play? rules s (.act .one (.activate source 0 []))
+  resolve stack rules
 
 theorem direct_entry_and_choices : (do
     let hidden := {grizzlyBears with abilities := [.keyword .shroud]}
@@ -94,7 +94,8 @@ theorem token_roles : (do
 
 theorem no_aura_token : (do
     let create := fun what => effectSource {instructions := [.createAttachedTokens .controller (.oracleCard what) 1 (.object (.specific (r 17)))]}
-    let attempt := fun name => reanimate {cards := [create name]} (r 0)
+    let rules := {book with oracleCards := [holyStrength, ghostfireBlade]}
+    let attempt := fun name => reanimate {cards := [create name]} (r 0) rules
     let noAura ← attempt holyStrength.name
     let gear ← attempt ghostfireBlade.name
     return (noAura.cards.length,gear.cards.length,atHost gear 1)) = some (1,2,none) := by decide +kernel

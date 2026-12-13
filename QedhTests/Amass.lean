@@ -151,7 +151,7 @@ theorem bound_army_reads_after_departure : (do
       (done.board.lookup (r 2).next).any (·.zone == .graveyard .one)) = some true := by decide +kernel
 
 theorem other_creature_excludes_source : (do
-    let initial : State Text := {cards := [card XMage.azog .one (.battlefield .one),
+    let initial : State Text := {cards := [card Oracle.Builtin.cardAzogMoriasRuin .one (.battlefield .one),
       card grizzlyBears .two (.battlefield .two)]}
     let waiting := recordEvent book initial (.enteredBattlefield (r 0))
     guard ((play? book waiting (.stackTriggers .one [.plain 0 [.object (r 0)]])).isNone)

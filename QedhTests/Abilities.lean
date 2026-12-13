@@ -27,9 +27,9 @@ private def permanent (face : Face Key) (p := Player.one) : Card Key :=
 
 private def source := permanent (creature [.tapForMana green, .named .pump])
 private def recipient := permanent (creature []) .two
-private def land : Card Key := permanent { name := "Forest", types := [.land], subtypes := [.forest] }
+private def land : Card Key := permanent { name := "Test land", types := [.land], subtypes := [.forest] }
 private def response : Card Key :=
-  { printed := { name := "Shrink", types := [.instant], cost := some {},
+  { printed := { name := "Test response", types := [.instant], cost := some {},
                  abilities := [.text (.spell (changeStats ⟨-2, -2⟩))] }, place := .hand, owner := .two }
 
 private def start : State Key := { cards := [source, recipient, land, response] }

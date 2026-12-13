@@ -92,8 +92,8 @@ theorem noncard_types :
       (ObjectFilter.hasType .artifact).matches [] o && (ObjectFilter.hasType .creature).matches [] o) := by decide
 
 theorem snow_supertype :
-    let named := {forest with name := "Snow-Covered Forest"}
-    let snow := {forest with name := "Grove", supertypes := [.snow]}
+    let snow := Oracle.Builtin.cardSnowCoveredForest
+    let named := {snow with supertypes := [.basic]}
     !((card named).baseObject 0).isSnowPermanent ∧ ((card snow).baseObject 0).isSnowPermanent ∧
       !((card snow .hand).baseObject 0).isSnowPermanent := by decide
 

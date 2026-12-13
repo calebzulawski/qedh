@@ -33,9 +33,9 @@ theorem full_beginning_preserves_turn : (do
 
 private def repeatedUpkeep : State Text :=
   {turn := 2, step := .upkeep, cards := [spell [.addBeginningSteps .controller .afterCurrent [.upkeep]],
-    {printed := XMage.reset, owner := .two, place := .hand},
-    {printed := {forest with name := "Island", subtypes := [.island]}, owner := .two, place := .battlefield .two},
-    {printed := {forest with name := "Island", subtypes := [.island]}, owner := .two, place := .battlefield .two}]}
+    {printed := Oracle.Builtin.cardReset, owner := .two, place := .hand},
+    {printed := Oracle.Builtin.cardIsland, owner := .two, place := .battlefield .two},
+    {printed := Oracle.Builtin.cardIsland, owner := .two, place := .battlefield .two}]}
 
 /-- CR 503.2. Bob has priority and can pay UU in both upkeeps. Reset
 becomes castable in the second upkeep, while Alice is still in that phase. -/

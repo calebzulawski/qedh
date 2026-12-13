@@ -1,4 +1,5 @@
-import QedhTests.XMage
+import Qedh.Cards
+import Qedh.Play
 
 namespace Qedh.Tests.AbilityZones
 open Cards
@@ -66,11 +67,7 @@ set_option maxRecDepth 8000 in
 itself determines the zone from which the ability may be activated. -/
 theorem cr113_6m_reassembling_skeleton : (do
     let mana := [Mana.colorless, .colored .black]
-    let price : ActivationCost := {mana := {generic := 1, exact := [.colored .black]}}
-    let face : Face Text := {
-      name := "Reassembling Skeleton", types := [.creature],
-      subtypes := [.named "Skeleton", .named "Warrior"], stats := some ⟨1,1⟩,
-      cost := some price.mana, abilities := [.text (.activated price {instructions := [.returnSourceToBattlefield .graveyard true]})]}
+    let face := Oracle.Builtin.cardReassemblingSkeleton
     let position := fun place => ({cards := [card face .two place], window := .priority .two, mana := ⟨[],mana⟩} : State Text)
     let action := Action.activate (r 0) 0 []
     guard (![Place.hand, .battlefield .two, .exile, .library].any (fun place => isLegal book (position place) .two action))

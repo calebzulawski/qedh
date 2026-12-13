@@ -5,15 +5,10 @@ open Cards
 
 private def r (slot : Nat) (generation := 0) : Ref := ⟨slot,generation⟩
 private def host : AttachmentTarget := .object (r 0)
-private def link : AbilityLink := ⟨"Blessing color",none⟩
+private def link : AbilityLink := ⟨"Blessing color", none⟩
 private def white : ProtectionQuality := .characteristic (.hasColor .white)
 
-private def blessing : Face Text := {
-  name := "Benevolent Blessing", types := [.enchantment], colors := [.white],
-  subtypes := [.classified .enchantment "Aura"], cost := some {generic := 1, exact := [.colored .white]},
-  abilities := [.keyword .flash, .enchant (.permanent (.hasType .creature)),
-    .linked link (.staticRules {chooseColorAsEnters := true}),
-    .bearerGrants (.hasType .creature) (.keyword (.protection (.chosenColor link) (.alreadyAttached .controller)))]}
+private abbrev blessing := Oracle.Builtin.cardBenevolentBlessing
 
 private def aura : Face Text := {holyStrength with colors := [.white]}
 private def equipment (color : Color) : Face Text := {ghostfireBlade with colors := [color]}
